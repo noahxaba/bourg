@@ -179,6 +179,8 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 function mk(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]}
 function spr(rows,pal){const w=Math.max(...rows.map(r=>r.length));const[c,g]=mk(w,rows.length);rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const p=pal[r[x]];if(p){g.fillStyle=p;g.fillRect(x,y,1,1)}}});return c}
 const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+/* Charte : ombres teintées violet froid, lumières teintées crème chaude */
+const SH_C=[58,44,92],HL_C=[255,244,214];const shadeH=(c,a)=>a<0?c.map((v,i)=>Math.max(0,Math.min(255,Math.round(v*(1+a)+SH_C[i]*(-a)*.55)))):c.map((v,i)=>Math.max(0,Math.min(255,Math.round(v+(HL_C[i]-v)*a))));
 const shadeA=(c,a)=>c.map(v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a))));
 function shade(h,a){return'#'+shadeA(hex(h),a).map(v=>v.toString(16).padStart(2,'0')).join('')}
 const mix=(a,b,k)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
@@ -334,10 +336,10 @@ function bakeParts(parts,o={}){const rot=o.rot||0,nz=o.noise||0,R=VRES,TD=o.td||
   if(hit<0)continue;const p=P[hit];let c=cols[hit];const k=((r+1)*W+u+1)*4;
   if(p.glow){c=p.win?c:shadeA(c,.05);anyGlow=true;const gcol=p.win?[255,200,110]:shadeA(cols[hit],.35);glw[k]=gcol[0];glw[k+1]=gcol[1];glw[k+2]=gcol[2];glw[k+3]=255}
   else{let a=0;if(top){a+=.15;if(at(hx,hy+1,hz-1)>=0)a-=.14;if(at(hx-1,hy,hz)<0)a+=.06}else{if(at(hx-1,hy,hz)<0)a+=.08;if(at(hx+1,hy,hz)<0)a-=.2;else if(at(hx+2,hy,hz)<0)a-=.07;if(at(hx,hy+1,hz)<0)a+=.04;a-=(1-hy/NY)*.06;if(at(hx,hy-1,hz+1)>=0)a-=.1}
-   if(nz)a+=(hash3(hx,hy,hz)-.5)*2*nz;c=shadeA(c,a)}
+   if(nz)a+=(hash3(hx,hy,hz)-.5)*2*nz;c=shadeH(c,a)}
   img[k]=c[0];img[k+1]=c[1];img[k+2]=c[2];img[k+3]=255;face[(r+1)*W+u+1]=top?1:2}
  // arêtes : ligne sombre entre dessus et face avant
- for(let y=1;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(face[i]===2&&face[i-W]===1){const k=i*4;const c=shadeA([img[k],img[k+1],img[k+2]],-.28);img[k]=c[0];img[k+1]=c[1];img[k+2]=c[2]}}
+ for(let y=1;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(face[i]===2&&face[i-W]===1){const k=i*4;const c=shadeH([img[k],img[k+1],img[k+2]],-.28);img[k]=c[0];img[k+1]=c[1];img[k+2]=c[2]}}
  // contour extérieur sombre
  if(o.outline!==false){const a0=new Uint8Array(W*H);for(let i=0;i<W*H;i++)a0[i]=img[i*4+3];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(a0[i])continue;const n=(y<H-1&&a0[i+W])?i+W:(x>0&&a0[i-1])?i-1:(x<W-1&&a0[i+1])?i+1:(y>0&&a0[i-W])?i-W:-1;if(n>=0){const k=i*4,q=n*4;img[k]=Math.round(img[q]*.42+42*.58*.6);img[k+1]=Math.round(img[q+1]*.38+30*.6*.6);img[k+2]=Math.round(img[q+2]*.45+56*.55*.6);img[k+3]=255}}}
  const[c,g]=mk(W,H);g.putImageData(new ImageData(img,W,H),0,0);
@@ -628,7 +630,10 @@ const DIRS={down:0,right:Math.PI/2,up:Math.PI,left:-Math.PI/2};
 
 function charSprites(key,fn,nf=3,k=1.3,td=10){const o={};for(const[d,r]of Object.entries(DIRS))o[d]=[...Array(nf).keys()].map(f=>bake(key+d+f,()=>scaleP(fn(f),k),{rot:r,td,shadow:d==='down'&&f===0}));return o}
 const fruitOk=o=>!!(o.fr&&S&&!(S.fr||{})[o.key]);
-const treeS=(st,fr,alt)=>bake('tr'+st+(fr||0)+(alt?1:0),()=>{if(fr!==2)return scaleP(treeParts(st,!!fr,alt),1.55);const sv=TH.fruitC;TH.fruitC='#ffd23a';const L=treeParts(st,true,alt);TH.fruitC=sv;L.push([.35,1.25,.4,.07,.07,.07,'#fff6c0',GL],[-.35,1.05,.42,.06,.06,.06,'#fff6c0',GL],[.05,1.55,.3,.06,.06,.06,'#ffffff',GL]);return scaleP(L,1.55)},{noise:.04});
+/* Variantes d'arbres : silhouette et teinte légèrement différentes selon l'emplacement */
+const TVAR=[[1,1,0],[.9,1.16,-.06],[1.1,.9,.06]];
+const treeVar=(L,v)=>{if(!v)return L;const[kx,ky,dl]=TVAR[v];return L.map(([x,y,z,w,h,d,c,op])=>{const leaf=op&&op.b&&c!=='#f4f6fc'&&c!=='#eef2fb'&&c!=='#ffffff'&&w>.25;return[x*kx,y*ky,z*kx,w*kx,h*ky,d*kx,leaf?shade(c,dl):c,op]})};
+const treeS=(st,fr,alt,v=0)=>bake('tr'+st+(fr||0)+(alt?1:0)+'v'+v,()=>{if(fr!==2)return scaleP(treeVar(treeParts(st,!!fr,alt),v),1.55);const sv=TH.fruitC;TH.fruitC='#ffd23a';const L=treeParts(st,true,alt);TH.fruitC=sv;L.push([.35,1.25,.4,.07,.07,.07,'#fff6c0',GL],[-.35,1.05,.42,.06,.06,.06,'#fff6c0',GL],[.05,1.55,.3,.06,.06,.06,'#ffffff',GL]);return scaleP(treeVar(L,v),1.55)},{noise:.04});
 const decoS=k=>bake('d_'+k,()=>decoParts(k),{});
 const thumbC={};function decoThumb(k){if(thumbC[k])return thumbC[k];const s=decoS(k);return thumbC[k]=s.c}
 
@@ -697,7 +702,7 @@ function addObj(kind,x,z,extra={}){if(kind==='tree'&&S&&S.cut&&S.cut.includes(x+
 const gt=()=>S?S.day*1440+S.min:0;
 function objSprite(o){const t=TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt();
  switch(o.kind){
- case'tree':{const st=o.alt?(t.tree2||t.tree):t.tree;return treeS(st,fruitOk(o)?o.fr:0,o.alt)}
+ case'tree':{const st=o.alt?(t.tree2||t.tree):t.tree;return treeS(st,fruitOk(o)?o.fr:0,o.alt,((Math.floor(o.x)*7+Math.floor(o.z)*13)%3+3)%3)}
  case'rock':return bake('rk'+(o.ore?1:0)+ready,()=>{const B={b:1},L=ready?[[0,-.06,0,.86,.62,.7,t.rock,B],[.12,.3,-.06,.5,.36,.44,shade(t.rock,.1),B],[-.28,-.04,.26,.34,.3,.26,t.rock2,B]]:[[0,-.04,0,.52,.26,.44,t.rock2,B],[.2,-.02,.16,.22,.16,.2,t.rock,B]];if(ready&&o.ore)L.push([.22,.28,.32,.12,.12,.03,'#d8e2f0'],[-.2,.18,.32,.1,.1,.03,'#7fe0ff',GL]);return L},{noise:.05});
  case'bush':return bake('bu'+ready,()=>{const B={b:1},L=[[0,-.04,0,.8,.56,.7,shade(t.leaf2,-.05),B],[.05,.22,0,.52,.36,.46,t.leaf2,B]];if(ready)for(const[x,y,z]of[[.25,.28,.34],[-.2,.32,.34],[.05,.5,.22],[-.3,.14,.3]])L.push([x,y,z,.13,.13,.06,t.fruitC]);return L},{noise:.06});
  case'flower':if(!ready)return null;return bake('fl'+(o.v||0),()=>{const L=[];for(let i=0;i<3;i++){const a=i*2.1+(o.v||0),x=Math.cos(a)*.22,z=Math.sin(a)*.2;L.push([x,0,z,.04,.22,.04,'#3f8a3a'],[x+.06,.06,z,.08,.03,.06,'#4f9a42'],[x,.22,z,.15,.08,.15,t.flowers[(i+(o.v||0))%4]],[x,.27,z+.02,.06,.04,.06,'#ffd36b'])}return L});
