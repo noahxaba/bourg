@@ -28,4 +28,4 @@ Règles à suivre pour tout nouveau graphisme ou écran.
 - **Formes** : coins arrondis, contour prune `#120c14` de 3 px, ombre portée plate de 3 px.
 - **Zones** : haut = identité et monnaies ; droite = actions du moment (défis, événement) ; bas = navigation (Inventaire, Carte, Habitants).
 - **Une seule chose qui clignote à la fois** (tutoriel, alerte ou événement), jamais plusieurs.
-- **Thème des panneaux** : à décider (clair crème ou sombre prune), puis à appliquer partout.
+- **Thème des panneaux** : clair crème (fond `#fff6e2`, texte prune `#4a2e3a`, titres ambre `#c0761a`, contour `#5a3a28`), comme les pastilles du haut.
