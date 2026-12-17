@@ -876,7 +876,7 @@ function bldAct(o){if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_br
  if(o.type==='atelier')return openSheet('craft');if(o.type==='etal'){const n=vils.find(v=>v.id==='noisette');return n.out?talk(n):say(SYS,'L’étal est fermé. Noisette dort.')}}
 function decoAct(d){if(d.k==='etabli')return openSheet('craft');if(d.k==='fontaine'){if(S.wish===S.day)return say(SYS,'Tu as déjà fait un vœu aujourd’hui.');S.wish=S.day;if(Math.random()<.4){S.coins+=60;sfx.coin();return say(SYS,['Tu fais un vœu…','Des pièces scintillent au fond de l’eau. +60 pièces !'])}return say(SYS,'Tu fais un vœu. Il se réalisera peut-être demain.')}
  if(d.k==='balancoire'||d.k==='hamac'||d.k==='banc')return toast('Tu te poses un instant. Ça fait du bien.');if(d.k==='cabane'){const v=vils.find(v=>v.res&&v.res.id===d.id);return say(SYS,v?`La cabane de ${v.name}.`:'Une cabane libre. Invite une amie à y vivre !')}toast(DECO[d.k][0])}
-function face(x,z){P.face=Math.atan2(x-P.x,z-P.z)}
+function face(x,z){P.face=Math.atan2(x-P.x,z-P.z);P.dir=dirOf(P.face)}
 let fading=false;
 function sleep(){fade(()=>{if(S.min>=5*60)newDay();S.min=Math.max(TH.day[0],6)*60;P.x=29.5;P.z=33.6;for(const v of vils)v.out=false;save()},()=>morning())}
 function fade(mid,after){fading=true;$('fade').style.opacity=1;setTimeout(()=>{mid();setTimeout(()=>{$('fade').style.opacity=0;fading=false;after&&after()},450)},800)}
@@ -1052,8 +1052,8 @@ function addCity(){addMerch();{const e=curEvent();if(e){const o=addBld('stand',6
  for(const[ty,x,z,w,d]of[['kiosque',62,36,2,2],['kiosque',80,36,2,2],['fontaine_v',71,32,2,2],['banc_v',67,34,1,1],['banc_v',76,34,1,1]]){const o=addBld(ty,x,z,w,d);o.s=bake('bld'+ty,()=>galParts(ty),{noise:.02})}
  for(const[x,z]of[[63,29],[68,29],[75,29],[80,29],[63,41],[80,41],[67,42],[76,42],[66,37],[77,37]]){const o=addBld('lampadaire',x,z,1,1);o.s=bake('bldlampadaire',()=>townParts('lampadaire'),{noise:.02})}
  for(const[x,z]of[[64,43],[79,43]]){const o=addBld('jardiniere',x,z,1,1);o.s=bake('bldjardiniere',()=>townParts('jardiniere'),{noise:.02})}}
-function galEnter(){fade(()=>{S.city=1;P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI;P.goal=null;cam.x=-1e4},()=>toast(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'))}
-function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6}P.face=0;P.goal=null;cam.x=-1e4},null)}
+function galEnter(){fade(()=>{S.city=1;P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4},()=>toast(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'))}
+function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6}P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
 const nightPrice=()=>{const h=hour();return h>=20||h<6};
 const pr=c=>Math.round(c*(nightPrice()?1.25:1));
 /* Bric-à-Bourg : stock du jour en pièces */
@@ -1137,7 +1137,7 @@ const inRoom=(x,z)=>{const[w,d]=roomWD();return x>=RX&&x<RX+w&&z>=RZ&&z<RZ+d};
 function homeFoot(){const[fw,fd]=HOMES[H().lv][3];const[ax,az]=S.ha||[30,32];return[ax-fw,az-fd,fw,fd]}
 function tentOk(x,z){for(let zz=z-1;zz<z+2;zz++)for(let xx=x-2;xx<x+2;xx++){if(!inb(xx,zz)||xx>=OW||zoneAt(xx,zz)!=='village')return'Choisis un endroit dans le village';const g=gnd[ix(xx,zz)];if(g===WA||g===CL||g===BR||g===VO||g===PV)return'Impossible ici';const o=occ[ix(xx,zz)];if(o&&(o.kind==='bld'||o.kind==='log'||o.kind==='brokenbridge'||o.kind==='deco'))return'La place est prise'}if(Math.hypot(x+1-VX,z+1-VZ)>11)return'Un peu trop loin de la place du village';for(const xx of[x,x+1]){const g=gnd[ix(xx,z+2)];if(!inb(xx,z+2)||g===WA||g===CL)return'L’entrée serait bloquée'}return null}
 function startTent(){dmode={k:'__tent',r:0,x:Math.floor(P.x)-1,z:Math.floor(P.z)-3};$('deco').hidden=false;updDeco();sync()}
-function plantTent(){const err=tentOk(dmode.x,dmode.z);if(err){sfx.no();return toast(err)}S.ha=[dmode.x+2,dmode.z+2];const o=addHome();const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;P.face=0;stopDeco();sfx.up();save();intro()}
+function plantTent(){const err=tentOk(dmode.x,dmode.z);if(err){sfx.no();return toast(err)}S.ha=[dmode.x+2,dmode.z+2];const o=addHome();const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;P.face=0;P.dir=0;stopDeco();sfx.up();save();intro()}
 function homeParts(){const h=H(),lv=h.lv;if(!lv)return bldParts('tente');const t=TH;const wall=h.wall>=0?WALLC[h.wall][1]:(t.walls?t.walls[0]:t.wall);const sv=t.roof;if(h.roof>=0)t.roof=ROOFC[h.roof][1];
  const D=[null,[1.7,1.4,.95,{wins:[-.55,.55]}],[2.6,1.5,1.05,{wins:[-.85,.85],chimney:1}],[2.7,2.3,1.2,{wins:[-.85,.85],chimney:1}],[3.6,2.3,1.3,{wins:[-1.3,-.65,.65,1.3],chimney:1}],[3.7,2.5,1.75,{wins:[-1.3,-.65,.65,1.3],chimney:1}]][lv];
  const L=houseParts(D[0],D[1],D[2],wall,D[3]);t.roof=sv;
@@ -1166,11 +1166,11 @@ function floorPx(x,y,v){const f=H().floor,b=hex(FLOORS[f][1]);const sh=k=>b.map(
  if(f===2||f===5){const cx2=Math.floor(x/16),cy2=Math.floor(y/11);if(x%16===0||y%11===0)return sh(.82);return sh((cx2+cy2)%2?.95:1.04)}
  if(f===4){const cy2=Math.floor(y/21);const o=cy2%2?16:0;if(y%21===0||(x+o)%32===0)return sh(.8);return sh(y%3?1:.96)}
  return sh(v<.4?.94:v<.7?1:1.04)}
-function homeEnter(){fade(()=>{const[w,d]=roomWD();S.inside=1;P.x=RX+(w>>1)+.5;P.z=RZ+d-.7;P.face=Math.PI;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(`${HOMES[H().lv][0]} · Inventaire > Décorations > Modifier pour placer tes meubles`)})}
-function homeExit(){fade(()=>{const[x,z,w,d]=homeFoot();S.inside=0;P.x=x+w/2;P.z=z+d+.6;P.face=0;P.goal=null;cam.x=-1e4},null)}
+function homeEnter(){fade(()=>{const[w,d]=roomWD();S.inside=1;P.x=RX+(w>>1)+.5;P.z=RZ+d-.7;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(`${HOMES[H().lv][0]} · Inventaire > Décorations > Modifier pour placer tes meubles`)})}
+function homeExit(){fade(()=>{const[x,z,w,d]=homeFoot();S.inside=0;P.x=x+w/2;P.z=z+d+.6;P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
 function camTarget(){if(P.x>=OW&&P.z>=IZ0-1){const x0=(IX0-1)*TW,x1=(IX1+2)*TW,y0=(IZ0-.3)*TD,y1=MH*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),(y1-y0<VH?y0-(VH-(y1-y0))*.5:clamp(P.z*TD-VH*.52,y0,y1-VH))]}if(P.x>=OW&&P.z>=GZ0-2){const x0=GX0*TW,x1=(GX1+1)*TW,y0=(GZ0-2.5)*TD,y1=(GZ1+1.5)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),(y1-y0<VH?y0-(VH-(y1-y0))*.75:clamp(P.z*TD-VH*.52,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
- return[clamp(P.x*TW-VW/2,0,OW*TW-VW),clamp(P.z*TD-VH*.52,-GC.pad,MH*TD-VH+20)]}
+ return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD-VH+20)]}
 function checkHome(rebuild){const h=H();if(h.pend&&S.day>=h.ready){h.lv=h.pend;h.pend=0;if(rebuild){save();buildWorld()}return true}return false}
 const AG={name:SHOP_T,voice:520};
 function agence(){const h=H(),nx=HOMES[h.lv+1];const ch=[];
@@ -1261,10 +1261,11 @@ function update(dt,t){if(mode!=='play')return;
  let dx=(keys.r?1:0)-(keys.l?1:0)+joy.dx,dz=(keys.d?1:0)-(keys.u?1:0)+joy.dy;let m=Math.hypot(dx,dz);
  if(D.on||sheet||fading||(dmode&&!joy.moved)){dx=dz=m=0}
  if(m<.15&&P.goal&&!D.on&&!sheet){const gx=P.goal.x-P.x,gz=P.goal.z-P.z,gd=Math.hypot(gx,gz);P.goal.t+=dt;const rr=P.goal.o?reach(P.goal.o)-.15:.15;if(gd<=rr){const o=P.goal.o;P.goal=null;if(o)act(o)}else if(P.goal.t>4){P.goal=null;toast('Je n’arrive pas à passer par là.')}else{dx=gx/gd;dz=gz/gd;m=1}}
- let tvx=0,tvz=0;if(m>.15){const s=Math.min(1,m);dx/=m;dz/=m;const sp=s>.85?(P.goal?3.6:4.6):2.4*s/.85;tvx=dx*sp;tvz=dz*sp;const nf=Math.atan2(dx,dz);if(dirOf(nf)!==dirOf(P.face||0)&&Math.hypot(P.vx||0,P.vz||0)>2.5)for(let i=0;i<3;i++)dust.push({x:P.x,z:P.z,t:i*.05,dx:(Math.random()-.5)});P.face=nf}
+ let tvx=0,tvz=0;if(m>.15){const s=Math.min(1,m);dx/=m;dz/=m;const sp=s>.85?(P.goal?3.6:4.6):2.4*s/.85;tvx=dx*sp;tvz=dz*sp;const nf=Math.atan2(dx,dz);if(dirOf(nf)!==dirOf(P.face||0)&&Math.hypot(P.vx||0,P.vz||0)>2.5)for(let i=0;i<3;i++)dust.push({x:P.x,z:P.z,t:i*.05,dx:(Math.random()-.5)});P.face=nf;{const sa=Math.abs(Math.sin(nf)),ca=Math.abs(Math.cos(nf));if(!P.dir||Math.abs(sa-ca)>.28)P.dir=dirOf(nf)}P.brk=0}
+ if(m<=.15&&!P.brk&&Math.hypot(P.vx||0,P.vz||0)>3.4){P.brk=1;for(let i=0;i<4;i++)dust.push({x:P.x+(P.vx||0)*.04,z:P.z+(P.vz||0)*.04,t:i*.04,dx:(Math.random()-.5)*1.4})}
  const ac=Math.min(1,dt*(m>.15?10:16));P.vx=(P.vx||0)+(tvx-(P.vx||0))*ac;P.vz=(P.vz||0)+(tvz-(P.vz||0))*ac;const spd=Math.hypot(P.vx,P.vz);
  if(spd>.08){const ox=P.x,oz=P.z;if(!mv(P,P.vx*dt,P.vz*dt)&&P.goal)mv(P,P.vz*dt,-P.vx*dt);const d=Math.hypot(P.x-ox,P.z-oz);P.mv=d>.0004;P.run=spd>3.6;if(P.mv){P.ph+=d/(P.run?.2:.14);P.idleT=0;P.dustT=(P.dustT||0)-dt;if(P.run&&P.dustT<=0){P.dustT=.14;dust.push({x:P.x-P.vx*.05,z:P.z-P.vz*.05,t:0,dx:(Math.random()-.5)})}}else{P.vx*=.5;P.vz*=.5}}else{P.mv=false;P.run=false;P.ph=0;P.vx=P.vz=0;P.idleT=(P.idleT||0)+dt}
- showerUpd(dt);autoHarvest(dt);petTick(dt);snowTick(dt);if(visObj&&visS)visObj.s=visS[Math.floor(t*3)%8];if(merchObj&&merchS)merchObj.s=merchOn()?merchS[Math.floor(t*3)%8]:null;if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}
+ {const lk=Math.min(1,dt*2.5);P.lx=(P.lx||0)+(((P.vx||0)*.32)-(P.lx||0))*lk;P.lz=(P.lz||0)+(((P.vz||0)*.26)-(P.lz||0))*lk}showerUpd(dt);autoHarvest(dt);petTick(dt);snowTick(dt);if(visObj&&visS)visObj.s=visS[Math.floor(t*3)%8];if(merchObj&&merchS)merchObj.s=merchOn()?merchS[Math.floor(t*3)%8]:null;if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}
  if(fishing>0){fishing-=dt;if(fishing<=0){if(Math.random()<.85){catchFish();addXP(2);sfx.splash()}else toast('Il s’est échappé !');S.cd[fishO.key]=gt()+regrow(2)}}
  if(S.city&&!fading&&(P.vz||0)>.5&&P.z>GZ1-.45&&Math.abs(P.x-(GDX+1))<1.3)galExit();if(S.inside&&!fading&&(P.vz||0)>.5){const[rw,rd]=roomWD();if(P.z>RZ+rd-.4&&Math.abs(P.x-(RX+(rw>>1)+.5))<.8)homeExit()}const zn=zoneAt(Math.floor(P.x),Math.floor(P.z));if(zn!==lastZone){lastZone=zn;zoneBanner(zn)}if(zt>0){zt-=dt;if(zt<=0)$('zone').style.opacity=0}
  for(const v of vils){const aw=awakeV(v)&&unlockedFor(v);if(aw&&!v.out){const h=vilHome(v);v.x=h[0];v.z=h[1];v.out=true}else if(!aw&&v.out&&!(D.on&&D.who===v))v.out=false;
@@ -1300,7 +1301,7 @@ function draw(t,dt){if(mode!=='play')return;
  for(const d of decos)if(d.k==='dalles'&&d.x>=x0-1&&d.x<=x1&&d.z>=z0-1&&d.z<=z1){const[sx,sy]=W2S(d.x+.5,0,d.z+.5);cx.drawImage(d.s.c,sx-d.s.ax,sy-d.s.ay)}
  for(const c of cliffs)if(c.x>=x0-1&&c.x<=x1&&c.z>=z0-1&&c.z<=z1+3)L.push({key:c.z+.98,s:c.s,wx:c.x+.5,wz:c.z+.5,cl:1});
  for(const v of vils)if(v.out){const A=v.S[dirOf(v.face)];const sp=v.tgt?A.walk[Math.floor(v.ph)%8]:A[Math.floor(t*3+v.home[0])%8];L.push({key:v.z,s:sp,wx:v.x,wz:v.z,npc:v,ch:1})}
- {const A=P.S[dirOf(P.face||0)];const sp=P.joyT>0?A.joy[Math.floor((1-P.joyT/.9)*8)%4]:P.actT>0?A.act[Math.min(3,Math.floor((1-P.actT/.42)*4))]:P.mv?(P.run?A.run:A.walk)[Math.floor(P.ph)%8]:A[Math.floor((P.idleT||0)*3)%8];L.push({key:P.z,s:sp,wx:P.x,wz:P.z,pl:1,ch:1})}
+ {const A=P.S[P.dir||dirOf(P.face||0)];const sp=P.joyT>0?A.joy[Math.floor((1-P.joyT/.9)*8)%4]:P.actT>0?A.act[Math.min(3,Math.floor((1-P.actT/.42)*4))]:P.mv?(P.run?A.run:A.walk)[Math.floor(P.ph)%8]:A[Math.floor((P.idleT||0)*3)%8];L.push({key:P.z,s:sp,wx:P.x,wz:P.z,pl:1,ch:1})}
  petDraw(L,t);
  L.sort((a,b)=>a.key-b.key);
  // ombres
@@ -1432,7 +1433,7 @@ let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key)
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
 function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=HAB.filter(h=>h.r===r&&!h.soon&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
 function mystGo(m){if(m==='c'){if(S.coins<800)return;S.coins-=800}else{if(S.stars<3)return;S.stars-=3}sfx.coin();stat('ticket');closeSheet();const h=mystRoll();
- fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];refreshObj(o)}
+ fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];refreshObj(o)}
   if(h&&h.sp){const o=addBld('visiteur',71,49,1,1);visS=petSet(h).down;o.s=visS[0];o.pet=h.id;visObj=o}else if(h){const o=addBld('visiteur',71,49,1,1);visS=habSet(h).down;o.s=visS[0];o.hab=h.id;visObj=o}},()=>{save();say(SYS,h?['Le bateau accoste sur l’Île mystère…',h.sp?`Un petit animal gambade au milieu de l’île. Va le voir !`:`Quelqu’un se promène au milieu de l’île. Va lui parler !`]:['Le bateau accoste sur l’Île mystère…','Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !'])})}
 function visTalk(o){if(o.pet){const d=petDef(o.pet);if(!d)return;return ask({name:d.n,voice:d.sp==='chat'?1150:880},`Un ${d.desc} te renifle les chaussures et ${d.sp==='chat'?'miaule':'jappe'} doucement. Tu l’adoptes ?`,[{l:`Oui ! (${RAR[d.r][0]})`,fn:()=>{visClear();petAdopt(d.id)}},{l:'Pas maintenant',fn:null}])}const h=HAB.find(x=>x.id===o.hab);if(!h)return;const R=RAR[h.r];ask({name:h.n,voice:h.voice||600},`Bonjour ! Je suis ${h.n}, ${h.role}. ${h.r>=3?'On me connaît un peu partout, paraît-il.':'Je me promène.'} Tu m’invites à vivre dans ton bourg ?`,[{l:`Oui ! (${R[0]})`,fn:()=>{const H=HS();H.got[h.id]=1;let inst='';if(H.on.length<habSlots()){H.on.push(h.id);inst=' Installation immédiate !'}else inst=' Choisis qui installer dans « Habitants ».';visClear();refreshVils();sfx.up();save();say(SYS,[`✦ ${R[0].toUpperCase()} ✦ ${h.n} rejoint ${S.town||'Bourg'} !`,`Son talent : ${pkTxt(h)}.${inst}`])}},{l:'Pas maintenant',fn:()=>say({name:h.n,voice:h.voice||600},'Dommage ! Je ne resterai pas longtemps sur cette île…')}])}
 function frTxt(h){const v=vils.find(x=>x.hab===h.id);return v?` · amitié niv. ${flvl(v)}`:''}
