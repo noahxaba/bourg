@@ -24,7 +24,7 @@ Règles à suivre pour tout nouveau graphisme ou écran.
 | Eau | `#6aa4de` `#b9e1f4` |
 
 ## Interface
-- **Police** : Nunito, graisses 600 à 800. Chiffres en 800.
+- **Police** : Tiny5 (pixelisée, chiffres très lisibles) pour tout le texte ; Pixelify Sans réservée au logo.
 - **Formes** : coins arrondis, contour prune `#120c14` de 3 px, ombre portée plate de 3 px.
 - **Zones** : haut = identité et monnaies ; droite = actions du moment (défis, événement) ; bas = navigation (Inventaire, Carte, Habitants).
 - **Une seule chose qui clignote à la fois** (tutoriel, alerte ou événement), jamais plusieurs.
