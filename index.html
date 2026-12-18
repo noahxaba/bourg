@@ -810,6 +810,7 @@ const vRad=()=>RANKS[rankI()][2];
 // Mode test caché : ouvrir le jeu avec ?test (ressources infinies, sauvegarde séparée). ?normal pour en sortir.
 const TEST=(()=>{try{const q=new URLSearchParams(location.search);if(q.has('test'))localStorage.setItem('bourg-test','1');if(q.has('normal'))localStorage.removeItem('bourg-test');return localStorage.getItem('bourg-test')==='1'}catch(e){return false}})();
 const KEY=TEST?'bourg2d-test':'bourg2d-v1';
+let tapN=0,tapT=0;function testTap(){const t=Date.now();tapN=t-tapT<900?tapN+1:1;tapT=t;if(tapN<7)return;tapN=0;closeSheet();ask(SYS,TEST?'Quitter le mode test et revenir à ta vraie partie ?':'Activer le mode test ? Ressources infinies, avec une partie séparée de ta vraie sauvegarde.',[{l:TEST?'Quitter le mode test':'Activer le mode test',fn:()=>{save();try{TEST?localStorage.removeItem('bourg-test'):localStorage.setItem('bourg-test','1')}catch(e){}location.href=location.pathname}},{l:'Annuler',fn:null}])}
 function testFill(){if(!TEST||!S)return;if(S.coins<1e6)S.coins=999999;if(S.stars<100)S.stars=999}
 if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='MODE TEST ∞';b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:30;pointer-events:none;font:10px 'Tiny5',monospace;color:#fff;background:#c0392bcc;padding:2px 6px;border-radius:6px";document.body.append(b)});
 function save(){if(!S||!P)return;try{S.px=P.x;S.pz=P.z;S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id}));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -903,7 +904,7 @@ function openSheet(tab){sheet=tab;$('sheet').hidden=false;$('sheet').classList.t
    row(B,null,'Monter de 5 niveaux','Débloque recettes et récompenses.',null,'tap',()=>{const t=S.lv+5;while(S.lv<t)addXP(xpNeed(S.lv)-S.xp+1);save();openSheet('opt')});
    row(B,null,'Finir les fabrications','Tout ce qui est en cours devient prêt.',null,'tap',()=>{for(const j of S.craft)j.end=0;badge();save();toast('Fabrications prêtes')});
    row(B,null,'Quitter le mode test','Retour à ta vraie partie.',null,'tap',()=>{save();try{localStorage.removeItem('bourg-test')}catch(e){}location.href=location.pathname})}
-  row(B,null,'Écran d’accueil','Dans Safari : Partager, puis « Sur l’écran d’accueil ».');row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.')}
+  row(B,null,'Écran d’accueil','Dans Safari : Partager, puis « Sur l’écran d’accueil ».',null,null,testTap);row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.')}
  sync()}
 function closeSheet(){sheet=null;$('sheet').hidden=true;sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
 const known=()=>{const L=[];for(let l=1;l<=S.lv;l++)(LVL_UNLOCK[l]||[]).forEach(k=>{if(REC[k])L.push(k)});return L.concat(S.recipes,TH.snow?['ev_bonhomme','lanterne_glace','igloo']:[])};
@@ -1735,10 +1736,10 @@ function petTab(B,h3,p){const ps=PS(),d=petDef(ps.eq);const n=Object.keys(ps.got
   const s=document.createElement('small');s.textContent=a.soon?'Bientôt sur l’Île mystère.':got?`${a.desc} · ${PK[a.p[0]].replace('{v}',a.p[1])}`:`Un ${a.sp==='chat'?'chaton':'chiot'} à trouver sur l’Île mystère.`;c.append(s);
   if(got&&!on)c.append(btn('Prendre avec moi',()=>{petEquip(a.id);openSheet('hab')}));g.append(c)}B.append(g)}
 
-// Écran d'installation : seulement sur iPhone/iPad, hors app installée, avant la toute première partie.
+// Écran d'installation obligatoire : sur iPhone/iPad, le jeu ne se lance que depuis l'app installée (sauf mode test).
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const INSTALLED=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-function needInstall(){try{if(new URLSearchParams(location.search).has('install'))return true;if(!IOS||INSTALLED||TEST||loadSave())return false;return localStorage.getItem('bourg-inst-skip')!=='1'}catch(e){return false}}
+function needInstall(){try{if(new URLSearchParams(location.search).has('install'))return true;return IOS&&!INSTALLED&&!TEST}catch(e){return false}}
 function showInstall(done){const ua=navigator.userAgent,other=/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Snapchat|Line\//.test(ua);
  const shareSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#3a6ad8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/></svg>';
  const dotsSvg='<svg viewBox="0 0 24 24" fill="#3a6ad8"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>';
@@ -1746,10 +1747,10 @@ function showInstall(done){const ua=navigator.userAgent,other=/CriOS|FxiOS|EdgiO
  const box=document.createElement('div');box.id='inst';if(!other)box.className='saf';
  const steps=other?[[shareSvg,'Ce lien s’est ouvert dans une autre app. Touche <b>Copier le lien</b> ci-dessous.'],[dotsSvg,'Ouvre <b>Safari</b>, colle le lien dans la barre d’adresse et valide.'],[addSvg,'Tu retrouveras cet écran dans Safari pour installer Bourg.']]
   :[[dotsSvg,'En bas de Safari, touche <b>⋯</b> (ou directement le bouton <b>Partager</b> si tu le vois).'],[shareSvg,'Touche <b>Partager</b>, puis fais défiler et choisis <b>Sur l’écran d’accueil</b>.'],[addSvg,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']];
- box.innerHTML=`<img class="ic" src="icon-192.png" alt=""><h2>Installe Bourg</h2><p class="sub">${other?'Pour jouer, ouvre d’abord Bourg dans Safari.':'Ajoute Bourg à ton écran d’accueil : il s’ouvrira en plein écran, comme une vraie app.'}</p><ol>${steps.map(([g,t],i)=>`<li><span class="n">${i+1}</span><span class="g">${g}</span><p>${t}</p></li>`).join('')}</ol><p class="why">Ta partie est enregistrée là où tu joues. Installe Bourg avant de commencer pour ne pas repartir de zéro ensuite.</p><div class="acts">${other?'<button class="ok cp">Copier le lien</button>':''}<button class="skip">Jouer quand même dans le navigateur</button></div>${other?'':'<div class="arw">↓</div>'}`;
+ box.innerHTML=`<img class="ic" src="icon-192.png" alt=""><h2>Installe Bourg</h2><p class="sub">${other?'Pour jouer, ouvre d’abord Bourg dans Safari.':'Ajoute Bourg à ton écran d’accueil : il s’ouvrira en plein écran, comme une vraie app.'}</p><ol>${steps.map(([g,t],i)=>`<li><span class="n">${i+1}</span><span class="g">${g}</span><p>${t}</p></li>`).join('')}</ol><p class="why">Bourg se joue uniquement depuis ton écran d’accueil, en plein écran. Ta partie y sera sauvegardée.</p><div class="acts">${other?'<button class="ok cp">Copier le lien</button>':''}</div>${other?'':'<div class="arw">↓</div>'}`;
  $('app')?$('app').append(box):document.body.append(box);
  const cp=box.querySelector('.cp');if(cp)cp.onclick=()=>{const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='Lien copié !'},()=>{prompt('Copie ce lien :',u)})};
- box.querySelector('.skip').onclick=()=>{try{localStorage.setItem('bourg-inst-skip','1')}catch(e){}box.remove();done()}}
+}
 function splash(){const el=$('splash');const c=el.querySelector('canvas');const g=c.getContext('2d');const fl=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.9,v:.02+Math.random()*.05,w:Math.random()*6}));
  const tick=t=>{if(!el.isConnected||el.classList.contains('out'))return;const W=c.width=el.clientWidth,H=c.height=el.clientHeight;g.fillStyle='#0a0a0c';g.fillRect(0,0,W,H);const base=H*.84;g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.4;
   for(let i=0;i<7;i++){const x=W*(i+.5)/7+(i%2?9:-9),h=34+((i*37)%30);g.beginPath();g.moveTo(x,base-h);g.lineTo(x-h*.3,base-h*.42);g.lineTo(x-h*.16,base-h*.42);g.lineTo(x-h*.4,base);g.lineTo(x+h*.4,base);g.lineTo(x+h*.16,base-h*.42);g.lineTo(x+h*.3,base-h*.42);g.closePath();g.stroke()}
