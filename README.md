@@ -16,3 +16,6 @@ puis ouvrir http://localhost:8080 en vue mobile.
 
 ## Sauvegarde
 Stockée dans le navigateur (`localStorage`, clé `bourg2d-v1`). Elle est propre à chaque adresse : garder toujours la même URL.
+
+## Mode test (caché)
+Ouvrir le jeu avec `?test` à la fin de l'adresse (ex. `https://…/?test`) : pièces et étoiles infinies, sac sans limite, et un bloc « Mode test » dans Options (remplir le sac, tous les objets de déco, +5 niveaux, finir les fabrications). La partie test a sa propre sauvegarde (`bourg2d-test`) et ne touche pas à la vraie. Le mode reste actif sur cet appareil jusqu'à « Quitter le mode test » ou `?normal`. Aucun bouton ne le montre aux autres joueurs.
