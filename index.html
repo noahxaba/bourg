@@ -183,6 +183,25 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 #lgrid{top:calc(env(safe-area-inset-top) + 144px)!important;bottom:auto!important;left:15px!important;flex-direction:column;gap:7px}
 #lgrid button,#lgrid #mgrid{position:relative!important;inset:auto!important;width:58px!important;height:auto!important;padding:5px 0 3px!important;border-radius:14px!important;background:rgba(255,246,226,.96)!important;border:2px solid #5a3a28!important;box-shadow:0 2px 0 #2a1a2a44!important;display:grid!important;justify-items:center;gap:1px}
 #lgrid button small{position:static!important;transform:none!important;font:10.5px 'Tiny5',sans-serif!important;color:#5a3418!important;text-shadow:none!important}
+
+/* Écran « Installe Bourg » (iPhone, avant la première partie) */
+#inst{position:absolute;inset:0;z-index:70;background:#fbefd6;color:#5a3418;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 18px);font:400 15px/1.35 'Tiny5',sans-serif;overflow:auto;animation:instIn .5s ease-out both}
+@keyframes instIn{from{opacity:0}to{opacity:1}}
+#inst h2{font:700 30px 'Pixelify Sans',monospace;margin:0 0 4px;text-align:center;color:#5a3418}
+#inst .sub{text-align:center;margin:0 0 16px;color:#8a6448}
+#inst .ic{display:block;width:76px;height:76px;margin:0 auto 12px;border-radius:18px;border:3px solid #5a3a28;box-shadow:0 4px 0 #2a1a2a44;image-rendering:pixelated}
+#inst ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#inst li{display:flex;align-items:center;gap:12px;background:#fff6e2;border:3px solid #5a3a28;border-radius:14px;padding:10px 12px;box-shadow:0 3px 0 #2a1a2a33}
+#inst li .n{flex:none;width:28px;height:28px;border-radius:50%;background:#6a4c70;color:#ffd36b;display:grid;place-items:center;font:700 16px 'Tiny5',sans-serif}
+#inst li .g{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#efe3cf;border-radius:10px}
+#inst li .g svg{width:26px;height:26px}
+#inst li p{margin:0}#inst li b{color:#3a2a40}
+#inst .why{margin:14px 2px 0;font-size:13px;color:#8a6448;text-align:center}
+#inst .acts{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+#inst button{font:700 16px 'Tiny5',sans-serif;border-radius:12px;border:3px solid #5a3a28;padding:12px;cursor:pointer}
+#inst .ok{background:#6a4c70;color:#ffd36b}#inst .skip{background:transparent;border-color:transparent;box-shadow:none;color:#8a6448;font-size:14px;padding:6px;text-decoration:underline}#inst.saf .acts{padding-bottom:34px}
+#inst .arw{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 4px);right:22px;font:700 30px 'Tiny5',sans-serif;color:#6a4c70;animation:instB 1s ease-in-out infinite;pointer-events:none}
+@keyframes instB{0%,100%{transform:translateY(-8px)}50%{transform:translateY(2px)}}
 </style>
 </head>
 <body>
@@ -1716,11 +1735,26 @@ function petTab(B,h3,p){const ps=PS(),d=petDef(ps.eq);const n=Object.keys(ps.got
   const s=document.createElement('small');s.textContent=a.soon?'Bientôt sur l’Île mystère.':got?`${a.desc} · ${PK[a.p[0]].replace('{v}',a.p[1])}`:`Un ${a.sp==='chat'?'chaton':'chiot'} à trouver sur l’Île mystère.`;c.append(s);
   if(got&&!on)c.append(btn('Prendre avec moi',()=>{petEquip(a.id);openSheet('hab')}));g.append(c)}B.append(g)}
 
+// Écran d'installation : seulement sur iPhone/iPad, hors app installée, avant la toute première partie.
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INSTALLED=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function needInstall(){try{if(new URLSearchParams(location.search).has('install'))return true;if(!IOS||INSTALLED||TEST||loadSave())return false;return localStorage.getItem('bourg-inst-skip')!=='1'}catch(e){return false}}
+function showInstall(done){const ua=navigator.userAgent,other=/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Snapchat|Line\//.test(ua);
+ const shareSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#3a6ad8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/></svg>';
+ const dotsSvg='<svg viewBox="0 0 24 24" fill="#3a6ad8"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>';
+ const addSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#3a2a40" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+ const box=document.createElement('div');box.id='inst';if(!other)box.className='saf';
+ const steps=other?[[shareSvg,'Ce lien s’est ouvert dans une autre app. Touche <b>Copier le lien</b> ci-dessous.'],[dotsSvg,'Ouvre <b>Safari</b>, colle le lien dans la barre d’adresse et valide.'],[addSvg,'Tu retrouveras cet écran dans Safari pour installer Bourg.']]
+  :[[dotsSvg,'En bas de Safari, touche <b>⋯</b> (ou directement le bouton <b>Partager</b> si tu le vois).'],[shareSvg,'Touche <b>Partager</b>, puis fais défiler et choisis <b>Sur l’écran d’accueil</b>.'],[addSvg,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']];
+ box.innerHTML=`<img class="ic" src="icon-192.png" alt=""><h2>Installe Bourg</h2><p class="sub">${other?'Pour jouer, ouvre d’abord Bourg dans Safari.':'Ajoute Bourg à ton écran d’accueil : il s’ouvrira en plein écran, comme une vraie app.'}</p><ol>${steps.map(([g,t],i)=>`<li><span class="n">${i+1}</span><span class="g">${g}</span><p>${t}</p></li>`).join('')}</ol><p class="why">Ta partie est enregistrée là où tu joues. Installe Bourg avant de commencer pour ne pas repartir de zéro ensuite.</p><div class="acts">${other?'<button class="ok cp">Copier le lien</button>':''}<button class="skip">Jouer quand même dans le navigateur</button></div>${other?'':'<div class="arw">↓</div>'}`;
+ $('app')?$('app').append(box):document.body.append(box);
+ const cp=box.querySelector('.cp');if(cp)cp.onclick=()=>{const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='Lien copié !'},()=>{prompt('Copie ce lien :',u)})};
+ box.querySelector('.skip').onclick=()=>{try{localStorage.setItem('bourg-inst-skip','1')}catch(e){}box.remove();done()}}
 function splash(){const el=$('splash');const c=el.querySelector('canvas');const g=c.getContext('2d');const fl=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.9,v:.02+Math.random()*.05,w:Math.random()*6}));
  const tick=t=>{if(!el.isConnected||el.classList.contains('out'))return;const W=c.width=el.clientWidth,H=c.height=el.clientHeight;g.fillStyle='#0a0a0c';g.fillRect(0,0,W,H);const base=H*.84;g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.4;
   for(let i=0;i<7;i++){const x=W*(i+.5)/7+(i%2?9:-9),h=34+((i*37)%30);g.beginPath();g.moveTo(x,base-h);g.lineTo(x-h*.3,base-h*.42);g.lineTo(x-h*.16,base-h*.42);g.lineTo(x-h*.4,base);g.lineTo(x+h*.4,base);g.lineTo(x+h*.16,base-h*.42);g.lineTo(x+h*.3,base-h*.42);g.closePath();g.stroke()}
   g.fillStyle='#fff';g.globalAlpha=.85;g.fillRect(0,base,W,1.5);for(const f of fl){f.y+=f.v*.016*(1+f.r*.3);f.x+=Math.sin(t/1400+f.w)*.0005;if(f.y>1){f.y=-.02;f.x=Math.random()}g.globalAlpha=.3+f.r*.3;g.beginPath();g.arc(f.x*W,f.y*H,f.r,0,7);g.fill()}g.globalAlpha=1;requestAnimationFrame(tick)};requestAnimationFrame(tick);
- let done=false;const go=e=>{if(done)return;done=true;if(e)e.preventDefault();au();sfx.up();el.classList.add('out');setTimeout(()=>el.remove(),700);const sv=loadSave();if(sv&&C[sv.ck])start(sv);else showTitle()};
+ let done=false;const go=e=>{if(done)return;done=true;if(e)e.preventDefault();au();sfx.up();el.classList.add('out');setTimeout(()=>el.remove(),700);const go2=()=>{const sv=loadSave();if(sv&&C[sv.ck])start(sv);else showTitle()};if(needInstall())showInstall(go2);else go2()};
  el.addEventListener('pointerdown',go);addEventListener('keydown',function k(){removeEventListener('keydown',k);go()})}
 splash();requestAnimationFrame(loop);
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
