@@ -1,4 +1,7 @@
-const V='bourg-v33';const F=['./','index.html','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+const V='bourg-v34';const F=['./','index.html','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
+// À chaque mise en ligne : incrémenter V. Le jeu détecte le nouveau service worker et se recharge tout seul.
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+// Réseau d'abord, sans passer par le cache HTTP (GitHub Pages met 10 min de cache) ; hors ligne, on sert la copie locale.
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const same=new URL(q.url).origin===location.origin;
+ e.respondWith(fetch(same?(q.mode==='navigate'?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):new Request(q,{cache:'no-cache'})):q).then(r=>{if(r.ok&&same){const c=r.clone();caches.open(V).then(x=>x.put(q,c))}return r}).catch(()=>caches.match(q,{ignoreSearch:q.mode==='navigate'})))});
