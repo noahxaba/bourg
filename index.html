@@ -154,7 +154,22 @@ button:active{filter:brightness(1.3)}button:focus-visible{outline:3px solid var(
 @keyframes lgin{from{opacity:0;transform:scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}@keyframes lgout{to{opacity:0;transform:scale(1.05);filter:blur(6px)}}@keyframes byin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #lgrid{left:10px;right:auto;bottom:calc(env(safe-area-inset-bottom) + 76px);display:flex;gap:8px;pointer-events:none}#lgrid button{pointer-events:auto;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#fff6e2;border:3px solid #5a3a28;box-shadow:0 3px 0 #2a1a2a55;display:grid;place-items:center;position:relative}#lgrid button canvas{width:22px;height:22px;image-rendering:pixelated}#lgrid button small{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font:800 10px 'Pixelify Sans',sans-serif;color:#fff;text-shadow:0 1px 2px #000a;white-space:nowrap}
 #clkw{width:80px!important;padding:6px 4px 5px!important}#clkw b{font-size:17px!important}#clkw small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#clkw .wd{text-transform:capitalize;font-size:10.5px;opacity:1;margin-top:1px}
-.myst{display:flex;flex-direction:column;gap:4px}.myst button{padding:4px 8px;font-size:12px;white-space:nowrap}
+.myst{display:flex;flex-direction:column;gap:4px}
+/* Carte illustrée : trois îles */
+.wmap{position:relative;margin:0 auto 8px;border:3px solid #5a3a28;border-radius:14px;overflow:hidden;box-shadow:0 3px 0 #2a1a2a44;background:#6aa4de;max-width:100%}
+.wmap canvas{display:block;image-rendering:pixelated;cursor:pointer}
+.wpin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translate(-50%,-100%);z-index:2}
+.wpin .bd{width:30px;height:30px;border-radius:50%;background:#fff6e2;border:3px solid #5a3a28;display:grid;place-items:center;box-shadow:0 2px 0 #2a1a2a55}
+.wpin .bd canvas{width:22px;height:22px}
+.wpin::after{content:'';width:0;height:0;border:5px solid transparent;border-top:7px solid #5a3a28;margin-top:-1px}
+.wpin.sel .bd{background:#ffd36b;border-color:#5a3418}
+.wpin.lock .bd{background:#d8cce0}.wpin.lock em{background:#d8cce0}
+.wpin em{font:700 10px 'Pixelify Sans',sans-serif;font-style:normal;background:#ffd36b;color:#5a3418;border:2px solid #5a3a28;border-radius:8px;padding:0 5px;margin-bottom:2px;white-space:nowrap}
+.wlab{position:absolute;transform:translate(-50%,0);font:700 11px 'Pixelify Sans',sans-serif;background:#fff6e2e6;color:#5a3418;border:2px solid #5a3a28;border-radius:8px;padding:0 6px;white-space:nowrap;cursor:pointer;z-index:1;box-shadow:0 2px 0 #2a1a2a33}
+.wlab.sel{background:#ffd36b}
+.wmi{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;background:#fffaf0;border:2px solid #e8cfa4;margin-bottom:4px}
+.wmi.here{border-color:#ffd77a}.wmi b{display:block;font-size:16px;color:#c0761a}.wmi small{font-size:11.5px;opacity:.9;line-height:1.3;display:block}
+.wmi button{min-width:76px}.myst button{padding:4px 8px;font-size:12px;white-space:nowrap}
 .fr2{margin-top:4px}.fr2 small{font-size:10.5px;opacity:.85}
 
 /* ===== Thème clair crème (charte) ===== */
@@ -872,25 +887,32 @@ const decoS=k=>bake('d_'+k,()=>decoParts(k),{});
 const thumbC={};function decoThumb(k){if(thumbC[k])return thumbC[k];const s=decoS(k);return thumbC[k]=s.c}
 
 /* ================= MONDE ================= */
-const MW=84,MH=60,VX=30,VZ=36;
-const GR=0,SA=1,WA=2,PA=3,CL=4,BR=5,QU=6;
+const MW=84,MH=72,VX=30,VZ=36;
+// Bourg : une île enneigée. Ruisseau au nord (pont à réparer), lisière d'arbres à l'ouest et au sud (à abattre pour agrandir).
+const STZ=12,WWX=7,WSZ=54,PDX=19,PDZ=45;
+const GR=0,SA=1,WA=2,PA=3,CL=4,BR=5,QU=6,ICE=11;
 let gnd,hgt,S,P,vils=[],objs=new Map(),decos=[],occ,GC=null,gcx,cliffs=[];
 const ix=(x,z)=>z*MW+x,inb=(x,z)=>x>=0&&z>=0&&x<MW&&z<MH;
 const riverX=z=>42+Math.round(Math.sin(z*.15)*2);
-function zoneAt(x,z){if(x>=OW)return z>=IZ0-1?'ile':z>=GZ0-1?'galerie':'maison';if(x<16&&z<18)return'clairiere';if(z<18)return'carriere';if(x>riverX(z)+2)return'plage';if(x<18)return'foret';return'village'}
-const ZN={galerie:'Galerie de Bourg',ile:'Île des Brises',maison:'Ma maison',ville:'Galerie de Bourg',village:'Le Bourg',foret:'Forêt des Murmures',plage:'Plage aux Galets',carriere:'Carrière Grise',clairiere:'Clairière des Lucioles'};
-function genTerrain(seed){gnd=new Uint8Array(MW*MH);hgt=new Uint8Array(MW*MH);const n1=noise(seed,6,OW),n2=noise(seed+5,4,OW);
+function zoneAt(x,z){if(x>=OW)return z>=IZ0-1?'ile':z>=GZ0-1?'galerie':'maison';if(z<STZ+2&&x<15)return'clairiere';if(z<STZ+2)return'carriere';if(x>riverX(z)+2)return'plage';if(x<WWX||z>WSZ+1)return'sauvage';if(x<16)return'foret';return'village'}
+const ZN={galerie:'Galerie de Bourg',ile:'Île mystère',maison:'Ma maison',ville:'Galerie de Bourg',village:'Le Bourg',foret:'Forêt des Murmures',plage:'Plage aux Galets',carriere:'Pinède du Nord',clairiere:'Clairière des Lucioles',sauvage:'Terres Blanches'};
+function genTerrain(seed){gnd=new Uint8Array(MW*MH);hgt=new Uint8Array(MW*MH);const NW=Math.max(OW,MH),n1=noise(seed,6,NW),n2=noise(seed+5,4,NW);const snow=!!(TH&&TH.snow),n3=noise(seed+11,9,NW),R0=9,edgeD=(x,z)=>{const dx=Math.max(0,R0-Math.min(x,OW-1-x)),dz=Math.max(0,R0-Math.min(z,MH-1-z));return R0-Math.hypot(dx,dz)};
  for(let z=0;z<MH;z++)for(let x=0;x<OW;x++){const i=ix(x,z);let g=GR;const rx=riverX(z);
-  if(x<2||z<2||x>=OW-2||z>=MH-2){g=CL;hgt[i]=1+Math.round(n1(x,z)*1.4)}
-  else if(x>=rx&&x<=rx+2&&z<52)g=WA;else if(z>=18&&z<=19&&x<rx)g=WA;
-  else if(x>=38&&z>=52)g=(z>=54||x>=OW-4)?WA:SA;else if(x>rx+2&&z>=44)g=(x+z>98)?WA:SA;
-  else if(z<18&&x>=15&&x<=16&&!(z>=8&&z<=9)){g=CL;hgt[i]=1}
-  else if(z<18&&x>=16){g=QU;if(n2(x,z)>.68&&Math.hypot(x-28.5,z-9)>3&&!(x>=26&&x<=31&&z>=12)){g=CL;hgt[i]=1}}
+  // l'île : mer tout autour, plage de neige tassée, banquise par endroits
+  const e=edgeD(x,z)+(n3(x,z)-.5)*3.2+(n1(x,z)-.5)*1.2;
+  if(e<2.6)g=WA;else if(e<3.9)g=SA;
+  else if(x>=rx&&x<=rx+2)g=WA;else if((z===STZ||z===STZ+1)&&x<rx)g=WA;
+  else if(z<STZ&&(x===15||x===16)&&!(z>=8&&z<=9))g=WA;
+  else if(x>rx+2&&e<5&&n2(x,z)>.45)g=SA;
   if(g===WA&&x>=rx&&x<=rx+2&&z===34)g=BR;gnd[i]=g}
- for(let x=20;x<=41;x++)setPath(x,34);for(let z=26;z<=46;z++)setPath(VX,z);for(let x=VX;x<=VX+4;x++)setPath(x,29);for(let z=20;z<=33;z++)setPath(28,z);genRoom();genCity();genIsle()}
+ // étang gelé (ou simple mare hors de l'hiver)
+ for(let z=PDZ-3;z<=PDZ+3;z++)for(let x=PDX-4;x<=PDX+4;x++){const d=Math.hypot((x+.5-PDX)/3.6,(z+.5-PDZ)/2.5)+(n2(x,z)-.5)*.25;if(d<1)gnd[ix(x,z)]=snow?ICE:WA}
+ // banquise le long du rivage (jamais près de l'embouchure ni du ruisseau)
+ if(snow)for(let z=STZ+4;z<MH;z++)for(let x=0;x<OW;x++){const i=ix(x,z);if(gnd[i]!==WA||Math.abs(x-riverX(z))<7||Math.min(x,OW-1-x,z,MH-1-z)<1)continue;let land=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]===SA)land=true;if(land&&n2(x,z)>.42)gnd[i]=ICE}
+ for(let x=12;x<=41;x++)setPath(x,34);for(let z=26;z<=WSZ-2;z++)setPath(VX,z);for(let x=VX;x<=VX+4;x++)setPath(x,29);for(let z=STZ+2;z<=33;z++)setPath(28,z);for(let x=VX-6;x<=VX;x++)setPath(x,WSZ-2);genRoom();genCity();genIsle()}
 function setPath(x,z){const i=ix(x,z);if(gnd[i]===GR||gnd[i]===SA)gnd[i]=PA}
 const blocks=new Set(['tree','rock','bush','bld','deco','log']);
-const isQB=(x,z)=>x===28&&(z===18||z===19);
+const isQB=(x,z)=>x===28&&(z===STZ||z===STZ+1);
 function solidAt(x,z){if(!inb(x,z))return true;if(S&&S.bridge&&isQB(x,z))return false;const g=gnd[ix(x,z)];if(g===WA||g===CL||g===VO||g===IW)return true;const o=occ[ix(x,z)];return o&&blocks.has(o.kind)}
 /* sol : tuiles en blocs cuits, peintes une fois dans une grande image */
 function groundParts(g,v){const t=TH,L=[];
@@ -907,11 +929,11 @@ function paintGround(){const PAD=40,W=MW*TW,H=MH*TD;[GC,gcx]=mk(W,H+PAD);const t
  const nA=vnoise(S.seed+1,40),nB=vnoise(S.seed+2,40),nT=vnoise(S.seed+3,64),nD=vnoise(S.seed+4,11);
  const cls=new Uint8Array(W*H);
  for(let y=0;y<H;y++){const tz=y/TD;for(let x=0;x<W;x++){const tx=x/TW;let g=gnd[ix(Math.min(MW-1,tx|0),Math.min(MH-1,tz|0))];
-  if(g!==CL&&g!==BR&&g<VO){const sx=Math.min(MW-1,Math.max(0,Math.floor(tx+(nA(x,y)-.5)*.8))),sz=Math.min(MH-1,Math.max(0,Math.floor(tz+(nB(x,y)-.5)*.8)));const g2=gnd[ix(sx,sz)];if(g2!==CL&&g2!==BR&&g2<VO)g=g2}cls[y*W+x]=g}}
+  if(g!==CL&&g!==BR&&(g<VO||g===ICE)){const sx=Math.min(MW-1,Math.max(0,Math.floor(tx+(nA(x,y)-.5)*.8))),sz=Math.min(MH-1,Math.max(0,Math.floor(tz+(nB(x,y)-.5)*.8)));const g2=gnd[ix(sx,sz)];if(g2!==CL&&g2!==BR&&(g2<VO||g2===ICE))g=g2}cls[y*W+x]=g}}
  const P3=c=>[hex(shade(c,-.07)),hex(c),hex(mix(c,'#ffffff',.14))];
- const PAL={[GR]:[hex(t.grass2),hex(t.grass),hex(mix(t.grass,'#ffffff',.13))],[SA]:P3(t.sand),[PA]:P3(t.path),[WA]:P3(t.water),[QU]:P3(mix(t.rock,'#ffffff',.25)),[BR]:P3(t.water),[CL]:P3(t.cliff)};
+ const PAL={[GR]:[hex(t.grass2),hex(t.grass),hex(mix(t.grass,'#ffffff',.13))],[SA]:P3(t.sand),[PA]:P3(t.path),[WA]:P3(t.water),[QU]:P3(mix(t.rock,'#ffffff',.25)),[BR]:P3(t.water),[CL]:P3(t.cliff),[ICE]:[hex('#8fc0e4'),hex('#a8d2ee'),hex('#c8e6f8')]};
  const lipG=hex(shade(t.grass,-.28)),lipS=hex(shade(t.sand,-.2)),deep=hex(shade(t.water,-.12)),foam=hex(mix(t.water,'#ffffff',.55));
- const high=g=>g===FL||g===PV?1:g>=VO?0:g===GR?3:g===QU?2:g===SA||g===PA?1:g===WA||g===BR?0:2;
+ const high=g=>g===FL||g===PV||g===ICE?1:g>=VO?0:g===GR?3:g===QU?2:g===SA||g===PA?1:g===WA||g===BR?0:2;
  const im=gcx.createImageData(W,H),D=im.data;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,g=cls[i];const p=PAL[g]||PAL[GR];let v=nT(x,y)*.75+nD(x,y)*.25+BAYER[(y&3)*4+(x&3)]*.16;let c=v<.4?p[0]:v<.64?p[1]:p[2];if(g===FL)c=floorPx(x,y,v);else if(g===VO||g===IW)c=EDGE;else if(g===PV)c=pavePx(x,y,v);
   const hg=high(g);
@@ -925,6 +947,8 @@ function paintGround(){const PAD=40,W=MW*TW,H=MH*TD;[GC,gcx]=mk(W,H+PAD);const t
   else if(q<.9&&!t.snow){const fc=fl[(r()*fl.length)|0];gcx.fillStyle=fc;gcx.fillRect(x,py,2,2);gcx.fillStyle=shade(fc,-.25);gcx.fillRect(x+1,py+1,1,1);gcx.fillStyle='#fff8e0';gcx.fillRect(x,py,1,1)}
   else{gcx.fillStyle=t.snow?'#c8d0ea':shade(t.grass2,-.2);gcx.fillRect(x,py,3,1);gcx.fillStyle=t.snow?'#ffffff':mix(t.grass,'#ffffff',.3);gcx.fillRect(x,py-1,2,1)}}
  for(let k=0;k<700;k++){const x=Math.floor(r()*W),y=Math.floor(r()*H);const g=cls[y*W+x];if(g!==PA&&g!==SA)continue;gcx.fillStyle=shade(g===PA?t.path:t.sand,-.14);gcx.fillRect(x,y+PAD,2,1);gcx.fillStyle=mix(g===PA?t.path:t.sand,'#ffffff',.3);gcx.fillRect(x,y+PAD-1,2,1)}
+ // glace : reflets obliques et fines fissures
+ {const ri=rng(S.seed+91);for(let k=0;k<900;k++){const x=Math.floor(ri()*W),y=Math.floor(ri()*H);if(cls[y*W+x]!==ICE)continue;const py=y+PAD;if(ri()<.55){gcx.fillStyle='#ffffff';for(let j=0;j<4;j++)if(cls[Math.min(H-1,y+j)*W+Math.min(W-1,x+j*2)]===ICE)gcx.fillRect(x+j*2,py+j,2,1)}else{gcx.fillStyle='#9cc4e2';let cx0=x,cy0=py;for(let j=0;j<5;j++){gcx.fillRect(cx0,cy0,1,1);cx0+=ri()<.5?1:-1;cy0+=ri()<.6?1:0;if(cls[Math.min(H-1,cy0-PAD)*W+Math.max(0,Math.min(W-1,cx0))]!==ICE)break}}}}
  // pont
  for(let z=0;z<MH;z++)for(let x=0;x<MW;x++)if(gnd[ix(x,z)]===BR){const s=bake('g'+BR,()=>groundParts(BR,0),{noise:.04,outline:false,shadow:false});gcx.drawImage(s.c,Math.round((x+.5)*TW-s.ax),Math.round((z+.5)*TD-s.ay)+PAD)}
  GC.pad=PAD;cliffs=[];for(let z=0;z<MH;z++)for(let x=0;x<MW;x++)if(gnd[ix(x,z)]===CL)cliffs.push({x,z,s:bake('cl'+hgt[ix(x,z)],()=>cliffParts(hgt[ix(x,z)]),{noise:.04,outline:false,shadow:false})});roomWalls()}
@@ -948,18 +972,21 @@ function objSprite(o){const t=TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt()
  case'log':return bake('log',()=>[[0,0,0,2.2,.62,.62,t.trunk],[-.4,.62,0,.5,.08,.4,t.leaf2],[1.1,0,0,.06,.52,.52,shade(t.trunk,.35)],[1.12,.18,0,.03,.2,.2,shade(t.trunk,.1)]],{noise:.04});
  case'brokenbridge':return S.bridge?bake('bbok',()=>[[0,-.12,.5,1.1,.12,2.1,'#b8865a'],[-.55,-.4,-.45,.1,.85,.1,TH.trunk],[.55,-.4,-.45,.1,.85,.1,TH.trunk],[-.55,-.4,1.45,.1,.85,.1,TH.trunk],[.55,-.4,1.45,.1,.85,.1,TH.trunk],[-.55,.3,.5,.06,.06,2,TH.trunk],[.55,.3,.5,.06,.06,2,TH.trunk]],{shadow:false}):bake('bbko',()=>[[-.55,-.4,-.45,.1,.85,.1,TH.trunk],[.55,-.4,1.45,.1,.85,.1,TH.trunk],[0,-.15,-.3,1,.08,.3,'#b8865a',{rx:.2}],[.2,-.25,1.3,.8,.08,.3,'#b8865a',{rx:-.3}]],{shadow:false})}return null}
 function refreshObj(o){o.s=objSprite(o)}
-function genObjects(seed){const r=rng(seed+3);const n=noise(seed+9,5,OW);
+function genObjects(seed){const r=rng(seed+3);const n=noise(seed+9,5,Math.max(OW,MH));
+ // lisière : un rideau d'arbres continu (abattre ces arbres à la hache ouvre les Terres Blanches)
+ const wall=(x,z)=>(x===WWX||x===WWX+1)&&z>=STZ+2&&z<=WSZ+1||(z===WSZ||z===WSZ+1)&&x>=WWX&&x<riverX(z);
  for(let z=2;z<MH-2;z++)for(let x=2;x<OW-2;x++){const i=ix(x,z),g=gnd[i];if(occ[i])continue;const zn=zoneAt(x,z),q=r(),dv=Math.hypot(x-VX,z-VZ);
-  if(g===GR||g===QU||g===SA){if(zn==='village'&&dv<9)continue;
-   if(zn==='foret'){if(q<.34*(n(x,z)>.4?1.3:.7))addObj('tree',x,z,{alt:r()<.3});else if(q<.42)addObj('bush',x,z);else if(q<.47)addObj('champi',x,z);else if(q<.52)addObj('flower',x,z,{v:r()*4|0})}
-   else if(zn==='carriere'){if(q<.16)addObj('rock',x,z,{ore:r()<.4})}
-   else if(zn==='clairiere'){if(Math.hypot(x-8,z-9)<4.5){if(q<.12)addObj('flower',x,z,{v:r()*4|0});else if(q<.2)addObj('fly',x,z)}else if(q<.4)addObj('tree',x,z)}
-   else if(zn==='plage'){if(g===SA){if(q<.06)addObj('shell',x,z);else if(q<.08&&TH.tree==='palm')addObj('tree',x,z)}else if(q<.08)addObj('flower',x,z,{v:r()*4|0});else if(q<.12)addObj('bush',x,z);else if(q<.18)addObj('tree',x,z,{alt:1})}
-   else{if(q<.06)addObj('tree',x,z,{alt:r()<.4});else if(q<.1)addObj('flower',x,z,{v:r()*4|0});else if(q<.115)addObj('rock',x,z,{ore:false});else if(q<.13)addObj('bush',x,z)}}
+  if(g===GR||g===SA){if(wall(x,z)&&g===GR){addObj('tree',x,z,{alt:r()<.45});continue}if(zn==='village'&&dv<9)continue;
+   if(zn==='foret'){if(q<.2*(n(x,z)>.45?1.4:.7))addObj('tree',x,z,{alt:r()<.3});else if(q<.27)addObj('bush',x,z);else if(q<.31)addObj('champi',x,z);else if(q<.37)addObj('flower',x,z,{v:r()*4|0});else if(q<.39)addObj('rock',x,z,{ore:false})}
+   else if(zn==='carriere'){if(q<.12*(n(x,z)>.4?1.4:.8))addObj('tree',x,z,{alt:r()<.6});else if(q<.24)addObj('rock',x,z,{ore:r()<.45});else if(q<.28)addObj('flower',x,z,{v:r()*4|0})}
+   else if(zn==='clairiere'){if(Math.hypot(x-8,z-7)<3.6){if(q<.12)addObj('flower',x,z,{v:r()*4|0});else if(q<.2)addObj('fly',x,z)}else if(q<.36)addObj('tree',x,z)}
+   else if(zn==='sauvage'){if(g===SA){if(q<.05)addObj('shell',x,z)}else if(q<.13*(n(x,z)>.5?1.5:.8))addObj('tree',x,z,{alt:r()<.5});else if(q<.21)addObj('flower',x,z,{v:r()*4|0});else if(q<.27)addObj('rock',x,z,{ore:r()<.3});else if(q<.3)addObj('bush',x,z);else if(q<.32)addObj('champi',x,z)}
+   else if(zn==='plage'){if(g===SA){if(q<.06)addObj('shell',x,z);else if(q<.08&&TH.tree==='palm')addObj('tree',x,z)}else if(q<.08)addObj('flower',x,z,{v:r()*4|0});else if(q<.12)addObj('bush',x,z);else if(q<.18)addObj('tree',x,z,{alt:1});else if(q<.2)addObj('rock',x,z,{ore:false})}
+   else{if(g===SA){if(q<.04)addObj('shell',x,z)}else if(q<.06)addObj('tree',x,z,{alt:r()<.4});else if(q<.11)addObj('flower',x,z,{v:r()*4|0});else if(q<.13)addObj('rock',x,z,{ore:r()<.12});else if(q<.145)addObj('bush',x,z)}}
   else if(g===WA){let shore=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]!==WA&&gnd[ix(x+dx,z+dz)]!==CL)shore=true;if(shore&&q<.07&&!isQB(x,z))addObj('fish',x,z)}}
  for(const[x,z]of[[15,8],[16,8],[15,9],[16,9]]){const o=occ[ix(x,z)];if(o)objs.delete(o.key);occ[ix(x,z)]=null}
  if(!S.logCut){const o=addObj('log',15,8);o.dx=1;o.dz=1.05;for(const[x,z]of[[16,8],[15,9],[16,9]])occ[ix(x,z)]=o}
- const bb=addObj('brokenbridge',28,18);occ[ix(28,18)]=occ[ix(28,19)]=S.bridge?null:bb;isleObjects(seed)}
+ const bb=addObj('brokenbridge',28,STZ);occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=S.bridge?null:bb;isleObjects(seed)}
 function addBld(type,x,z,w,d){const o={kind:'bld',type,x,z,w,d,key:'b'+x+','+z};o.s=bake('bld'+type,()=>bldParts(type)||townParts(type)||galParts(type)||[[0,0,0,.1,.1,.1,'#000000']],{noise:.02});for(let zz=z;zz<z+d;zz++)for(let xx=x;xx<x+w;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);return o}
 /* décorations */
 function decoKey(d){return d.k==='cabane'?'cab'+(d.id%5)+'_'+(d.r||0):'d_'+d.k+'_'+(d.r||0)}
@@ -1017,7 +1044,7 @@ function stat(k,n=1){S.stats[k]=(S.stats[k]||0)+n;if(S.daily&&S.daily.day===S.da
 function checkAch(){const val={craft:S.stats.craft||0,help:S.stats.help||0,fmax:Math.max(0,...vils.map(flvl)),res:vils.filter(v=>v.res).length,rank:rankI(),poisson:S.stats.poisson||0,deco:S.stats.deco||0,dex:dexN()};
  for(const[id,n,,goal,k]of ACH)if(!S.ach[id]&&val[k]>=goal){S.ach[id]=1;S.coins+=250;setTimeout(()=>{toast(`Succès : ${n} ! +250 pièces`,IC.coin);sfx.up()},600)}}
 function addXP(n){const lv0=S.lv;{const m=n*(1+perk('xp')/100);n=Math.floor(m)+(Math.random()<m%1?1:0)}S.xp+=n;let up=false;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;up=true}if(up){if(P)P.joyT=.9;sfx.up();const un=(LVL_UNLOCK[S.lv]||[]).filter(k=>REC[k]).map(k=>REC[k].n);if(S.lv===6)S.slots=3;const rw=[];for(let l=(S.lvrc||1)+1;l<=S.lv;l++)rw.push(grantLvr(l));
- const nu='';const extra=nu+(S.lv===3?' Le pont vers la Carrière Grise peut maintenant être réparé (fabrique un kit de pont).':S.lv===5?' Une hache solide peut dégager le tronc vers la Clairière des Lucioles.':'');
+ const nu='';const extra=nu+(S.lv===3?' Le pont vers la Pinède du Nord peut maintenant être réparé (fabrique un kit de pont).':S.lv===5?' Une hache solide peut dégager le tronc vers la Clairière des Lucioles.':'');
  setTimeout(()=>say(SYS,[`Niveau ${S.lv} ! ${rw.join(' · ')}`,(un.length?`Nouvelles recettes : ${un.join(', ')}.`:'Continue comme ça !')+extra+(S.lv===6?' Ton établi peut maintenant fabriquer 3 objets à la fois.':'')]),300)}}
 function friend(v,n){const before=flvl(v);v.fp+=n;const after=flvl(v);if(after>before){sfx.up();const rw=after*15;S.coins+=rw;if(after%2===0)S.coins+=100;
  const msgs=[`Amitié avec ${v.name} : niveau ${after} ! +${rw} pièces${after%2===0?' et 100 pièces bonus':''}.`];if(after===3)msgs.push(`${v.name} a une demande personnelle pour toi. Parle-lui !`);if(after===5&&!v.res)msgs.push(`${v.name} aimerait peut-être vivre au bourg. Fabrique une cabane, pose-la et invite-la !`);if(tierOf(after)>tierOf(before))msgs.push(`${v.name} et toi : ${TIERS[tierOf(after)]} !`);
@@ -1047,7 +1074,7 @@ function openSheet(tab){const was=sheet;sheet=tab;$('sheet').hidden=false;$('she
   p(`Les décorations se posent dans le bourg (rayon ${vRad()} cases autour de la place). Plus de charme agrandit le bourg.`);row(B,IC.brush,'Modifier le bourg','Déplace ou range les objets posés. Astuce : un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}))}
  if(tab==='profil'){h3(`Infos de ${S.town||'Bourg'}`);{const h=H(),nx=HOMES[h.lv+1];row(B,IC.bag,`Maison : ${HOMES[h.lv][0]}`,h.pend?'Travaux en cours, prêt demain.':h.loan?`Prêt restant : ${h.loan} pièces. À rembourser au Toit Douillet, à la Galerie.`:nx?`Prochaine étape : ${nx[0]} (niveau ${nx[2]}) chez Toit Douillet.`:'Maison au maximum !')}noteRows(B,h3,p);const rk=rankI(),nx=RANKS[rk+1];h3(`${RANKS[rk][0]} · charme ${charm()}`);const b=document.createElement('div');b.className='bar2';const i=document.createElement('i');i.style.width=(nx?clamp((charm()-RANKS[rk][1])/(nx[1]-RANKS[rk][1]),0,1)*100:100)+'%';b.append(i);B.append(b);
   p(nx?`Prochain rang : ${nx[0]} à ${nx[1]} de charme. Les décorations et les résidents donnent du charme.`:'Ton bourg est devenu un empire !');
-  h3('Lieux');for(const[z,n]of Object.entries(ZN)){const lk=z==='carriere'&&!S.bridge?'Pont cassé : niveau 3 et kit de pont':z==='clairiere'&&!S.logCut?'Tronc à dégager : niveau 5 et hache solide':'Accessible';row(B,null,n,lk)}}
+  h3('Lieux');for(const z of['village','foret','plage','sauvage','carriere','clairiere']){const n=z==='village'&&S.town?S.town:ZN[z];const lk=z==='carriere'&&!S.bridge?'Pont cassé : niveau 3 et kit de pont':z==='clairiere'&&!S.logCut?'Tronc à dégager : niveau 5 et hache solide':z==='sauvage'?'Derrière la lisière : abats les arbres à la hache pour passer':'Accessible';row(B,null,n,lk)}}
  if(tab==='look')lookTab(B,h3,p);if(tab==='maison')maisonTab(B,h3,p);
  if(tab==='date'){const d=nowD();h3('Date et heure du jeu');p('Par défaut, Bourg vit à l’heure de ton téléphone : jour, nuit, météo et saisons suivent le vrai calendrier. Tu peux choisir une autre date et une autre heure, le temps continuera de s’écouler normalement.');
   if(!S.intro){h3('Comment t’appelles-tu ?');nameEd(B)}const wr=document.createElement('div');wr.className='dtw';const di=document.createElement('input');di.type='date';di.value=ymd(d);di.setAttribute('aria-label','Date');const ti=document.createElement('input');ti.type='time';ti.value=hmS(d);ti.setAttribute('aria-label','Heure');wr.append(di,ti);B.append(wr);
@@ -1065,7 +1092,7 @@ function openSheet(tab){const was=sheet;sheet=tab;$('sheet').hidden=false;$('she
    row(B,null,'Quitter le mode test','Retour à ta vraie partie.',null,'tap',()=>{save();try{localStorage.removeItem('bourg-test')}catch(e){}location.href=location.pathname})}
   row(B,null,'Écran d’accueil','Dans Safari : Partager, puis « Sur l’écran d’accueil ».',null,null,testTap);row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.')}
  sync()}
-function closeSheet(){sheet=null;shopSel=bricSel=toitSel=null;$('sheet').hidden=true;sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
+function closeSheet(){sheet=null;wmSel=null;shopSel=bricSel=toitSel=null;$('sheet').hidden=true;sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
 const known=()=>{const L=[];for(let l=1;l<=S.lv;l++)(LVL_UNLOCK[l]||[]).forEach(k=>{if(REC[k])L.push(k)});return L.concat(S.recipes,TH.snow?['ev_bonhomme','lanterne_glace','igloo']:[])};
 function startCraft(k){const r=REC[k];if(!benchNear()||!has(r.need)||S.craft.length>=S.slots){sfx.no();return}tuto(4);pay(r.need);S.craft.push({k,end:Date.now()+r.t*1000});sfx.sel();toast(`${r.n} : ${r.t} s`);openSheet('craft');save()}
 function collect(j){const r=REC[j.k];{const ok=r.out?(TOOLS.includes(r.out[0])?oRoom(r.out[0]):mRoom(r.out[0]))>=r.out[1]:oRoom(j.k)>=(r.deco||1);if(!ok){full(!r.out||TOOLS.includes(r.out[0]));return}}S.craft.splice(S.craft.indexOf(j),1);if(r.out){if(r.out[0]==='hache'||r.out[0]==='kitpont'||r.out[0]==='hachette')S.inv[r.out[0]]=(S.inv[r.out[0]]||0)+r.out[1];else addInv(r.out[0],r.out[1],true)}else S.dinv[j.k]=(S.dinv[j.k]||0)+(r.deco||1);
@@ -1109,7 +1136,7 @@ function act(o){if(!o)return;if(o.npc)return talk(o.npc);if(o.gn)return galTalk(
  case'fly':if(dark()<.3)return toast('Les lucioles ne sortent que la nuit.');if(!ready)return toast('Elles se sont envolées. Reviens plus tard.');sfx.pick();addInv('luciole');dexAdd('b',BUGS.find(b=>b[0]==='luciole'));addXP(2);S.cd[o.key]=gt()+regrow(10);refreshObj(o);return;
  case'fish':if(!ready)return;fishing=1.1;fishO=o;toast('Tu lances ta ligne…',IC.rod);sfx.splash();return;
  case'log':if(!S.inv.hache)return say(SYS,S.lv<5?'Un énorme tronc bloque le passage. Il faudra une hache solide (niveau 5).':'Un énorme tronc bloque le passage. Fabrique une hache solide à ton établi.');S.inv.hache--;S.logCut=true;objs.delete(o.key);for(const[x,z]of[[15,8],[16,8],[15,9],[16,9]])occ[ix(x,z)]=null;sfx.up();addXP(20);say(SYS,['Crac ! Le tronc cède.','La Clairière des Lucioles est ouverte. Quelqu’un y veille, la nuit…']);save();return;
- case'brokenbridge':if(S.bridge)return;if(!S.inv.kitpont)return say(SYS,S.lv<3?'Le pont est cassé. Il faudra un kit de pont (niveau 3).':'Le pont est cassé. Fabrique un kit de pont à ton établi (5 planches, 1 fer).');S.inv.kitpont--;S.bridge=true;occ[ix(28,18)]=occ[ix(28,19)]=null;refreshObj(o);sfx.up();addXP(20);say(SYS,['Tu répares le pont, planche après planche.','La Carrière Grise est accessible ! On y entend quelqu’un ronchonner.']);save();return;
+ case'brokenbridge':if(S.bridge)return;if(!S.inv.kitpont)return say(SYS,S.lv<3?'Le pont est cassé. Il faudra un kit de pont (niveau 3).':'Le pont est cassé. Fabrique un kit de pont à ton établi (5 planches, 1 fer).');S.inv.kitpont--;S.bridge=true;occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=null;refreshObj(o);sfx.up();addXP(20);say(SYS,['Tu répares le pont, planche après planche.','La Pinède du Nord est accessible ! On y entend quelqu’un ronchonner.']);save();return;
  case'boule':{if(mRoom('neige')<1)return full();const n=Math.max(1,Math.round((o.big?3:1)*(1+snowWave(performance.now()/1000))*(1+perk('neige')/100)));sfx.pick();addInv('neige',n);evDrop(.15);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;return}
  case'bld':return bldAct(o);case'deco':return decoAct(o)}}
 function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));return n&&n.out?galTalk(n):toast('Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return openSheet('bric');if(o.type==='shop_etoile')return openSheet('etoile');if(o.type==='shop_toit')return openSheet('maison');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;if(o.type==='tente')return ask(SYS,`${HOMES[H().lv][0]} · ${H().pend?'travaux en cours':H().loan?`prêt restant : ${H().loan} p.`:'tout est payé'}`,[{l:'Entrer',fn:homeEnter},{l:'Sauvegarder',fn:()=>{save();say(SYS,'Partie sauvegardée.')}},{l:'Rester dehors',fn:null}]);
@@ -1803,7 +1830,7 @@ function floorPx(x,y,v){const f=H().floor,b=hex(FLOORS[f][1]);const sh=k=>b.map(
  return sh(v<.4?.94:v<.7?1:1.04)}
 function homeEnter(){fade(()=>{const[w,d]=roomWD();S.inside=1;P.x=RX+(w>>1)+.5;P.z=RZ+d-.7;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(`${HOMES[H().lv][0]} · Inventaire > Sac > Modifier pour placer tes meubles`)})}
 function homeExit(){fade(()=>{const[x,z,w,d]=homeFoot();S.inside=0;P.x=x+w/2;P.z=z+d+.6;P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
-function camTarget(){if(P.x>=OW&&P.z>=IZ0-1){const x0=(IX0-1)*TW,x1=(IX1+2)*TW,y0=(IZ0-.3)*TD,y1=MH*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),(y1-y0<VH?y0-(VH-(y1-y0))*.5:clamp(P.z*TD-VH*.52,y0,y1-VH))]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
+function camTarget(){if(P.x>=OW&&P.z>=IZ0-1){const x0=(IX0-1)*TW,x1=(IX1+2)*TW,y0=(IZ0-.3)*TD,y1=Math.min(MH,IZ1+2)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),(y1-y0<VH?y0-(VH-(y1-y0))*.5:clamp(P.z*TD-VH*.52,y0,y1-VH))]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
  return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD-VH+20)]}
 function checkHome(rebuild){const h=H();if(h.pend&&(!h.ready||S.day>h.ready)){h.lv=h.pend;h.pend=0;if(rebuild){save();buildWorld()}return true}return false}
@@ -2152,12 +2179,155 @@ let autoAct=0;
 function chopTree(o){if(!(S.inv.hachette>0))return;S.axeU=(S.axeU||12)-1;objs.delete(o.key);occ[ix(o.x,o.z)]=null;S.cut=S.cut||[];S.cut.push(o.key);sfx.hit();addInv('bois',3);addXP(2);stat('abattre');if(S.axeU<=0){S.inv.hachette--;S.axeU=12;sfx.no();toast('Crac… ta hache s’est cassée !',IC.axe)}else toast(`Arbre abattu ! Hache : encore ${S.axeU} coups`,IC.axe);save()}
 Object.assign(REC,{hachette:{n:'Hache (12 coups)',need:{bois:4,pierre:3},t:20,out:['hachette',1]}});LVL_UNLOCK[1].push('hachette');TOOLS.push('hachette');
 function thumb(cols){const[c,g]=mk(27,27);g.fillStyle=cols[0];g.fillRect(0,0,27,27);g.fillStyle=cols[1];g.fillRect(4,10,19,13);g.fillStyle=cols[2];g.fillRect(9,4,9,8);g.fillStyle=cols[3]||'#fff';g.fillRect(12,14,3,4);return c}
-function carteTab(B,h3,p){const cur=curMap(),e=curEvent();h3('Où veux-tu aller ?');
- const card=(k,t,sub,cols,lock,go)=>{const here=k===cur&&!S.inside;const d=document.createElement('div');d.className='mapc'+(here?' here':'')+(lock?' lock':'');d.append(thumb(cols));const m=document.createElement('div');const b=document.createElement('b');b.textContent=t;const s=document.createElement('small');s.textContent=sub;m.append(b,s);d.append(m);d.append(lock?Object.assign(document.createElement('small'),{textContent:lock}):here?Object.assign(document.createElement('small'),{textContent:'Tu es ici'}):btn('Y aller',go));B.append(d)};
- card('bourg',S.town||'Le Bourg','Ton village, ta maison, tes habitants.',[TH.grass,TH.grass2,TH.roof,'#f4ead6'],null,()=>travel('bourg'));
- card('galerie','Galerie de Bourg',`Bric-à-Bourg, Boutique Étoilée, Toit Douillet${e?' et le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`,['#dccfbe','#ffe08a','#b8a6e8','#4a9a6a'],null,()=>travel('galerie'));
- {const d=document.createElement('div');d.className='mapc'+(S.isle===2?' here':'')+(S.lv<3?' lock':'');d.append(thumb(['#2a2a50','#efd9a8','#6a5ab0','#ffd34a']));const m=document.createElement('div');m.innerHTML='<b>Île mystère</b>';const sm=document.createElement('small');sm.textContent='Un habitant, parfois célèbre, s’y promène… ou personne ! Les ressources sont toujours là. Chances : légendaire 3 %, épique 10 %, rare 20 %, commun 32 %, personne 35 %.';m.append(sm);d.append(m);const bx=document.createElement('div');bx.className='myst';if(S.lv<3)bx.append(Object.assign(document.createElement('small'),{textContent:'Niveau 3'}));else{bx.append(btn('800 p.',()=>mystGo('c'),S.coins<800),btn('3 ★',()=>mystGo('s'),S.stars<3))}d.append(bx);B.append(d)}
-}
+/* ===== Carte illustrée : trois îles animées (Bourg, Galerie, Île mystère) ===== */
+let wmSel=null,wmRun=0;
+// petit sprite à partir de lignes de caractères, avec un contour automatique (jamais noir pur)
+function wmSpr(rows,pal,ink='#3a2a40'){const w=Math.max(...rows.map(r=>r.length)),h=rows.length;const[c,g]=mk(w+2,h+2);
+ const on=(x,y)=>y>=0&&y<h&&x>=0&&x<rows[y].length&&rows[y][x]!=='.';
+ g.fillStyle=ink;for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++)if(!on(x,y)&&(on(x+1,y)||on(x-1,y)||on(x,y+1)||on(x,y-1)))g.fillRect(x+1,y+1,1,1);
+ rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(pal[r[x]]){g.fillStyle=pal[r[x]];g.fillRect(x+1,y+1,1,1)}});return c}
+const WMS={};function wmSprites(){if(WMS.ok)return WMS;Object.assign(WMS,{ok:1,
+ pine:wmSpr(["....w....","...wwg...","...gdg...","..wwwgg..","..ggddg..",".wwwwggd.",".gggddgd.","wwwwwgggd","gggggdddg","....t....","....t...."],{w:'#ffffff',g:'#3f8a55',d:'#2c6a48',t:'#8a5a3a'}),
+ pineS:wmSpr(["...w...","..wwg..","..gdg..",".wwwgg.",".ggddg.","wwwwggd","gggdddg","...t..."],{w:'#ffffff',g:'#4a9460',d:'#2c6a48',t:'#8a5a3a'}),
+ ppine:wmSpr(["...w...","..wpp..","..ppd..",".wwppp.",".pppdd.","wwwpppd","ppppddd","...t..."],{w:'#e8e0ff',p:'#8a6ad0',d:'#5a3f9a',t:'#4a3050'}),
+ sapin:wmSpr(["....y....","...yy....","...ggg...","..wwggg..","..gggdg..",".wwwggdd.",".gggggdd.","wwwwwgggd","ggggggddd","...ttt...","..rrrrr..","..rrrrr.."],{y:'#ffd36b',w:'#ffffff',g:'#3f8a55',d:'#2c6a48',t:'#8a5a3a',r:'#c8403c'}),
+ crys:wmSpr(["...h...","..hcl..","..hcl..",".hccld.",".hccld.","hhccldd","hccclld","hccclld",".hccld.",".hccld.","..hld..","..hld..","...d..."],{h:'#f4feff',c:'#9ff0ff',l:'#5ac8e8',d:'#3a7ab8'},'#2a2050'),
+ rock:wmSpr([".ssw.","sssww","dssss",".ddd."],{s:'#a8a8c0',w:'#eef2fb',d:'#7a7a98'}),
+ mrock:wmSpr([".ppw.","pppww","dpppp",".ddd."],{p:'#6a5a9a',w:'#c8b8f0',d:'#4a3a70'},'#1e1638'),
+ fount:wmSpr(["..sssss..",".swwwwws.","sbwwwwwbs","sbbbbbbbs",".sssssss."],{s:'#c8c0d8',w:'#8cc8ec',b:'#a8a0bc'}),
+ lamp:wmSpr([".y.","kkk",".k.",".k.",".k.",".k.","kkk"],{y:'#ffe9a8',k:'#4a3a50'}),
+ dock:wmSpr(["bbbbb","ppppp","bbbbb","ppppp","bbbbb","ppppp","bbbbb","k...k","k...k"],{b:'#c8945e',p:'#a8744e',k:'#6a4a3a'}),
+ boat0:wmSpr(["....s....","....ss...","....sss..","....ssss.","....m....","rrrrrrrrr",".rrwrrwr.","..rrrrr.."],{s:'#fff6e2',m:'#8a5a3a',r:'#c8403c',w:'#ffd36b'}),
+ boat1:wmSpr(["....s....","....ss...","....sss..","....sss..","....m....","rrrrrrrrr",".rrwrrwr.","..rrrrr.."],{s:'#fff6e2',m:'#8a5a3a',r:'#c8403c',w:'#ffd36b'}),
+ ico_bourg:wmSpr(["....r....","...rrr...","..rrrrr..",".rrrrrrr.","rrrrrrrrr",".wwwwwww.",".wbwwwdw.",".wwwwwdw.",".wwwwwdw."],{r:'#d8504a',w:'#f4ead6',b:'#8cc0e8',d:'#a8744e'}),
+ ico_gal:wmSpr(["..h...h..","..h...h..",".hh...hh.","ooooooooo","ooooyoooo","ooayyyaoo","oooyyyooo","ooyoooyoo","ooooooooo"],{h:'#8a5a3a',o:'#e8904a',y:'#ffd36b',a:'#ffd36b'}),
+ ico_myst:wmSpr([".ppppp.","pp...pp","pp...pp","....pp.","...pp..","...pp..",".......","...pp..","...pp.."],{p:'#8a5ad8'})});
+ // maisons du Bourg (toit enneigé, cheminée)
+ const house=(wall,roof)=>{const[c,g]=mk(13,13);for(let i=0;i<6;i++){g.fillStyle=i<2?'#ffffff':i===2?'#e8eef9':roof;g.fillRect(6-i,1+i,1+i*2,1);g.fillStyle=i<2?'#e8eef9':shade(roof,-.18);g.fillRect(7,1+i,i,1)}
+  g.fillStyle='#a8744e';g.fillRect(9,0,2,3);g.fillStyle='#ffffff';g.fillRect(9,0,2,1);
+  g.fillStyle=wall;g.fillRect(1,7,11,6);g.fillStyle=shade(wall,-.16);g.fillRect(9,7,3,6);g.fillStyle='#8a5a3a';g.fillRect(5,9,2,4);g.fillStyle='#5a6a98';g.fillRect(2,8,2,2);g.fillRect(9,8,2,2);return outl(c)};
+ const outl=(src,ink='#3a2a40')=>{const w=src.width,h=src.height,d=src.getContext('2d').getImageData(0,0,w,h).data;const[c,g]=mk(w+2,h+2);g.fillStyle=ink;const on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>0;for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++)if(!on(x,y)&&(on(x+1,y)||on(x-1,y)||on(x,y+1)||on(x,y-1)))g.fillRect(x+1,y+1,1,1);g.drawImage(src,1,1);return c};
+ WMS.houses=[house('#f4ead6','#c8403c'),house('#e8c9a0','#6a8ad0'),house('#dcd0f0','#4a9a6a')];
+ // boutiques de la Galerie : façade, enseigne, auvent rayé
+ const shop=(wall,a1,a2,sign)=>{const[c,g]=mk(15,15);g.fillStyle='#ffffff';g.fillRect(0,0,15,2);g.fillStyle=wall;g.fillRect(0,2,15,13);g.fillStyle=shade(wall,-.16);g.fillRect(12,2,3,13);g.fillStyle=sign;g.fillRect(3,3,9,3);g.fillStyle='#fff6e2';g.fillRect(4,4,7,1);
+  for(let x=0;x<15;x++){g.fillStyle=(x>>1)%2?a2:a1;g.fillRect(x,7,1,3+((x>>1)%2?0:1))}
+  g.fillStyle='#5a6a98';g.fillRect(2,11,4,3);g.fillStyle='#8a5a3a';g.fillRect(9,11,3,4);return outl(c)};
+ WMS.shops=[shop('#e8c9a0','#e07a3a','#fff4d6','#a8744e'),shop('#c8b8f0','#6a4c9a','#ffd36b','#6a4c9a'),shop('#b8e0c0','#4a9a6a','#fff4d6','#3f7a55')];
+ return WMS}
+// île : un bloc de neige en relief (dessus, flanc, contour), avec un halo d'eau claire
+function wmIsle(rx,ry,seed,P){const r=rng(seed),K=18,wob=Array.from({length:K},()=>r()*.18-.09);
+ const f=a=>{const u=((a/(2*Math.PI))%1+1)%1*K,i=Math.floor(u),t=u-i,A=wob[i%K],B=wob[(i+1)%K];return 1+A+(B-A)*t*t*(3-2*t)};
+ const D=P.depth||5,M=7,W=rx*2+M*2,H=ry*2+D+M*2;const[c,g]=mk(W,H);const ox=W/2,oy=M+ry;
+ const ins=(x,y,k=1)=>{const dx=(x+.5-ox)/rx,dy=(y+.5-oy)/ry;return Math.hypot(dx,dy)<f(Math.atan2(dy,dx))*k};
+ const side=(x,y)=>{if(ins(x,y))return 0;for(let k=1;k<=D;k++)if(ins(x,y-k))return k;return 0};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let col=null;
+  if(ins(x,y)){col=!ins(x+2,y+2)?P.shade:!ins(x-2,y-2)?P.hi:P.top;if(P.tex){const t=P.tex(x-ox,y-oy);if(t)col=t}}
+  else{const k=side(x,y);if(k)col=k>=D-1||!side(x,y+1)?P.sideD:P.side;else{let n=false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(ins(x+a,y+b)||side(x+a,y+b))n=true;if(n)col=P.edge;else if(ins(x,y-D,1.16))col=P.shallow}}
+  if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}
+ return{c,ox,oy,rx,ry,ins:(x,y)=>ins(x+ox,y+oy,.9)}}
+function wmDraw(st,t){const{g,W,H,is}=st;const S2=wmSprites(),dk=dark(),noel=noelOn();
+ const at=(s,x,y)=>g.drawImage(s,Math.round(x-s.width/2),Math.round(y-s.height));
+ // mer : bandes douces, vaguelettes qui glissent, reflets
+ g.fillStyle='#6aa4de';g.fillRect(0,0,W,H);
+ for(let y=0;y<H;y+=2){const v=Math.sin(y*.09+t*.4)*.5+.5;if(v>.72){g.fillStyle='#78b0e4';g.fillRect(0,y,W,2)}}
+ for(let row=0;row<H/9;row++){const y=row*9+4,sp=6+row%3*2,off=(t*sp+row*37)%26;g.fillStyle=row%2?'#9ccdf0':'#b9e1f4';for(let x=-26+off;x<W;x+=26){if(Math.sin(row*1.7+x*.13)>-.2){g.fillRect(Math.round(x),y,4,1);g.fillRect(Math.round(x)+4,y-1,3,1)}}}
+ // routes maritimes en pointillés qui avancent
+ const route=(a,b)=>{const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.floor(d/5);g.fillStyle='#fff6e2';for(let i=0;i<n;i++){const k=((i+t*1.2)%n)/n;if(((i+Math.floor(t*1.2))&1))continue;const x=a.x+(b.x-a.x)*k+Math.sin(k*Math.PI)*a.bx,y=a.y+(b.y-a.y)*k+Math.sin(k*Math.PI)*a.by;g.fillRect(Math.round(x),Math.round(y),2,1)}};
+ const B=is.bourg,G=is.galerie,M=is.myst;
+ route({x:B.x+B.rx*.78,y:B.y-B.ry*.9,bx:-6,by:-6},{x:G.x-G.rx-5,y:G.y+G.ry*.3});route({x:B.x+B.rx*.8,y:B.y+B.ry*.4,bx:4,by:6},{x:M.x-M.rx*.85,y:M.y+M.ry*.1});
+ // banquise qui dérive
+ for(let i=0;i<5;i++){const x=((i*53+t*(1.5+i*.4))%(W+30))-15,y=(i*41+17)%H;if(Object.values(is).some(o=>Math.hypot((x-o.x)/(o.rx+12),(y-o.y)/(o.ry+12))<1))continue;g.fillStyle='#eef8ff';g.fillRect(Math.round(x),y,5+i%3,2);g.fillStyle='#c8e6f8';g.fillRect(Math.round(x)+1,y+2,4+i%3,1)}
+ // écume autour des îles
+ const foam=(o,dy=0)=>{for(let i=0;i<28;i++){const a=i/28*Math.PI*2+t*.25,p=Math.sin(t*2+i*1.9);if(p<0)continue;const x=o.x+Math.cos(a)*(o.rx+5+p*1.5),y=o.y+dy+Math.sin(a)*(o.ry+5+p*1.5)+3;g.fillStyle=p>.6?'#ffffff':'#d8f0fc';g.fillRect(Math.round(x),Math.round(y),2,1)}};
+ // ——— Le Bourg ———
+ foam(B);g.drawImage(B.b.c,Math.round(B.x-B.b.ox),Math.round(B.y-B.b.oy));
+ for(const[dx,dy]of[[-.2,.5],[.15,.62],[.42,.4]]){g.fillStyle='#d8dfee';g.fillRect(Math.round(B.x+dx*B.rx),Math.round(B.y+dy*B.ry),3,1)}
+ at(S2.dock,B.x+B.rx*.62,B.y+B.ry*.98);
+ // étang gelé avec un éclat qui passe
+ {const px=B.x-B.rx*.48,py=B.y+B.ry*.3;g.fillStyle='#8fc0e4';g.fillRect(Math.round(px)-6,Math.round(py)-2,12,5);g.fillRect(Math.round(px)-4,Math.round(py)-3,8,7);g.fillStyle='#c8e6f8';g.fillRect(Math.round(px)-5,Math.round(py)-2,5,1);const s=(t*.5)%3;if(s<1){g.fillStyle='#ffffff';g.fillRect(Math.round(px)-5+Math.floor(s*10),Math.round(py),2,1)}}
+ const bp=[[-.78,-.15],[-.62,-.55],[-.3,-.8],[.05,-.85],[.4,-.75],[.72,-.4],[.82,.05],[-.85,.25],[-.15,.72],[.3,.68]];
+ const objsB=[];bp.forEach(([dx,dy],i)=>objsB.push([i%3?S2.pine:S2.pineS,B.x+dx*B.rx*.92,B.y+dy*B.ry*.92+4]));
+ const hs=[[-.28,-.2],[.12,-.38],[.4,.02]];hs.forEach(([dx,dy],i)=>objsB.push([S2.houses[i],B.x+dx*B.rx,B.y+dy*B.ry+6,i]));
+ objsB.push([noel?S2.sapin:S2.fount,B.x+.02*B.rx,B.y+.22*B.ry+(noel?7:3),'c']);objsB.push([S2.rock,B.x+.62*B.rx,B.y+.36*B.ry+3]);
+ objsB.sort((a,b)=>a[2]-b[2]).forEach(o=>at(o[0],o[1],o[2]));
+ // fumée des cheminées
+ hs.forEach(([dx,dy],i)=>{const cx0=B.x+dx*B.rx+3,cy0=B.y+dy*B.ry+6-14;for(let k=0;k<3;k++){const q=((t*.6+k/3+i*.27)%1);const x=cx0+Math.sin(q*5+i)*2*q,y=cy0-q*12;g.fillStyle=q<.5?'#f4f6fc':'#dfe6f4';const s=q<.3?1:2;g.fillRect(Math.round(x),Math.round(y),s,s)}});
+ // ——— La Galerie ———
+ foam(G);g.drawImage(G.b.c,Math.round(G.x-G.b.ox),Math.round(G.y-G.b.oy));at(S2.dock,G.x-G.rx*.62,G.y+G.ry*.98);
+ const shx=[-.52,0,.52];shx.forEach((dx,i)=>at(S2.shops[i],G.x+dx*G.rx,G.y-.12*G.ry));
+ at(S2.lamp,G.x-.82*G.rx,G.y+.3*G.ry);at(S2.lamp,G.x+.82*G.rx,G.y+.3*G.ry);at(S2.fount,G.x,G.y+.55*G.ry);
+ // jet de la fontaine
+ for(let k=0;k<4;k++){const q=(t*1.4+k/4)%1;g.fillStyle=q<.5?'#ffffff':'#b9e1f4';g.fillRect(Math.round(G.x+(k%2?1:-1)*q*3),Math.round(G.y+.55*G.ry-5-Math.sin(q*Math.PI)*5),1,1)}
+ // drapeau qui flotte
+ {const fx=Math.round(G.x+.2*G.rx),fy=Math.round(G.y-.12*G.ry-26);g.fillStyle='#4a3a50';g.fillRect(fx,fy,1,10);for(let x=0;x<6;x++){const w=Math.round(Math.sin(t*5-x*.9)*.8);g.fillStyle=x<3?'#e04060':'#ffd36b';g.fillRect(fx+1+x,fy+w,1,3)}}
+ // promeneurs
+ for(let i=0;i<2;i++){const ph=(t*.12+i*.5)%2,k=ph<1?ph:2-ph,x=Math.round(G.x-.55*G.rx+k*1.1*G.rx),y=Math.round(G.y+.25*G.ry+i*4),st2=Math.floor(t*6)%2;g.fillStyle='#3a2a40';g.fillRect(x,y-5,3,6);g.fillStyle=i?'#e8a25a':'#6ab0c8';g.fillRect(x,y-3,3,2);g.fillStyle='#f4d2b0';g.fillRect(x,y-5,3,2);g.fillStyle='#3a2a40';g.fillRect(x+(st2?0:2),y+1,1,1)}
+ // ——— L'île mystère : elle flotte, brille et respire ———
+ const bob=Math.round(Math.sin(t*1.3)*2)-3;
+ {g.fillStyle='rgba(58,44,92,.35)';const sw=M.rx*(1.02-bob*.02);for(let y=-3;y<=3;y++){const w=Math.round(sw*Math.sqrt(1-(y/3.6)**2));g.fillRect(Math.round(M.x-w),Math.round(M.y+M.ry*.55+y+6),w*2,1)}}
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2-t*.5,p=Math.sin(t*1.7+i*2.3);if(p<-.2)continue;const x=M.x+Math.cos(a)*(M.rx+4+p*2),y=M.y+Math.sin(a)*(M.ry+3+p)+6;g.fillStyle=p>.5?'#c8b8f0':'#a898d8';g.fillRect(Math.round(x),Math.round(y),2,1)}
+ const my=M.y+bob;g.drawImage(M.b.c,Math.round(M.x-M.b.ox),Math.round(my-M.b.oy));
+ const lock=S.lv<3;
+ [[-.62,-.2,S2.ppine],[.6,-.32,S2.ppine],[-.3,-.55,S2.ppine],[.68,.25,S2.mrock],[-.6,.35,S2.mrock]].sort((a,b)=>a[1]-b[1]).forEach(([dx,dy,s])=>at(s,M.x+dx*M.rx,my+dy*M.ry+4));
+ // halo du cristal qui pulse
+ const pu=.5+.5*Math.sin(t*2.2),cx1=Math.round(M.x),cy1=Math.round(my-2);
+ for(let rr=12;rr>=4;rr-=4){g.fillStyle=`rgba(159,240,255,${(.07+.06*pu)*(lock?.4:1)})`;for(let y=-rr;y<=rr;y++){const w=Math.round(Math.sqrt(rr*rr-y*y));g.fillRect(cx1-w,cy1-6+Math.round(y*.8),w*2,1)}}
+ at(S2.crys,cx1,cy1+2);
+ // étincelles en orbite et point d'interrogation qui flotte
+ for(let i=0;i<4;i++){const a=t*1.6+i*Math.PI/2,x=cx1+Math.cos(a)*11,y=cy1-7+Math.sin(a)*4;const front=Math.sin(a)>0;g.fillStyle=front?'#fff4d6':'#c8b8f0';g.fillRect(Math.round(x),Math.round(y),1,1);if(front&&i%2===0){g.fillRect(Math.round(x)-1,Math.round(y),3,1);g.fillRect(Math.round(x),Math.round(y)-1,1,3)}}
+ {const q=S2.ico_myst,qy=cy1-26+Math.round(Math.sin(t*2)*2);g.globalAlpha=.75+.25*pu;g.drawImage(q,cx1-Math.floor(q.width/2),qy);g.globalAlpha=1}
+ // étoiles qui scintillent autour
+ for(let i=0;i<7;i++){const x=M.x+((i*29)%(M.rx*2+16))-M.rx-8,y=my-M.ry-8+((i*17)%14),v=Math.sin(t*3+i*2.1);if(v<.3)continue;g.fillStyle=v>.8?'#ffffff':'#ffe9a8';g.fillRect(Math.round(x),Math.round(y),1,1);if(v>.85){g.fillRect(Math.round(x)-1,Math.round(y),3,1);g.fillRect(Math.round(x),Math.round(y)-1,1,3)}}
+ // petit bateau qui fait la navette entre le Bourg et la Galerie
+ {const k=(Math.sin(t*.18)+1)/2,a={x:B.x+B.rx*.78,y:B.y-B.ry*.9},b={x:G.x-G.rx-5,y:G.y+G.ry*.3};const x=a.x+(b.x-a.x)*k+Math.sin(k*Math.PI)*-6,y=a.y+(b.y-a.y)*k+Math.sin(k*Math.PI)*-6+Math.round(Math.sin(t*3));const s=Math.floor(t*2)%2?S2.boat1:S2.boat0;g.fillStyle='#b9e1f4';g.fillRect(Math.round(x)-7,Math.round(y)+1,3,1);g.fillRect(Math.round(x)+5,Math.round(y)+1,3,1);at(s,x,y+2)}
+ // flocons
+ for(let i=0;i<26;i++){const x=((i*47.3+Math.sin(t*.7+i)*6+t*4)%W+W)%W,y=((i*31.7+t*(7+i%4*2))%H);g.fillStyle=i%3?'#ffffff':'#e8eef9';g.fillRect(Math.round(x),Math.round(y),i%5?1:2,i%5?1:2)}
+ // nuit : voile bleu puis lumières par-dessus
+ if(dk>0){g.fillStyle=`rgba(26,22,64,${.5*dk})`;g.fillRect(0,0,W,H);
+  const glow=(x,y,r,c)=>{g.fillStyle=c;for(let yy=-r;yy<=r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));g.fillRect(Math.round(x-w),Math.round(y+yy),w*2,1)}};
+  hs.forEach(([dx,dy])=>{const x=Math.round(B.x+dx*B.rx),y=Math.round(B.y+dy*B.ry+6);glow(x,y-3,5,`rgba(255,211,107,${.18*dk})`);g.fillStyle='#ffd36b';g.fillRect(x-4,y-6,2,2);g.fillRect(x+3,y-6,2,2)});
+  shx.forEach(dx=>{const x=Math.round(G.x+dx*G.rx),y=Math.round(G.y-.12*G.ry);glow(x,y-2,6,`rgba(255,211,107,${.16*dk})`);g.fillStyle='#ffe9a8';g.fillRect(x-5,y-3,4,3)});
+  for(const s of[-1,1]){const x=G.x+s*.82*G.rx,y=G.y+.3*G.ry-8;glow(x,y,5,`rgba(255,233,168,${.22*dk})`)}
+  glow(cx1,cy1-6,14,`rgba(159,240,255,${.12*dk*(lock?.4:1)})`)}
+ // guirlandes : de la Galerie (toujours) et du sapin (Noël)
+ for(let i=0;i<14;i++){const k=i/13,x=G.x-.78*G.rx+k*1.56*G.rx,y=G.y-.12*G.ry-15+Math.round(Math.sin(k*Math.PI*3)*-2+2);const on=(Math.floor(t*3)+i)%3!==0;g.fillStyle=on?['#ffd36b','#e04060','#9ff0ff','#8ad06a'][i%4]:'#5a4a60';g.fillRect(Math.round(x),y,1,1)}
+ if(noel){const sx=B.x+.02*B.rx,sy=B.y+.22*B.ry+7;[[-2,-9],[1,-8],[-3,-6],[2,-5],[0,-4],[-1,-11]].forEach(([dx,dy],i)=>{const on=(Math.floor(t*2.5)+i)%3!==0;g.fillStyle=on?['#ffd36b','#e04060','#9ff0ff'][i%3]:'#2c6a48';g.fillRect(Math.round(sx+dx),Math.round(sy+dy),1,1)});if(Math.sin(t*4)>0){g.fillStyle='#fff6c0';g.fillRect(Math.round(sx)-1,Math.round(sy)-14,1,1)}}
+ // l'île verrouillée reste un peu voilée
+ if(lock){g.fillStyle='rgba(58,44,92,.18)';g.fillRect(Math.round(M.x-M.rx-6),Math.round(my-M.ry-30),M.rx*2+12,M.ry*2+40)}
+ // pins : petit rebond synchronisé au dessin
+ st.pins.forEach((p,i)=>{p.el.style.transform=`translate(-50%,calc(-100% + ${Math.round(Math.sin(t*2.4+i*1.3)*2)}px))`})}
+const WM_INFO=()=>{const e=curEvent();return{
+ bourg:{n:S.town||'Le Bourg',d:'Ton île enneigée : ta maison, tes habitants, la forêt, l’étang gelé et la plage. Une hache permet d’ouvrir les Terres Blanches derrière la lisière.'},
+ galerie:{n:'Galerie de Bourg',d:`Bric-à-Bourg, Boutique Étoilée et Toit Douillet${e?', plus le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`},
+ myst:{n:'Île mystère',d:'Un habitant, parfois célèbre, ou un petit animal s’y promène… ou personne ! Ressources toujours fraîches. Chances : légendaire 3 %, épique 10 %, rare 20 %, commun 32 %, personne 35 %.'}}};
+function carteTab(B,h3,p){const cur=S.inside?'bourg':curMap()==='ile'?'myst':curMap();if(!wmSel)wmSel=cur;
+ const box=document.createElement('div');box.className='wmap';B.append(box);
+ const cw=Math.max(150,Math.min(210,Math.floor((B.clientWidth||340)/2))),chh=Math.round(cw*1.14);
+ const[cv,g]=mk(cw,chh);cv.style.width=cw*2+'px';cv.style.height=chh*2+'px';box.style.width=cw*2+'px';box.append(cv);
+ const W=cw,H=chh,snowP={top:'#f4f6fc',hi:'#ffffff',shade:'#dfe6f4',side:'#b6c2de',sideD:'#9aa6c8',edge:'#5a5a88',shallow:'#9fd0ee'};
+ const is={
+  bourg:{x:W*.31,y:H*.6,rx:Math.round(W*.27),ry:Math.round(H*.17)},
+  galerie:{x:W*.68,y:H*.27,rx:Math.round(W*.2),ry:Math.round(H*.11)},
+  myst:{x:W*.74,y:H*.81,rx:Math.round(W*.16),ry:Math.round(H*.09)}};
+ is.bourg.b=wmIsle(is.bourg.rx,is.bourg.ry,11,snowP);
+ is.galerie.b=wmIsle(is.galerie.rx,is.galerie.ry,23,{...snowP,tex:(x,y)=>{const rx=is.galerie.rx*.78,ry=is.galerie.ry*.62;if((x/rx)**2+(y/ry)**2>1)return null;return((x+40)>>2)%2^((y+40)>>2)%2?'#efe4d2':'#e4d6c0'}});
+ is.myst.b=wmIsle(is.myst.rx,is.myst.ry,37,{top:'#5e4fa0',hi:'#8070c8',shade:'#4a3e86',side:'#3a3070',sideD:'#2a2256',edge:'#1e1844',shallow:'#8aa8e8',depth:7,tex:(x,y)=>{const h=(Math.imul(x+99,73856093)^Math.imul(y+99,19349663))>>>0;if(Math.hypot(x/1.6,y)<5)return'#8a7ad8';return h%61===0?'#9ff0e0':h%89===0?'#e8dcff':null}});
+ const st={g,W,H,is,pins:[]};const inf=WM_INFO();
+ const mkPin=(k,o,ic)=>{const el=document.createElement('div');el.className='wpin'+(k===wmSel?' sel':'')+(k===cur?' here':'')+(k==='myst'&&S.lv<3?' lock':'');el.style.left=(o.x/W*100)+'%';el.style.top=((k==='bourg'?o.y-o.ry*.45:k==='galerie'?o.y-o.ry*.12-18:o.y-36)/H*100)+'%';
+  const bd=document.createElement('div');bd.className='bd';bd.append(pick(ic));el.append(bd);if(k===cur||k==='myst'&&S.lv<3){const h=document.createElement('em');h.textContent=k===cur?'Tu es ici':'Niveau 3';el.prepend(h)}
+  const lb=document.createElement('div');lb.className='wlab'+(k===wmSel?' sel':'');lb.textContent=inf[k].n;lb.style.left=(o.x/W*100)+'%';lb.style.top=((o.y+o.ry+(k==='myst'?9:7))/H*100)+'%';
+  const go=e=>{e.stopPropagation();if(wmSel===k&&k!==cur&&k!=='myst')return wmGo(k);wmSel=k;sfx.sel();openSheet('carte')};el.onclick=go;lb.onclick=go;box.append(el,lb);st.pins.push({el})};
+ mkPin('bourg',is.bourg,WMS.ico_bourg||wmSprites().ico_bourg);mkPin('galerie',is.galerie,WMS.ico_gal);mkPin('myst',is.myst,WMS.ico_myst);
+ // toucher une île la sélectionne
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;for(const k of['myst','galerie','bourg']){const o=is[k];if(((x-o.x)/(o.rx+6))**2+((y-o.y+6)/(o.ry+14))**2<1){if(wmSel!==k){wmSel=k;sfx.sel();openSheet('carte')}return}}};
+ // fiche de l'île choisie
+ const k=wmSel,d=document.createElement('div');d.className='wmi'+(k===cur?' here':'');const m=document.createElement('div');const b=document.createElement('b');b.textContent=inf[k].n;const s=document.createElement('small');s.textContent=inf[k].d;m.append(b,s);d.append(m);
+ const bx=document.createElement('div');bx.className='myst';
+ if(k==='myst'){if(S.lv<3)bx.append(Object.assign(document.createElement('small'),{textContent:'Niveau 3'}));else bx.append(btn('800 p.',()=>mystGo('c'),S.coins<800),btn('3 ★',()=>mystGo('s'),S.stars<3))}
+ else if(k===cur)bx.append(Object.assign(document.createElement('small'),{textContent:'Tu es ici'}));else bx.append(btn('Y aller',()=>wmGo(k)));
+ d.append(bx);B.append(d);
+ const run=++wmRun,t0=performance.now();let last=0;const tick=now=>{if(run!==wmRun||!cv.isConnected||sheet!=='carte')return;if(now-last>=66){last=now;wmDraw(st,(now-t0)/1000+7)}requestAnimationFrame(tick)};wmDraw(st,7);requestAnimationFrame(tick)}
+function wmGo(k){wmSel=null;travel(k)}
 function travel(k){closeSheet();if(k===curMap()&&!S.inside&&S.isle!==2)return;fade(()=>{visClear();S.inside=0;S.city=k==='galerie'?1:0;S.isle=k==='ile'?1:0;if(k==='galerie'){P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI}else if(k==='ile'){P.x=IDX;P.z=IDZ;P.face=Math.PI}else{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6;P.face=0}P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(k==='galerie'?(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'):k==='ile'?'Île des Brises · tout repousse chaque jour':'Retour au Bourg');save()})}
 /* interface */
 function buildSide(){const el=$('side');const e=curEvent();const L=[];L.push(['def','Défis','list',()=>openSheet('objectifs')],['dec','Décorer','brush',()=>openSheet('deco')]);if(e)L.push(['evt',noelOn()?'Noël':'Fête','star',()=>openSheet('noel')]);el.replaceChildren(...L.map(([k,l,ic,fn])=>{const b=document.createElement('button');b.id='s_'+k;if(k==='evt')b.className='ev';b.append(pick(k==='evt'&&noelOn()?IC.sapin:IC[ic]));b.append(document.createTextNode(l));b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();au();if(D.on||fading)return;if(dmode)stopDeco();sfx.sel();fn()});return b}))}
@@ -2170,7 +2340,7 @@ let snowT=2;
 function snowI(){if(!S||!TH.snow||S.inside||S.city)return 0;return S.wx==='Neige'?1:S.wx==='Nuages'?.6:.32}
 const snowWave=t=>Math.pow(Math.max(0,Math.sin(t*Math.PI*2/110)),6);
 function snowTick(dt){const I=snowI();if(!I||S.isle)return;snowT-=dt*I*(1+2*snowWave(performance.now()/1000));if(snowT>0)return;snowT=6;let n=0;for(const o of objs.values())if(o.kind==='boule')n++;if(n>=4+Math.round(I*8))return;
- for(let k=0;k<24;k++){const x=Math.floor(P.x+(Math.random()-.5)*22),z=Math.floor(P.z+(Math.random()-.5)*22);if(!inb(x,z)||x>=OW-2||x<2||z<20||occ[ix(x,z)]||objs.get(x+','+z))continue;const g=gnd[ix(x,z)];if(g!==GR&&g!==PA&&g!==SA)continue;if(Math.abs(x+.5-P.x)<1.5&&Math.abs(z+.5-P.z)<1.5)continue;addObj('boule',x,z,{big:Math.random()<.3*I});return}}
+ for(let k=0;k<24;k++){const x=Math.floor(P.x+(Math.random()-.5)*22),z=Math.floor(P.z+(Math.random()-.5)*22);if(!inb(x,z)||x>=OW-2||x<2||z<STZ+2||occ[ix(x,z)]||objs.get(x+','+z))continue;const g=gnd[ix(x,z)];if(g!==GR&&g!==PA&&g!==SA)continue;if(Math.abs(x+.5-P.x)<1.5&&Math.abs(z+.5-P.z)<1.5)continue;addObj('boule',x,z,{big:Math.random()<.3*I});return}}
 function snowDraw(t,dt){const SI=snowI();if(!SI)return;const wv=snowWave(t),n=Math.min(parts.length,Math.round(50+190*SI*(1+wv*1.2)));if(wv>.15){cx.fillStyle=`rgba(225,232,250,${.2*wv})`;cx.fillRect(0,0,VW,VH)}cx.fillStyle='#fff';const wind=(6+46*wv)*SI;for(let i=0;i<n;i++){const p=parts[i];p.y+=(16+p.v*26)*(1+wv*.9)*dt;p.x+=(Math.sin(t*.8+p.w)*10-wind)*dt;wrap(p);cx.globalAlpha=.5+p.v*.45;const z=p.v>.8?3:p.v>.45?2:1;cx.fillRect(p.x|0,p.y|0,z,z)}cx.globalAlpha=1}
 /* Noël */
 Object.assign(DECO,{ev_traineau:['Traîneau',35],ev_cadeaux:['Pile de cadeaux',20],ev_couronne:['Couronne de Noël',12],ev_sucre:['Sucre d’orge géant',14],lanterne_glace:['Lanterne de glace',10],igloo:['Igloo',30]});
