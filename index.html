@@ -261,8 +261,8 @@ const BAGS=[['Petit sac',12,10,0],['Sac moyen',18,15,1500],['Grand sac',26,22,50
 const bagI=()=>Math.min(S.bag||0,BAGS.length-1);
 function mUsed(){let n=0;for(const k in RES)if(S.inv[k]>0)n+=Math.ceil(S.inv[k]/MSTK);return n}
 function oUsed(){let n=0;for(const k in S.dinv)if(S.dinv[k]>0)n+=Math.ceil(S.dinv[k]/OSTK);for(const k of TOOLS)if(S.inv[k]>0)n+=Math.ceil(S.inv[k]/OSTK);return n}
-function mRoom(k){const c=S.inv[k]||0;return Math.max(0,BAGS[bagI()][1]-mUsed())*MSTK+(c%MSTK?MSTK-c%MSTK:0)}
-function oRoom(k){const c=(TOOLS.includes(k)?S.inv[k]:S.dinv[k])||0;return Math.max(0,BAGS[bagI()][2]-oUsed())*OSTK+(c%OSTK?OSTK-c%OSTK:0)}
+function mRoom(k){if(TEST)return 1e9;const c=S.inv[k]||0;return Math.max(0,BAGS[bagI()][1]-mUsed())*MSTK+(c%MSTK?MSTK-c%MSTK:0)}
+function oRoom(k){if(TEST)return 1e9;const c=(TOOLS.includes(k)?S.inv[k]:S.dinv[k])||0;return Math.max(0,BAGS[bagI()][2]-oUsed())*OSTK+(c%OSTK?OSTK-c%OSTK:0)}
 let fullT=0;function full(o){const t=performance.now();if(t-fullT>3000){fullT=t;sfx.no();toast(o?'Plus de place pour les objets ! Agrandis ton sac au Bric-à-Bourg.':'Sac plein ! Vends tes matériaux ou agrandis ton sac au Bric-à-Bourg.')}return true}
 const oFull=k=>oRoom(k)<1&&full(1);
 const price=k=>Math.round(RES[k][1]*((TH.mult||{})[k]||1)*(1+perk('vente')/100)*(k==='fruit'||k==='fruitor'?1+perk('fruit')/100:1));
@@ -788,7 +788,11 @@ const rankI=()=>{let r=0;RANKS.forEach((k,i)=>{if(charm()>=k[1])r=i});return r};
 const vRad=()=>RANKS[rankI()][2];
 
 /* ================= ÉTAT ================= */
-const KEY='bourg2d-v1';
+// Mode test caché : ouvrir le jeu avec ?test (ressources infinies, sauvegarde séparée). ?normal pour en sortir.
+const TEST=(()=>{try{const q=new URLSearchParams(location.search);if(q.has('test'))localStorage.setItem('bourg-test','1');if(q.has('normal'))localStorage.removeItem('bourg-test');return localStorage.getItem('bourg-test')==='1'}catch(e){return false}})();
+const KEY=TEST?'bourg2d-test':'bourg2d-v1';
+function testFill(){if(!TEST||!S)return;if(S.coins<1e6)S.coins=999999;if(S.stars<100)S.stars=999}
+if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='MODE TEST ∞';b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:30;pointer-events:none;font:10px 'Tiny5',monospace;color:#fff;background:#c0392bcc;padding:2px 6px;border-radius:6px";document.body.append(b)});
 function save(){if(!S||!P)return;try{S.px=P.x;S.pz=P.z;S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id}));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function freshState(ck){return{ck,seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1}}
@@ -874,6 +878,12 @@ function openSheet(tab){sheet=tab;$('sheet').hidden=false;$('sheet').classList.t
   p(`Saison actuelle à Bourg : ${SEASONS[TH.season]}${TH.snow?' (le bourg est enneigé)':''}. ${S.off?'Décalage avec ton téléphone : '+Math.round(S.off/3600000)+' h.':'Synchronisé avec ton téléphone.'}`)}
  if(tab==='opt'){row(B,null,muted?'Son : coupé':'Son : activé','Toucher pour changer',null,'tap',()=>{au();muted=!muted;openSheet('opt')});row(B,null,'Date et heure',`${fmtDate(nowD())} · ${hmS(nowD())}`,null,'tap',()=>openSheet('date'));row(B,null,'Ton profil','Nom, nom du bourg, niveau et récompenses.',null,'tap',()=>openSheet('profil'));row(B,null,'Sauvegarder','La partie se sauvegarde aussi toute seule.',null,'tap',()=>{save();toast('Partie sauvegardée')});
   row(B,null,'Nouvelle partie','Recommencer depuis le début. La partie actuelle sera effacée.',null,'tap',()=>{closeSheet();ask(SYS,'Effacer cette partie et tout recommencer ?',[{l:'Oui, recommencer',fn:()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}},{l:'Non',fn:null}])});
+  if(TEST){h3('Mode test (visible par toi seule)');p('Pièces et étoiles infinies, sac sans limite. Cette partie est séparée de ta vraie sauvegarde.');
+   row(B,null,'Remplir le sac','99 de chaque matériau.',null,'tap',()=>{for(const k in RES)S.inv[k]=Math.max(S.inv[k]||0,99);save();toast('Sac rempli');openSheet('opt')});
+   row(B,null,'Tous les objets de déco','+5 de chaque objet.',null,'tap',()=>{for(const k in DECO)S.dinv[k]=(S.dinv[k]||0)+5;save();toast('Objets ajoutés');openSheet('opt')});
+   row(B,null,'Monter de 5 niveaux','Débloque recettes et récompenses.',null,'tap',()=>{const t=S.lv+5;while(S.lv<t)addXP(xpNeed(S.lv)-S.xp+1);save();openSheet('opt')});
+   row(B,null,'Finir les fabrications','Tout ce qui est en cours devient prêt.',null,'tap',()=>{for(const j of S.craft)j.end=0;badge();save();toast('Fabrications prêtes')});
+   row(B,null,'Quitter le mode test','Retour à ta vraie partie.',null,'tap',()=>{save();try{localStorage.removeItem('bourg-test')}catch(e){}location.href=location.pathname})}
   row(B,null,'Écran d’accueil','Dans Safari : Partager, puis « Sur l’écran d’accueil ».');row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.')}
  sync()}
 function closeSheet(){sheet=null;$('sheet').hidden=true;sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
@@ -1526,7 +1536,7 @@ function start(st){$('load').hidden=false;$('title').hidden=true;setTimeout(()=>
  if(!S.intro){openSheet('date')}else toast(`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`);save()},30)}
 resize();mkIcons();
 let lt=performance.now(),saveT=0;
-function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;const t=now/1000;try{update(dt,t);draw(t,dt)}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;testFill();const t=now/1000;try{update(dt,t);draw(t,dt)}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
 /* ===== cartes, habitants, Noël, neige, jauge ===== */
 const RAR=[null,['Commun','#b8c0cc',60],['Rare','#5aa8f0',28],['Épique','#b07af0',10],['Légendaire','#f6c040',2]];
 const PK={vente:'Ventes +{v} %',fruit:'Fruits vendus +{v} %',bois:'{v} % de chance de bois en double',xp:'Expérience +{v} %',defi:'Récompenses des défis +{v} %',rente:'+{v} pièces chaque matin',invit:'Invitations trouvées +{v} %',neige:'Boules de neige +{v} %'};
