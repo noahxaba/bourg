@@ -772,6 +772,7 @@ function sprGrid(key,pal,hat,look){const F=sprMeta(key),{G,w,top,ax}=F;const out
   for(let y=top;y<=yb;y++)for(let x=0;x<w;x++){if(inD(x,y)){const e=!inD(x,y-1)||!inD(x-1,y)||!inD(x+1,y);out[y][x]=e?ol:y>=yb-1?hl:(x<cx-3&&y<yb-4?hl:x>cx+5?hd:hat)}else if(y<yb-2)out[y][x]=null}}
  if(look&&(look.hair||look.eye))for(const[x,y]of sprEyePx(key))out[y][x]=look.eye||SPR.pal[G[y][x]];
  if(look&&look.fx)skinFx(look.fx,out,F,pal,hat);
+ if(look&&look.cosmos)cosmosFx(out,F,pal,look._ph||0);
  return{G:out,ax,top}}
 /* détails des skins : bandeau, masque, visière, heaume, lunettes, cache-œil, bord de chapeau, cornes, étoile de shérif */
 function skinFx(fx,out,F,pal,hatC){const W=out[0].length,H=out.length,ol=pal[SPR_OUT],{top,ax,eyes,view}=F,yb=top+10;
@@ -824,7 +825,29 @@ function stampDraw(D,F,out,pal,c1,c2){if(!D)return;const v=F.view==='side'?'s':F
  const ok=(x,y)=>y>=0&&y<H&&x>=0&&x<W;
  for(const[q,ch]of P){const[x,y]=q.split(',').map(Number);if(ok(x,y))out[y][x]=ch==='x'?null:col[ch]}
  if(d.ol!==0)for(const[q,ch]of P){if(ch==='x')continue;const[x,y]=q.split(',').map(Number);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(ok(x+a,y+b)&&!P.has((x+a)+','+(y+b)))out[y+b][x+a]=ol}}
-function sprSprite(key,pal,hat,mir,look){const{G,ax,top}=sprGrid(key,pal,hat,look);const g=mir?G.map(r=>r.slice().reverse()):G;const w=g[0].length;
+/* Voyageur cosmique (rareté Ultra) : combinaison-nébuleuse étoilée, cheveux d'aurore, emblème d'étoile, deux planètes en orbite, éclats de lumière */
+const COSMOS_N=12;
+function cosmosFx(out,F,pal,p){const W=out[0].length,H=out.length,ol=pal[SPR_OUT],{G,top,view}=F,cx=Math.round(F.cx),nk=F.neck[1],N=COSMOS_N;
+ const hs=(x,y)=>(Math.imul(x+11,73856093)^Math.imul(y+7,19349663))>>>0,ok=(x,y)=>y>=0&&y<H&&x>=0&&x<W,put=(x,y,c)=>{if(ok(x,y))out[y][x]=c},emp=(x,y)=>ok(x,y)&&out[y][x]===null;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=G[y][x];if(v<0||out[y][x]===ol||out[y][x]===null)continue;const g=SPR.grp[v],h=hs(x,y);
+  if(g===2||g===3){const t=Math.max(0,Math.min(1,(y-nk)/(H-nk)));out[y][x]=mixC(out[y][x],'#e050d0',t*.45);const k=h%89;if(k<12){const tw=(k*5+p)%N;if(tw<2)out[y][x]='#ffffff';else if(tw<5)out[y][x]='#bfe8ff';else if(tw<7)out[y][x]=mixC(out[y][x],'#bfe8ff',.4)}else if(k===40)out[y][x]='#fff4a0'}
+  else if(g===0&&y<nk){const k=h%113;if(k<4&&(k*3+p)%N<3)out[y][x]='#ffffff'}}
+ if(view!=='back'){const x=F.fc,y=nk+4,G2=[[0,-2],[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[1,1],[-1,2],[1,2]];const glow=p%6<3;for(const[a,b]of G2)if(ok(x+a,y+b)&&out[y+b][x+a]!==null&&out[y+b][x+a]!==ol)put(x+a,y+b,a===0&&b===0?'#ffffff':glow&&Math.abs(a)+Math.abs(b)===1?'#fff8d0':'#ffd85a')}
+ /* orbite : traînée en pointillés, une planète à anneau et une petite lune, devant ou derrière la tête */
+ const oy=top+4,rx=17,ry=4,A=p/N*Math.PI*2;for(let i=0;i<24;i++){const a=i/24*Math.PI*2;if((i+p)%3)continue;const x=cx+Math.round(Math.cos(a)*rx),y=oy+Math.round(Math.sin(a)*ry);if(emp(x,y)||Math.sin(a)>0)put(x,y,Math.sin(a)>0?'#d8c8ff':'#a898e8')}
+ const planet=(a,r,c,ring)=>{const x=cx+Math.round(Math.cos(a)*rx),y=oy+Math.round(Math.sin(a)*ry),front=Math.sin(a)>-.15,pts=[];
+  for(let b=-r;b<=r;b++)for(let d=-r;d<=r;d++)if(d*d+b*b<=r*r+r*.8)pts.push([x+d,y+b,d+b<-r/2?shade(c,.35):d+b>r/2?shade(c,-.3):c]);if(ring)for(let d=-r-2;d<=r+2;d++)if(Math.abs(d)>r-1)pts.push([x+d,y+(d<0?1:0),'#fff0c8']);
+  const S2=new Set(pts.map(([a2,b2])=>a2+','+b2));for(const[a2,b2,c2]of pts)if(front||emp(a2,b2))put(a2,b2,c2);for(const[a2,b2]of pts)for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1]])if(!S2.has((a2+e)+','+(b2+f))&&emp(a2+e,b2+f))put(a2+e,b2+f,ol)};
+ planet(A,2,'#ff9a50',1);planet(A+Math.PI,1,'#7af0ff',0);
+ /* halo qui scintille tout autour de la silhouette */
+ {const ring=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(out[y][x]===null&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>ok(x+a,y+b)&&out[y+b][x+a]!==null))ring.push([x,y]);for(const[x,y]of ring){const q=(x+y*2+p)%8;if(q<2)put(x,y,q?'#8a6af0':'#c8b8ff')}}
+ /* éclats autour du personnage */
+ for(let i=0;i<4;i++){const life=(p+i*3)%N;if(life>3)continue;const h=hs(i*31+Math.floor((p+i*3)/N),i*17);const x=cx-14+h%29,y=top+10+(h>>8)%(H-top-14),s=life===1||life===2?2:1;
+  for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],...(s>1?[[2,0],[-2,0],[0,2],[0,-2]]:[])])if(emp(x+a,y+b))put(x+a,y+b,a||b?(Math.abs(a)+Math.abs(b)>1?'#9ad8ff':'#d8f4ff'):'#ffffff')}}
+function sprSprite(key,pal,hat,mir,look){
+ /* skin animé : 12 images qui défilent toutes seules (étoiles qui scintillent, planètes en orbite) */
+ if(look&&look.cosmos&&look._ph===undefined){const F=[];for(let p=0;p<COSMOS_N;p++)F.push(sprSprite(key,pal,hat,mir,{...look,_ph:p}));const sp=Object.assign({},F[0]);Object.defineProperty(sp,'c',{get:()=>F[Math.floor(performance.now()/110)%COSMOS_N].c});return sp}
+const{G,ax,top}=sprGrid(key,pal,hat,look);const g=mir?G.map(r=>r.slice().reverse()):G;const w=g[0].length;
  const sp=gridSprite(g);sp.ax=mir?w-1-ax:ax;sp.ay=g.length-1;const ps=Math.min(26,w);sp.pr=[Math.max(0,Math.min(w-ps,sp.ax-ps/2|0)),Math.max(0,top-1),ps];return sp}
 function sheetSet(look,hat){const pal=sprPal(look),C={};const S=(k,m)=>{const id=k+(m?'m':'');return C[id]||(C[id]=sprSprite(k,pal,hat,m,look))};
  const pad=(keys,pat,m)=>pat.map(i=>S(keys[i],m));const Q=SPR.seq;
@@ -1401,7 +1424,7 @@ function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z
 const nightPrice=()=>{const h=hour();return h>=20||h<6};
 const pr=c=>Math.round(c*(nightPrice()?1.25:1));
 /* ===== Boutique Étoilée : cosmétiques par rareté, garde-robe et apparence ===== */
-const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',6],['Épique','#b07af0',12],['Légendaire','#f6c040',25]];/* mêmes couleurs que les raretés des habitants */
+const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',6],['Épique','#b07af0',12],['Légendaire','#f6c040',25],['Ultra','#ff5ad8',0]];/* mêmes couleurs que les raretés des habitants */
 const COS_CAT=[['skin','Skins'],['hat','Bonnets']];
 /* Un skin change tout le personnage d'un coup (pas de mélange de pièces).
    lk : couleurs (hair, hair2 = dégradé, skin, jacket, pants, boots), pat = motif du haut, hat = casque ou chapeau, fx = détails dessinés */
@@ -1426,7 +1449,8 @@ const COS=[
  ['k_viking','skin','Viking',3,{hair:'#e8803a',jacket:'#8a5a3a',pants:'#5a4a3a',boots:'#4a3a2a',hat:'#a8aab8',fx:['st:barbe:#e8803a','cornes:#f4ead6']}],
  ['k_robot','skin','Robot',3,{hair:'#9aa4b4',skin:'#2a3448',jacket:'#9aa4b4',pat:['pois','#5ff0e0'],pants:'#6a7488',boots:'#4a5468',hat:'#b8c0cc',fx:['yeux:#5ff0e0','st:antenne:#9aa4b4:#f05a5a']}],
  ['k_or','skin','Statue d’or',3,{hair:'#f0c040',skin:'#f8d870',jacket:'#e8b830',pants:'#c8901e',boots:'#a87018',fx:['st:laurier:#7a9a3a']}],
- ['k_foret','skin','Esprit de la forêt',3,{hair:'#5aa444',hair2:'#2a5a3a',skin:'#c8e0a0',jacket:'#8fb886',pants:'#5a7a3a',boots:'#6a4a2a',fx:['st:bois:#8a5a3a']}]
+ ['k_foret','skin','Esprit de la forêt',3,{hair:'#5aa444',hair2:'#2a5a3a',skin:'#c8e0a0',jacket:'#8fb886',pants:'#5a7a3a',boots:'#6a4a2a',fx:['st:bois:#8a5a3a']}],
+ ['k_cosmos','skin','Voyageur cosmique',4,{hair:'#4ad0ff',hair2:'#c050e0',jacket:'#2e2478',pants:'#3a2280',boots:'#1a1634',eye:'#ffd84a',cosmos:1}]
 ].map(([id,cat,n,r,lk])=>({id,cat,n,r,lk}));
 /* articles retirés (teintures, tenues, accessoires) : remboursés en étoiles s'ils avaient été achetés */
 const COS_GONE={k_givre:2,k_ombre:2,k_sportif:0,k_pyjama:0,h_miel:0,h_noirbleu:0,h_cendre:0,h_rose:1,h_menthe:1,h_argent:1,h_lilas:1,h_ciel:1,h_soleil:2,h_ocean:2,h_barbe:2,h_aurore:3,h_or:3,s_carre:0,s_long:1,s_queue:1,e_violet:1,e_ambre:1,e_rose:1,e_vairons:2,e_glace:2,e_etoile:3,
@@ -1458,7 +1482,7 @@ function lookPreview(B,tr,big){const wrap=document.createElement('div');wrap.cla
 function rarTag(c){const s=document.createElement('span');s.className='rar';s.textContent=c.r<0?'De base':COS_RAR[c.r][0];s.style.background=c.r<0?'#8a7a6a':COS_RAR[c.r][1];return s}
 /* ---- Boutique Étoilée façon vitrine : vedettes + boutique du jour, cartes animées sur fond de rareté ---- */
 const COS_DESC={hat:'Bonnet',skin:'Skin complet'};
-const COS_BG=[['#d8dee6','#8a96a8'],['#8fd0ff','#2f6fc0'],['#d6a8ff','#6a34b0'],['#ffe08a','#d06a10']];
+const COS_BG=[['#d8dee6','#8a96a8'],['#8fd0ff','#2f6fc0'],['#d6a8ff','#6a34b0'],['#ffe08a','#d06a10'],['#8af4ff','#4a1490']];
 function shopKey(){const d=nowD();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
 /* rafraîchir une boutique : nouveau stock tout de suite, contre des pièces ou des étoiles */
 const RF_COST={etoile:[3,'★'],bric:[300,'p.'],maison:[400,'p.']};
@@ -1508,6 +1532,7 @@ function lookTab(B,h3,p){const re=()=>openSheet('look');lookPreview(B,null);
  p('Un skin change tout ton personnage. D’autres skins t’attendent à la Boutique Étoilée, renouvelée chaque jour.');
  const hs=COS.filter(c=>c.cat==='hat'&&cosHas(c));if(hs.length){h3('Bonnets');const ch=document.createElement('div');ch.className='wr';const b0=btn('Aucun',()=>{S.hat=0;rebuildPlayer();save();sfx.sel();re()});if(!S.hat)b0.className='on';ch.append(b0);
   for(const c of hs){const b=btn(c.n,()=>{cosEquip(c);sfx.sel();re()});if(cosOn(c))b.className='on';ch.append(b)}B.append(ch);const s=document.createElement('small');s.textContent='Un skin avec casque ou chapeau garde le sien.';B.append(s)}
+ h3('Code secret');{const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=20;i.placeholder='Entre un code';i.setAttribute('aria-label','Code secret');i.autocapitalize='characters';w.append(i,btn('OK',()=>{if(codeTry(i.value))re()}));B.append(w)}
  if(S.intro){const go=document.createElement('button');go.className='gob';go.textContent='★ Boutique Étoilée';go.onclick=()=>{if(S.city)openSheet('etoile');else toast('La Boutique Étoilée est à la Galerie de Bourg (bouton Carte).')};B.append(go)}}
 /* ===== Bric-à-Bourg et Toit Douillet : même vitrine que la Boutique Étoilée, payée en pièces =====
    la rareté suit le prix : plus c'est cher, plus c'est rare (mêmes couleurs que les skins) */
@@ -1807,7 +1832,11 @@ const tcenter=o=>o.npc?[o.npc.x,o.npc.z]:o.kind==='bld'?[o.x+o.w/2,o.z+o.d]:o.ki
 const reach=o=>o.kind==='bld'?Math.max(o.w,o.d)/2+.9:o.kind==='log'?1.9:o.kind==='brokenbridge'?1.6:o.kind==='deco'&&dsz(o.k)[0]>1?1.6:1.35;
 
 /* ================= PERSONNAGES ================= */
-function rebuildPlayer(){const{L,hat}=myLook();P.S=heroSet(L,hat)}
+function rebuildPlayer(){if(CODE_URL&&S&&!cosHas(COSI.k_cosmos)){codeTry(CODE_WORD);return}const{L,hat}=myLook();P.S=heroSet(L,hat)}
+/* code secret : le skin Ultra « Voyageur cosmique ». Deux façons : taper le code dans Profil → Apparence → Code secret, ou ouvrir le jeu avec ?astralis à la fin de l'adresse (comme ?test pour le mode test) */
+const CODE_WORD='ASTRALIS',CODE_URL=(()=>{try{return new URLSearchParams(location.search).has('astralis')}catch(e){return false}})();
+function codeTry(v){const w=String(v||'').trim().toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(w!==CODE_WORD){sfx.no();toast('Code inconnu');return false}
+ const c=COSI.k_cosmos;if(cosHas(c)){toast('Le Voyageur cosmique est déjà à toi !');return true}cosGive(c.id);cosEquip(c);sfx.up();if(P)P.joyT=.9;setTimeout(()=>toast('✦ Skin Ultra débloqué : Voyageur cosmique !'),600);save();return true}
 const HAT_OF={};function mkVil(def,sv){const v={...def,fp:0,talk:0,req:null,reqAt:0,chat:0,gift:0,qd:0,res:null,met:false,...(sv||{}),x:def.home[0],z:def.home[1],out:false,tgt:null,wait:Math.random()*2,face:0,ph:0,bub:0};v.S=heroSet(NPC_LOOK[def.id]||null,HAT_OF[def.id]||null);return v}
 const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;return h>=7&&h<21};
 function vilHome(v){return v.res&&(hour()<12||hour()>=18||v.id==='noisette')?[v.res.x,v.res.z]:v.home}
