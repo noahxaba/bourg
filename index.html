@@ -1056,7 +1056,7 @@ function row(B,icon,title,sub,right,cls,fn){const d=document.createElement('div'
  if(right!=null){const r=document.createElement('span');r.className='r';if(right instanceof Node)r.append(right);else r.textContent=right;d.append(r)}if(fn)d.onclick=fn;B.append(d);return d}
 const btn=(t,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
 function portraitCanvas(v){const[c,g]=mk(30,30);const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
-function openSheet(tab){const was=sheet;sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=null;if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const groups={profil:[['profil','Profil'],['look','Apparence']],look:[['profil','Profil'],['look','Apparence']],maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],bourse:[['bourse','Bourse']],opt:[['opt','Options']],menu:[['profil','Profil'],['look','Apparence']],bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Animaux']],hab:[['hab','Habitants / Animaux']],carte:[['carte','Carte']],noel:[['noel',noelOn()?'Noël à Bourg':'Événement']],craft:[['craft','Établi']],date:[['date','Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){const was=sheet;sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const groups={profil:[['profil','Profil'],['look','Apparence']],look:[['profil','Profil'],['look','Apparence']],maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],bourse:[['bourse','Bourse']],opt:[['opt','Options']],menu:[['profil','Profil'],['look','Apparence']],bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Animaux']],hab:[['hab','Habitants / Animaux']],carte:[['carte','Carte']],noel:[['noel',noelOn()?'Noël à Bourg':'Événement']],craft:[['craft','Établi']],date:[['date','Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement('button');b.textContent=l;if(k===tab)b.className='on';b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
  if(tab==='sac')invTab(B,h3,p);
@@ -1290,7 +1290,7 @@ function checkNote(){if(!S||!P||mode!=='play')return;const{n}=noteBourg();if(S.n
 function noteRows(B,h3,p){const{n,sc,next}=noteBourg();h3(`Note du bourg : ${'★'.repeat(n)}${'☆'.repeat(5-n)}`);for(const[l,v]of noteParts())row(B,null,l,'',`${v}`);p(next?`Score ${sc} / ${next} pour l’étoile suivante (+500 pièces). Chaque étoile permet aussi d’accueillir un habitant de plus.`:'Bourg 5 étoiles, le rêve !')}
 /* Marchand ambulant : certains jours, de 8 h à 20 h, sur la Galerie de Bourg */
 const merchDay=()=>rng(S.seed+S.day*97)()<.3;const merchOn=()=>merchDay()&&S.min>=480&&S.min<1200;
-const MERCH_POOL=[['gramophone',900,'d'],['aquarium',1400,'d'],['horloge',1100,'d'],['globe',800,'d'],['eclat',300,'r'],['gemme',220,'r'],['biscuit',0,'b']];
+const MERCH_POOL=[['gramophone',900,'d'],['aquarium',1400,'d'],['horloge',1100,'d'],['globe',800,'d'],['lampe_etoile',1000,'d'],['mobile_etoile',850,'d'],['biscuit',0,'b']];
 function merchStock(){const r=rng(S.seed+S.day*131);const pool=[...MERCH_POOL];const L=[];for(let i=0;i<3;i++)L.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return L}
 let merchObj=null,merchS=null;
 function addMerch(){merchObj=null;if(!merchDay())return;const o=addBld('marchand',80,40,1,1);merchS=heroSet({hair:'#3a6a5a',jacket:'#c87a3a',pants:'#5a4a6a',skin:'#e8b890'},'#6a4a8a').down;o.s=merchS[0];merchObj=o}
@@ -1592,28 +1592,38 @@ const coinBtn=(label,cost,fn)=>btn(label,()=>{if(S.coins<cost){sfx.no();return t
 const BRIC_DECO=['tabouret','cloture','feu','banc','table','pot','panier','lanterne','fanion','balancoire','hamac','bocal','ballon','rocaille','bassin','fontaine','arche','statue','kiosque','lampion',
  'boite_lettres','poubelle','panneau','bouche','tonneau','caisses','haie','nichoir','bac_fleurs','reverbere','velo','buches','brouette','banc_fer','boite_livres','puits','limonade','terrasse','colonne','cabine','serre','horloge_rue','glacier','phare','moulin','carrousel','grande_roue','montgolfiere','beffroi'];
 function bricDay(){const k=shopK('bric'),R=rng((S.seed^k)*13+k*3),take=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length)o.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return o};
- const all=BRIC_DECO.filter(k=>DECO[k]);const feat=take(all.filter(k=>decoR(k)===3),1).concat(take(all.filter(k=>decoR(k)===2),1));const day=take(all.filter(k=>decoR(k)<=2&&!feat.includes(k)),6).sort((a,b)=>decoR(b)-decoR(a));
+ const all=BRIC_DECO.filter(k=>DECO[k]);const feat=take(all.filter(k=>decoR(k)===3),2).concat(take(all.filter(k=>decoR(k)===2),2));const rest=all.filter(k=>!feat.includes(k));
+ const day=take(rest.filter(k=>decoR(k)===2),2).concat(take(rest.filter(k=>decoR(k)===1),5),take(rest.filter(k=>decoR(k)===0),5)).sort((a,b)=>decoR(b)-decoR(a));
  const pp=day.filter(k=>decoR(k)>=1),promo=pp.length?pp[Math.floor(R()*pp.length)]:null;return{feat,day,promo,key:k}}
 const bricPrice=(k,D)=>pr(k===D.promo?Math.ceil(decoPrice(k)*.7):decoPrice(k));
-let bricSel=null;
+/* rareté de tout ce qui se vend : elle suit le prix, comme pour les objets */
+const resR=k=>{const v=RES[k][1];return v<=8?0:v<=25?1:v<=80?2:3};
+const decoSell=k=>Math.round(decoPrice(k)*.3);
+let bricSel=null,bricView='acheter';
 function bricItem(k,D){const sold=S.bb.b.includes(k),p=bricPrice(k,D);return{n:DECO[k][0],r:decoR(k),img:decoThumb(k),price:sold?'Vendu':`${p} p.`,old:k===D.promo&&!sold?pr(decoPrice(k)):null,tag:k===D.promo?'−30 %':null,own:sold?'Vendu':(S.dinv[k]>0?`×${S.dinv[k]}`:null),sel:()=>{bricSel=k;openSheet('bric')}}}
+function rarRow(d,r){d.style.boxShadow=`inset 4px 0 0 ${COS_RAR[r][1]}`;return d}
 function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day:D.key,b:[]};
  if(bricSel){const k=bricSel,it=bricItem(k,D),sold=S.bb.b.includes(k),c=bricPrice(k,D),inShop=D.feat.includes(k)||D.day.includes(k);it.kind='Décoration';
   return shopDetail(B,it,['Boutique',()=>{bricSel=null;openSheet('bric')}],[`+${DECO[k][1]} charme pour ton bourg${SIZE_TXT(k)}.`,S.dinv[k]>0?`Tu en as déjà ${S.dinv[k]} dans ton inventaire.`:'',nightPrice()?'🌙 Tarif de nuit : +25 % jusqu’à 6 h du matin.':''],
    [sold||!inShop?btn(sold?'Vendu ! Nouveau stock demain.':'Pas en boutique aujourd’hui',()=>{},true):coinBtn(`Acheter · ${c} p.`,c,()=>{if(oFull(k))return;S.coins-=c;S.dinv[k]=(S.dinv[k]||0)+1;S.bb.b.push(k);sfx.coin();stat('achat');toast(`${DECO[k][0]} : dans ton inventaire, onglet Sac !`);save();bricSel=null;openSheet('bric')})])}
+ {const sg=document.createElement('div');sg.className='seg';for(const[k,l]of[['acheter','Acheter'],['vendre','Vendre']]){const b=btn(l,()=>{bricView=k;sfx.sel();openSheet('bric')});if(bricView===k)b.className='on';sg.append(b)}B.append(sg)}
+ if(bricView==='vendre'){shopHead(B,'Vendre',`${S.coins} p.`);p('La rareté suit le prix : plus c’est rare, plus ça rapporte.');
+  h3('Ressources');const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]);if(!ks.length)p('Rien à vendre pour l’instant. Va récolter !');
+  for(const k of ks){const n=S.inv[k],v=price(k),r=resR(k);const bx=document.createElement('span');bx.className='petb';if(n>1)bx.append(btn(`1 · ${v} p.`,()=>{S.coins+=v;S.inv[k]--;stat('vente',1);sfx.coin();save();openSheet('bric')}));bx.append(btn(`Tout · ${v*n} p.`,()=>{S.coins+=v*n;S.inv[k]=0;stat('vente',n);sfx.coin();save();openSheet('bric')}));
+   rarRow(row(B,ico(k),`${rn(k)} ×${n}`,`${COS_RAR[r][0]} · ${v} p. l’unité`,bx),r)}
+  const ds=Object.keys(S.dinv||{}).filter(k=>DECO[k]&&k!=='etabli'&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a));if(ds.length){h3('Objets de ton sac');p('Repris à 30 % de leur prix en boutique.');
+   for(const k of ds){const v=decoSell(k),r=decoR(k);rarRow(row(B,decoThumb(k),`${DECO[k][0]} ×${S.dinv[k]}`,`${COS_RAR[r][0]} · +${DECO[k][1]} charme`,btn(`Vendre · ${v} p.`,()=>{S.coins+=v;S.dinv[k]--;stat('vente',1);sfx.coin();save();openSheet('bric')})),r)}}
+  return}
  shopHead(B,'Vedettes','',1);{const g=shopGrid(B,1);D.feat.forEach((k,i)=>itemCard(g,bricItem(k,D),1,i))}
- shopHead(B,'Nouveautés du jour',`${S.coins} p.`);{const g=shopGrid(B);D.day.forEach((k,i)=>itemCard(g,bricItem(k,D),0,i+2))}rfRow(B,'bric');
- p(`Touche un objet pour le voir de près. Plus il est cher, plus il est rare et plus il donne de charme. Chaque objet du jour est vendu une fois ; le stock change à minuit.${nightPrice()?' 🌙 Tarif de nuit : +25 %.':''}`);
- h3('Matériaux');for(const[k,n,c]of[['planche',5,70],['brique',5,80],['fer',2,110],['gemme',1,260]]){const cc=pr(c);row(B,ico(k),`${rn(k)} ×${n}`,`${cc} pièces`,btn('Acheter',()=>{if(S.coins<cc){sfx.no();return toast('Pas assez de pièces')}S.coins-=cc;addInv(k,n,true);sfx.coin();save();openSheet('bric')},S.coins<cc))}
- {const bi=bagI(),nb=BAGS[bi+1];h3('Sacs');row(B,IC.bag,`Ton sac : ${BAGS[bi][0]}`,`${BAGS[bi][1]} cases de matériaux · ${BAGS[bi][2]} cases d’objets`,'');if(nb){const cc=nb[3];row(B,IC.bag,nb[0],`${nb[1]} cases de matériaux (30 par case) · ${nb[2]} cases d’objets (10 par case)`,btn(`${cc} p.`,()=>{if(S.coins<cc){sfx.no();return toast('Pas assez de pièces')}S.coins-=cc;S.bag=bi+1;sfx.up();toast(`${nb[0]} ! Ton sac est plus grand.`,IC.bag);save();openSheet('bric')},S.coins<cc))}else p('Tu as le plus grand sac du bourg !')}
+ shopHead(B,'Nouveautés du jour',`${S.coins} p.`);{const g=shopGrid(B);D.day.forEach((k,i)=>itemCard(g,bricItem(k,D),0,i+4))}rfRow(B,'bric');
+ p(`Touche un objet pour le voir de près. La rareté suit le prix : Commun, Rare, Épique, Légendaire. Plus c’est rare, plus ça donne de charme. Chaque objet est vendu une fois ; le stock change à minuit.${nightPrice()?' 🌙 Tarif de nuit : +25 %.':''}`);
  {const cc=pr(500);row(B,IC.heart,'Biscuit surprise','Un objet rare, des éclats, des pièces ou des gemmes.',btn(`${cc} p.`,()=>{if(S.coins<cc){sfx.no();return toast('Pas assez de pièces')}S.coins-=cc;closeSheet();openCookie()},S.coins<cc))}
- h3('Vendre');const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]||0)>0);if(!ks.length)p('Rien à vendre pour l’instant.');for(const k of ks){const n=S.inv[k],v=price(k);row(B,ico(k),`${rn(k)} ×${n}`,`${v} p. l’unité`,btn(`Tout · ${v*n} p.`,()=>{S.coins+=v*n;S.inv[k]=0;stat('vente',n);sfx.coin();save();openSheet('bric')}))}
  shopLoop()}
 
 /* ---- Toit Douillet ---- */
 const HOME_PRICE=[250,600,1400,3000];
 /* aperçu de la maison (niveau, façade, toit) sans toucher à la vraie */
-const HIMG={};function homeImg(lv,wall,roof){const key=`hp${lv}_${wall}_${roof}_${TH.ck||''}${TH.season}${TH.snow?1:0}`;return HIMG[key]||(HIMG[key]=bakeParts((()=>{const h=H(),sv=[h.lv,h.wall,h.roof];h.lv=lv;h.wall=wall;h.roof=roof;try{return homeParts()}finally{[h.lv,h.wall,h.roof]=sv}})(),{noise:.02}).c)}
+const HIMG={};function homeImg(lv,wall,roof){const key=`hp${lv}_${wall}_${roof}_${TH.ck||''}${TH.season}${TH.snow?1:0}`;return HIMG[key]||(HIMG[key]=bakeParts((()=>{const h=H(),sv=[h.lv,h.wall,h.roof];return homeParts(lv,wall,roof,0)})(),{noise:.02}).c)}
 /* aperçu d'une pièce : papier peint au mur, sol, fenêtre et un petit meuble */
 const roomC={};function roomImg(wp,fl){const k=wp+'_'+fl;if(roomC[k])return roomC[k];const c=document.createElement('canvas');c.width=48;c.height=40;const g=c.getContext('2d');const W=WALLP[wp][1],F=FLOORS[fl][1];
  g.fillStyle=W;g.fillRect(0,0,48,24);g.fillStyle=shade(W,-.08);for(let x=2;x<48;x+=6)g.fillRect(x,0,2,24);g.fillStyle=shade(W,-.3);g.fillRect(0,23,48,2);
@@ -1635,17 +1645,19 @@ function custItem(key,i){const h=H(),L=HOME_CUST.find(x=>x[0]===key),e=L[2]()[i]
  const ext=key==='wall'||key==='roof',img=key==='wall'?houseSw(i,h.roof):key==='roof'?houseSw(h.wall,i):roomImg(key==='wp'?i:h.wp,key==='floor'?i:h.floor);
  return{n:e[0],r,img,detImg:ext?()=>key==='wall'?homeImg(lv,i,h.roof):homeImg(lv,h.wall,i):null,price:cur?'Actuel':own?'À toi':`${HOME_PRICE[r]} p.`,own:cur?'✓':null,kind:L[3],key,i,sel:()=>{toitSel={key,i};openSheet('maison')}}}
 function homeRebuild(msg){save();closeSheet();fade(()=>{const ins=S.inside,cty=S.city,px=P.x,pz=P.z;buildWorld();P.x=px;P.z=pz;S.inside=ins;S.city=cty;cam.x=-1e4},()=>toast(msg))}
-function upgItem(){const h=H(),nx=HOMES[h.lv+1];if(!nx)return null;return{n:nx[0],r:3,imgF:()=>homeImg(h.lv+1,h.wall,h.roof),price:`${nx[1]} p.`,tag:'Agrandir',sub:`Niveau ${nx[2]}`,kind:'Agrandissement',wide:1,upg:1,sel:()=>{toitSel={upg:1};openSheet('maison')}}}
+const homeApport=c=>Math.round(c*.2/100)*100;
+function upgItem(){const h=H(),nx=HOMES[h.lv+1];if(!nx)return null;return{n:nx[0],r:Math.min(4,1+(h.lv>>1)),imgF:()=>homeImg(h.lv+1,h.wall,h.roof),price:`${nx[1]} p.`,tag:h.pend?'Travaux':'Agrandir',sub:`Maison ${h.lv+1}/${HOMES.length-1}`,kind:'Agrandissement',wide:1,upg:1,sel:()=>{toitSel={upg:1};openSheet('maison')}}}
 /* aperçu avant / après de l'agrandissement */
-function upgDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H2=cv.height;g.imageSmoothingEnabled=false;itemBg(g,W,H2,3,t);const b=cv._img;if(!b)return;const h=H(),a=homeImg(h.lv,h.wall,h.roof);
+function upgDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H2=cv.height;g.imageSmoothingEnabled=false;itemBg(g,W,H2,cv._r??3,t);const b=cv._img;if(!b)return;const h=H(),a=homeImg(h.lv,h.wall,h.roof);
  const put=(c,x,w)=>{const k=Math.min(w/c.width,(H2-16)/c.height),ww=c.width*k,hh=c.height*k;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(x,H2-6,ww*.45,3,0,0,7);g.fill();g.drawImage(c,Math.round(x-ww/2),Math.round(H2-8-hh),Math.round(ww),Math.round(hh))};
  put(a,W*.2,W*.3);put(b,W*.7,W*.46);g.fillStyle='#fff4d6';const ax=W*.42,ay=H2*.55,s=Math.sin(t*4)*2;g.fillRect(ax-6+s,ay-1,9,3);g.fillRect(ax+3+s,ay-4,2,9);g.fillRect(ax+5+s,ay-2,2,5)}
 function maisonTab(B,h3,p){const h=H();h.own=h.own||{};
  if(toitSel){const back=['Boutique',()=>{toitSel=null;openSheet('maison')}];
   if(toitSel.upg){const nx=HOMES[h.lv+1],it=upgItem();if(!it){toitSel=null;return maisonTab(B,h3,p)}it.draw=upgDraw;const [w,d]=nx[4],[w0,d0]=HOMES[h.lv][4];
-   const lines=[`De ta ${HOMES[h.lv][0].toLowerCase()} à une ${nx[0].toLowerCase()} : plus grande dedans (${w0}×${d0} → ${w}×${d} cases) comme dehors.`,`Toit Douillet t’avance ${nx[1]} pièces sans intérêts, tu rembourses à ton rythme. Les travaux sont immédiats : ta maison change tout de suite.`];
-   let b;if(h.loan>0)b=btn(`Rembourse d’abord ton prêt (${h.loan} p.)`,()=>{toitSel=null;openSheet('maison')});else if(S.lv<nx[2])b=btn(`Disponible au niveau ${nx[2]}`,()=>{},true);
-   else b=btn('Signer et agrandir',()=>{h.loan=nx[1];h.lv=h.lv+1;h.pend=0;sfx.up();toitSel=null;homeRebuild(`Ta ${nx[0].toLowerCase()} est prête, plus grande dedans comme dehors !`)});
+   const ap=homeApport(nx[1]),ntot=HOMES.slice(h.lv+1).reduce((a,x)=>a+x[1],0);
+   const lines=[`${HOMES[h.lv][0]} → ${nx[0]} : un tout nouveau design dehors, et plus de place dedans (${w0}×${d0} → ${w}×${d} cases).`,`Tu paies un apport de ${ap} pièces, Toit Douillet t’avance les ${nx[1]-ap} restantes sans intérêts. Les ouvriers travaillent pendant la nuit : ta nouvelle maison sera prête demain matin.`,`Niveau ${h.lv+1} sur ${HOMES.length-1}. Il reste ${ntot} pièces de travaux jusqu’au ${HOMES[HOMES.length-1][0].toLowerCase()}.`];
+   let b;if(h.pend)b=btn('Travaux en cours : prêt demain',()=>{},true);else if(h.loan>0)b=btn(`Rembourse d’abord ton prêt (${h.loan} p.)`,()=>{toitSel=null;openSheet('maison')});else if(S.lv<nx[2])b=btn(`Disponible au niveau ${nx[2]}`,()=>{},true);
+   else b=coinBtn(`Payer l’apport · ${ap} p.`,ap,()=>{S.coins-=ap;h.loan=nx[1]-ap;h.pend=h.lv+1;h.ready=S.day;sfx.up();stat('pret',ap);toitSel=null;homeRebuild(`Les travaux commencent ! Ta maison (${nx[0].toLowerCase()}) sera prête demain matin.`)});
    return shopDetail(B,it,back,lines,[b])}
   const{key,i}=toitSel,it=custItem(key,i),own=hOwn(key,i),cur=h[key]===i,cost=HOME_PRICE[it.r],ext=key==='wall'||key==='roof';
   const lines=[ext&&!h.lv?'Les couleurs de façade et de toit s’appliquent dès ta première maison (cabane).':ext?'Aperçu sur ta maison actuelle.':'Aperçu de ta pièce avec ce que tu as déjà choisi.',own?'Il est à toi : change quand tu veux, gratuitement.':'Une fois acheté, il est à toi pour toujours.'];
@@ -1656,6 +1668,10 @@ function maisonTab(B,h3,p){const h=H();h.own=h.own||{};
   pool.filter(x=>x[2]===top).map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).slice(0,2-n).forEach(([,[key,i]])=>itemCard(g,custItem(key,i),1,n++))}
  rfRow(B,'maison');if(h.loan>0){const v=Math.min(S.coins,h.loan);row(B,IC.coin,`Prêt en cours : ${h.loan} p.`,'Rembourse-le pour pouvoir agrandir encore. Remise de 300 p. à la fin !',btn(v>0?`Payer ${v} p.`:'Pas de pièces',()=>{S.coins-=v;h.loan-=v;sfx.coin();stat('pret',v);if(h.loan<=0){h.loan=0;S.coins+=300;toast('Prêt remboursé ! +300 pièces de remise')}save();openSheet('maison')},v<=0))}
  p(`Ta maison : ${HOMES[h.lv][0].toLowerCase()}. Touche un article pour voir à quoi il ressemble chez toi.`);
+ shopHead(B,'Les 8 maisons',`${h.lv+1} / ${HOMES.length}`);{const g=shopGrid(B);HOMES.forEach((e,l)=>{const done=l<h.lv,cur=l===h.lv,nxt=l===h.lv+1;
+  itemCard(g,{n:e[0],r:l?Math.min(4,1+((l-1)>>1)):0,imgF:()=>homeImg(l,h.wall,h.roof),price:cur?'Chez toi':done?'✓':l?`${e[1]} p.`:'Offerte',own:cur?(h.pend?'Travaux':'Chez toi'):null,tag:nxt&&!h.pend?'Suivante':null,
+   sel:()=>{if(nxt){toitSel={upg:1};openSheet('maison')}else if(l>h.lv)toast(`Débloque d’abord : ${HOMES[l-1][0].toLowerCase()} (niveau ${e[2]} requis).`);else toast(cur?'C’est ta maison actuelle.':'Déjà construite !')}},0,l)})}
+ p('Chaque agrandissement change complètement le dessin de ta maison. Le manoir est le plus grand défi du bourg : il faudra beaucoup récolter, pêcher et vendre pour y arriver.');
  for(const[key,title,L]of HOME_CUST){shopHead(B,title,key==='wall'||key==='roof'?(h.lv?'Extérieur':'Dès la cabane'):'Intérieur');const g=shopGrid(B);L().map((e,i)=>i).sort((a,b)=>(L()[a][2]||0)-(L()[b][2]||0)).forEach((i,j)=>itemCard(g,custItem(key,i),0,j))}
  p('Ce que tu achètes est à toi pour toujours : tu peux revenir à une ancienne couleur gratuitement.');shopLoop()}
 /* Établi */
@@ -1704,7 +1720,7 @@ function pickWx(){const tot=TH.wx.reduce((s,w)=>s+w[1],0);let q=rng(S.seed+S.day
 /* ===== Maison évolutive, intérieur, Bureau de l'Habitat, Galerie de Bourg ===== */
 const OW=60,VO=7,IW=8,FL=9,PV=10,RX=64,RZ=4;
 const inTown=(x,z)=>x>=20&&x<=36&&z>=44&&z<=51;
-const HOMES=[['Tente',0,1,[2,2],[6,5]],['Cabane',1500,2,[2,2],[8,6]],['Maisonnette',4000,4,[3,2],[10,7]],['Maison',9000,6,[3,3],[12,8]],['Grande maison',18000,9,[4,3],[14,9]],['Manoir',35000,12,[4,3],[16,10]]];
+const HOMES=[['Tente',0,1,[2,2],[6,5]],['Cabane',2500,2,[2,2],[8,6]],['Chaumière',7500,4,[3,2],[10,7]],['Maisonnette',16000,7,[3,2],[11,8]],['Maison à colombages',30000,10,[3,3],[12,9]],['Grande maison',50000,14,[4,3],[14,10]],['Demeure',80000,18,[4,3],[16,11]],['Manoir',125000,23,[4,3],[18,11]]];
 const WALLC=[['Crème','#f4ead6',0],['Rose','#f6c8c0',0],['Bleu ciel','#c8e0f0',0],['Menthe','#d8ecc8',1],['Lavande','#e8d8f4',1],['Miel','#f4e0a8',1],['Pierre blonde','#e8d4a8',1],['Corail','#f49a80',2],['Bleu nuit','#5a6a9a',2],['Turquoise lagon','#5ac8c8',3],['Pourpre royal','#8a5ac0',3]];
 const ROOFC=[['Brique','#c8605a',0],['Ardoise bleue','#5a78b8',0],['Mousse','#6a9a5a',1],['Prune','#8a5a8a',1],['Abricot','#d89040',1],['Anthracite','#5a5a6a',0],['Tuiles vertes','#3f8a5a',2],['Cuivre','#b86a3a',2],['Toit doré','#e8b830',3],['Améthyste','#9a5ad0',3]];
 const FLOORS=[['Parquet miel','#c8945e',0],['Parquet clair','#e0c08c',0],['Carrelage menthe','#b8dcc8',1],['Moquette rose','#f0b8c8',1],['Tatami','#d8d098',2],['Dalles grises','#b8b4c0',0],['Marbre rose','#f0d8d8',2],['Parquet ébène','#5a3a2a',2],['Tapis royal','#b03a4a',3],['Sol doré','#e8c060',3]];
@@ -1716,13 +1732,81 @@ function homeFoot(){const[fw,fd]=HOMES[H().lv][3];const[ax,az]=S.ha||[30,32];ret
 function tentOk(x,z){for(let zz=z-1;zz<z+2;zz++)for(let xx=x-2;xx<x+2;xx++){if(!inb(xx,zz)||xx>=OW||zoneAt(xx,zz)!=='village')return'Choisis un endroit dans le village';const g=gnd[ix(xx,zz)];if(g===WA||g===CL||g===BR||g===VO||g===PV)return'Impossible ici';const o=occ[ix(xx,zz)];if(o&&(o.kind==='bld'||o.kind==='log'||o.kind==='brokenbridge'||o.kind==='deco'))return'La place est prise'}if(Math.hypot(x+1-VX,z+1-VZ)>11)return'Un peu trop loin de la place du village';for(const xx of[x,x+1]){const g=gnd[ix(xx,z+2)];if(!inb(xx,z+2)||g===WA||g===CL)return'L’entrée serait bloquée'}return null}
 function startTent(){dmode={k:'__tent',r:0,x:Math.floor(P.x)-1,z:Math.floor(P.z)-3};$('deco').hidden=false;updDeco();sync()}
 function plantTent(){const err=tentOk(dmode.x,dmode.z);if(err){sfx.no();return toast(err)}S.ha=[dmode.x+2,dmode.z+2];const o=addHome();const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;P.face=0;P.dir=0;stopDeco();sfx.up();save();intro()}
-function homeParts(){const h=H(),lv=h.lv;if(!lv)return bldParts('tente');const t=TH;const wall=h.wall>=0?WALLC[h.wall][1]:(t.walls?t.walls[0]:t.wall);const sv=t.roof;if(h.roof>=0)t.roof=ROOFC[h.roof][1];
- const D=[null,[1.7,1.4,.95,{wins:[-.55,.55]}],[2.6,1.5,1.05,{wins:[-.85,.85],chimney:1}],[2.7,2.3,1.2,{wins:[-.85,.85],chimney:1}],[3.6,2.3,1.3,{wins:[-1.3,-.65,.65,1.3],chimney:1}],[3.7,2.5,1.75,{wins:[-1.3,-.65,.65,1.3],chimney:1}]][lv];
- const L=houseParts(D[0],D[1],D[2],wall,D[3]);t.roof=sv;
- if(lv>=5)for(const x of D[3].wins)L.push([x,D[2]*.74,D[1]/2+.02,.3,.26,.04,shade(t.beam,-.2)],[x,D[2]*.74+.03,D[1]/2+.04,.22,.2,.03,'#5a6a88']);
- if(lv>=3)L.push([D[0]/2+.25,0,D[1]/2+.25,.08,.5,.08,'#8a6a4a'],[D[0]/2+.25,.5,D[1]/2+.25,.2,.16,.14,'#d86a5a']);return L}
+/* ===== 8 maisons : chaque agrandissement a son propre dessin, de plus en plus unique =====
+   tente → cabane en rondins → chaumière → maisonnette à pignon → maison à colombages → grande maison à étage → demeure à tourelle → manoir */
+const HZ={snow:'#f4f6fc',stone:'#b4aa9c',dark:'#5a3a2a',wood:'#8a5a3a',gold:'#f0c040',glass:'#5a6a88'};
+/* toit à deux pans, faîtage d'avant en arrière : le pignon (triangle) regarde vers nous */
+function hRoofZ(L,x,y,z,w,d,col,a,wall){const run=w/2+.14,len=run/Math.cos(a)+.06,rise=run*Math.tan(a),th=.12;
+ if(wall)hTri(L,x,y,z,w,rise-.04,wall,d);
+ L.push([x-run/2+.04,y+rise/2-.07,z,len+.1,th,d+.3,col,{rz:a}],[x+run/2-.04,y+rise/2-.07,z,len+.1,th,d+.3,shade(col,-.12),{rz:-a}],[x,y+rise-.1,z,.22,.12,d+.34,shade(col,-.32)]);
+ if(TH.snow)L.push([x-run*.13,y+rise*.87-.03,z,len*.26,.06,d+.24,HZ.snow,{rz:a}],[x+run*.13,y+rise*.87-.03,z,len*.26,.06,d+.24,'#e6ecf8',{rz:-a}]);return rise}
+/* toit à deux pans, faîtage de gauche à droite : on voit le grand versant */
+function hRoofX(L,x,y,z,w,d,col,a,th=.12){const run=d/2+.16,len=run/Math.cos(a)+.06,rise=run*Math.tan(a);
+ L.push([x,y+rise/2-.1,z-run/2,w+.26,th,len,col,{rx:-a}],[x,y+rise/2-.1,z+run/2,w+.26,th,len,shade(col,.08),{rx:a}],[x,y+rise-.13,z,w+.3,.12,.16,shade(col,-.3)]);
+ if(TH.snow)L.push([x,y+rise*.86-.03+th*.4,z+run*.14,w+.18,.06,len*.28,HZ.snow,{rx:a}]);return rise}
+/* triangle plein sous un pignon (rangées de plus en plus étroites) */
+function hTri(L,x,y,z,w,hh,col,dd){const n=Math.max(4,Math.round(hh*16));for(let i=0;i<n;i++){const f=1-(i+.5)/n;L.push([x,y+i*hh/n,z,Math.max(.04,w*f),hh/n+.012,dd,col])}}
+function hWin(L,x,y,zf,w,h,fr,shut,box){L.push([x,y-.03,zf,w+.08,h+.06,.04,fr],[x,y,zf+.02,w,h,.03,HZ.glass,W_],[x,y+h/2-.015,zf+.045,w,.03,.02,fr],[x,y,zf+.045,.03,h,.02,fr],[x,y-.07,zf+.04,w+.12,.05,.08,shade(fr,.15)]);
+ if(shut)L.push([x-w/2-.07,y-.02,zf+.02,.07,h+.04,.03,shut],[x+w/2+.07,y-.02,zf+.02,.07,h+.04,.03,shut]);if(box)L.push([x,y-.16,zf+.07,w+.04,.08,.1,HZ.wood],[x-w/4,y-.09,zf+.08,.1,.08,.08,TH.flowers[0]],[x+w/4,y-.09,zf+.08,.1,.08,.08,TH.flowers[1%TH.flowers.length]])}
+function hRound(L,x,y,zf,r,fr){L.push([x,y,zf,r+.06,r+.06,.04,fr,{b:1}],[x,y+.03,zf+.02,r,r,.03,HZ.glass,{m:'win',b:1}],[x,y+.03+r/2-.015,zf+.045,r,.025,.02,fr])}
+function hDoor(L,x,zf,w,h,col,arch){const fr=shade(col,-.35);L.push([x,0,zf,w+.08,h+.04,.04,fr],[x,0,zf+.02,w,h,.04,col],[x+w*.3,h*.45,zf+.05,.05,.05,.03,'#ffd36b'],[x,0,zf+.06,w+.24,.05,.14,HZ.stone]);
+ if(arch)L.push([x,h,zf+.02,w*.72,.07,.04,col],[x,h+.06,zf+.02,w*.4,.05,.04,col],[x,h+.04,zf,w*.86,.1,.035,fr]);L.push([x-w/4,h*.62,zf+.05,.04,h*.22,.02,shade(col,-.15)],[x+w/4,h*.62,zf+.05,.04,h*.22,.02,shade(col,-.15)])}
+function hChim(L,x,y,z,h,col='#8a4b3d'){L.push([x,y,z,.22,h,.22,col],[x,y+h,z,.28,.07,.28,shade(col,-.25)]);if(TH.snow)L.push([x,y+h+.07,z,.24,.04,.24,HZ.snow])}
+function hLamp(L,x,y,zf){L.push([x,y,zf+.02,.04,.04,.1,'#3a3a48'],[x,y-.16,zf+.07,.1,.16,.08,'#ffd36b',GL],[x,y,zf+.07,.13,.04,.1,'#3a3a48'])}
+function hBand(L,x,z,w,d,h,col){L.push([x,0,z,w+.03,h,d+.03,col],[x,h,z+d/2+.01,w+.04,.04,.03,shade(col,-.25)])}
+function hBeams(L,x,y,zf,w,h,col,n){for(let i=0;i<=n;i++)L.push([x-w/2+.04+i*(w-.08)/n,y,zf,.07,h,.03,col]);L.push([x,y,zf,w,.07,.03,col],[x,y+h-.07,zf,w,.07,.03,col])}
+function hOcta(L,x,y,z,r,h,col){L.push([x,y,z,r,h,r,col],[x,y,z,r,h,r,col,{ry:.785}])}
+function hCone(L,x,y,z,r,h,col){const n=Math.max(5,Math.round(h*12));for(let i=0;i<n;i++){const f=1-i/n,rr=Math.max(.05,r*f);hOcta(L,x,y+i*h/n,z,rr,h/n+.01,i%2?col:shade(col,-.06))}if(TH.snow)hOcta(L,x,y+h*.5,z,r*.5,h*.1,HZ.snow);L.push([x,y+h,z,.04,.22,.04,'#3a3a48'],[x,y+h+.2,z,.08,.08,.08,HZ.gold,{b:1}])}
+function hBush(L,x,z,s){L.push([x,0,z,s,s*.8,s*.8,'#4a8a4a',{b:1}],[x-s*.15,s*.3,z+.05,s*.6,s*.5,s*.5,'#5aa45a',{b:1}]);if(TH.snow)L.push([x,s*.55,z,s*.6,s*.2,s*.5,HZ.snow,{b:1}])}
+function homeParts(lv,wi,ri,works){const t=TH;if(!lv)return bldParts('tente');
+ const wl=wi>=0?WALLC[wi][1]:(t.walls?t.walls[0]:t.wall),rf=ri>=0?ROOFC[ri][1]:t.roof,bm=t.beam||'#8a6450',L=[];
+ if(lv===1){/* cabane en rondins : bois brut, petit toit pointu, tuyau de poêle */
+  const lg=wi>=0?wl:'#b07a4e',w=1.5,d=1.2,h=.78,zf=d/2;for(let i=0;i<6;i++){const y=i*h/6;L.push([0,y,0,w,h/6+.005,d,i%2?lg:shade(lg,-.12)]);for(const s of[-1,1])L.push([s*(w/2+.04),y+.01,zf-.04,.1,h/6-.01,.1,shade(lg,.18),{b:1}])}
+  hRoofZ(L,0,h,0,w,d,rf,.72,shade(lg,-.06));hDoor(L,-.2,zf,.36,.56,shade(lg,-.3));hWin(L,.38,.36,zf,.24,.22,shade(lg,-.4));
+  L.push([.45,h+.15,-.2,.08,.55,.08,'#6a6a74'],[.45,h+.7,-.2,.14,.06,.14,'#4a4a54']);L.push([-.92,0,.25,.3,.12,.4,HZ.wood],[-.92,.12,.25,.26,.1,.36,shade(HZ.wood,.15)]);hLamp(L,-.5,.62,zf)}
+ else if(lv===2){/* chaumière : murs blanchis, socle de pierre, gros toit épais qui descend bas */
+  const w=2.3,d=1.5,h=.82,zf=d/2;L.push([0,0,0,w,h,d,wl]);hBand(L,0,0,w,d,.16,HZ.stone);
+  hRoofX(L,0,h-.04,0,w,d,rf,.78,.24);hDoor(L,0,zf,.4,.6,HZ.wood,1);hWin(L,-.68,.4,zf,.3,.26,shade(wl,-.35),0,1);hWin(L,.68,.4,zf,.3,.26,shade(wl,-.35),0,1);
+  hChim(L,.75,h+.1,-.25,.7,'#9a9488');hBush(L,-1.3,.55,.36)}
+ else if(lv===3){/* maisonnette : le pignon sur la façade, porte en arc, volets et œil-de-bœuf */
+  const w=2.3,d=1.7,h=1.0,zf=d/2;L.push([0,0,0,w,h,d,wl],[0,0,zf,w+.04,.1,.04,shade(wl,-.3)]);
+  const r=hRoofZ(L,0,h,0,w,d,rf,.72,wl);hRound(L,0,h+r*.32,zf+.01,.26,shade(wl,-.35));
+  hDoor(L,0,zf,.42,.66,'#c8603c',1);hWin(L,-.72,.42,zf,.32,.3,shade(wl,-.35),'#6a8ec0');hWin(L,.72,.42,zf,.32,.3,shade(wl,-.35),'#6a8ec0');hChim(L,.6,h+.3,-.35,.75);
+  L.push([1.38,0,.6,.07,.5,.07,'#8a6a4a'],[1.38,.5,.6,.2,.16,.14,'#d86a5a'])}
+ else if(lv===4){/* maison à colombages : poutres apparentes, deux étages de fenêtres, lanternes */
+  const w=2.7,d=2.0,h=1.3,zf=d/2;L.push([0,0,0,w,h,d,wl]);hBand(L,0,0,w,d,.2,HZ.stone);hBeams(L,0,.2,zf+.01,w,h-.2,bm,4);L.push([0,h*.56,zf+.01,w,.07,.03,bm]);
+  for(const s of[-1,1])L.push([s*w*.31,.24,zf+.01,.06,.62,.03,bm,{rz:s*.6}]);
+  const r=hRoofZ(L,0,h,0,w,d,rf,.78,wl);L.push([0,h,zf+.01,.07,r-.05,.03,bm],[0,h+.02,zf+.01,w*.92,.07,.03,bm]);hWin(L,-.32,h+r*.2,zf+.01,.2,.22,bm);hWin(L,.32,h+r*.2,zf+.01,.2,.22,bm);
+  hDoor(L,0,zf,.46,.68,'#8a3a3a',1);hLamp(L,-.42,.66,zf);hLamp(L,.42,.66,zf);
+  for(const x of[-.95,.95]){hWin(L,x,.36,zf+.01,.3,.28,bm,0,1);hWin(L,x,h*.56+.16,zf+.01,.3,.28,bm,shade(rf,-.1))}hChim(L,-.75,h+.35,-.4,.8)}
+ else if(lv===5){/* grande maison : vrai étage, aile basse sur le côté, porche à colonnes, deux cheminées */
+  const w=2.5,d=2.0,h=1.75,zf=d/2,x0=-.55;L.push([x0,0,0,w,h,d,wl]);hBand(L,x0,0,w,d,.22,HZ.stone);L.push([x0,h*.5,zf+.01,w+.02,.08,.04,shade(wl,-.3)]);
+  const r=hRoofZ(L,x0,h,0,w,d,rf,.7,wl);hRound(L,x0,h+r*.3,zf+.01,.28,shade(wl,-.35));
+  const xw=1.45,ww=1.3,dw=1.6,hw=1.05;L.push([xw,0,-.15,ww,hw,dw,shade(wl,-.05)]);hBand(L,xw,-.15,ww,dw,.22,HZ.stone);hRoofX(L,xw+.05,hw-.02,-.15,ww-.1,dw,shade(rf,-.06),.62);hWin(L,xw,.42,zf-.15+.01,.46,.34,shade(wl,-.38),'#4a7a5a',1);
+  hDoor(L,x0,zf,.46,.7,'#3a6a8a',1);L.push([x0,.86,zf+.22,.9,.08,.5,shade(rf,-.1)]);for(const s of[-1,1])L.push([x0+s*.38,0,zf+.42,.08,.86,.08,'#f4f0e8']);
+  for(const x of[x0-.85,x0+.85]){hWin(L,x,.38,zf+.01,.32,.32,shade(wl,-.38),'#4a7a5a',1);hWin(L,x,h*.5+.24,zf+.01,.32,.34,shade(wl,-.38),'#4a7a5a',1)}hWin(L,x0,h*.5+.24,zf+.01,.36,.34,shade(wl,-.38));
+  hChim(L,x0-.6,h+.3,-.45,.85);hChim(L,xw+.3,hw+.2,-.5,.6);hLamp(L,x0+.42,.68,zf+.4)}
+ else if(lv===6){/* demeure : tourelle ronde au toit pointu, balcon, porte double */
+  const w=2.6,d=2.1,h=1.85,zf=d/2,x0=.5;L.push([x0,0,0,w,h,d,wl]);hBand(L,x0,0,w,d,.26,HZ.stone);hBeams(L,x0,h*.5,zf+.01,w,h*.5,bm,5);L.push([x0,h*.5,zf+.01,w+.02,.08,.04,shade(wl,-.3)]);
+  const r=hRoofZ(L,x0,h,0,w,d,rf,.74,wl);hWin(L,x0,h+r*.22,zf+.01,.36,.3,bm,shade(rf,-.1));
+  hDoor(L,x0,zf,.62,.78,'#6a3a2a',1);L.push([x0,0,zf+.12,.9,.1,.22,HZ.stone]);
+  L.push([x0,h*.5,zf+.2,1.1,.07,.42,'#e8e0d0']);for(let i=0;i<8;i++)L.push([x0-.5+i*1/7,h*.5+.07,zf+.38,.04,.24,.04,'#3a3a48']);L.push([x0,h*.5+.3,zf+.38,1.1,.04,.05,'#3a3a48']);
+  hWin(L,x0,h*.5+.2,zf+.01,.4,.42,bm);for(const x of[x0-.92,x0+.92]){hWin(L,x,.42,zf+.01,.34,.36,bm,shade(rf,-.1),1);hWin(L,x,h*.5+.24,zf+.01,.34,.36,bm,shade(rf,-.1))}
+  const tx=-1.25,tr=1.0,th=2.45;hOcta(L,tx,0,.3,tr,th,shade(wl,-.04));hOcta(L,tx,0,.3,tr+.04,.28,HZ.stone);hOcta(L,tx,th-.08,.3,tr+.1,.1,shade(rf,-.3));hCone(L,tx,th,.3,tr+.14,1.3,rf);
+  for(const y of[.5,1.25])hWin(L,tx,y,.3+tr*.62,.24,.36,bm);hWin(L,tx,1.95,.3+tr*.62,.18,.2,bm);hChim(L,x0+.8,h+.4,-.5,.85);hLamp(L,x0-.48,.72,zf);hLamp(L,x0+.48,.72,zf);hBush(L,2.05,.7,.4)}
+ else{/* manoir : corps central à fronton, deux ailes, deux tourelles, perron et colonnes, drapeau doré */
+  const w=2.0,d=2.3,h=2.2,zf=d/2;L.push([0,0,0,w,h,d,wl]);hBand(L,0,0,w,d,.3,HZ.stone);L.push([0,h*.5,zf+.01,w+.02,.09,.04,shade(wl,-.3)],[0,h-.1,zf+.01,w+.04,.1,.05,shade(wl,-.3)]);
+  const r=hRoofZ(L,0,h,0,w,d,rf,.62,wl);hRound(L,0,h+r*.3,zf+.01,.32,HZ.gold);L.push([0,h+r+.1,0,.05,.6,.05,'#3a3a48'],[.18,h+r+.42,0,.32,.2,.03,t.flag||'#2f4fb0'],[0,h+r+.7,0,.1,.1,.1,HZ.gold,{b:1}]);
+  hDoor(L,0,zf,.66,.86,'#5a2a3a',1);for(const s of[-1,1])L.push([s*.55,0,zf+.42,.14,1.05,.14,'#f4f0e8'],[s*.55,1.05,zf+.42,.2,.06,.2,'#e0d8c8']);L.push([0,1.1,zf+.32,1.4,.1,.62,shade(wl,-.12)]);hTri(L,0,1.2,zf+.6,1.4,.32,shade(wl,.06),.06);L.push([0,0,zf+.4,1.5,.08,.62,HZ.stone],[0,0,zf+.78,1.2,.05,.25,shade(HZ.stone,-.1)]);
+  hWin(L,0,h*.5+.3,zf+.01,.42,.46,shade(wl,-.38));for(const x of[-.66,.66])hWin(L,x,h*.5+.3,zf+.01,.3,.42,shade(wl,-.38),0,1);
+  for(const s of[-1,1]){const xw=s*1.55,ww=1.1,hw=1.5;L.push([xw,0,-.1,ww,hw,1.9,wl]);hBand(L,xw,-.1,ww,1.9,.3,HZ.stone);hRoofX(L,xw,hw-.02,-.1,ww,1.9,shade(rf,-.06),.6);hWin(L,xw,.45,.85+.01,.34,.42,shade(wl,-.38),shade(rf,-.1),1);hWin(L,xw,1.0,.85+.01,.3,.3,shade(wl,-.38));
+   const tx=s*2.1;hOcta(L,tx,0,.45,.62,2.0,shade(wl,-.04));hOcta(L,tx,0,.45,.66,.3,HZ.stone);hOcta(L,tx,1.95,.45,.7,.08,shade(rf,-.3));hCone(L,tx,2.0,.45,.74,.95,rf);hWin(L,tx,1.3,.45+.42,.16,.26,shade(wl,-.38));hLamp(L,s*.95,.85,zf);hBush(L,s*1.05,zf+.5,.3)}
+  hChim(L,-.5,h+.2,-.6,.9);hChim(L,.5,h+.2,-.6,.9)}
+ if(works){/* travaux de nuit : échafaudage et bâche */const W=[0,1.6,2.4,2.4,2.8,3.6,3.8,4.4][lv],Hh=[0,1.2,1.4,1.6,1.9,2.3,2.6,2.9][lv],zf=[0,.6,.75,.85,1,1,1.05,1.15][lv]+.25;
+  for(let i=0;i<=3;i++)L.push([-W/2+i*W/3,0,zf,.07,Hh,.07,'#c8a060']);for(const y of[Hh*.4,Hh*.8])L.push([0,y,zf,W+.1,.06,.16,'#a8804a']);L.push([-W/4,Hh*.4+.06,zf,.5,.3,.05,'#e8c040'],[-W/4,Hh*.4+.14,zf+.03,.36,.05,.02,'#3a3a48'])}
+ return L}
 function addHome(){const[x,z,w,d]=homeFoot();for(let zz=z;zz<z+d;zz++)for(let xx=x;xx<x+w;xx++){const o=occ[ix(xx,zz)];if(o&&o.key)objs.delete(o.key);occ[ix(xx,zz)]=null}
- const h=H();const o=addBld('tente',x,z,w,d);o.s=bake(`home${h.lv}_${h.wall}_${h.roof}`,homeParts,{noise:.02});return o}
+ const h=H();const o=addBld('tente',x,z,w,d);o.s=bake(`home${h.lv}_${h.wall}_${h.roof}_${h.pend?1:0}`,()=>homeParts(h.lv,h.wall,h.roof,h.pend),{noise:.02});return o}
 function townParts(type){const t=TH;if(type==='agence'){const L=houseParts(2.6,1.6,1.15,'#cfe0f4',{wins:[-.85,.85]});L.push([0,1.0,.86,1.3,.26,.05,'#3c5a9e'],[0,1.04,.9,1.1,.16,.02,'#ffe9c8']);for(let i=0;i<5;i++)L.push([-.9+i*.45,.82,.95,.45,.07,.4,i%2?'#ffffff':'#6a8ed0',{rx:.35}]);return L}
  if(type==='stand'){const e=curEvent()||EVENTS[0];const L=[[0,0,0,1.8,.55,.6,'#f4ead6'],[0,.55,0,1.9,.07,.7,shade(e.tc,-.2)]];for(const x of[-.85,.85])L.push([x,0,-.25,.08,1.35,.08,'#8a6a4a']);for(let i=0;i<6;i++)L.push([-.8+i*.32,1.32,-.05,.32,.09,.9,i%2?'#ffffff':e.tc,{rx:.25}]);L.push([0,.62,0,.26,.26,.26,e.tc],[-.5,.62,0,.2,.2,.2,shade(e.tc,.3)],[.5,.62,0,.2,.2,.2,shade(e.tc,-.2)]);return L}
  if(type==='marchand')return[[0,0,0,.9,.04,.9,'#c86a8a']];
@@ -1749,7 +1833,7 @@ function homeExit(){fade(()=>{const[x,z,w,d]=homeFoot();S.inside=0;P.x=x+w/2;P.z
 function camTarget(){if(P.x>=OW&&P.z>=IZ0-1){const x0=(IX0-1)*TW,x1=(IX1+2)*TW,y0=(IZ0-.3)*TD,y1=Math.min(MH,IZ1+2)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),(y1-y0<VH?y0-(VH-(y1-y0))*.5:clamp(P.z*TD-VH*.52,y0,y1-VH))]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
  return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD-VH+20)]}
-function checkHome(rebuild){const h=H();if(h.pend){h.lv=h.pend;h.pend=0;if(rebuild){save();buildWorld()}return true}return false}
+function checkHome(rebuild){const h=H();if(h.pend&&(!h.ready||S.day>h.ready)){h.lv=h.pend;h.pend=0;if(rebuild){save();buildWorld()}return true}return false}
 const AG={name:SHOP_T,voice:520};
 function agence(){openSheet('maison')}
 function repay(){const h=H();const opts=[100,1000,5000].filter(v=>v<h.loan&&v<=S.coins).map(v=>({l:`${v} pièces`,fn:()=>pay2(v)}));if(S.coins>0)opts.push({l:`Tout ce que je peux (${Math.min(S.coins,h.loan)} p.)`,fn:()=>pay2(Math.min(S.coins,h.loan))});opts.push({l:'Annuler',fn:null});
