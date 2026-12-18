@@ -240,7 +240,7 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
  <div id="fade" class="ov"></div>
  <div id="title" class="ov" hidden><h1>Bourg</h1><p>Choisis ta terre natale. Elle façonnera les couleurs, les arbres, le climat et la vie de ton futur bourg.</p><button id="cont" hidden>Continuer</button><div id="countries"></div></div>
  <div id="load" class="ov">Chargement…</div>
- <div id="splash"><canvas></canvas><div class="by">A Game Developed by<b>Nova Corporation</b></div></div>
+ 
 </div>
 <script>
 {
@@ -1834,13 +1834,9 @@ function showInstall(done){const ua=navigator.userAgent,other=/CriOS|FxiOS|EdgiO
  $('app')?$('app').append(box):document.body.append(box);
  const cp=box.querySelector('.cp');if(cp)cp.onclick=()=>{const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='Lien copié !'},()=>{prompt('Copie ce lien :',u)})};
 }
-function splash(){const el=$('splash');const c=el.querySelector('canvas');const g=c.getContext('2d');const fl=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.9,v:.02+Math.random()*.05,w:Math.random()*6}));
- const tick=t=>{if(!el.isConnected||el.classList.contains('out'))return;const W=c.width=el.clientWidth,H=c.height=el.clientHeight;g.fillStyle='#0a0a0c';g.fillRect(0,0,W,H);const base=H*.84;g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.4;
-  for(let i=0;i<7;i++){const x=W*(i+.5)/7+(i%2?9:-9),h=34+((i*37)%30);g.beginPath();g.moveTo(x,base-h);g.lineTo(x-h*.3,base-h*.42);g.lineTo(x-h*.16,base-h*.42);g.lineTo(x-h*.4,base);g.lineTo(x+h*.4,base);g.lineTo(x+h*.16,base-h*.42);g.lineTo(x+h*.3,base-h*.42);g.closePath();g.stroke()}
-  g.fillStyle='#fff';g.globalAlpha=.85;g.fillRect(0,base,W,1.5);for(const f of fl){f.y+=f.v*.016*(1+f.r*.3);f.x+=Math.sin(t/1400+f.w)*.0005;if(f.y>1){f.y=-.02;f.x=Math.random()}g.globalAlpha=.3+f.r*.3;g.beginPath();g.arc(f.x*W,f.y*H,f.r,0,7);g.fill()}g.globalAlpha=1;requestAnimationFrame(tick)};requestAnimationFrame(tick);
- let done=false;const go=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),700)};
- if(needInstall()){setTimeout(()=>{go();showInstall()},1800);return}
- const sv=loadSave();TFRESH=!(sv&&C[sv.ck]);start(TFRESH?freshState('france'):sv,true);setTimeout(go,1900);el.addEventListener('pointerdown',e=>{e.preventDefault();go()})}
+// Lancement : directement l'écran titre (ou l'écran d'installation sur iPhone hors app).
+function splash(){if(needInstall()){$('load').hidden=true;showInstall();return}
+ const sv=loadSave();TFRESH=!(sv&&C[sv.ck]);start(TFRESH?freshState('france'):sv,true)}
 splash();requestAnimationFrame(loop);
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
 window.__B={get pet(){return pet},PS,petAdopt,petMode,petRecall,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},act,tap,press,keys,newDay,get objs(){return objs},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,mRoom,oRoom,mUsed,oUsed,addInv,homeFoot,fruitOk};
