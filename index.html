@@ -229,6 +229,7 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 #ttl .cr{font:500 11px/1.5 'Pixelify Sans',sans-serif;letter-spacing:.5px;color:#fff6e2;background:#3a284080;border-radius:8px;padding:3px 10px;text-shadow:0 1px 0 #3a2840}#ttl .cr b{font-weight:700}
 @keyframes tlin{from{opacity:0;transform:translateY(-18px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+input,textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -1570,8 +1571,9 @@ $('dput').onclick=()=>{if(!dmode||!dmode.from)return;const d=dmode.from;if(oFull
 /* ================= ENTRÉES ================= */
 const app=$('app'),cv=$('c'),cx=cv.getContext('2d');let VW=195,VH=420,SC=2;
 let mode='load';const keys={};const DK={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r'};
-addEventListener('keydown',e=>{if(mode!=='play')return;const k=e.key.toLowerCase(),d=DK[e.code];if(d){keys[d]=true;if(!e.repeat&&D.on)press(d);e.preventDefault()}else if(k===' '||k==='enter'||k==='e'){if(!e.repeat)press('a');e.preventDefault()}else if(k==='escape')press('b')});
-addEventListener('keyup',e=>{const d=DK[e.code];if(d)keys[d]=false});
+const typing=e=>{const t=e.target;return!!t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)};
+addEventListener('keydown',e=>{if(mode!=='play'||typing(e))return;const k=e.key.toLowerCase(),d=DK[e.code];if(d){keys[d]=true;if(!e.repeat&&D.on)press(d);e.preventDefault()}else if(k===' '||k==='enter'||k==='e'){if(!e.repeat)press('a');e.preventDefault()}else if(k==='escape')press('b')});
+addEventListener('keyup',e=>{if(typing(e))return;const d=DK[e.code];if(d)keys[d]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.on=false;$('joy').style.display='none';save()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function press(a){if((mode!=='play'&&mode!=='title')||fading)return;if(D.on)return dlgInput(a);if(sheet){if(a==='b')closeSheet();return}if(dmode){if(a==='b')stopDeco();return}if(a==='a'&&ctxT)act(ctxT)}
@@ -1834,7 +1836,7 @@ function carteTab(B,h3,p){const cur=curMap(),e=curEvent();h3('Où veux-tu aller 
  const card=(k,t,sub,cols,lock,go)=>{const here=k===cur&&!S.inside;const d=document.createElement('div');d.className='mapc'+(here?' here':'')+(lock?' lock':'');d.append(thumb(cols));const m=document.createElement('div');const b=document.createElement('b');b.textContent=t;const s=document.createElement('small');s.textContent=sub;m.append(b,s);d.append(m);d.append(lock?Object.assign(document.createElement('small'),{textContent:lock}):here?Object.assign(document.createElement('small'),{textContent:'Tu es ici'}):btn('Y aller',go));B.append(d)};
  card('bourg',S.town||'Le Bourg','Ton village, ta maison, tes habitants.',[TH.grass,TH.grass2,TH.roof,'#f4ead6'],null,()=>travel('bourg'));
  card('galerie','Galerie de Bourg',`Bric-à-Bourg, Boutique Étoilée, Toit Douillet${e?' et le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`,['#dccfbe','#ffe08a','#b8a6e8','#4a9a6a'],null,()=>travel('galerie'));
- card('ile','Île des Brises','Fruits, coquillages et rochers qui repoussent chaque jour. On y trouve des invitations d’habitants.',[TH.water,'#efd9a8',TH.leaf,'#ffd23a'],S.lv<3?'Niveau 3':null,()=>travel('ile'));
+ card('ile','Île des Brises','Fruits, coquillages et rochers qui repoussent chaque jour. On y trouve des invitations d’habitants.',[TH.water,'#efd9a8',TH.leaf,'#ffd23a'],null,()=>travel('ile'));
  {const d=document.createElement('div');d.className='mapc'+(S.isle===2?' here':'')+(S.lv<3?' lock':'');d.append(thumb(['#2a2a50','#efd9a8','#6a5ab0','#ffd34a']));const m=document.createElement('div');m.innerHTML='<b>Île mystère</b>';const sm=document.createElement('small');sm.textContent='Un habitant, parfois célèbre, s’y promène… ou personne ! Les ressources sont toujours là. Chances : légendaire 3 %, épique 10 %, rare 20 %, commun 32 %, personne 35 %.';m.append(sm);d.append(m);const bx=document.createElement('div');bx.className='myst';if(S.lv<3)bx.append(Object.assign(document.createElement('small'),{textContent:'Niveau 3'}));else{bx.append(btn('800 p.',()=>mystGo('c'),S.coins<800),btn('3 ★',()=>mystGo('s'),S.stars<3))}d.append(bx);B.append(d)}
  card('ev',e?e.n:'Cartes d’événement',e?'Le stand de la fête est à la Galerie. Calendrier et défis : bouton à droite de l’écran.':'Des cartes spéciales arriveront avec les prochains événements.',['#3a2a50','#c8403c','#3f8a55','#ffd34a'],e?null:'Bientôt',()=>travel('galerie'))}
 function travel(k){closeSheet();if(k===curMap()&&!S.inside&&S.isle!==2)return;fade(()=>{visClear();S.inside=0;S.city=k==='galerie'?1:0;S.isle=k==='ile'?1:0;if(k==='galerie'){P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI}else if(k==='ile'){P.x=IDX;P.z=IDZ;P.face=Math.PI}else{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6;P.face=0}P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(k==='galerie'?(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'):k==='ile'?'Île des Brises · tout repousse chaque jour':'Retour au Bourg');save()})}
