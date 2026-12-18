@@ -230,6 +230,33 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 @keyframes tlin{from{opacity:0;transform:translateY(-18px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 input,textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default;touch-action:manipulation}
+/* Inventaire : Casier + Sac */
+.seg.sacseg{display:flex;gap:6px;margin:0 0 8px}
+.sacseg button{flex:1;opacity:1;padding:8px 4px;font-size:15px;background:#fffaf0;color:#8a6a62;border-color:#e8cfa4}
+.sacseg button.cas{flex:1.7;font-size:17px;background:linear-gradient(180deg,#ffe9a0,#f6c040);color:#5a3418;border-color:#5a3a28;box-shadow:0 3px 0 #5a3a28}
+.sacseg button.on{outline:none;background:#4a3048;color:#ffe7a8;border-color:#2a1a2a}
+.sacseg button.cas.on{color:#5a3418;background:linear-gradient(180deg,#fff0b8,#f6c040);outline:3px solid #c0761a;outline-offset:1px}
+.lkhero{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:stretch;background:var(--box);padding:2px 0 8px;margin:0 0 2px}
+.lkhero canvas{flex:none;width:118px;height:134px;border:3px solid #120c14;border-bottom:7px solid var(--rc);border-radius:10px;image-rendering:pixelated;box-shadow:0 3px 0 #120c14}
+.lkinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px}
+.lkinfo b{font-size:19px;line-height:1.1;text-transform:uppercase;color:#4a2e3a}
+.lkinfo small{font-size:13px;color:#8a6a62}
+.lkinfo .rar{font-size:12px}
+.lkinfo button.lkeq{align-self:stretch;margin-top:2px;padding:9px 6px;font-size:16px;background:linear-gradient(180deg,#8fe0a0,#3f8a55);color:#fff;border-color:#1e4a2a;box-shadow:0 3px 0 #1e4a2a}
+.lkinfo button.lkeq.on{background:#dff2e2;color:#2a6a40;border-color:#8ac89a;box-shadow:none;opacity:1}
+.lkcats{display:flex;gap:6px;margin:0 0 8px}
+.lkcats button{flex:1;padding:6px 4px;font-size:14px;background:#fffaf0;color:#8a6a62;border-color:#e8cfa4}
+.lkcats button.on{background:#4a3048;color:#ffe7a8;border-color:#2a1a2a}
+.lkgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 8px}
+.lkcard{position:relative;border:3px solid var(--rc);border-radius:8px;overflow:hidden;background:#2a1a2a;cursor:pointer;box-shadow:0 2px 0 #120c14;transition:transform .08s}
+.lkcard:active{transform:scale(.96)}
+.lkcard canvas{display:block;width:100%;aspect-ratio:44/52;image-rendering:pixelated}
+.lkcard span{display:block;font-size:10.5px;line-height:1.25;color:#fff6e2;background:#2a1a2a;border-top:2px solid var(--rc);padding:2px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lkcard.sel{border-color:#fff;box-shadow:0 0 0 3px #4a3048,0 5px 0 #120c14;transform:translateY(-3px)}
+.lkcard .ok{position:absolute;top:3px;right:3px;font-style:normal;font-size:10px;line-height:1;background:#3f8a55;color:#fff;border:2px solid #120c14;border-radius:5px;padding:2px 3px}
+.lkcard.more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fffaf0;border:3px dashed #e8cfa4;box-shadow:none;min-height:80px}
+.lkcard.more b{font-size:22px;color:#f0b040}.lkcard.more span{background:none;border:0;color:#c0761a;white-space:normal;font-size:11.5px}
+.sacbag{display:block;color:#8a6a62;margin:0 0 2px}
 </style>
 </head>
 <body>
@@ -979,22 +1006,16 @@ function row(B,icon,title,sub,right,cls,fn){const d=document.createElement('div'
  if(right!=null){const r=document.createElement('span');r.className='r';if(right instanceof Node)r.append(right);else r.textContent=right;d.append(r)}if(fn)d.onclick=fn;B.append(d);return d}
 const btn=(t,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
 function portraitCanvas(v){const[c,g]=mk(30,30);const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
-function openSheet(tab){sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=null;if(tab!=='maison')toitSel=null;if(tab==='sac'&&S&&S.tuto===0)sacSec='deco';if(tab==='deco'){sacSec='deco';tab='sac';sheet=tab}const groups={profil:[['profil','Profil'],['look','Apparence']],look:[['profil','Profil'],['look','Apparence']],maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],bourse:[['bourse','Bourse']],opt:[['opt','Options']],menu:[['profil','Profil'],['look','Apparence']],bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Animaux']],hab:[['hab','Habitants / Animaux']],carte:[['carte','Carte']],noel:[['noel',noelOn()?'Noël à Bourg':'Événement']],craft:[['craft','Établi']],date:[['date','Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=null;if(tab!=='maison')toitSel=null;if(tab==='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const groups={profil:[['profil','Profil'],['look','Apparence']],look:[['profil','Profil'],['look','Apparence']],maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],bourse:[['bourse','Bourse']],opt:[['opt','Options']],menu:[['profil','Profil'],['look','Apparence']],bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Animaux']],hab:[['hab','Habitants / Animaux']],carte:[['carte','Carte']],noel:[['noel',noelOn()?'Noël à Bourg':'Événement']],craft:[['craft','Établi']],date:[['date','Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement('button');b.textContent=l;if(k===tab)b.className='on';b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
- if(tab==='sac'){const bg=BAGS[bagI()];const seg=document.createElement('div');seg.className='seg';for(const[k,l]of[['mat','Matériaux'],['obj','Objets'],['deco','Décorations']]){const x=document.createElement('button');x.textContent=l;if(sacSec===k)x.className='on';x.onclick=()=>{sfx.sel();sacSec=k;openSheet('sac')};seg.append(x)}B.append(seg);
-  const cap=(u,c,t)=>{const d=document.createElement('div');d.className='capb';const tt=document.createElement('small');tt.textContent=`${bg[0]} · ${t} : ${u} / ${c} cases`;const b2=document.createElement('div');b2.className='bar2';const i=document.createElement('i');i.style.width=clamp(u/c,0,1)*100+'%';if(u>=c)i.style.background='#e0707a';b2.append(i);d.append(tt,b2);B.append(d)};
-  const cell=(gr,ic,n,name,fn)=>{const c=document.createElement('div');c.className='cell';c.append(pick(ic));const b=document.createElement('b');b.textContent=n;c.append(b,document.createTextNode(name));if(fn){c.classList.add('tap');c.onclick=fn}gr.append(c)};
-  if(sacSec==='mat'){cap(mUsed(),bg[1],'matériaux');const ks=Object.keys(RES).filter(k=>(S.inv[k]||0)>0);if(!ks.length)p('Ton sac est vide. Approche-toi des arbres, rochers et fleurs pour récolter.');const gr=document.createElement('div');gr.className='grid';for(const k of ks)cell(gr,ico(k),S.inv[k],rn(k));B.append(gr);p('Chaque case contient jusqu’à 30 matériaux du même type. Vends tes récoltes et agrandis ton sac au Bric-à-Bourg, à la Galerie.')}
-  if(sacSec==='obj'){cap(oUsed(),bg[2],'objets');const tools=TOOLS.filter(k=>S.inv[k]>0);h3('Objets fabriqués');if(!tools.length)p('Aucun outil pour l’instant. Les outils se fabriquent à ton établi.');tools.forEach(k=>row(B,ico(k),`${k==='hachette'?'Hache':k==='hache'?'Hache solide':'Kit de pont'} ×${S.inv[k]}`,k==='hachette'?`Abat les arbres pour agrandir ta carte. Encore ${S.axeU||12} coups avant de casser.`:k==='hache'?'Dégage le tronc vers la clairière.':'Répare le pont de la carrière.'));p('Bientôt : pelle, canne à pêche, filet à insectes…');h3('Apparence');row(B,null,'Garde-robe','Coiffure, couleurs, tenues et accessoires',btn('Ouvrir',()=>openSheet('look')))}
-  if(sacSec==='deco'){cap(oUsed(),bg[2],'objets');h3(`Charme du bourg : ${charm()} · ${RANKS[rankI()][0]}`);const ks=Object.keys(S.dinv).filter(k=>S.dinv[k]>0);if(!ks.length)p('Tu n’as aucune décoration. Fabrique-en à ton établi ou achète-en au Bric-à-Bourg.');else p('Touche une décoration pour la poser sur la carte.');const gr=document.createElement('div');gr.className='grid';for(const k of ks)cell(gr,decoThumb(k),'×'+S.dinv[k],DECO[k][0],()=>{closeSheet();startDeco(k)});B.append(gr);
-   row(B,IC.brush,'Modifier le bourg','Déplace ou range les objets déjà posés. Astuce : un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}));p(`Les décorations se posent dans le bourg (rayon ${vRad()} cases autour de la place). Plus de charme agrandit le bourg.`)}}
+ if(tab==='sac')invTab(B,h3,p);
 
  if(tab==='objectifs'){ensureDaily();h3(`Défis du ${fmtDate(nowD())}`);for(const o of S.daily.list)row(B,IC[QPI[o.k]]||ico(o.k),o.t,`${Math.min(o.have,o.n)} / ${o.n}`,o.done?'✓':`+${o.c||100} p.`);p('Trois nouveaux défis chaque jour. Réussis-les tous pour gagner 300 pièces de plus.');evTab(B,h3,p);
   {const st=S.login&&S.login.day===S.day?S.login.streak:0;h3('Cadeau du jour');row(B,IC.heart,`Série : ${st} / 7`,loginStrip(),st<7?`demain : ${LOGIN[st%7][0]}`:'complet !')}
   h3('Succès');for(const[id,n,d]of ACH)row(B,S.ach[id]?IC.star:null,n,d,S.ach[id]?'✓ +250':'',S.ach[id]?'':'lock')}
  if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);if(tab==='bourse')bourseTab(B,h3,p);
- if(tab==='craft'){const nb=benchNear();const now=Date.now();if(!nb)p(decos.some(d=>d.k==='etabli')?'Approche-toi de ton établi pour fabriquer ou récupérer tes objets.':'Pose ton établi (Inventaire > Décorations) là où tu veux pour pouvoir fabriquer.');h3(`Établi (${S.craft.length}/${S.slots})`);if(!S.craft.length)p('Aucune fabrication en cours.');
+ if(tab==='craft'){const nb=benchNear();const now=Date.now();if(!nb)p(decos.some(d=>d.k==='etabli')?'Approche-toi de ton établi pour fabriquer ou récupérer tes objets.':'Pose ton établi (Inventaire > Sac) là où tu veux pour pouvoir fabriquer.');h3(`Établi (${S.craft.length}/${S.slots})`);if(!S.craft.length)p('Aucune fabrication en cours.');
   for(const j of S.craft){const r=REC[j.k],left=Math.max(0,Math.ceil((j.end-now)/1000));row(B,ico(r.out?r.out[0]:j.k),r.n,left?`Prêt dans ${left} s`:'Prêt !',left?btn('Finir (1 étoile)',()=>{if(S.stars<1){sfx.no();return toast('Pas assez d’étoiles')}S.stars--;j.end=0;openSheet('craft')}):btn('Récupérer',()=>collect(j),!nb))}
   for(const[cat,f]of[['Matériaux transformés',k=>REC[k].out&&!TOOLS.includes(REC[k].out[0])],['Outils',k=>REC[k].out&&TOOLS.includes(REC[k].out[0])],['Décorations',k=>!REC[k].out]]){const ks=known().filter(f);if(!ks.length)continue;h3(cat);for(const k of ks){const r=REC[k];const ok=has(r.need)&&S.craft.length<S.slots;row(B,ico(r.out?r.out[0]:k),r.n,`${needTxt(r.need)} · ${r.t} s${r.deco?` · décoration (+${DECO[k][1]} charme)`:''}`,btn('Fabriquer',()=>startCraft(k),!ok||!nb))}}
   const nxt=Object.entries(LVL_UNLOCK).filter(([l])=>+l>S.lv).slice(0,1);if(nxt.length)p(`Au niveau ${nxt[0][0]} : ${nxt[0][1].filter(k=>REC[k]).map(k=>REC[k].n).join(', ')}.`)}
@@ -1522,7 +1543,7 @@ function bricItem(k,D){const sold=S.bb.b.includes(k),p=bricPrice(k,D);return{n:D
 function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day:D.key,b:[]};
  if(bricSel){const k=bricSel,it=bricItem(k,D),sold=S.bb.b.includes(k),c=bricPrice(k,D),inShop=D.feat.includes(k)||D.day.includes(k);it.kind='Décoration';
   return shopDetail(B,it,['Boutique',()=>{bricSel=null;openSheet('bric')}],[`+${DECO[k][1]} charme pour ton bourg${SIZE_TXT(k)}.`,S.dinv[k]>0?`Tu en as déjà ${S.dinv[k]} dans ton inventaire.`:'',nightPrice()?'🌙 Tarif de nuit : +25 % jusqu’à 6 h du matin.':''],
-   [sold||!inShop?btn(sold?'Vendu ! Nouveau stock demain.':'Pas en boutique aujourd’hui',()=>{},true):coinBtn(`Acheter · ${c} p.`,c,()=>{if(oFull(k))return;S.coins-=c;S.dinv[k]=(S.dinv[k]||0)+1;S.bb.b.push(k);sfx.coin();stat('achat');toast(`${DECO[k][0]} : dans ton inventaire, section Décorations !`);save();openSheet('bric')})])}
+   [sold||!inShop?btn(sold?'Vendu ! Nouveau stock demain.':'Pas en boutique aujourd’hui',()=>{},true):coinBtn(`Acheter · ${c} p.`,c,()=>{if(oFull(k))return;S.coins-=c;S.dinv[k]=(S.dinv[k]||0)+1;S.bb.b.push(k);sfx.coin();stat('achat');toast(`${DECO[k][0]} : dans ton inventaire, onglet Sac !`);save();openSheet('bric')})])}
  shopHead(B,'Vedettes','',1);{const g=shopGrid(B,1);D.feat.forEach((k,i)=>itemCard(g,bricItem(k,D),1,i))}
  shopHead(B,'Nouveautés du jour',`${S.coins} p.`);{const g=shopGrid(B);D.day.forEach((k,i)=>itemCard(g,bricItem(k,D),0,i+2))}
  p(`Touche un objet pour le voir de près. Plus il est cher, plus il est rare et plus il donne de charme. Chaque objet du jour est vendu une fois ; le stock change à minuit.${nightPrice()?' 🌙 Tarif de nuit : +25 %.':''}`);
@@ -1577,7 +1598,7 @@ function maisonTab(B,h3,p){const h=H();h.own=h.own||{};
 function benchNear(){return decos.find(d=>d.k==='etabli'&&Math.hypot(d.x+1-P.x,d.z+.5-P.z)<2.6)}
 function ensureBench(){if(!(S.dinv.etabli>0)&&!decos.some(d=>d.k==='etabli'))S.dinv.etabli=1}
 /* Tutoriel */
-const TUTO=['Ouvre l’Inventaire en bas, section Décorations, et touche ton établi.','Glisse l’établi du doigt où tu veux, tourne-le si besoin, puis touche « Poser ».','Récolte 3 bois : marche vers un arbre, tu le secoues tout seul.','Tape ton établi, puis fabrique des planches.','Bravo ! Récupère tes planches à l’établi quand elles sont prêtes. +100 pièces'];
+const TUTO=['Ouvre l’Inventaire en bas, onglet Sac, et touche ton établi.','Glisse l’établi du doigt où tu veux, tourne-le si besoin, puis touche « Poser ».','Récolte 3 bois : marche vers un arbre, tu le secoues tout seul.','Tape ton établi, puis fabrique des planches.','Bravo ! Récupère tes planches à l’établi quand elles sont prêtes. +100 pièces'];
 function tuto(n){if(S.tuto===undefined||S.tuto>=9)return;if(n<=S.tuto)return;S.tuto=n;if(n===2)S.tutoB=S.stats.bois||0;if(n===4){S.coins+=100;sfx.up();setTimeout(()=>{S.tuto=9;tutoShow();buildHud2();save();say(SYS,['Ton bourg prend vie ! Les Défis et l’événement de Noël sont sur la droite de l’écran, le Carnet et la Bourse sur la gauche.','Le bouton Carte, au milieu en bas, t’emmène à la Galerie de Bourg pour faire tes achats.'])},7000)}tutoShow();save()}
 function tutoDone(){return !S||S.tuto===undefined||S.tuto>=9}
 const UNLOCK={carnet:[2,'le Carnet (en bas à gauche) : collectionne poissons et insectes selon l’heure et la saison'],bourse:[3,'la Bourse aux bulbes (en bas à gauche) : achète le dimanche, revends au meilleur prix'],pet:[2,'']};
@@ -1659,7 +1680,7 @@ function floorPx(x,y,v){const f=H().floor,b=hex(FLOORS[f][1]);const sh=k=>b.map(
  if(f===2||f===5){const cx2=Math.floor(x/16),cy2=Math.floor(y/11);if(x%16===0||y%11===0)return sh(.82);return sh((cx2+cy2)%2?.95:1.04)}
  if(f===4){const cy2=Math.floor(y/21);const o=cy2%2?16:0;if(y%21===0||(x+o)%32===0)return sh(.8);return sh(y%3?1:.96)}
  return sh(v<.4?.94:v<.7?1:1.04)}
-function homeEnter(){fade(()=>{const[w,d]=roomWD();S.inside=1;P.x=RX+(w>>1)+.5;P.z=RZ+d-.7;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(`${HOMES[H().lv][0]} · Inventaire > Décorations > Modifier pour placer tes meubles`)})}
+function homeEnter(){fade(()=>{const[w,d]=roomWD();S.inside=1;P.x=RX+(w>>1)+.5;P.z=RZ+d-.7;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(`${HOMES[H().lv][0]} · Inventaire > Sac > Modifier pour placer tes meubles`)})}
 function homeExit(){fade(()=>{const[x,z,w,d]=homeFoot();S.inside=0;P.x=x+w/2;P.z=z+d+.6;P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
 function camTarget(){if(P.x>=OW&&P.z>=IZ0-1){const x0=(IX0-1)*TW,x1=(IX1+2)*TW,y0=(IZ0-.3)*TD,y1=MH*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),(y1-y0<VH?y0-(VH-(y1-y0))*.5:clamp(P.z*TD-VH*.52,y0,y1-VH))]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
@@ -1680,7 +1701,62 @@ function pavePx(x,y,v){const b=hex(TH.snow?'#e6e8f2':'#dccfbe');const row=Math.f
 function decoBlocked(d){const[sw,sd]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))return true;const g=gnd[ix(x,z)];if(g===VO||g===IW||g===WA||g===CL)return true;const o=occ[ix(x,z)];if(o&&o.kind==='bld')return true}return false}
 function longTap(cxp,cyp){if(mode!=='play'||D.on||sheet)return;const[px,py]=toCanvas(cxp,cyp);const tx=Math.floor((px+cam.x)/TW),tz=Math.floor((py+cam.y)/TD);const d=decos.find(d=>{const[sw,sd]=decoFootOf(d.k,d.r||0);return tx>=d.x&&tx<d.x+sw&&tz>=d.z&&tz<d.z+sd});if(!d)return;startDeco(null);decoTap(tx,tz)}
 /* ---- décoration ---- */
-let dmode=null,sacSec='mat';
+/* ===== Inventaire : Casier (skins et bonnets sur fond de rareté, aperçu en grand) + Sac (décorations, matériaux et outils réunis) ===== */
+let lockCat='skin',lockSel=null,lockRaf=0;
+const HAT0={id:'hat0',cat:'hat',n:'Sans bonnet',r:-1,lk:{},hat:0};
+const lockCol=c=>c&&c.r>=0&&COS_RAR[c.r]?COS_RAR[c.r][1]:'#a89a8a';
+function invTab(B,h3,p){if(sacSec!=='sac')sacSec='casier';
+ const seg=document.createElement('div');seg.className='seg sacseg';
+ for(const[k,l]of[['casier','★ Casier'],['sac','Sac']]){const x=document.createElement('button');x.textContent=l;x.className=(k==='casier'?'cas':'')+(sacSec===k?' on':'');x.onclick=()=>{if(sacSec===k)return;sfx.sel();sacSec=k;openSheet('sac')};seg.append(x)}
+ B.append(seg);if(sacSec==='casier')casierTab(B,h3,p);else sacTab(B,h3,p)}
+/* les plus rares d'abord (une future rareté plus haute passe donc en tête toute seule) */
+/* un bonnet se montre sur la tenue d'origine, sinon un skin à casque le cacherait */
+const lockSetC={};function lockSet(c){if(c.cat!=='hat')return shopSet(c);const k='h'+c.hat;if(!lockSetC[k])lockSetC[k]=heroSet({},HATS[c.hat]?HATS[c.hat][1]:null);return lockSetC[k]}
+function lockItems(cat){const L=COS.filter(c=>c.cat===cat&&cosHas(c)).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));if(cat==='hat')L.push(HAT0);return L}
+function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.scrollTop=y};
+ const items=lockItems(lockCat),sel=lockSel&&items.includes(lockSel)?lockSel:items.find(cosOn)||items[0];lockSel=sel;
+ /* aperçu en grand, qui reste en haut quand on fait défiler la grille */
+ const hero=document.createElement('div');hero.className='lkhero';hero.style.setProperty('--rc',lockCol(sel));
+ const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._set=lockSet(sel);cv._c=sel;cv._off=0;hero.append(cv);
+ const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;const t=document.createElement('small');
+ t.textContent=sel.cat==='hat'?(myLook(sel).hat||!sel.hat?'Bonnet':'Ton skin garde son propre chapeau.'):COS_DESC[sel.cat];
+ const on=cosOn(sel),eb=btn(on?'Équipé ✓':'Équiper',()=>{cosEquip(sel);sfx.up();toast(`${sel.n} : équipé !`);re()},on);eb.className='lkeq'+(on?' on':'');
+ inf.append(b,rarTag(sel),t,eb);hero.append(inf);B.append(hero);
+ const cats=document.createElement('div');cats.className='lkcats';
+ for(const[k,l]of COS_CAT){const all=COS.filter(c=>c.cat===k),n=all.filter(cosHas).length;const x=document.createElement('button');x.textContent=`${l} ${n}/${all.length}`;if(k===lockCat)x.className='on';x.onclick=()=>{if(k===lockCat)return;sfx.sel();lockCat=k;lockSel=null;openSheet('sac')};cats.append(x)}
+ B.append(cats);
+ const g=document.createElement('div');g.className='lkgrid';
+ items.forEach((c,i)=>{const d=document.createElement('div');d.className='lkcard'+(c===sel?' sel':'');d.style.setProperty('--rc',lockCol(c));
+  const k=document.createElement('canvas');k.className='lockc px';k.width=44;k.height=52;k._set=lockSet(c);k._c=c;k._off=i*.37;k._mini=1;d.append(k);
+  if(cosOn(c)){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
+  const n=document.createElement('span');n.textContent=c.n;d.append(n);
+  d.onclick=()=>{if(lockSel===c)return;sfx.pick();lockSel=c;re()};g.append(d)});
+ if(S.intro&&COS.some(c=>c.cat===lockCat&&!cosHas(c))){const m=document.createElement('div');m.className='lkcard more';const s=document.createElement('span');s.textContent='Plus de looks';const i=document.createElement('b');i.textContent='★';m.append(i,s);
+  m.onclick=()=>{sfx.sel();if(S.city)openSheet('etoile');else toast('La Boutique Étoilée est à la Galerie de Bourg (bouton Carte).')};g.append(m)}
+ B.append(g);
+ p(lockCat==='skin'?'Touche une carte pour voir le skin en grand, puis « Équiper ». La couleur du fond montre la rareté.':'Un skin avec casque ou chapeau garde le sien.');
+ lockLoop()}
+/* petite carte : le personnage respire face à nous, sur le même fond de rareté que la Boutique Étoilée */
+function lockDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv._c;g.imageSmoothingEnabled=false;const bg=COS_BG[Math.min(COS_BG.length-1,Math.max(0,c.r))];
+ const gr=g.createRadialGradient(W/2,H*.4,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
+ if(c.r>=3)for(let i=0;i<4;i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
+ const sp=cv._set.down[Math.floor(t*3)%8],bx=W/2,by=H-3;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9,2.5,0,0,7);g.fill();g.drawImage(sp.c,Math.round(bx-sp.ax),Math.round(by-sp.ay))}
+function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const step=()=>{const cvs=[...document.querySelectorAll('#sbody canvas.lockc')];if(!cvs.length||sheet!=='sac')return;const t=(performance.now()-t0)/1000;
+ for(const cv of cvs){if(cv._mini)lockDraw(cv,t+cv._off);else shopDraw(cv,cv._set,t,cv._c,1)}lockRaf=requestAnimationFrame(step)};lockRaf=requestAnimationFrame(step)}
+/* Sac : tout ce qu'on transporte, sur une seule page */
+function sacTab(B,h3,p){const bg=BAGS[bagI()];
+ const cap=(u,c,t)=>{const d=document.createElement('div');d.className='capb';const tt=document.createElement('small');tt.textContent=`${t} : ${u} / ${c} cases`;const b2=document.createElement('div');b2.className='bar2';const i=document.createElement('i');i.style.width=clamp(u/c,0,1)*100+'%';if(u>=c)i.style.background='#e0707a';b2.append(i);d.append(tt,b2);B.append(d)};
+ const cell=(gr,ic,n,name,fn)=>{const c=document.createElement('div');c.className='cell';c.append(pick(ic));const b=document.createElement('b');b.textContent=n;c.append(b,document.createTextNode(name));if(fn){c.classList.add('tap');c.onclick=fn}gr.append(c)};
+ const sm=document.createElement('small');sm.className='sacbag';sm.textContent=bg[0];B.append(sm);cap(oUsed(),bg[2],'Objets et décorations');cap(mUsed(),bg[1],'Matériaux');
+ h3(`Décorations · charme ${charm()} (${RANKS[rankI()][0]})`);const ks=Object.keys(S.dinv).filter(k=>S.dinv[k]>0);
+ if(!ks.length)p('Aucune décoration. Fabrique-en à ton établi ou achète-en au Bric-à-Bourg.');else{p('Touche une décoration pour la poser.');const gr=document.createElement('div');gr.className='grid';for(const k of ks)cell(gr,decoThumb(k),'×'+S.dinv[k],DECO[k][0],()=>{closeSheet();startDeco(k)});B.append(gr)}
+ row(B,IC.brush,'Modifier le bourg','Déplace ou range ce qui est déjà posé. Un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}));
+ h3('Matériaux');const ms=Object.keys(RES).filter(k=>(S.inv[k]||0)>0);
+ if(!ms.length)p('Rien pour l’instant. Approche-toi des arbres, rochers et fleurs pour récolter.');else{const gr=document.createElement('div');gr.className='grid';for(const k of ms)cell(gr,ico(k),S.inv[k],rn(k));B.append(gr)}
+ const tools=TOOLS.filter(k=>S.inv[k]>0);if(tools.length){h3('Outils');tools.forEach(k=>row(B,ico(k),`${k==='hachette'?'Hache':k==='hache'?'Hache solide':'Kit de pont'} ×${S.inv[k]}`,k==='hachette'?`Abat les arbres pour agrandir ta carte. Encore ${S.axeU||12} coups avant de casser.`:k==='hache'?'Dégage le tronc vers la clairière.':'Répare le pont de la carrière.'))}
+ p(`Une case garde jusqu’à 30 matériaux du même type. Les décorations se posent à ${vRad()} cases autour de la place. Agrandis ton sac au Bric-à-Bourg, à la Galerie.`)}
+let dmode=null,sacSec='casier';
 function startDeco(k){if(k==='etabli')tuto(1);dmode={k,r:0,x:Math.floor(P.x+Math.sin(P.face||0)*1.5),z:Math.floor(P.z+Math.cos(P.face||0)*1.5)};$('deco').hidden=false;updDeco();sync()}
 function stopDeco(){dmode=null;$('deco').hidden=true;sync()}
 function decoOk(){const[w,d]=decoFootOf(dmode.k,dmode.r);for(let z=dmode.z;z<dmode.z+d;z++)for(let x=dmode.x;x<dmode.x+w;x++){if(!inb(x,z))return'Hors de la carte';if(x>=OW&&!inRoom(x,z))return'Pas ici';if(!inRoom(x,z)&&dmode.k!=='etabli'&&Math.hypot(x+.5-VX,z+.5-VZ)>vRad())return`Hors du bourg (rayon ${vRad()}). Gagne du charme pour l’agrandir !`;const g=gnd[ix(x,z)];if(g===WA||g===CL||g===BR||g===VO||g===IW)return'Impossible ici';if(occ[ix(x,z)])return'La place est prise';if(dmode.k!=='dalles'&&Math.floor(P.x)===x&&Math.floor(P.z)===z)return'Tu es dans le chemin';if(dmode.k==='dalles'&&decos.some(o=>o.k==='dalles'&&o.x===x&&o.z===z))return'Déjà une dalle'}return null}
