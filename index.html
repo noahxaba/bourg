@@ -31,6 +31,11 @@ img.px,canvas.px{image-rendering:pixelated}
 
 #wish{top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);padding:9px 16px;font-size:16px;border-radius:20px;background:#2a2050;color:#fff4b0;border:3px solid #fff4b0;font-family:inherit;box-shadow:0 0 18px #fff4b080}
 #tuto.top{top:calc(env(safe-area-inset-top) + 62px)!important;bottom:auto!important;z-index:30}#tuto{bottom:calc(env(safe-area-inset-bottom) + 92px);left:12px;right:12px;padding:9px 12px;font-size:14px;font-weight:700;text-align:center;border:3px solid var(--gold);background:#3a2a40;color:#fff4dc;pointer-events:none;animation:tpulse 1.6s infinite}@keyframes tpulse{50%{box-shadow:0 0 14px #ffd36b}}
+.scard{position:relative;border:3px solid #120c14;border-radius:10px;overflow:hidden;background:#2a1a2a;cursor:pointer;box-shadow:0 3px 0 #120c14}.scard canvas{display:block;width:100%;aspect-ratio:56/62;image-rendering:pixelated}.scard.big canvas{aspect-ratio:72/84}
+.scard .snm{border-top:3px solid var(--rc);background:#2a1a2a;color:#fff6e2;padding:3px 6px 4px}.scard .snm b{display:block;font-size:12px;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scard.big .snm b{font-size:15px}
+.scard .snm small{display:flex;justify-content:space-between;font-size:11px;color:var(--rc)}.scard .spr{color:#ffd36b}.scard .spr s{color:#c4ad98}.scard .stag{position:absolute;top:5px;left:5px;background:#e04060;color:#fff;font-style:normal;font-size:11px;padding:1px 5px;border-radius:5px;border:2px solid #120c14;transform:rotate(-4deg)}.scard .stag.own{background:#3f8a55;left:auto;right:5px;transform:none}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 10px}.sgrid.feat{grid-template-columns:repeat(2,1fr)}.shd{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 2px}.shd b{font-size:20px;color:#c0761a;text-transform:uppercase;font-style:italic}.shd small{font-size:12px;opacity:.85}#shopcd{color:#c0761a}
+.sdet{border:3px solid #120c14;border-radius:12px;overflow:hidden;box-shadow:0 3px 0 #120c14;border-bottom:6px solid var(--rc)}.sdet canvas{display:block;width:100%;max-height:40vh;object-fit:contain;image-rendering:pixelated;background:#2a1a2a}.sdt{margin:8px 0 2px}.sdt b{font-size:20px;text-transform:uppercase;display:block}.sbuy{display:flex;gap:8px;margin:6px 0 10px}.sbuy button{flex:1;min-height:44px;font-size:16px}.sback{margin:0 0 8px}#sheet.shopx{max-height:94%}
 .rar{display:inline-block;padding:0 6px;border-radius:6px;color:#3a2438;border:2px solid #5a3a28;font-size:12px;line-height:17px;margin-right:4px}.row.cos{cursor:pointer}.row s{opacity:.6}.seg.many{overflow-x:auto;flex-wrap:nowrap}.seg.many button{flex:none;padding:7px 10px}
 .wr{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}.wr small{width:100%;opacity:.7}.wr button.on{background:var(--gold);color:#3a2408}
 .bar2.big{height:20px;position:relative}.bar2.big span{position:absolute;inset:0;text-align:center;font-size:12.5px;font-weight:800;line-height:20px;color:#fff;text-shadow:1px 1px 0 #3a2a40}
@@ -835,7 +840,7 @@ function row(B,icon,title,sub,right,cls,fn){const d=document.createElement('div'
  if(right!=null){const r=document.createElement('span');r.className='r';if(right instanceof Node)r.append(right);else r.textContent=right;d.append(r)}if(fn)d.onclick=fn;B.append(d);return d}
 const btn=(t,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
 function portraitCanvas(v){const[c,g]=mk(30,30);const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
-function openSheet(tab){sheet=tab;$('sheet').hidden=false;if(tab==='sac'&&S&&S.tuto===0)sacSec='deco';if(tab==='deco'){sacSec='deco';tab='sac';sheet=tab}const groups={profil:[['profil','Profil'],['look','Apparence']],look:[['profil','Profil'],['look','Apparence']],maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],bourse:[['bourse','Bourse']],opt:[['opt','Options']],menu:[['profil','Profil'],['look','Apparence']],bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Animaux']],hab:[['hab','Habitants / Animaux']],carte:[['carte','Carte']],noel:[['noel',noelOn()?'Noël à Bourg':'Événement']],craft:[['craft','Établi']],date:[['date','Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',tab==='etoile');if(tab!=='etoile')shopSel=null;if(tab==='sac'&&S&&S.tuto===0)sacSec='deco';if(tab==='deco'){sacSec='deco';tab='sac';sheet=tab}const groups={profil:[['profil','Profil'],['look','Apparence']],look:[['profil','Profil'],['look','Apparence']],maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],bourse:[['bourse','Bourse']],opt:[['opt','Options']],menu:[['profil','Profil'],['look','Apparence']],bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Animaux']],hab:[['hab','Habitants / Animaux']],carte:[['carte','Carte']],noel:[['noel',noelOn()?'Noël à Bourg':'Événement']],craft:[['craft','Établi']],date:[['date','Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement('button');b.textContent=l;if(k===tab)b.className='on';b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
  if(tab==='sac'){const bg=BAGS[bagI()];const seg=document.createElement('div');seg.className='seg';for(const[k,l]of[['mat','Matériaux'],['obj','Objets'],['deco','Décorations']]){const x=document.createElement('button');x.textContent=l;if(sacSec===k)x.className='on';x.onclick=()=>{sfx.sel();sacSec=k;openSheet('sac')};seg.append(x)}B.append(seg);
@@ -1171,28 +1176,55 @@ function ACC_DRAW(acc,out,F,pal){const W=out[0].length,put=(st,x0,y0,extra)=>{co
   for(let x=nx-4;x<=nx+5;x++){if(out[y])out[y][x]=(acc.neck==='a_echarpe2'&&x%2)?col[1]:col[0];if(out[y+1]&&x>nx-4&&x<nx+5)out[y+1][x]=acc.neck==='a_foulard'&&x%3===0?col[1]:shade(col[0],-.15)}
   const tx=view==='side'?nx+3:nx-3;for(let k=2;k<5;k++)if(out[y+k])out[y+k][tx]=k===4&&acc.neck!=='a_foulard'?col[1]:col[0];if(out[y+2])out[y+2][tx+1]=shade(col[0],-.2);}}
 /* ---- écrans ---- */
-let cosSec='hair',cosTry=null;
 function lookPreview(B,tr,big){const wrap=document.createElement('div');wrap.className='lookp';const cv=document.createElement('canvas');cv.width=48;cv.height=48;cv.className='px';wrap.append(cv);
  const dirs=['down','left','up','right'];let di=0;const{L,hat}=myLook(tr);const set=heroSet(L,hat);
  const paint=()=>{const sp=set[dirs[di]][0],g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#fff6e2';g.fillRect(0,0,48,48);g.fillStyle='rgba(58,44,92,.25)';g.beginPath();g.ellipse(24,45,9,2.5,0,0,7);g.fill();g.drawImage(sp.c,Math.round(24-sp.ax),Math.round(45-sp.ay))};
  const rb=document.createElement('div');rb.className='lookb';const t1=document.createElement('button');t1.textContent='↻ Tourner';t1.onclick=()=>{di=(di+1)%4;paint()};rb.append(t1);
  if(tr){const c=document.createElement('small');c.innerHTML='';const b=document.createElement('b');b.textContent=tr.n;const s=document.createElement('span');s.className='rar';s.textContent=tr.r<0?'De base':COS_RAR[tr.r][0];s.style.background=tr.r<0?'#8a7a6a':COS_RAR[tr.r][1];c.append(b,document.createElement('br'),s);rb.append(c)}
  wrap.append(rb);B.append(wrap);paint();return wrap}
-function cosSeg(B,re){const seg=document.createElement('div');seg.className='seg many';for(const[k,l]of COS_CAT){const x=document.createElement('button');x.textContent=l;if(cosSec===k)x.className='on';x.onclick=()=>{sfx.sel();cosSec=k;cosTry=null;re()};seg.append(x)}B.append(seg);requestAnimationFrame(()=>{const o=seg.querySelector('.on');if(o)o.scrollIntoView({inline:'center',block:'nearest'})})}
 function rarTag(c){const s=document.createElement('span');s.className='rar';s.textContent=c.r<0?'De base':COS_RAR[c.r][0];s.style.background=c.r<0?'#8a7a6a':COS_RAR[c.r][1];return s}
-function cosIcon(c){const{L,hat}=myLook(c);const sp=heroIcon(L,hat);const[cv,g]=mk(26,26);g.drawImage(sp.c,sp.pr[0],sp.pr[1],26,26,0,0,26,26);return cv}
-function shopDeals(){const R=rng(S.seed+S.day*131),pool=COS.filter(c=>c.r>=1&&!cosHas(c));const out=[];while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return out}
-function cosRow(B,c,price,re){const has=cosHas(c),on=has&&cosOn(c);const d=document.createElement('div');d.className='row cos'+(cosTry===c?' nx':'');d.append(pick(cosIcon(c)));
- const m=document.createElement('div');const b=document.createElement('b');b.textContent=c.n;m.append(b);const s=document.createElement('small');s.append(rarTag(c));if(price<cosPrice(c)){const x=document.createElement('s');x.textContent=` ${cosPrice(c)} ★`;s.append(x)}m.append(s);d.append(m);
- const r=document.createElement('div');r.className='r';
- if(has)r.append(on?Object.assign(document.createElement('span'),{textContent:'Porté ✓'}):btn('Porter',()=>{cosEquip(c);sfx.sel();cosTry=null;re()}));
- else r.append(btn(`${price} ★`,()=>{if(S.stars<price){sfx.no();return toast('Pas assez d’étoiles')}S.stars-=price;cosGive(c.id);cosEquip(c);sfx.up();stat('cosmetique');cosTry=null;toast(`${c.n} : à toi pour toujours !`);re()},S.stars<price));
- d.append(r);d.onclick=()=>{sfx.pick();cosTry=cosTry===c?null:c;re()};B.append(d)}
-function starTab(B,h3,p){const re=()=>openSheet('etoile');h3(`${SHOP_E} · ${S.stars} étoiles`);
- lookPreview(B,cosTry);p('Touche un article pour l’essayer. Ce que tu achètes est à toi pour toujours : change d’apparence quand tu veux depuis ton profil.');
- const deals=shopDeals();if(deals.length){h3('Vitrine du jour · −30 %');deals.forEach(c=>cosRow(B,c,Math.ceil(cosPrice(c)*.7),re))}
- cosSeg(B,re);const L=COS.filter(c=>c.cat===cosSec&&c.r>=0).sort((a,b)=>a.r-b.r);
- for(let r=0;r<4;r++){const g=L.filter(c=>c.r===r);if(!g.length)continue;const h=document.createElement('h3');h.textContent=`${COS_RAR[r][0]} · ${COS_RAR[r][2]} étoiles`;h.style.color=COS_RAR[r][1];B.append(h);g.forEach(c=>cosRow(B,c,cosPrice(c),re))}}
+/* ---- Boutique Étoilée façon vitrine : vedettes + boutique du jour, cartes animées sur fond de rareté ---- */
+const COS_DESC={hair:'Teinture',outfit:'Tenue',hat:'Bonnet',head:'Accessoire de tête',face:'Accessoire de visage',neck:'Accessoire de cou',skin:'Skin complet'};
+const COS_BG=[['#d8dee6','#8a96a8'],['#8fd0ff','#2f6fc0'],['#d6a8ff','#6a34b0'],['#ffe08a','#d06a10']];
+function shopKey(){const d=nowD();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
+function shopDay(){const k=shopKey(),R=rng((S.seed^k)*7+k),take=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length)o.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return o};
+ const all=COS.filter(c=>c.r>=0),feat=take(all.filter(c=>c.r>=2),2),day=take(all.filter(c=>!feat.includes(c)),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;return{feat,day,promo}}
+const shopPrice=(c,D)=>c===D.promo?Math.ceil(cosPrice(c)*.7):cosPrice(c);
+const shopSetC={};function shopSet(c){const k=c?c.id:'_';const{L,hat}=myLook(c);const key=k+JSON.stringify(L)+hat;if(!shopSetC[key])shopSetC[key]=heroSet(L,hat);return shopSetC[key]}
+/* dessine le personnage animé : il se tourne, marche sur place, saute de joie de temps en temps */
+function shopDraw(cv,set,t,c,big){const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=COS_BG[Math.max(0,c?c.r:0)];
+ const gr=g.createRadialGradient(W/2,H*.42,2,W/2,H*.5,W*.75);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.globalAlpha=.18;g.fillStyle='#fff';for(let i=0;i<5;i++){const x=(i*W/4+t*6)%(W+20)-10;g.fillRect(x,0,3,H)}g.globalAlpha=1;
+ if(c&&c.r>=3)for(let i=0;i<7;i++){const a=(t*.7+i*.9)%1,x=(i*37%W),y=H*(1-a)-4;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
+ const dirs=['down','left','down','right'],ph=Math.floor(t/2.6),dir=dirs[ph%4],A=set[dir];let sp;
+ if(dir==='down'&&ph%8===4)sp=A.joy[Math.floor(t*6)%4];else if(dir==='down')sp=A[Math.floor(t*3)%8];else sp=A.walk[Math.floor(t*7)%8];
+ const sc=Math.max(1,Math.floor(Math.min(W/38,(H-6)/44))),bx=W/2,by=H-4;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9*sc,2.5*sc,0,0,7);g.fill();
+ g.drawImage(sp.c,Math.round(bx-sp.ax*sc),Math.round(by-sp.ay*sc),sp.c.width*sc,sp.c.height*sc)}
+let shopSel=null,shopRaf=0;
+function shopLoop(){cancelAnimationFrame(shopRaf);const t0=performance.now();const step=()=>{const cvs=[...document.querySelectorAll('#sbody canvas.shopc')];if(!cvs.length||sheet!=='etoile')return;const t=(performance.now()-t0)/1000;
+ for(const cv of cvs)if(cv._set)shopDraw(cv,cv._set,t+cv._off,cv._c,cv._big);const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+ shopRaf=requestAnimationFrame(step)};shopRaf=requestAnimationFrame(step)}
+function shopCard(B,c,D,big,i){const has=cosHas(c),price=shopPrice(c,D);const d=document.createElement('div');d.className='scard r'+c.r+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[c.r][1]);
+ const cv=document.createElement('canvas');cv.className='shopc px';cv.width=big?72:56;cv.height=big?84:62;cv._set=shopSet(c);cv._c=c;cv._off=i*1.3;d.append(cv);
+ if(c===D.promo){const p=document.createElement('i');p.className='stag';p.textContent='−30 %';d.append(p)}
+ if(has){const p=document.createElement('i');p.className='stag own';p.textContent='Possédé';d.append(p)}
+ const n=document.createElement('div');n.className='snm';const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('small');s.innerHTML='';
+ const r=document.createElement('span');r.textContent=COS_RAR[c.r][0];const pr=document.createElement('span');pr.className='spr';pr.textContent=has?'✓':`${price} ★`;if(c===D.promo&&!has){const x=document.createElement('s');x.textContent=cosPrice(c);pr.prepend(x,' ')}s.append(r,pr);n.append(b,s);d.append(n);
+ d.onclick=()=>{sfx.pick();shopSel=c;openSheet('etoile')};B.append(d)}
+function starTab(B,h3,p){const D=shopDay();
+ if(shopSel){const c=shopSel,has=cosHas(c),price=shopPrice(c,D),on=has&&cosOn(c);const back=btn('← Boutique',()=>{shopSel=null;openSheet('etoile')});back.className='sback';B.append(back);
+  const d=document.createElement('div');d.className='sdet r'+c.r;d.style.setProperty('--rc',COS_RAR[c.r][1]);const cv=document.createElement('canvas');cv.className='shopc px';cv.width=96;cv.height=104;cv._set=shopSet(c);cv._c=c;cv._off=0;cv._big=1;d.append(cv);B.append(d);
+  const t=document.createElement('div');t.className='sdt';const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('small');s.append(rarTag(c),` ${COS_DESC[c.cat]||''}`);t.append(b,s);B.append(t);
+  p(has?'Il est à toi : porte-le quand tu veux depuis Profil → Apparence.':`Essayé sur ton personnage. Une fois acheté, il est à toi pour toujours.${D.feat.includes(c)||D.day.includes(c)?'':' Il n’est pas en boutique aujourd’hui.'}`);
+  const row2=document.createElement('div');row2.className='sbuy';
+  if(has)row2.append(on?btn('Porté ✓',()=>{},true):btn('Porter',()=>{cosEquip(c);sfx.sel();openSheet('etoile')}));
+  else if(D.feat.includes(c)||D.day.includes(c))row2.append(btn(`Acheter · ${price} ★`,()=>{if(S.stars<price){sfx.no();return toast('Pas assez d’étoiles')}S.stars-=price;cosGive(c.id);cosEquip(c);sfx.up();stat('cosmetique');toast(`${c.n} : à toi pour toujours !`);openSheet('etoile')},S.stars<price));
+  B.append(row2);shopLoop();return}
+ const hd=document.createElement('div');hd.className='shd';hd.innerHTML='';const h=document.createElement('b');h.textContent='Vedettes';const cd=document.createElement('small');cd.append('Nouvelle boutique dans ');const sp=document.createElement('span');sp.id='shopcd';cd.append(sp);hd.append(h,cd);B.append(hd);
+ const f=document.createElement('div');f.className='sgrid feat';D.feat.forEach((c,i)=>shopCard(f,c,D,1,i));B.append(f);
+ const h2=document.createElement('div');h2.className='shd';const hb=document.createElement('b');hb.textContent='Boutique du jour';const hs=document.createElement('small');hs.textContent=`${S.stars} ★`;h2.append(hb,hs);B.append(h2);
+ const g=document.createElement('div');g.className='sgrid';D.day.forEach((c,i)=>shopCard(g,c,D,0,i+2));B.append(g);
+ p('Touche un article pour l’essayer sur ton personnage. Chaque jour à minuit, la boutique change. Ce que tu achètes est à toi pour toujours.');shopLoop()}
 function lookTab(B,h3,p){const re=()=>openSheet('look');lookPreview(B,null);
  h3('Peau');{const ch=document.createElement('div');ch.className='chips';SKIN_TONES.forEach((t,i)=>{const b=document.createElement('button');b.className='sw'+((cos().tone||0)===i?' on':'');b.style.background=t||SPR.pal[10];b.setAttribute('aria-label','Peau '+(i+1));b.onclick=()=>{sfx.pick();cos().tone=i;rebuildPlayer();save();re()};ch.append(b)});B.append(ch)}
  for(const[cat,lab]of COS_CAT){const mine=COS.filter(c=>c.cat===cat&&cosHas(c));const opt=['hat','head','face','neck','skin'].includes(cat);if(!mine.length&&!opt)continue;h3(lab);
