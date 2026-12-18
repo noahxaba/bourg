@@ -2197,7 +2197,14 @@ function showInstall(done){const ua=navigator.userAgent,other=/CriOS|FxiOS|EdgiO
 function splash(){if(needInstall()){$('load').hidden=true;showInstall();return}
  const sv=loadSave();TFRESH=!(sv&&C[sv.ck]);start(TFRESH?freshState('france'):sv,true)}
 splash();requestAnimationFrame(loop);
-try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
+try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){
+ // Mises à jour automatiques : on cherche une nouvelle version au lancement et à chaque retour dans l'app
+ // (sur iPhone, l'app de l'écran d'accueil reprend souvent sans se recharger). Si un nouveau service worker
+ // prend la main, on sauvegarde puis on recharge : la sauvegarde (localStorage) n'est jamais touchée.
+ const hadCtl=!!navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloading)return;reloading=true;try{save()}catch(e){}location.reload()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>{reg.update().catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});addEventListener('focus',chk);setInterval(chk,10*60*1000)}).catch(()=>{})}}catch(e){}
 window.__B={get pet(){return pet},PS,petAdopt,petMode,petRecall,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},act,tap,press,keys,newDay,get objs(){return objs},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,mRoom,oRoom,mUsed,oUsed,addInv,homeFoot,fruitOk};
 }
 </script>
