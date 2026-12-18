@@ -675,13 +675,29 @@ function sprMeta(key){if(sprMetaC[key])return sprMetaC[key];const[w,h,ax,s]=SPR.
  const view=sprView(key);let ey=-1,sx=0,sn=0;for(let y=top+8;y<neck;y++){const xs=[];for(let x=0;x<w;x++)if(gr(G[y][x])===1)xs.push(x);if(ey<0&&xs.length>=4)ey=y;if(ey>=0&&y<=ey+2){sx+=xs.reduce((a,b)=>a+b,0);sn+=xs.length}}
  const fc=Math.round(sn?sx/sn:cx),E=ey<0||view==='back'?[]:(view==='side'?[[-8,-5],[0,3]]:[[-7,-4],[3,6]]).map(([a,b])=>({x0:fc+a,x1:fc+b,y0:ey-1,y1:ey+1}));
  return sprMetaC[key]={G,w,h,ax,top,view,hx:Math.round(cx-12.5),hy:top,cx,eyes:E,neck:[Math.round(cx-.5),neck]}}
-function sprGrid(key,pal,hat,look){const F=sprMeta(key),{G,w,top,ax}=F,acc=look&&look.acc;const out=G.map(r=>r.map(v=>v<0?null:pal[v]));
+function sprGrid(key,pal,hat,look){const F=sprMeta(key),{G,w,top,ax}=F;const out=G.map(r=>r.map(v=>v<0?null:pal[v]));
  if(pal._pat){const kind=look.pat[0];for(let y=0;y<F.h;y++)for(let x=0;x<w;x++){const v=G[y][x];if(v<0||SPR.grp[v]!==2||y<F.neck)continue;if(kind==='ray'?(y-F.neck)%3===1:((x+y)%4===0&&y%2===0))out[y][x]=pal._pat[v]}}
- if(acc)ACC_DRAW(hat?{face:acc.face,neck:acc.neck}:acc,out,F,pal);
  if(hat){const R=11.5,yb=top+10,y0=top+1,hd=shade(hat,-.22),hl=shade(hat,.22),ol=pal[SPR_OUT],cx=ax;
   const inD=(x,y)=>{if(y<y0||y>yb)return false;const k=(yb+1-y)/(yb+1-y0);const hw=R*Math.sqrt(Math.max(0,1-k*k*k));return Math.abs(x-cx)<=hw};
   for(let y=top;y<=yb;y++)for(let x=0;x<w;x++){if(inD(x,y)){const e=!inD(x,y-1)||!inD(x-1,y)||!inD(x+1,y);out[y][x]=e?ol:y>=yb-1?hl:(x<cx-3&&y<yb-4?hl:x>cx+5?hd:hat)}else if(y<yb-2)out[y][x]=null}}
+ if(look&&look.fx)skinFx(look.fx,out,F,pal,hat);
  return{G:out,ax,top}}
+/* détails des skins : bandeau, masque, visière, heaume, lunettes, cache-œil, bord de chapeau, cornes, étoile de shérif */
+function skinFx(fx,out,F,pal,hatC){const W=out[0].length,H=out.length,ol=pal[SPR_OUT],{top,ax,eyes,view}=F,yb=top+10;
+ const at=(x,y)=>y>=0&&y<H&&x>=0&&x<W?out[y][x]:undefined,put=(x,y,c)=>{if(y>=0&&y<H&&x>=0&&x<W)out[y][x]=c},fill=(x,y,c)=>{if(at(x,y))out[y][x]=c};
+ const ring=pts=>{for(const[x,y]of pts)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(at(x+a,y+b)===null&&!pts.some(([p,q])=>p===x+a&&q===y+b))put(x+a,y+b,ol)};
+ const E0=eyes[0],E1=eyes[eyes.length-1],ey=E0?E0.y0+1:top+19,fx0=E0?E0.x0-2:ax-9,fx1=E1?E1.x1+2:ax+9;
+ for(const f of fx){const[k,c]=f.split(':');
+  if(k==='bandeau'){const y=ey-4;for(let x=0;x<W;x++){if(!at(x,y))continue;const edge=!at(x-1,y)||!at(x+1,y);put(x,y,edge?ol:c);if(at(x,y+1))put(x,y+1,edge?ol:shade(c,-.25))}}
+  if(k==='masque'&&E0)for(let y=ey+1;y<=ey+4;y++)for(let x=fx0-1;x<=fx1+1;x++)if(at(x,y)&&at(x,y)!==ol)put(x,y,y===ey+1?shade(c,.15):c);
+  if((k==='visiere'||k==='fente')&&E0&&hatC)for(let y=yb+1;y<ey-(k==='fente'?3:2);y++)for(let x=fx0-1;x<=fx1+1;x++)if(at(x,y)&&at(x,y)!==ol)put(x,y,x<fx0+2?shade(hatC,.15):x>fx1-2?shade(hatC,-.2):hatC);
+  if(k==='visiere'&&E0)for(let y=ey-2;y<=ey+2;y++)for(let x=fx0-1;x<=fx1+1;x++){if(!at(x,y))continue;const e=y===ey-2||y===ey+2||x===fx0-1||x===fx1+1;put(x,y,e?ol:(y===ey-1&&x<fx0+3)?'#b9e1f4':y===ey-1?shade(c,.25):c)}
+  if(k==='fente'&&E0)for(let y=ey-3;y<=ey+4;y++)for(let x=fx0-1;x<=fx1+1;x++){if(!at(x,y))continue;const e=x===fx0-1||x===fx1+1||y===ey+4;put(x,y,e?ol:y===ey?'#2a2436':y<ey?shade(c,.1):shade(c,-.15))}
+  if(k==='lunettes'&&E0){for(const e of eyes){for(let y=e.y0;y<=e.y1;y++)for(let x=e.x0;x<=e.x1;x++)put(x,y,x===e.x0&&y===e.y0?'#8a8aa8':'#1e1e24')}if(eyes.length>1)for(let x=E0.x1+1;x<E1.x0;x++)put(x,E0.y0,'#1e1e24')}
+  if(k==='cacheoeil'&&E0){for(let y=E0.y0;y<=E0.y1;y++)for(let x=E0.x0;x<=E0.x1;x++)put(x,y,'#1e1e24');const y=E0.y0-2;for(let x=0;x<W;x++)if(at(x,y)&&at(x,y)!==ol)put(x,y,'#1e1e24')}
+  if(k==='bord'){const x0=ax-(view==='side'?16:15),x1=ax+(view==='side'?12:15),pts=[];for(let x=x0;x<=x1;x++){put(x,yb+1,x===x0||x===x1?ol:shade(c,.12));put(x,yb+2,x===x0||x===x1?ol:shade(c,-.28));pts.push([x,yb+1],[x,yb+2])}ring(pts)}
+  if(k==='cornes'){const pts=[];for(let i=0;i<7;i++){const wd=Math.max(1,3-(i>>1)),xs=-11-Math.round(i*.7),y=top+8-i;for(let d=0;d<wd;d++)for(const s of[-1,1]){const x=s<0?ax+xs+d:ax-xs-d;put(x,y,i>=5?'#fff4d6':i>=2?c:shade(c,-.2));pts.push([x,y])}}ring(pts)}
+  if(k==='etoile'&&view!=='back'){const x=ax+(view==='side'?-3:-4),y=F.neck[1]+3;for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])fill(x+a,y+b,a||b?'#e8b830':'#fff4d6')}}}
 function sprSprite(key,pal,hat,mir,look){const{G,ax,top}=sprGrid(key,pal,hat,look);const g=mir?G.map(r=>r.slice().reverse()):G;const w=g[0].length;
  const sp=gridSprite(g);sp.ax=mir?w-1-ax:ax;sp.ay=g.length-1;const ps=Math.min(26,w);sp.pr=[Math.max(0,Math.min(w-ps,sp.ax-ps/2|0)),Math.max(0,top-1),ps];return sp}
 function sheetSet(look,hat){const pal=sprPal(look),C={};const S=(k,m)=>{const id=k+(m?'m':'');return C[id]||(C[id]=sprSprite(k,pal,hat,m,look))};
@@ -1148,63 +1164,49 @@ function bricTab(B,h3,p){h3(`${SHOP_B} · ${S.coins} pièces`);if(nightPrice())p
  h3('Vendre');const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]||0)>0);if(!ks.length)p('Rien à vendre pour l’instant.');for(const k of ks){const n=S.inv[k],v=price(k);row(B,ico(k),`${rn(k)} ×${n}`,`${v} p. l’unité`,btn(`Tout · ${v*n} p.`,()=>{S.coins+=v*n;S.inv[k]=0;stat('vente',n);sfx.coin();save();openSheet('bric')}))}}
 /* ===== Boutique Étoilée : cosmétiques par rareté, garde-robe et apparence ===== */
 const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',6],['Épique','#b07af0',12],['Légendaire','#f6c040',25]];/* mêmes couleurs que les raretés des habitants */
-const COS_CAT=[['hair','Teintures'],['outfit','Tenues'],['hat','Bonnets'],['head','Tête'],['face','Visage'],['neck','Cou'],['skin','Skins']];
-const SKIN_TONES=[null,'#f2c69a','#dca676','#b47c52','#8a5a3a','#5e3c28'];
-/* r : -1 = de base (gratuit), 0 à 3 = rareté. lk = ce que l'objet change sur le personnage */
+const COS_CAT=[['skin','Skins'],['hat','Bonnets']];
+/* Un skin change tout le personnage d'un coup (pas de mélange de pièces).
+   lk : couleurs (hair, hair2 = dégradé, skin, jacket, pants, boots), pat = motif du haut, hat = casque ou chapeau, fx = détails dessinés */
 const COS=[
- ['h_orig','hair','Châtain d’origine',-1,{}],['h_brun','hair','Brun',-1,{hair:'#6a3c26'}],['h_noir','hair','Noir',-1,{hair:'#3a2a30'}],['h_blond','hair','Blond',-1,{hair:'#e0b060'}],['h_roux','hair','Roux',-1,{hair:'#d0602e'}],
- ['h_miel','hair','Blond miel',0,{hair:'#f0c870'}],['h_noirbleu','hair','Noir bleuté',0,{hair:'#34345a'}],['h_cendre','hair','Châtain cendré',0,{hair:'#9a8070'}],
- ['h_rose','hair','Rose bonbon',1,{hair:'#f4a0c0'}],['h_menthe','hair','Menthe',1,{hair:'#8ad0b0'}],['h_argent','hair','Argent',1,{hair:'#d8d8e8'}],['h_lilas','hair','Lilas',1,{hair:'#a894dc'}],['h_ciel','hair','Bleu ciel',1,{hair:'#8ac0f0'}],
- ['h_soleil','hair','Dégradé coucher de soleil',2,{hair:'#ffd36b',hair2:'#c8403c'}],['h_ocean','hair','Dégradé océan',2,{hair:'#b9e1f4',hair2:'#3e5aa0'}],['h_barbe','hair','Dégradé barbe à papa',2,{hair:'#f8c8e8',hair2:'#8a9af0'}],
- ['h_aurore','hair','Aurore boréale',3,{hair:'#a8f0c8',hair2:'#6a3ab0'}],['h_or','hair','Or pur',3,{hair:'#fff0a0',hair2:'#c07a18'}],
- ['o_orig','outfit','Tenue d’origine',-1,{}],
- ['o_mariniere','outfit','Marinière',0,{jacket:'#f2f2f8',pants:'#3a4a7a',pat:['ray','#3a5aa0']}],['o_salopette','outfit','Salopette',0,{jacket:'#f4e0b0',pants:'#5a8ac8'}],['o_pull','outfit','Pull rose',0,{jacket:'#f4a8b8',pants:'#5a5470'}],['o_menthe','outfit','Veste menthe',0,{jacket:'#8acaa8',pants:'#4a4a5a'}],
- ['o_kimono','outfit','Kimono lilas',1,{jacket:'#b8a0e0',pants:'#4a3a6a',boots:'#4a3a6a'}],['o_explo','outfit','Tenue d’explorateur',1,{jacket:'#c8b080',pants:'#6a5a40',boots:'#6a4a30'}],['o_jardin','outfit','Tenue de jardinage',1,{jacket:'#8fb886',pants:'#8a6a4a',boots:'#c8a040'}],['o_pois','outfit','Robe à pois',1,{jacket:'#e86a6a',pants:'#e86a6a',boots:'#4a2e3a',pat:['pois','#fff4e8']}],
- ['o_lumiere','outfit','Habit de lumière',2,{jacket:'#ffe08a',pants:'#f4f0e0',boots:'#e8b830'}],['o_nuit','outfit','Tenue nuit étoilée',2,{jacket:'#2a2a6a',pants:'#1e1e48',boots:'#ffd36b',pat:['pois','#ffe27a']}],['o_cerise','outfit','Tenue cerise',2,{jacket:'#f6c8c4',pants:'#c8403c',boots:'#c8403c',pat:['ray','#e04040']}],
- ['o_royal','outfit','Tenue royale',3,{jacket:'#7a2a8a',pants:'#3a1a4a',boots:'#ffd36b',pat:['ray','#ffd36b']}],
- ['a_fleur','head','Fleur dans les cheveux',0,{}],['a_noeud','head','Nœud rose',1,{}],['a_chat','head','Oreilles de chat',2,{}],['a_couronne','head','Couronne dorée',3,{}],['a_aureole','head','Auréole',3,{}],
- ['a_lunettes','face','Lunettes rondes',0,{}],['a_solaires','face','Lunettes de soleil',1,{}],['a_coeur','face','Lunettes cœur',2,{}],
- ['a_echarpe','neck','Écharpe rouge',0,{}],['a_echarpe2','neck','Écharpe d’hiver',1,{}],['a_foulard','neck','Foulard étoilé',2,{}],
- ['k_givre','skin','Fantôme givré',2,{hair:'#eef4ff',skin:'#dce8f8',jacket:'#c4d6f2',pants:'#9ab0dc',boots:'#9ab0dc',eye:'#4aa0f0'}],
- ['k_ombre','skin','Ombre de minuit',2,{hair:'#3a2a5a',skin:'#8a7ab0',jacket:'#2a2040',pants:'#1e1830',boots:'#1e1830',eye:'#ffe27a'}],
- ['k_or','skin','Statue d’or',3,{hair:'#f0c040',skin:'#f8d870',jacket:'#e8b830',pants:'#c8901e',boots:'#a87018',eye:'#fff4d6'}],
- ['k_foret','skin','Esprit de la forêt',3,{hair:'#5aa444',hair2:'#2a5a3a',skin:'#c8e0a0',jacket:'#8fb886',pants:'#5a7a3a',boots:'#6a4a2a',eye:'#e8f070'}]
+ ['k_orig','skin','Tenue d’origine',-1,{}],
+ ['k_marin','skin','Matelot',0,{jacket:'#f2f2f8',pat:['ray','#3a5aa0'],pants:'#3a4a7a',boots:'#3a3a48',hat:'#f4f4f8',fx:['bord:#f4f4f8']}],
+ ['k_jardinier','skin','Jardinier',0,{jacket:'#8fb886',pants:'#8a6a4a',boots:'#c8a040',hat:'#e8c870',fx:['bord:#e8c870','bandeau:#c8403c']}],
+ ['k_sportif','skin','Sportif',0,{jacket:'#e04040',pat:['ray','#f4f0e0'],pants:'#2e2e38',boots:'#f4f0e0',fx:['bandeau:#f4f0e0']}],
+ ['k_pyjama','skin','Pyjama étoilé',0,{jacket:'#a8c8f0',pat:['pois','#fff4d6'],pants:'#a8c8f0',boots:'#a8c8f0',hat:'#a8c8f0'}],
+ ['k_soldat','skin','Commando',1,{jacket:'#6a7a4a',pat:['pois','#4a5a34'],pants:'#5a6a3e',boots:'#3a2e26',hat:'#5a6a3e',fx:['bandeau:#3a2e26']}],
+ ['k_pirate','skin','Corsaire',1,{jacket:'#f4ead6',pants:'#3a2a30',boots:'#3a2a30',hat:'#c8403c',fx:['cacheoeil']}],
+ ['k_cowboy','skin','Shérif',1,{jacket:'#c8945e',pants:'#4a6ab8',boots:'#6a3a24',hat:'#8a5a3a',fx:['bord:#8a5a3a','etoile']}],
+ ['k_pompier','skin','Pompier',1,{jacket:'#c8403c',pat:['ray','#ffe27a'],pants:'#2e2e38',boots:'#2e2e38',hat:'#e04040',fx:['bord:#e04040']}],
+ ['k_ninja','skin','Ninja de l’ombre',2,{hair:'#24202a',jacket:'#24202a',pants:'#24202a',boots:'#24202a',fx:['masque:#24202a','bandeau:#c8403c']}],
+ ['k_astro','skin','Astronaute',2,{hair:'#e8e8f0',jacket:'#f4f4f8',pants:'#e8e8f0',boots:'#8a8a98',hat:'#f4f4f8',fx:['visiere:#3a5aa0']}],
+ ['k_agent','skin','Agent secret',2,{hair:'#2a2026',jacket:'#2e2e38',pants:'#2e2e38',boots:'#1e1e24',fx:['lunettes']}],
+ ['k_givre','skin','Fantôme givré',2,{hair:'#eef4ff',skin:'#dce8f8',jacket:'#c4d6f2',pants:'#9ab0dc',boots:'#9ab0dc'}],
+ ['k_ombre','skin','Ombre de minuit',2,{hair:'#3a2a5a',skin:'#8a7ab0',jacket:'#2a2040',pants:'#1e1830',boots:'#1e1830'}],
+ ['k_chevalier','skin','Chevalier d’argent',3,{hair:'#c8ccd8',jacket:'#c8ccd8',pants:'#9aa0b0',boots:'#7a8090',hat:'#d8dce6',fx:['fente:#d8dce6']}],
+ ['k_viking','skin','Viking',3,{hair:'#e8b860',jacket:'#8a5a3a',pants:'#5a4a3a',boots:'#4a3a2a',hat:'#a8aab8',fx:['cornes:#f4ead6']}],
+ ['k_or','skin','Statue d’or',3,{hair:'#f0c040',skin:'#f8d870',jacket:'#e8b830',pants:'#c8901e',boots:'#a87018'}],
+ ['k_foret','skin','Esprit de la forêt',3,{hair:'#5aa444',hair2:'#2a5a3a',skin:'#c8e0a0',jacket:'#8fb886',pants:'#5a7a3a',boots:'#6a4a2a'}]
 ].map(([id,cat,n,r,lk])=>({id,cat,n,r,lk}));
+/* articles retirés (teintures, tenues, accessoires) : remboursés en étoiles s'ils avaient été achetés */
+const COS_GONE={h_miel:0,h_noirbleu:0,h_cendre:0,h_rose:1,h_menthe:1,h_argent:1,h_lilas:1,h_ciel:1,h_soleil:2,h_ocean:2,h_barbe:2,h_aurore:3,h_or:3,s_carre:0,s_long:1,s_queue:1,e_violet:1,e_ambre:1,e_rose:1,e_vairons:2,e_glace:2,e_etoile:3,
+ o_mariniere:0,o_salopette:0,o_pull:0,o_menthe:0,o_kimono:1,o_explo:1,o_jardin:1,o_pois:1,o_lumiere:2,o_nuit:2,o_cerise:2,o_royal:3,a_fleur:0,a_noeud:1,a_chat:2,a_couronne:3,a_aureole:3,a_lunettes:0,a_solaires:1,a_coeur:2,a_echarpe:0,a_echarpe2:1,a_foulard:2};
 HATS.forEach(([n,c],i)=>{if(i)COS.push({id:'hat'+i,cat:'hat',n,r:[0,0,0,2,1,1,1,1,3][i-1],lk:{},hat:i})});
 const COSI=Object.fromEntries(COS.map(c=>[c.id,c]));function cosById(id){return COSI[id]}
 const cosPrice=c=>COS_RAR[c.r]?COS_RAR[c.r][2]:0;
-const OLD_OUT=['o_orig','o_mariniere','o_salopette','o_pull','o_menthe','o_kimono','o_explo','o_lumiere'],OLD_HAIR=['h_orig','h_miel','h_noirbleu','h_rose','h_menthe','h_argent'];
+/* anciennes récompenses de niveau (tenues et teintures) : elles donnent maintenant des skins */
+const OLD_OUT=['k_orig','k_marin','k_jardinier','k_sportif','k_pyjama','k_soldat','k_cowboy','k_astro'],OLD_HAIR=['k_orig','k_pyjama','k_pompier','k_pirate','k_soldat','k_ninja'];
 function own(){S.own=S.own||{hat:[S.hat||0],out:[0],hair:[0]};return S.own}
-function cos(){if(!S.cos){const O=own();S.cos={own:[...new Set([...O.out.map(i=>OLD_OUT[i]),...O.hair.map(i=>OLD_HAIR[i])])].filter(x=>x&&COSI[x].r>=0),eq:{outfit:OLD_OUT[S.outfit||0]||'o_orig',hair:OLD_HAIR[S.hairC||0]||'h_orig'},tone:0}}return S.cos}
+function cos(){if(!S.cos){const O=own();S.cos={own:[...new Set(O.out.map(i=>OLD_OUT[i]))].filter(x=>x&&COSI[x]&&COSI[x].r>=0),eq:{}}}
+ const C=S.cos;if(!C.v2){C.v2=1;let back=0;C.own=C.own.filter(id=>{if(COSI[id])return true;if(id in COS_GONE)back+=COS_RAR[COS_GONE[id]][2];return false});for(const k of Object.keys(C.eq))if(k!=='skin'||!COSI[C.eq[k]])delete C.eq[k];delete C.tone;
+  if(back){S.stars+=back;setTimeout(()=>toast(`La boutique ne vend plus que des skins complets : ${back} étoiles t’ont été rendues.`),2500)}}return C}
 function cosHas(c){if(c.r<0)return true;if(c.cat==='hat')return own().hat.includes(c.hat);return cos().own.includes(c.id)}
 function cosGive(id){const c=COSI[id];if(!c||cosHas(c))return;if(c.cat==='hat')own().hat.push(c.hat);else cos().own.push(id)}
-function cosOn(c){const E=cos().eq;return c.cat==='hat'?(S.hat||0)===c.hat:E[c.cat]===c.id||(!E[c.cat]&&c.r<0&&COS.find(x=>x.cat===c.cat&&x.r<0)===c)}
-function cosEquip(c,off){if(c.cat==='hat'){S.hat=off?0:c.hat}else{const E=cos().eq;if(off)delete E[c.cat];else E[c.cat]=c.id}rebuildPlayer();save()}
+function cosOn(c){const E=cos().eq;return c.cat==='hat'?(S.hat||0)===c.hat:E[c.cat]===c.id||(!E[c.cat]&&c.r<0)}
+function cosEquip(c,off){if(c.cat==='hat'){S.hat=off?0:c.hat}else{const E=cos().eq;if(off||c.r<0)delete E[c.cat];else E[c.cat]=c.id}rebuildPlayer();save()}
 /* apparence du joueur (avec un essai éventuel par-dessus) */
-function myLook(tr){const E={...cos().eq};let hat=S.hat||0;if(tr){if(tr.cat==='hat')hat=tr.hat;else E[tr.cat]=tr.id}
- const L={},g=k=>E[k]&&COSI[E[k]]?COSI[E[k]].lk:{};const tone=SKIN_TONES[cos().tone||0];if(tone)L.skin=tone;
- Object.assign(L,g('hair'),g('outfit'));if(E.skin)Object.assign(L,g('skin'));
- L.acc={head:E.head,face:E.face,neck:E.neck};return{L,hat:HATS[hat]?HATS[hat][1]:null}}
+function myLook(tr){const E=cos().eq;let hat=S.hat||0,sk=E.skin&&COSI[E.skin];if(tr){if(tr.cat==='hat')hat=tr.hat;else sk=tr}
+ const L={...(sk?sk.lk:{})};return{L,hat:L.hat||(HATS[hat]?HATS[hat][1]:null)}}
 function heroIcon(look,hat){return sprSprite(SPR.seq.down.idle[0],sprPal(look),hat,0,look)}
-/* accessoires : petits tampons de pixels posés sur la tête, le visage ou le cou */
-const ACC_ST={
- fleur:[[".a.","aca",".a."],{a:'#f6a8c4',c:'#ffe27a'}],
- noeud:[["oo.oo","aoboa","oo.oo"],{a:'#f478a0',b:'#c84a78',o:'#7a2a48'}],
- couronne:[[".o...o...o.","oco.oco.oco","oaoo.a.ooao","oaaaajaaaao","obbbbbbbbbo",".ooooooooo."],{a:'#ffd36b',b:'#c8901e',c:'#fff4d6',j:'#e04060'}],
- chatG:[["oo...","oaoo.","oapao","oappa"],{}],chatD:[["...oo",".ooao","oapao","appao"],{}]};
-function ACC_DRAW(acc,out,F,pal){const W=out[0].length,put=(st,x0,y0,extra)=>{const[rows,col]=ACC_ST[st];const C={o:pal[SPR_OUT],...col,...extra};rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const c=r[x];if(c==='.'||!C[c])continue;const Y=y0+y,X=x0+x;if(out[Y]&&X>=0&&X<W)out[Y][X]=C[c]}})};
- const{hx,hy,view}=F,hair=pal[3];
- if(acc.head==='a_fleur')put('fleur',view==='side'?hx+17:hx+19,hy+9);
- if(acc.head==='a_noeud')put('noeud',view==='side'?hx+16:hx+17,hy+5);
- if(acc.head==='a_couronne')put('couronne',hx+(view==='side'?7:8),hy);
- if(acc.head==='a_chat'){const ex={a:hair,p:view==='back'?hair:'#f4a294'};put('chatG',hx+2,hy+2,ex);put('chatD',hx+(view==='side'?18:19),hy+2,ex)}
- if(acc.head==='a_aureole'){const y=Math.max(0,hy-2),c='#ffe27a',d='#e8b830';for(let x=hx+7;x<=hx+18;x++){const e=x===hx+7||x===hx+18;if(out[y+1])out[y+1][x]=e?d:out[y+1][x];if(!e&&out[y])out[y][x]=c;if(!e&&out[y+2])out[y+2][x]=d}}
- if(acc.face&&view!=='back'&&F.eyes.length){const fr=acc.face==='a_coeur'?'#c84a78':'#3a2430',lens={a_solaires:'#2a2436',a_coeur:'#f478a0'}[acc.face];
-  for(const e of F.eyes){for(let y=e.y0-1;y<=e.y1+1;y++)for(let x=e.x0-1;x<=e.x1+1;x++){const edge=y===e.y0-1||y===e.y1+1||x===e.x0-1||x===e.x1+1;if(!out[y])continue;if(edge)out[y][x]=fr;else if(lens)out[y][x]=(x===e.x0&&y===e.y0)?'#fff4d6':lens}}
-  if(F.eyes.length>1){const a=F.eyes[0],b=F.eyes[1];for(let x=a.x1+2;x<=b.x0-2;x++)if(out[a.y0])out[a.y0][x]=fr}}
- if(acc.neck){const[nx,ny]=F.neck,y=ny,col={a_echarpe:['#d84a3a','#a83a30'],a_echarpe2:['#3f8a55','#f4ead6'],a_foulard:['#2a2a6a','#ffd36b']}[acc.neck];
-  for(let x=nx-4;x<=nx+5;x++){if(out[y])out[y][x]=(acc.neck==='a_echarpe2'&&x%2)?col[1]:col[0];if(out[y+1]&&x>nx-4&&x<nx+5)out[y+1][x]=acc.neck==='a_foulard'&&x%3===0?col[1]:shade(col[0],-.15)}
-  const tx=view==='side'?nx+3:nx-3;for(let k=2;k<5;k++)if(out[y+k])out[y+k][tx]=k===4&&acc.neck!=='a_foulard'?col[1]:col[0];if(out[y+2])out[y+2][tx+1]=shade(col[0],-.2);}}
 /* ---- écrans ---- */
 function lookPreview(B,tr,big){const wrap=document.createElement('div');wrap.className='lookp';const cv=document.createElement('canvas');cv.width=48;cv.height=48;cv.className='px';wrap.append(cv);
  const dirs=['down','left','up','right'];let di=0;const{L,hat}=myLook(tr);const set=heroSet(L,hat);
@@ -1214,11 +1216,11 @@ function lookPreview(B,tr,big){const wrap=document.createElement('div');wrap.cla
  wrap.append(rb);B.append(wrap);paint();return wrap}
 function rarTag(c){const s=document.createElement('span');s.className='rar';s.textContent=c.r<0?'De base':COS_RAR[c.r][0];s.style.background=c.r<0?'#8a7a6a':COS_RAR[c.r][1];return s}
 /* ---- Boutique Étoilée façon vitrine : vedettes + boutique du jour, cartes animées sur fond de rareté ---- */
-const COS_DESC={hair:'Teinture',outfit:'Tenue',hat:'Bonnet',head:'Accessoire de tête',face:'Accessoire de visage',neck:'Accessoire de cou',skin:'Skin complet'};
+const COS_DESC={hat:'Bonnet',skin:'Skin complet'};
 const COS_BG=[['#d8dee6','#8a96a8'],['#8fd0ff','#2f6fc0'],['#d6a8ff','#6a34b0'],['#ffe08a','#d06a10']];
 function shopKey(){const d=nowD();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
 function shopDay(){const k=shopKey(),R=rng((S.seed^k)*7+k),take=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length)o.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return o};
- const all=COS.filter(c=>c.r>=0),feat=take(all.filter(c=>c.r>=2),2),day=take(all.filter(c=>!feat.includes(c)),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;return{feat,day,promo}}
+ const all=COS.filter(c=>c.cat==='skin'&&c.r>=0),feat=take(all.filter(c=>c.r===3),2),day=take(all.filter(c=>c.r<3),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;return{feat,day,promo}}
 const shopPrice=(c,D)=>c===D.promo?Math.ceil(cosPrice(c)*.7):cosPrice(c);
 const shopSetC={};function shopSet(c){const k=c?c.id:'_';const{L,hat}=myLook(c);const key=k+JSON.stringify(L)+hat;if(!shopSetC[key])shopSetC[key]=heroSet(L,hat);return shopSetC[key]}
 /* dessine le personnage animé : il se tourne, marche sur place, saute de joie de temps en temps */
@@ -1256,12 +1258,10 @@ function starTab(B,h3,p){const D=shopDay();
  const g=document.createElement('div');g.className='sgrid';D.day.forEach((c,i)=>shopCard(g,c,D,0,i+2));B.append(g);
  p('Touche un article pour l’essayer sur ton personnage. Chaque jour à minuit, la boutique change. Ce que tu achètes est à toi pour toujours.');shopLoop()}
 function lookTab(B,h3,p){const re=()=>openSheet('look');lookPreview(B,null);
- h3('Peau');{const ch=document.createElement('div');ch.className='chips';SKIN_TONES.forEach((t,i)=>{const b=document.createElement('button');b.className='sw'+((cos().tone||0)===i?' on':'');b.style.background=t||SPR.pal[10];b.setAttribute('aria-label','Peau '+(i+1));b.onclick=()=>{sfx.pick();cos().tone=i;rebuildPlayer();save();re()};ch.append(b)});B.append(ch)}
- for(const[cat,lab]of COS_CAT){const mine=COS.filter(c=>c.cat===cat&&cosHas(c));const opt=['hat','head','face','neck','skin'].includes(cat);if(!mine.length&&!opt)continue;h3(lab);
-  const ch=document.createElement('div');ch.className='wr';
-  if(opt){const none=!(cat==='hat'?S.hat:cos().eq[cat]);const b=btn('Aucun',()=>{if(cat==='hat')S.hat=0;else delete cos().eq[cat];rebuildPlayer();save();sfx.sel();re()});if(none)b.className='on';ch.append(b)}
-  for(const c of mine){const b=btn(c.n,()=>{cosEquip(c);sfx.sel();re()});if(cosOn(c))b.className='on';if(c.r>=0)b.style.borderColor=COS_RAR[c.r][1];ch.append(b)}
-  if(!mine.filter(c=>c.r>=0).length){const s=document.createElement('small');s.textContent='D’autres modèles à la Boutique Étoilée.';ch.append(s)}B.append(ch)}
+ h3('Skins');{const ch=document.createElement('div');ch.className='wr';for(const c of COS.filter(c=>c.cat==='skin'&&cosHas(c))){const b=btn(c.n,()=>{cosEquip(c);sfx.sel();re()});if(cosOn(c))b.className='on';if(c.r>=0)b.style.borderColor=COS_RAR[c.r][1];ch.append(b)}B.append(ch)}
+ p('Un skin change tout ton personnage. D’autres skins t’attendent à la Boutique Étoilée, renouvelée chaque jour.');
+ const hs=COS.filter(c=>c.cat==='hat'&&cosHas(c));if(hs.length){h3('Bonnets');const ch=document.createElement('div');ch.className='wr';const b0=btn('Aucun',()=>{S.hat=0;rebuildPlayer();save();sfx.sel();re()});if(!S.hat)b0.className='on';ch.append(b0);
+  for(const c of hs){const b=btn(c.n,()=>{cosEquip(c);sfx.sel();re()});if(cosOn(c))b.className='on';ch.append(b)}B.append(ch);const s=document.createElement('small');s.textContent='Un skin avec casque ou chapeau garde le sien.';B.append(s)}
  if(S.intro){const go=document.createElement('button');go.className='gob';go.textContent='★ Boutique Étoilée';go.onclick=()=>{if(S.city)openSheet('etoile');else toast('La Boutique Étoilée est à la Galerie de Bourg (bouton Carte).')};B.append(go)}}
 function maisonTab(B,h3,p){h3(`Couleurs de la maison · ${S.stars} étoiles`);const hm=H();const deco=(title,list,key,cost)=>{list.forEach(([n,c],i)=>{const cur=hm[key]===i;row(B,null,`${title} : ${n}`,cur?'Actuel':`${cost} étoiles`,cur?'✓':btn('Choisir',()=>{if(S.stars<cost){sfx.no();return toast('Pas assez d’étoiles')}S.stars-=cost;hm[key]=i;sfx.up();save();closeSheet();fade(()=>{const ins=S.inside,cty=S.city,px=P.x,pz=P.z;buildWorld();P.x=px;P.z=pz;S.inside=ins;S.city=cty;cam.x=-1e4},()=>toast('C’est fait !'))},S.stars<cost))})};
  if(hm.lv){deco('Façade',WALLC,'wall',2);deco('Toit',ROOFC,'roof',2)}else p('Les couleurs de façade et de toit arrivent dès ta première maison.');deco('Papier peint',WALLP,'wp',2);deco('Sol',FLOORS,'floor',2)}
@@ -1280,7 +1280,7 @@ function tutoTick(){if(S&&S.tuto===2&&(S.stats.bois||0)-(S.tutoB||0)>=3)tuto(3);
 const LVR={};for(let l=2;l<=40;l++)LVR[l]={c:80*l+(l%5?0:200*l/5),s:1+(l%5===0?2:0)+(l%10===0?3:0)};
 Object.assign(LVR[3],{d:'banc'});Object.assign(LVR[4],{hat:5});Object.assign(LVR[5],{out:1});Object.assign(LVR[6],{d:'lanterne',n:2});Object.assign(LVR[7],{hair:1});Object.assign(LVR[8],{hat:6});Object.assign(LVR[9],{d:'balancoire'});Object.assign(LVR[10],{out:2,d:'fontaine'});
 Object.assign(LVR[12],{hat:7});Object.assign(LVR[14],{d:'ev_sapin'});Object.assign(LVR[15],{out:3,d:'kiosque'});Object.assign(LVR[18],{hair:3});Object.assign(LVR[20],{out:5,d:'statue'});Object.assign(LVR[25],{hat:9,d:'aquarium'});Object.assign(LVR[30],{out:7,d:'horloge'});Object.assign(LVR[35],{hair:5});Object.assign(LVR[40],{d:'globe',hat:8});
-function lvrTxt(r){const a=[`${r.c} p.`,`${r.s} ★`];if(r.d)a.push(`${r.n||1}× ${DECO[r.d][0]}`);if(r.hat)a.push(HATS[r.hat][0]);if(r.out)a.push(COSI[OLD_OUT[r.out]].n);if(r.hair)a.push(`Cheveux ${COSI[OLD_HAIR[r.hair]].n.toLowerCase()}`);return a.join(' · ')}
+function lvrTxt(r){const a=[`${r.c} p.`,`${r.s} ★`];if(r.d)a.push(`${r.n||1}× ${DECO[r.d][0]}`);if(r.hat)a.push(HATS[r.hat][0]);if(r.out)a.push(`Skin ${COSI[OLD_OUT[r.out]].n}`);if(r.hair)a.push(`Skin ${COSI[OLD_HAIR[r.hair]].n}`);return a.join(' · ')}
 function grantLvr(l){const r=LVR[l];if(!r)return'';const O=own();S.coins+=r.c;S.stars+=r.s;if(r.d)S.dinv[r.d]=(S.dinv[r.d]||0)+(r.n||1);if(r.hat&&!O.hat.includes(r.hat))O.hat.push(r.hat);if(r.out)cosGive(OLD_OUT[r.out]);if(r.hair)cosGive(OLD_HAIR[r.hair]);S.lvrc=l;return lvrTxt(r)}
 /* Écran Progression / Infos */
 function moonPhase(d){const lp=2551443,nm=new Date(Date.UTC(1970,0,7,20,35)).getTime()/1000;const ph=((d.getTime()/1000-nm)%lp)/lp;const N=['Nouvelle lune','Premier croissant','Premier quartier','Lune gibbeuse','Pleine lune','Lune gibbeuse','Dernier quartier','Dernier croissant'];return N[Math.floor((ph*8+.5))%8]}
