@@ -7,6 +7,8 @@ Jeu mobile « cozy » en pixel art, vertical, pensé pour iPhone et installable 
 - `sw.js` : service worker (cache hors ligne). Incrémenter `V` à chaque mise en ligne.
 - `manifest.webmanifest`, `icon*.png` : installation sur l'écran d'accueil.
 - `docs/` : planches et captures de référence.
+- `tools/perso/` : pièces du personnage dessinées à la main (têtes par coiffure et par vue, corps par pose). `python3 tools/perso.py` les recopie dans `index.html` (ligne `const PERSO=`).
+- `tools/sprites-origine.json` : ancienne planche re-pixélisée, gardée pour référence.
 
 ## Jouer en local
 ```
