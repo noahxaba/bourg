@@ -194,7 +194,7 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 #sbody h3,#dn{color:#c0761a}
 #ch li.on{color:#c0761a}
 .row{border-bottom:2px dashed #ecd9b8}.row.tap:active{background:#fbe9c6}
-#por{background:#fbe9c6}
+#por{background:#fbe9c6;border-radius:12px;box-shadow:0 2px 0 #bd8f65;box-sizing:border-box}
 .fbar,.bar2,.xp{background:#ecd9b8}
 .dtw input{background:#fffaf0;color:var(--ink);color-scheme:light}
 .cell,.hcard,.mapc,.cty{background:#fffaf0}.hcard canvas{background:#fbe9c6}.hcard.on{background:#fff0c8}
@@ -1451,17 +1451,91 @@ let zt=0,lastZone='';function zoneBanner(z){if(S){S.zones=S.zones||{};S.zones[z]
 const SYS={name:''};
 const D={on:false,who:null,pages:[],i:0,shown:0,last:0,choices:null,sel:0,after:null};
 const dlg=$('dlg'),chEl=$('ch'),por=$('por').getContext('2d');por.imageSmoothingEnabled=false;
-function say(who,pages,after){$('dlgEnd').hidden=true;D.on=true;D.who=who;D.pages=[].concat(pages);D.i=0;D.shown=0;D.last=0;D.choices=null;D.after=after||null;dlg.hidden=false;dlg.classList.toggle('np',!who.id&&!who.gn);D.ready=performance.now()+160;
+function say(who,pages,after){$('dlgEnd').hidden=true;D.art=null;D.on=true;D.who=who;D.pages=[].concat(pages);D.i=0;D.shown=0;D.last=0;D.choices=null;D.after=after||null;dlg.hidden=false;dlg.classList.toggle('np',!who.id&&!who.gn);D.ready=performance.now()+160;
  $('dn').textContent=who.name;$('dh').replaceChildren();$('dr').textContent='';if(who.gn){const n=who.gn;n.S=n.S||heroSet(n.look,n.hat);drawPortrait(n);$('dr').textContent=n.r}else if(who.id){const l=flvl(who);const nx=FLV[l]||FLV[9],pv=FLV[l-1];const b=document.createElement('span');b.className='fbar';const i=document.createElement('i');i.style.width=(l>=10?100:clamp((who.fp-pv)/(nx-pv),0,1)*100)+'%';b.append(i);$('dh').append(b);$('dr').textContent=`Amitié niv. ${l} · ${TIERS[tier(who)]} · ${who.pers}`;drawPortrait(who)}
  chEl.hidden=true;$('dt').textContent='';sync()}
 function ask(who,text,choices){say(who,text);D.choices=choices;D.sel=0}
-function endDlg(){D.closed=performance.now();D.on=false;dlg.hidden=true;chEl.hidden=true;sync()}
+function endDlg(){D.closed=performance.now();D.art=null;D.on=false;dlg.hidden=true;chEl.hidden=true;sync()}
 function showChoices(){chEl.hidden=false;const ar=app.getBoundingClientRect(),dr=dlg.getBoundingClientRect();chEl.style.bottom=(ar.bottom-dr.top+10)+'px';chEl.replaceChildren(...D.choices.map((c,i)=>{const li=document.createElement('li');li.textContent=c.l;if(i===D.sel)li.className='on';li.onpointerdown=e=>{e.stopPropagation();e.preventDefault();D.sel=i;press('a')};return li}))}
 function dlgTap(){if(!D.on||performance.now()<D.ready)return;if(D.choices&&D.i===D.pages.length-1&&D.shown>=D.pages[D.i].length)return;press('a')}
 function dlgInput(a){if((a==='a'||a==='b')&&performance.now()<D.ready)return;const cur=D.pages[D.i];if(D.shown<cur.length){if(a==='a'||a==='b'){D.shown=cur.length;D.ready=performance.now()+210}return}
  if(D.choices&&D.i===D.pages.length-1){const n=D.choices.length;if(a==='u'){D.sel=(D.sel+n-1)%n;showChoices()}else if(a==='d'){D.sel=(D.sel+1)%n;showChoices()}else if(a==='a'||a==='b'){const c=D.choices[a==='b'?n-1:D.sel];sfx.sel();endDlg();c.fn&&c.fn()}return}
  if(a==='a'||a==='b'){sfx.sel();D.i++;D.ready=performance.now()+180;D.shown=0;D.last=0;if(D.i>=D.pages.length){const f=D.after;endDlg();f&&f()}}}
-function drawPortrait(v){const s=v.S.down[0],r=s.pr||[5,OY-2,30];por.fillStyle='#3a2a40';por.fillRect(0,0,60,60);por.imageSmoothingEnabled=false;por.drawImage(s.c,r[0],r[1],r[2],r[2],0,2,60,60)}
+/* Portraits du bourg, dessinés sur une grille 30 × 30. Les cadres ne dépendent pas du costume du joueur. */
+const FACES={
+ noisette:['#ffdfb1','#fff1d2','#e76077','bow'],lilas:['#d4ebc4','#f2f7da','#fff3b7','flower'],
+ brume:['#9189cb','#c1bee9','#ffe090','moon'],h_noah:['#333260','#514781','#6ad8ff','nova']
+};
+function faceMood(s){
+ if(/merci|j’adore|préférée|trop gentil|c’est gentil/i.test(s))return 'joy';
+ if(/désolé|dommage|triste|manque|vide|hélas/i.test(s))return 'sad';
+ if(/rougi|timide|oups|euh|gêné/i.test(s))return 'shy';
+ if(/math|calcul|équation|divis|combien|réfléch|chiffre/i.test(s))return 'think';
+ if(/incroyable|surprise|quoi\s*!|oh !|vraiment/i.test(s))return 'wow';
+ if(/!|haha|bravo|génial/i.test(s))return 'joy';
+ return s.includes('?')?'think':'calm'
+}
+function faceArt(g,id,m,blink,speak){
+ const [bg,light,accent,kind]=FACES[id],L=NPC_LOOK[id]||HAB.find(h=>h.id===id.slice(2)).look,hair=L.hair,lo=shade(hair,-.35),hi=shade(hair,.24),ink='#342139',skin=L.skin||'#ffd2a1',shadow=shade(skin,-.16),coat=L.jacket;
+ const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},dot=(x,y,c)=>r(x,y,1,1,c);
+ const band=(y,arr,c)=>arr.forEach((v,i)=>r(v,y+i,30-2*v,1,c));
+ const mark=(x,y,rows,pal)=>rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(pal[row[i]])dot(x+i,y+j,pal[row[i]])});
+ const star=(x,y,c)=>{r(x-1,y,3,1,c);r(x,y-1,1,3,c);dot(x,y,'#fffbea')};
+ r(0,0,30,30,bg);band(3,[10,7,5,4,3,2,2,1,1,1,0,0,0,0,0,0,1,1,1,2,2,3,4,5,7,10],light);
+ for(const [x,y] of [[2,6],[27,3],[28,20],[1,24],[6,2],[25,26]])dot(x,y,'#fff9df');
+ const bun=kind==='moon',long=kind==='flower',nova=kind==='nova';
+ if(bun){band(0,[12,10,9,9,9,10],ink);band(1,[12,10,10,10,11],lo);r(12,1,5,2,hi);r(11,4,8,2,accent)}
+ const y=bun?5:3;
+ band(y,[11,8,6,5,4,4,3,3,3,3,3,3,3,3,3,3,3,4,4,5,6,8],ink);
+ band(y+1,[11,8,6,5,5,4,4,4,4,4,4,4,4,4,4,4,5,5,6,7],lo);
+ if(long||kind==='bow'){r(3,14,24,long?15:9,ink);r(4,14,22,long?14:8,lo);for(const x of [4,24]){r(x,13,2,long?13:8,hair);r(x,16,1,4,hi)}}
+ band(23,[11,8,6,5,4,4,3],ink);band(24,[11,8,6,5,5,4],shade(coat,-.25));band(25,[11,9,7,7,7],coat);
+ for(let i=0;i<4;i++){r(9+i,25+i,3,1,'#fff0cf');r(18-i,25+i,3,1,'#fff0cf')}
+ r(14,28,2,2,accent);r(5,15,20,5,ink);r(6,16,18,3,shadow);
+ band(9,[10,8,7,7,7,7,7,7,7,7,7,7,8,9,10,12],ink);
+ band(9,[11,9,8,8,8,8,8,8,8,8,8,8,9,10,12],shadow);
+ band(10,[11,9,8,8,8,8,8,8,8,8,9,10,12],skin);
+ band(y+1,[11,8,6,5,5,4,4],hair);
+ for(let x=5;x<25;x++){
+  const h=[16,15,14,12,11,12,11,10,9,10,11,12,13,12,11,12,12,13,15,16];
+  const end=h[x-5],start=y+5;if(end>start)r(x,start,1,end-start,hair);dot(x,end,lo)
+ }
+ if(nova){for(const [x,y] of [[6,5],[9,3],[13,2],[17,3],[20,5],[4,9],[22,9]]){
+  r(x,y,4,3,ink);r(x+1,y-1,2,1,ink);r(x+1,y,2,3,hair);r(x,y+1,4,2,hair);r(x+1,y,2,1,hi)}
+  r(4,24,3,5,'#c94151');r(23,24,3,5,'#c94151')
+ }
+ if(kind==='bow')mark(18,4,['aa...aa','aba.aab','abbaabb','aabcabb','aa...aa'],{a:'#9e354d',b:accent,c:'#ffe381'});
+ if(long)mark(4,8,['..aa.','aabaa','abcca','.aba.','..a..'],{a:'#fff9df',b:'#fff6c1',c:'#eba840'});
+ if(bun)mark(20,7,['.aaa.','aa...','aa...','aaa..','.aaaa'],{a:accent});
+ if(nova){star(22,8,accent);r(10,26,10,1,'#c94151');dot(24,7,'#ffffff')}
+ const happy=m==='gift'||m==='joy',sad=m==='sad',think=m==='think',wide=m==='wow';
+ for(const x of [10,17]){
+  const side=x===10?-1:1,ey=wide?14:15;
+  r(x,think&&side<0||wide?12:13,3,1,lo);if(sad)dot(x+(side<0?2:0),12,lo);
+  if(blink||m==='gift'){r(x,16,3,1,ink);if(!blink){dot(x,17,ink);dot(x+2,17,ink)}}
+  else{r(x,ey,3,18-ey,ink);r(x+1,17,2,1,L.eye||lo);dot(x+(think?1:0),ey,'#ffffff');if(wide)dot(x+2,16,'#ffffff')}
+  r(x+side*2,19,m==='shy'||happy?3:2,1,L.skin?'#b76653':'#f39283');
+ }
+ if(speak||wide){r(14,20,2,2,ink);if(happy||speak){r(13,20,4,1,ink);r(14,21,2,1,'#ee807e')}}
+ else{r(14,21,2,1,ink);if(!think){dot(13,sad?22:20,ink);dot(16,sad?22:20,ink)}}
+ if(m==='gift')mark(1,2,['aa.aa','aaaaa','.aaa.','..a..'],{a:'#e74d68'});
+ else if(think&&nova)mark(1,1,['a.a..a','.a..a.','a.aa..','..a...'],{a:accent});
+ else if(happy||nova)star(3,4,accent)
+}
+function drawPortrait(v){
+ const id=v.id,art=FACES[id],now=performance.now();
+ if(!art){const s=v.S.down[0],r=s.pr||[5,OY-2,30];por.fillStyle='#3a2a40';por.fillRect(0,0,60,60);por.drawImage(s.c,r[0],r[1],r[2],r[2],0,2,60,60);return}
+ D.art={id,start:now,page:-1};portraitTick(now)
+}
+function giftPortrait(){if(D.art){D.art.gift=true;D.art.page=-1;portraitTick(performance.now())}}
+function portraitTick(now){
+ const a=D.art;if(!a||!D.on)return;
+ const s=D.pages[D.i];if(!s)return;
+ if(a.page!==D.i){a.page=D.i;a.mood=a.gift?'gift':faceMood(s);a.frame=-1}
+ const blink=!RM&&(now-a.start+900)%3900<120,talk=!RM&&D.shown<s.length&&Math.floor(D.shown/4)%2===1&&!/[ .,!?…]/.test(s[Math.floor(D.shown)]);
+ const frame=(blink?2:0)+(talk?1:0);if(frame===a.frame)return;a.frame=frame;
+ por.save();por.scale(2,2);faceArt(por,a.id,a.mood,blink,talk);por.restore()
+}
 const FRK=['fruit','f_pomme','f_poire','f_peche','f_cerise','f_orange'];
 const haveK=k=>k==='fruit'?FRK.reduce((a,x)=>a+(S.inv[x]||0),0):(S.inv[k]||0);
 const has=c=>Object.entries(c).every(([k,n])=>haveK(k)>=n);
@@ -1496,7 +1570,7 @@ let curK='';function curTick(){if(!IC.coin||!IC.star)return;const F=curFrames(),
  const cu=RM||ci<0?F.c0:F.c[ci],du=RM?F.d0:F.d[dk];for(const im of document.querySelectorAll('img[data-cur]')){const u=im.dataset.cur==='d'?du:cu;if(im.src!==u)im.src=u}}
 setInterval(curTick,60);
 const btn=(t,fn,dis)=>{const b=document.createElement('button');curTxt(b,t);b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
-function portraitCanvas(v){const[c,g]=mk(30,30);const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
+function portraitCanvas(v){const[c,g]=mk(30,30);if(FACES[v.id]){faceArt(g,v.id,'calm',false,false);return c}const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
 function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  const pocket=tab==='sac'||tab==='hab'||tab==='objectifs';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');
   $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(pocket?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(pocket){b.textContent=tab==='hab'?'Vie du bourg':l}else b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
@@ -1646,7 +1720,7 @@ function giftMenu(v,page=0){
  S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k);
  const gain=fav?12:lk?6:2;friend(v,gain);addXP(2);sfx.pick();save();
  const msg=n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.';
- if(ks.some(j=>S.inv[j]>0))ask(v,msg,[{l:'Offrir encore',fn:()=>giftMenu(v,page)},{l:'Terminer',fn:null}]);else say(v,msg)}}));
+ if(ks.some(j=>S.inv[j]>0))ask(v,msg,[{l:'Offrir encore',fn:()=>giftMenu(v,page)},{l:'Terminer',fn:null}]);else say(v,msg);giftPortrait()}}));
  if(last)ch.push({l:'Page suivante · '+(page+1)+'/'+(last+1),fn:()=>giftMenu(v,(page+1)%(last+1))});
  ch.push({l:'Annuler',fn:null});ask(v,n?'Pour moi ? Vite, avant que Roman le voie !':'Oh ? Pour moi ?',ch)}
 
@@ -2989,7 +3063,7 @@ function neighborPose(v,A,t){
 }
 function dlgTick(dt){
  if(D.on){const cur=D.pages[D.i];if(D.shown<cur.length){D.shown=Math.min(cur.length,D.shown+dt*31);const n=Math.floor(D.shown);if(n-D.last>=2){D.last=n;if(cur[n-1]&&cur[n-1]!==' ')tone((D.who.voice||420)+Math.random()*60,.03,'square',.016)}}
-  $('dt').textContent=cur.slice(0,Math.floor(D.shown));const done=D.shown>=cur.length,last=D.choices&&D.i===D.pages.length-1;const fin=done&&!D.choices&&D.i===D.pages.length-1&&!!(D.who.gn||D.who.id);$('dlgEnd').hidden=!fin;$('more').hidden=fin||!done||!!last;if(done&&last&&chEl.hidden)showChoices()}
+  if(D.art)portraitTick(performance.now());$('dt').textContent=cur.slice(0,Math.floor(D.shown));const done=D.shown>=cur.length,last=D.choices&&D.i===D.pages.length-1;const fin=done&&!D.choices&&D.i===D.pages.length-1&&!!(D.who.gn||D.who.id);$('dlgEnd').hidden=!fin;$('more').hidden=fin||!done||!!last;if(done&&last&&chEl.hidden)showChoices()}
 }
 // Écran titre : le bourg continue de vivre, sans le joueur aux commandes.
 function titleUpdate(dt,t){if(mode!=='title')return;clkT-=dt;if(clkT<=0){clkT=1;const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;titleInfo()}
