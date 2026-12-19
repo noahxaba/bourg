@@ -387,7 +387,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #sheet.prem header button.on{position:relative;overflow:hidden;background:linear-gradient(105deg,#9fd8ff,#e8f9ff 40%,#ffffff 50%,#c8e8ff 60%,#a8c0ff);background-size:260% 100%;color:#1e3a7a;border-color:#2a3a84;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84;animation:premsh 3.4s linear infinite;font-weight:800;letter-spacing:.5px}
 #sheet.prem header button.on:before{content:'◆';margin-right:6px;color:#3a86e0}#sheet.prem header button.on:after{content:'◆';margin-left:6px;color:#3a86e0}
 #sheet.prem .pban{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:2px 0 6px;padding:10px 14px;border:3px solid #2a3a84;border-radius:14px;background:linear-gradient(135deg,#1e3a7a,#3a6ad0 55%,#6cc8f8);color:#f4fdff;box-shadow:0 3px 0 #2a3a84}
-#sheet.prem .pban img{width:56px;height:56px;image-rendering:pixelated;filter:drop-shadow(0 0 6px #bfe8ff)}#sheet.prem .pban b{display:block;font-size:22px;letter-spacing:.5px;text-shadow:0 2px #1e2a5a}#sheet.prem .pban small{font-size:15px;color:#d8f2ff}#sheet.prem .pban .cic{width:18px;height:18px}
+#sheet.prem .pban img{width:64px;height:64px;margin:-4px;image-rendering:pixelated;filter:drop-shadow(0 0 6px #bfe8ff)}#sheet.prem .pban b{display:block;font-size:22px;letter-spacing:.5px;text-shadow:0 2px #1e2a5a}#sheet.prem .pban small{font-size:15px;color:#d8f2ff}#sheet.prem .pban .cic{width:24px;height:24px;vertical-align:-7px;margin-left:3px}
 #sheet.prem .pban:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff66 48%,transparent 60%);background-size:300% 100%;animation:premsh 3.4s linear infinite;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#sheet.prem .pban:after{animation:none}}
 @keyframes premsh{from{background-position:130% 0}to{background-position:-130% 0}}
@@ -395,10 +395,10 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #sheet.prem .scard{box-shadow:0 3px 0 #120c14,0 0 0 2px #bfe8ff}#sheet.prem .sbuy button:not(:disabled){background:linear-gradient(#e8f9ff,#9fd8ff);color:#1e3a7a;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84}
 @media (prefers-reduced-motion:reduce){#sheet.prem header button.on{animation:none}}
 /* monnaies : gros chiffres lisibles, pièce et diamant dessinés en grand */
-#hud #cur,#hud #cst{font-size:23px;gap:3px;padding-left:3px}#hud #cur img,#hud #cst img{flex-basis:28px;width:28px;height:28px}#hud #cur .long,#hud #cst .long{font-size:20px}#hud #cur .wide,#hud #cst .wide{font-size:17px}
+#hud #cur,#hud #cst{font-size:23px;gap:5px;padding:0 8px;justify-content:center}#hud #cur>span,#hud #cst>span{flex:0 1 auto;text-align:left;line-height:1}#hud #cur img,#hud #cst img{flex-basis:28px;width:28px;height:28px}#hud #cst img{flex-basis:32px;width:32px;height:32px;margin:0 -2px}#hud #cur .long,#hud #cst .long{font-size:20px}#hud #cur .wide,#hud #cst .wide{font-size:17px}
 #hud #cst{background:linear-gradient(#f2fbff,#d6efff);color:#1e3a7a}#hud #cur{color:#6a3418}
-.cic{width:1.2em;height:1.2em;vertical-align:-.25em;margin-left:3px;image-rendering:pixelated}button .cic{width:1.3em;height:1.3em}
-.scard .snm small{align-items:center}.scard .snm small .spr{font-size:14px;font-weight:800}.scard .spr .cic{width:15px;height:15px;vertical-align:-3px;margin-left:2px}
+.cic{width:1.2em;height:1.2em;vertical-align:-.25em;margin-left:3px;image-rendering:pixelated}button .cic{width:1.3em;height:1.3em}.cic[data-cur=d]{width:1.5em;height:1.5em;vertical-align:-.4em;margin:0 -.12em 0 1px}button .cic[data-cur=d]{width:1.6em;height:1.6em}
+.scard .snm small{align-items:center}.scard .snm small .spr{font-size:14px;font-weight:800}.scard .spr .cic{width:15px;height:15px;vertical-align:-3px;margin-left:2px}.scard .spr .cic[data-cur=d]{width:19px;height:19px;vertical-align:-5px;margin:0 -2px 0 1px}
 #lvl #xpb{top:auto;height:5px;background:#d78c24}
 #lvl #lv{background:#55374a;color:#ffe9ac;border:0;font:normal 16px Tiny5,'Pixelify Sans',sans-serif}
 #lvl #pname{font-size:16px}
@@ -409,7 +409,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #bar #b_carte span{color:#623817}#bar #b_carte canvas{width:32px;height:32px}
 #bar button:active canvas{transform:translateY(2px) scale(.93)}
 @media(max-width:360px){#hud .chip{gap:2px;padding:0 4px;font-size:16px}#hud .chip img{flex-basis:16px;width:16px;height:16px}#hud .chip .long{font-size:13px}#hud .chip .wide{font-size:11px}}
-@media(max-width:360px){#hud #cur,#hud #cst{font-size:19px}#hud #cur img,#hud #cst img{flex-basis:22px;width:22px;height:22px}#hud #cur .long,#hud #cst .long{font-size:17px}#hud #cur .wide,#hud #cst .wide{font-size:14px}}
+@media(max-width:360px){#hud #cur,#hud #cst{font-size:19px}#hud #cur img,#hud #cst img{flex-basis:22px;width:22px;height:22px}#hud #cst img{flex-basis:26px;width:26px;height:26px}#hud #cur .long,#hud #cst .long{font-size:17px}#hud #cur .wide,#hud #cst .wide{font-size:14px}}
 @media(max-height:590px){#ttl{padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}#ttl .lgw{--w:min(55vw,30vh)}#ttl .bot{gap:8px}#ttown{margin-top:4px;font-size:18px}}
 @media(max-height:440px) and (orientation:landscape){#ttl{flex-direction:row;gap:12px}#ttl .top,#ttl .bot{width:48%}#ttl .mn{width:100%}#ttl .lgw{--w:min(36vw,50vh)}}
 @media(prefers-reduced-motion:reduce){#ttl,#ttl *,#lvl #xpb{animation:none!important;transition:none!important}#ttl .sh{display:none}}
@@ -1564,11 +1564,16 @@ function curTxt(el,t){t=String(t);const m=/^(.*?\d)\s(p\.|◆)$/.exec(t);if(!m||
 /* pièces et diamants animés en continu : chaque <img data-cur="c|d"> (barre du haut, prix) reçoit l'image du moment */
 let curF=null;function curFrames(){if(curF&&curF.src===IC.coin)return curF;const co=IC.coin,W=co.width,H=co.height,cs=[];
  for(const k of[1,.84,.6,.32,.14,.32,.6,.84]){const[c,g]=mk(W,H);g.imageSmoothingEnabled=false;const w=Math.max(2,Math.round(W*k/2)*2);g.drawImage(co,(W-w)/2,0,w,H);cs.push(c)}
- const di=IC.star,dw=di.width+3,dh=di.height+3,ds=[];for(let f=0;f<16;f++){const[c,g]=mk(dw,dh);g.drawImage(di,0,3);const b=f*2-6;
-  if(b>-4&&b<26){g.fillStyle='#ffffff';for(let y=0;y<di.height;y++)for(let x=0;x<di.width;x++){const q=x+y;if(q>=b&&q<b+2){const a=di.getContext('2d').getImageData(x,y,1,1).data;if(a[3]&&!(a[0]<60&&a[1]<80))g.fillRect(x,y+3,1,1)}}}
-  const sp=[0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0][f];g.fillStyle='#ffffff';if(sp){g.fillRect(dw-2,1,1,1);if(sp>1)g.fillRect(dw-3,1,3,1),g.fillRect(dw-2,0,1,3)}ds.push(c)}
- curF={src:co,c:cs.map(icoURL),d:ds.map(icoURL),c0:icoURL(co),d0:icoURL(ds[15])};return curF}
-let curK='';function curTick(){if(!IC.coin||!IC.star)return;const F=curFrames(),t=performance.now()/1000,cp=(t%3.2)/3.2,ci=cp<.4?Math.floor(cp/.4*16)%8:-1,di=Math.floor((t*7.5)%28),dk=di<16?di:15,k=(RM?'-':ci)+'|'+(RM?'-':dk);if(k===curK)return;curK=k;
+ /* diamant : cadre carré (le diamant reste centré, sans déformation) ; il pivote, un reflet le traverse, puis deux étincelles s'allument l'une après l'autre */
+ const di=IC.star,dW=di.width,dH=di.height,Z=17,ox=(Z-dW)>>1,oy=(Z-dH)>>1,dd=di.getContext('2d').getImageData(0,0,dW,dH).data,ds=[];
+ const spk=(g,x,y,n)=>{if(!n)return;g.fillStyle=n>1?'#ffffff':'#dff6ff';g.fillRect(x,y,1,1);if(n>1){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}if(n>2){g.fillStyle='#bfe8ff';g.fillRect(x-2,y,1,1);g.fillRect(x+2,y,1,1);g.fillRect(x,y-2,1,1);g.fillRect(x,y+2,1,1)}};
+ const TURN=[1,.78,.46,.16,.46,.78],SA=[0,1,2,3,2,1],SB=[0,1,2,3,2,1];
+ for(let f=0;f<32;f++){const[c,g]=mk(Z,Z);g.imageSmoothingEnabled=false;
+  if(f<6){const w=Math.max(1,Math.round(dW*TURN[f]));g.drawImage(di,ox+((dW-w)>>1),oy,w,dH)}else g.drawImage(di,ox,oy);
+  if(f>=7&&f<16){const b=(f-7)*3-2;g.fillStyle='#ffffff';for(let y=0;y<dH;y++)for(let x=0;x<dW;x++){const q=x+y,o=(y*dW+x)*4;if(q>=b&&q<b+2&&dd[o+3]&&!(dd[o]<60&&dd[o+1]<80))g.fillRect(ox+x,oy+y,1,1)}}
+  if(f>=16&&f<22)spk(g,Z-3,2,SA[f-16]);if(f>=24&&f<30)spk(g,2,Z-5,SB[f-24]);ds.push(c)}
+ curF={src:co,c:cs.map(icoURL),d:ds.map(icoURL),c0:icoURL(co),d0:icoURL(ds[6])};return curF}
+let curK='';function curTick(){if(!IC.coin||!IC.star)return;const F=curFrames(),t=performance.now()/1000,cp=(t%3.2)/3.2,ci=cp<.4?Math.floor(cp/.4*16)%8:-1,di=Math.floor((t*8)%32),dk=di,k=(RM?'-':ci)+'|'+(RM?'-':dk);if(k===curK)return;curK=k;
  const cu=RM||ci<0?F.c0:F.c[ci],du=RM?F.d0:F.d[dk];for(const im of document.querySelectorAll('img[data-cur]')){const u=im.dataset.cur==='d'?du:cu;if(im.src!==u)im.src=u}}
 setInterval(curTick,60);
 const btn=(t,fn,dis)=>{const b=document.createElement('button');curTxt(b,t);b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
