@@ -869,6 +869,17 @@ function skinFx(fx,out,F,pal,hatC){const W=out[0].length,H=out.length,ol=pal[SPR
   if(k==='yeux'&&E0){const g=c2==='g'?1:0;for(const e of eyes)for(let y=e.y0-g;y<=e.y1;y++)for(let x=e.x0-g;x<=e.x1;x++)put(x,y,!g&&x===e.x0&&y===e.y0?shade(c,.5):c);if(g&&eyes.length>1){const nx=Math.round((E0.x1+E1.x0)/2);put(nx,E0.y1+2,c);put(nx+1,E0.y1+2,c);for(let x=nx-3;x<=nx+4;x+=2)put(x,E0.y1+4,shade(c,.3))}}
   if(k==='verre'&&view!=='back'){const y1=F.neck[1]-2;for(let y=yb+1;y<=y1;y++)for(let x=fx0-2;x<=fx1+2;x++){const v=F.G[y]&&F.G[y][x];if(v===undefined||v<0||SPR.grp[v]!==1)continue;const hl=(x-fx0)+(y-yb)===6||(x-fx0)+(y-yb)===7;put(x,y,hl?'#f4fbff':mixC(out[y][x],c,.6))}}
   if(k==='nasal'&&view!=='back'&&hatC){const nx=E0&&eyes.length>1?Math.round((E0.x1+E1.x0)/2):F.fc,y1=E0?E0.y1:yb+8;for(let y=yb-1;y<=y1;y++){put(nx,y,shade(hatC,.15));put(nx+1,y,shade(hatC,-.15));put(nx-1,y,ol);put(nx+2,y,ol)}put(nx,y1+1,ol);put(nx+1,y1+1,ol)}
+  if(k==='nova'){/* combinaison de Noah : épaulettes, emblème et ceinture jaunes, gants qui brillent */
+   const nk=F.neck[1],J=(x,y)=>{const v=F.G[y]&&F.G[y][x];return v!==undefined&&v>=0&&SPR.grp[v]===2},Sk=(x,y)=>{const v=F.G[y]&&F.G[y][x];return v!==undefined&&v>=0&&SPR.grp[v]===1};
+   for(let y=nk;y<H;y++)for(let x=0;x<W;x++){const v=F.G[y]&&F.G[y][x];if(v!==undefined&&v>=0&&(SPR.grp[v]===2||SPR.grp[v]===3)&&at(x,y))put(x,y,mixC(at(x,y),'#1c2a5a',.5))}
+   let yb2=nk;for(let y=nk;y<H;y++)for(let x=0;x<W;x++)if(J(x,y))yb2=Math.max(yb2,y);
+   for(let y=nk;y<=nk+4;y++){const xs=[];for(let x=0;x<W;x++)if(J(x,y))xs.push(x);if(xs.length<4)continue;const a=xs[0],b=xs[xs.length-1],m=y<nk+2?4:y<nk+4?3:2;for(const x of xs)if(x<=a+m||x>=b-m)put(x,y,x===a||x===b?shade(c,-.3):y===nk?shade(c,.25):c)}
+   if(view!=='back'){const x=view==='side'?F.fc-1:F.fc;for(let i=0;i<=6;i++){const w=i<3?3-i:0;for(let a=-w;a<=w;a++)if(J(x+a,nk+i)||J(x+a+1,nk+i))put(x+a,nk+i,i===0?shade(c,.3):c);if(i>=3&&J(x+1,nk+i))put(x+1,nk+i,shade(c,-.2))}}
+   for(let x=0;x<W;x++)if(J(x,yb2))put(x,yb2,shade(c,-.15));
+   const Bo=(x,y)=>{const v=F.G[y]&&F.G[y][x];return v!==undefined&&v>=0&&SPR.grp[v]===5};for(let y=H-5;y<H;y++)for(let x=0;x<W;x++)if(Bo(x,y))put(x,y,(x+y)%4?c:shade(c,-.25));
+   const gl=[];for(let y=nk+2;y<H;y++)for(let x=0;x<W;x++)if(Sk(x,y)){put(x,y,(x+y)%3?'#1a2850':'#2e4070');gl.push([x,y])}
+   const al=Math.round(130+110*Math.abs(Math.sin(GPH/12*Math.PI*2))).toString(16).padStart(2,'0');
+   for(const[x,y]of gl)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1]])if(at(x+a,y+b)===null)put(x+a,y+b,(c2||'#6ad8ff')+al)}
   if(k==='croix'&&view!=='back'){const x=F.fc,y=F.neck[1]+3;for(let i=-2;i<=3;i++)fill(x,y+i,c);for(const a of[-2,-1,1,2])fill(x+a,y,c)}
   if(k==='cravate'&&view!=='back'){const x=F.fc,y=F.neck[1];fill(x-2,y,'#fff8ee');fill(x-1,y+1,'#fff8ee');fill(x+2,y,'#fff8ee');fill(x+1,y+1,'#fff8ee');fill(x-1,y,'#fff8ee');fill(x+1,y,'#fff8ee');for(let i=0;i<6;i++){fill(x,y+i,i===0?shade(c,.2):c);if(i>1&&i<5)fill(x+1,y+i,shade(c,-.25))}}
   if(k==='foulard'&&view!=='back'){const x=F.fc,y=F.neck[1];for(let i=0;i<4;i++)for(let a=-(3-i);a<=3-i;a++)fill(x+a,y+i,i===0?shade(c,.2):a>0?shade(c,-.2):c)}
@@ -929,6 +940,17 @@ function gearFx(kind,out,F,pal,c1,c2,ph){
  case'mage':{const h=c1,gd=c2||'#f0c040';ell(X,T+8.5,17,2.8,h,{y1:T+8,lift:-.1});poly([[X-9.5,T+8],[X+9.5,T+8],[X+5,T-1],[X+7,T-7],[X+12,T-10],[X+5,T-9],[X+1,T-4]],h,{lift:.15});
   tex(h,(x,y)=>y>=T+5&&y<=T+6?{c:gd,s:x<X-3?1:x>X+5?-1:0}:null);ell(X,T+9,17,2.6,h,{y0:T+9,lift:-.25});
   const star=(x,y,c)=>{fl(x,y,'#fffbe6');for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])fl(x+a,y+b,c)};star(X-3,T+1,gd);fl(X+3,T-3,gd);fl(X+5,T+3,'#fff4c0');fl(X-6,T+5-2,'#fff4c0');star(X+12,T-10,ph%8<4?'#fff4a0':gd);cut=T+7;break}
+ case'nova':{/* casque de Noah : dôme bleu nuit, étoile rouge qui pulse, yeux blancs ; seul le bas du visage dépasse */
+  const nv=c1,rd=ph%6<3?(c2||'#e01818'):'#ff5a3a',hole=(x,y)=>!back&&y>=E+3&&(side?x<=X-1&&x>=X-11:Math.abs(x-X)<=5.5);
+  ell(X,T+12.5,12.8,12,nv,{y1:N-1,hole,lift:-.3});for(let y=T+3;y<=T+7;y++)fl(X-6-Math.round((y-T)*.4),y,shade(nv,.45));
+  const bar=(x0,x1,y)=>{for(let x=x0;x<=x1;x++)if(M.has(x+','+y))fl(x,y,rd)};
+  if(back){for(let y=T-3;y<=T+15;y++){fl(X,y,rd);if(y>T)fl(X+1,y,shade(rd,-.3))}}
+  else{const cx=side?X-6:X,cy=E-3;
+   for(let y=T-3;y<=E+2;y++){fl(cx,y,rd);if(Math.abs(y-cy)<=2||y<T+2)fl(cx+1,y,shade(rd,-.25))}
+   if(side){bar(X-14,X+3,cy);bar(X-14,X+1,cy-1)}else{bar(X-14,X+14,cy);bar(X-9,X+9,cy-1)}
+   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(Math.abs(dx)+Math.abs(dy)<=3)fl(cx+dx,cy+dy,Math.abs(dx)+Math.abs(dy)<=1?shade(rd,.35):rd);
+   for(const e of eyes)for(let y=e.y0;y<=e.y1;y++)for(let x=e.x0;x<=e.x1;x++){if(Math.abs(x-cx)<=1)continue;fl(x,y,y===e.y1?'#c8d4e8':'#ffffff')}}
+  keep=hole;cut=N-1;darkEdge=false;break}
  case'beret':{const b=c1;ell(X,T+9.4,12.5,1.6,shade(b,-.25),{s:0});ell(X-1,T+6,12.8,5.5,b,{y1:T+9});rect(X,T-1,X,T+0,b,{s:-1});cut=T+6;break}
  case'bois':{const bk=c1,lf=c2||'#7ac850';mir(s=>{tube([[X+s*5,T+4],[X+s*9,T-2],[X+s*13,T-8]],1.6,.8,bk);tube([[X+s*8,T],[X+s*13,T-2],[X+s*15,T-1]],1.1,.6,bk);tube([[X+s*10.5,T-4],[X+s*10,T-9]],1,.5,bk);
    ell(X+s*12.5,T-1.5,1.6,1.2,lf);ell(X+s*7,T+1.5,1.5,1.1,lf,{lift:.3})});tex(bk,(x,y,p)=>y<T-6?{c:'#d8b890'}:null);
@@ -2107,6 +2129,7 @@ const HSTY={
  verne:{wall:'#c8dccc',roof:'#3a7a5a',round:1,x:(L,c)=>{L.push([.85,1.55,-.1,.5,.55,.5,'#e8a040',{b:1}],[.85,1.62,-.1,.52,.08,.52,'#c84a3a',{b:1}],[.85,1.2,-.1,.18,.14,.18,'#8a5a3a'],[.78,1.3,-.1,.01,.3,.01,'#5a4a3a'],[.92,1.3,-.1,.01,.3,.01,'#5a4a3a'])}},
  vinci:{wall:'#ecd2a0',roof:'#c8603a',rk:'ridge',x:(L,c)=>{for(const s of[-1,1])L.push([s*.5,c.h+.62,0,.8,.03,.34,'#d8c8a0',{rz:-s*.25}],[s*.5,c.h+.63,0,.8,.02,.02,'#8a5a3a',{rz:-s*.25}]);L.push([0,c.h+.5,0,.06,.25,.06,'#8a5a3a']);L.push([.92,0,.75,.03,.5,.03,'#8a5a3a',{rx:.2}],[.92,.36,.8,.28,.24,.03,'#f4ead6'],[.92,.38,.82,.16,.12,.01,'#8a2a2a'])}},
  cleopatre:{wall:'#e8c878',roof:'#d8b060',rk:'pyr',door:'#3a2a1a',x:(L,c)=>{for(const s of[-1,1])L.push([s*.42,0,c.zf+.1,.12,.72,.12,'#f4ead6'],[s*.42,.72,c.zf+.1,.18,.06,.18,HZ.gold]);for(const s of[-1,1])L.push([s*.98,0,.65,.06,.4,.06,'#8a6a3a'],[s*.98,.4,.65,.3,.08,.3,'#5aa444',{b:1}])}},
+ noah:{wall:'#efe8f6',roof:'#1c2a5a',door:'#1c2a5a',shut:'#f6d000',trim:'#2e3f7a',x:(L,c)=>{L.push([0,.62,c.zf+.02,.2,.05,.02,'#e01818'],[0,.57,c.zf+.02,.05,.15,.02,'#e01818']);L.push([.88,0,.72,.05,.36,.05,'#3a3a48'],[.88,.36,.72,.1,.1,.3,'#3a3a48',{rx:-.6}],[.88,.44,.6,.08,.08,.04,'#9ad8ff',GL])}},
  mozart:{wall:'#c83a4a',roof:'#f4f2f8',trim:HZ.gold,x:(L,c)=>{for(const s of[-1,1])L.push([s*.7,0,c.zf+.04,.1,c.h,.06,'#f4ead6']);L.push([0,c.h+.02,c.zf+.02,c.w+.06,.05,.05,HZ.gold]);L.push([.32,c.h+.72,.05,.05,.32,.05,HZ.gold],[.26,c.h+.7,.05,.14,.1,.1,HZ.gold,{b:1}],[.4,c.h+1,.05,.12,.05,.05,HZ.gold])}}};
 function habHouseParts(id){const h=HAB.find(x=>x.id===id)||HAB[0],lk=h.look,st=HSTY[id]||{},L=[];
  const wall=st.wall||mixC(lk.jacket,'#fff6e8',.5),roof=st.roof||shade(lk.jacket,-.15),trim=st.trim||shade(lk.pants,.1),door=st.door||lk.pants;
@@ -2300,8 +2323,16 @@ const reach=o=>o.kind==='bld'?Math.max(o.w,o.d)/2+.9:o.kind==='log'?1.9:o.kind==
 function rebuildPlayer(){if(CODE_URL&&S&&!cosHas(COSI.k_cosmos)){codeTry(CODE_WORD);return}const{L,hat}=myLook();P.S=heroSet(L,hat);P.cos=!!L.cosmos}
 /* code secret : le skin Ultra « Voyageur cosmique ». Deux façons : taper le code dans Profil → Code secret, ou ouvrir le jeu avec ?astralis à la fin de l'adresse (comme ?test pour le mode test) */
 const CODE_WORD='ASTRALIS',CODE_URL=(()=>{try{return new URLSearchParams(location.search).has('astralis')}catch(e){return false}})();
-function codeTry(v){const w=String(v||'').trim().toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(w!==CODE_WORD){sfx.no();toast('Code inconnu');return false}
+function codeTry(v){const w=String(v||'').trim().toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(w==='NOAH'){noahCode();return false}if(w!==CODE_WORD){sfx.no();toast('Code inconnu');return false}
  const c=COSI.k_cosmos;if(cosHas(c)){toast('Le Voyageur cosmique est déjà à toi !');return true}cosGive(c.id);cosEquip(c);sfx.up();if(P)P.joyT=.9;setTimeout(()=>toast('✦ Skin Ultra débloqué : Voyageur cosmique !'),600);save();return true}
+/* code secret NOAH : Noah, habitant légendaire caché, rejoint ta collection ; tu choisis où poser sa maison (galaxie au-dessus du toit) */
+function noahCode(){const H=HS(),id='noah';sfx.up();if(P)P.joyT=.9;
+ if(H.on.includes(id)&&H.plot[id]){toast('Noah habite déjà à Bourg ! Va lui dire bonjour.',IC.hab);return}
+ const first=!H.got[id];H.got[id]=H.got[id]||1;const room=H.on.includes(id)||H.on.length<habSlots();if(room&&!H.on.includes(id))H.on.push(id);save();closeSheet();
+ say(SYS,[first?'✦ Code secret ✦ Une étoile rouge traverse le ciel…':'✦ Noah est de retour ✦',
+  'Noah, héros cosmique de Jouy-en-Josas, accepte de venir à Bourg !',
+  room?'Choisis maintenant où sa maison va se construire.':`Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans « Habitants », puis touche « Installer » sur la carte de Noah.`],
+  ()=>room?habPlaceStart(id):openSheet('hab'))}
 const HAT_OF={};function mkVil(def,sv){const v={...def,fp:0,talk:0,req:null,reqAt:0,chat:0,gift:0,qd:0,res:null,met:false,...(sv||{}),x:def.home[0],z:def.home[1],out:false,tgt:null,wait:Math.random()*2,face:0,ph:0,bub:0};v.S=heroSet(NPC_LOOK[def.id]||null,HAT_OF[def.id]||null);return v}
 const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;return h>=7&&h<21};
 function vilHome(v){return v.res&&(hour()<12||hour()>=18||v.id==='noisette')?[v.res.x,v.res.z]:v.home}
@@ -2374,6 +2405,15 @@ function cosAura(X,Y,s,t){const c0=X+s.ax,c1=Y+s.h*.55,r=s.h*.62*(1+.06*Math.sin
 const parts=Array.from({length:260},()=>({x:Math.random()*500,y:Math.random()*900,v:Math.random(),w:Math.random()*6}));const dust=[];
 let LC,lg,hudKey='';
 function wrap(p){const W2=VW+20,H2=VH+20;p.x=((p.x+10)%W2+W2)%W2-10;p.y=((p.y+10)%H2+H2)%H2-10}
+/* galaxie animée au-dessus de la maison de Noah : deux bras en spirale qui tournent, cœur lumineux, étoiles qui scintillent autour */
+const NG_COL=['#ffffff','#fff0c0','#ffb0e8','#d080ff','#8a7aff','#5ab8ff','#4ad0ff'];
+function noahGalaxy(W2S,o,t){const[gx,gy]=W2S(o.x+1,3.4,o.z+1),k=.82+.18*Math.sin(t*2);cx.save();
+ cx.translate(gx,gy);cx.scale(1,.45);const gr=cx.createRadialGradient(0,0,0,0,0,38);gr.addColorStop(0,`rgba(255,225,255,${.9*k})`);gr.addColorStop(.18,'rgba(190,120,255,.75)');gr.addColorStop(.6,'rgba(50,30,130,.55)');gr.addColorStop(1,'rgba(20,16,70,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,38,0,7);cx.fill();cx.restore();cx.save();
+ for(let arm=0;arm<2;arm++)for(let i=0;i<30;i++){const r=1.8+i*1.08,a=i*.34+arm*Math.PI-t*.9,x=gx+Math.cos(a)*r*1.35,y=gy+Math.sin(a)*r*.5-Math.cos(a)*r*.18;
+  cx.globalAlpha=Math.max(.15,1-i/30)*((i+Math.floor(t*6))%7===0?1:.8);cx.fillStyle=NG_COL[Math.min(NG_COL.length-1,i/4|0)];const z=i<5?2:1;cx.fillRect(Math.round(x),Math.round(y),z,z)}
+ cx.globalAlpha=1;cx.fillStyle='#ffffff';cx.fillRect(gx-1,gy-1,3,2);
+ for(let i=0;i<7;i++){const h=Math.imul(i+1,2654435761)>>>0,x=gx-30+h%60,y=gy-14+(h>>8)%28,ph=(t*1.3+i*.53)%2;if(ph>1)continue;const s=ph<.5?ph*2:2-ph*2;cx.globalAlpha=s;cx.fillStyle=i%2?'#fff4b0':'#bfe8ff';cx.fillRect(x,y,1,1);if(s>.6){cx.fillRect(x-1,y,3,1);cx.fillRect(x,y-1,1,3)}}
+ cx.restore()}
 function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;drawW(t,dt)}
 function drawW(t,dt){const TT=mode==='title';
  const[tx,ty]=TT?titleCam(t):camTarget();if(TT){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const k=Math.min(1,dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;const CXr=Math.round(cam.x),CYr=Math.round(cam.y);
@@ -2402,7 +2442,7 @@ function drawW(t,dt){const TT=mode==='title';
  cx.fillStyle='rgba(60,40,80,.24)';for(const e of L){if(!e.ch)continue;const[sx,sy]=W2S(e.wx,0,e.wz);cx.beginPath();cx.ellipse(sx,sy,Math.max(2,(e.pet?6:9)-(e.bob||0)*(e.pet?.4:1)),e.pet?2:3,0,0,7);cx.fill()}
  for(const d of dust){const[sx,sy]=W2S(d.x,0,d.z);const a=1-d.t/.45;cx.fillStyle=TH.snow?`rgba(255,255,255,${.8*a})`:`rgba(250,240,225,${.7*a})`;const r=1.5+d.t*7;cx.beginPath();cx.arc(sx+d.dx*d.t*14,sy-d.t*6,r,0,7);cx.fill()}
  hits=[];const glows=[];const XM=noelOn()&&!S.inside;
- for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);cx.drawImage(e.s.c,X,Y)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.gl)glows.push([e.s.gl,X,Y]);if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
+ for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);cx.drawImage(e.s.c,X,Y);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.gl)glows.push([e.s.gl,X,Y]);if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
   if(e.pet)hits.push({x:X,y:Y,s:e.s,t:{pet:1}});else if(e.fri)hits.push({x:X,y:Y,s:e.s,t:{fri:1}});else if(e.npc)hits.push({x:X,y:Y,s:e.s,t:{npc:e.npc,x:e.npc.x,z:e.npc.z}});else if(e.gn)hits.push({x:X,y:Y,s:e.s,t:{gn:e.gn,x:e.gn.x-.5,z:e.gn.z-.5}});else if(e.o)hits.push({x:X,y:Y,s:e.s,t:e.o})}
  cineFx(W2S,t);fishDraw(W2S,t);if(stard.length)cosDraw(W2S,t);
  if(GBk){cx.drawImage(GBk.fg,GB.x0*TW-CXr,GB.z0*TD-CYr);galGarl(W2S,t)}
@@ -2499,6 +2539,31 @@ const HAB=[
  {id:'verne',n:'Jules Verne',r:3,role:'écrivain voyageur',pers:'rêveur',p:['invit',60],src:'ile',fav:'coquille',look:{hair:'#d8d8d8',jacket:'#3a5a4a',pants:'#3a3a40',style:'epis'},voice:420,famous:1},
  {id:'vinci',n:'Léonard de Vinci',r:4,role:'génie inventeur',pers:'curieux de tout',p:['defi',40],src:'ile',fav:'planche',look:{hair:'#e4e0d8',jacket:'#8a2a2a',pants:'#5a2020',style:'long',skin:'#e8b890',skinS:'#c8966e'},hat:'#3a2a2a',voice:330,famous:1},
  {id:'cleopatre',n:'Cléopâtre',r:4,role:'reine d’Égypte',pers:'majestueuse',p:['rente',400],src:'ile',fav:'gemme',look:{hair:'#14141c',jacket:'#f4ead6',pants:'#e0b040',style:'carre',skin:'#c8906a',skinS:'#a8724e',eye:'#2a6a8a'},voice:720,famous:1},
+ /* habitant secret : n'apparaît qu'avec le code NOAH (Profil → Code secret). Jamais tiré au sort, jamais sur l'Île mystère */
+ {id:'noah',n:'Noah',r:4,role:'héros cosmique de Jouy-en-Josas',pers:'nostalgique et blagueur',p:['xp',20],src:'secret',secret:1,fav:'gemme',voice:560,
+  look:{hair:'#13204a',skin:'#c8905e',jacket:'#1c2a5a',pants:'#1c2a5a',boots:'#1c2a5a',fx:['g:nova:#1c2a5a:#e01818','nova:#f6d000:#6ad8ff'],anim:12},
+  home:'Une maison avec une galaxie au-dessus du toit ? Franchement, c’est mieux qu’à Jouy-en-Josas.',
+  lines:[
+   ['Salut ! Moi c’est Noah. Je viens de Jouy-en-Josas. Tu connais ? Non ? Personne ne connaît.',
+    ['Tu as tapé mon nom dans les codes secrets ?','Bravo. Tu es officiellement la personne la plus curieuse du bourg.'],
+    'À Jouy-en-Josas, le truc le plus excitant de la semaine, c’est quand le bus arrive à l’heure.',
+    'Ce casque ? Il protège des météorites. Et des questions gênantes.',
+    ['Tu as vu Joseph passer ?','Si un seau est renversé, une barrière ouverte et trois poules en liberté… c’était Joseph.']],
+   ['Joseph m’a dit qu’il allait « juste ranger un peu ». Depuis, on ne retrouve plus le pont.',
+    ['Roméo ? Il doit encore être en train de chasser le chat plume.','Ça fait trois jours. Le chat plume, lui, a l’air de bien s’amuser.'],
+    ['Roman est parti chasser le chat griffon ce matin.','Il a pris un filet, une lampe et un sandwich. Le chat griffon a mangé le sandwich.'],
+    'À Jouy-en-Josas, il y a une colline, des vaches et… encore des vaches. Ici, au moins, il y a des étoiles.',
+    'Si tu entends un grand « BOUM » au loin, ne t’inquiète pas. C’est sûrement Joseph.'],
+   [['Un jour, Roméo et Roman ont voulu chasser le chat plume et le chat griffon en même temps.','Ils se sont attrapés l’un l’autre. Les deux chats ont applaudi.'],
+    ['Tu as vu la galaxie au-dessus de ma maison ?','À Jouy-en-Josas, j’avais un lampadaire qui clignotait. C’est presque pareil. Presque.'],
+    'Le soir, à Jouy, je regardais le ciel en attendant qu’il se passe quelque chose. Ici, il se passe toujours quelque chose.',
+    'Joseph a voulu m’aider à décorer. Maintenant j’ai une chaussette sur la cheminée. Une seule. Je ne sais pas où est l’autre.',
+    ['Roméo m’a juré qu’il avait presque attrapé le chat plume.','« Presque », ça veut dire qu’il a trouvé une plume. Par terre.']],
+   ['Merci de m’avoir fait venir. Bourg, c’est mieux que Jouy-en-Josas. Mais ne le dis pas à Jouy-en-Josas.',
+    ['Si un jour Roméo attrape le chat plume…','… et que Roman attrape le chat griffon…','… Joseph aura déjà tout cassé avant. Comme d’habitude.'],
+    'Tu es ce qui m’est arrivé de mieux depuis le jour où le bus de Jouy est passé à l’heure.',
+    ['Tu veux un secret ?','L’étoile de mon casque brille plus fort quand je suis content. Là, elle brille beaucoup.'],
+    'Joseph, Roméo, Roman… et toi. Ça fait une sacrée équipe. Un peu bancale, mais une sacrée équipe.']]},
  {id:'mozart',n:'Wolfgang Amadeus Mozart',r:4,role:'compositeur',pers:'espiègle',p:['xp',25],src:'ile',fav:'fruit',look:{hair:'#f6f6fa',jacket:'#c83a4a',pants:'#f4ead6',style:'carre'},voice:980,famous:1}];
 const HOMEH=[[24.5,27],[36.5,27],[24.5,40.5],[36.5,40.5],[21.5,33.5],[38.5,30],[27.5,43],[33.5,43.5],[22.5,37],[37.5,37]];
 function HS(){S.hab=S.hab||{got:{},on:[]};if(!S.hab.plot)S.hab.plot={};return S.hab}
@@ -2508,10 +2573,10 @@ const habHome=id=>{const p=HS().plot[id];return p?[p[0]+1,p[1]+2.6]:null};
 function perk(t){if(!S||!S.hab)return 0;let s=0;for(const id of S.hab.on){if(!S.hab.plot||!S.hab.plot[id])continue;const h=HAB.find(x=>x.id===id);if(h&&h.p&&h.p[0]===t)s+=h.p[1]}const pe=S.pets&&S.pets.eq&&PETS.find(x=>x.id===S.pets.eq);if(pe&&pe.p&&pe.p[0]===t)s+=pe.p[1];return s}
 const pkTxt=h=>PK[h.p[0]].replace('{v}',h.p[1]);
 function habDefs(){const H=HS();return H.on.map((id,i)=>{const h=HAB.find(x=>x.id===id);if(!h||h.soon||!H.plot[id])return null;NPC_LOOK['h_'+id]=h.look;HAT_OF['h_'+id]=h.hat||null;const f=h.fav;
- const L=[[`Bonjour ! Moi c’est ${h.n}, ${h.role}. Merci pour l’invitation !`,`Bourg me plaît déjà. Mon talent : ${pkTxt(h).toLowerCase()}.`],['Ah, te voilà ! Je commence à bien connaître le coin.',`J’adore ${rn(f).toLowerCase()}, au cas où tu chercherais un cadeau.`],['Je raconte à tout le monde que tu m’as invité ici.','On forme une belle équipe, tous les deux.'],['Bourg, c’est chez moi maintenant. Grâce à toi.','Si tu as besoin de moi, je suis toujours dans le coin.']];
+ const L=h.lines||[[`Bonjour ! Moi c’est ${h.n}, ${h.role}. Merci pour l’invitation !`,`Bourg me plaît déjà. Mon talent : ${pkTxt(h).toLowerCase()}.`],['Ah, te voilà ! Je commence à bien connaître le coin.',`J’adore ${rn(f).toLowerCase()}, au cas où tu chercherais un cadeau.`],['Je raconte à tout le monde que tu m’as invité ici.','On forme une belle équipe, tous les deux.'],['Bourg, c’est chez moi maintenant. Grâce à toi.','Si tu as besoin de moi, je suis toujours dans le coin.']];
  return{id:'h_'+id,hab:id,name:h.n,role:h.role,pers:h.pers,zone:'village',home:habHome(id),body:'#ccc',belly:'#fff',hat:'',hatC:'#fff',voice:h.voice||600,fav:f,likes:[f,'fleur'],need:[f,'bois','pierre'],quest:{need:{[f]:5,planche:3},txt:`Pour me sentir vraiment chez moi, il me faudrait 5 ${rn(f).toLowerCase()} et 3 planches. Tu m’aides ?`,rec:'banc'},L}}).filter(Boolean)}
 function refreshVils(){save();vils=[...NPC,...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)))}
-function rollHab(minR){const L=HAB.filter(h=>!h.soon&&h.src!=='ile');let tot=0;const W=[0,0,0,0,0];for(let r=Math.max(1,minR);r<=4;r++)if(L.some(h=>h.r===r)){W[r]=RAR[r][2];tot+=W[r]}let q=Math.random()*tot,r=1;for(let i=1;i<=4;i++){if(!W[i])continue;r=i;q-=W[i];if(q<=0)break}const c=L.filter(h=>h.r===r);return c[Math.floor(Math.random()*c.length)]}
+function rollHab(minR){const L=HAB.filter(h=>!h.soon&&!h.secret&&h.src!=='ile');let tot=0;const W=[0,0,0,0,0];for(let r=Math.max(1,minR);r<=4;r++)if(L.some(h=>h.r===r)){W[r]=RAR[r][2];tot+=W[r]}let q=Math.random()*tot,r=1;for(let i=1;i<=4;i++){if(!W[i])continue;r=i;q-=W[i];if(q<=0)break}const c=L.filter(h=>h.r===r);return c[Math.floor(Math.random()*c.length)]}
 function useInvit(special){const H=HS();if(special){if(!(S.invitR>0))return;S.invitR--}else{if(!(S.invit>0))return;S.invit--}const h=rollHab(special?2:1);const R=RAR[h.r];closeSheet();sfx.up();
  if(H.got[h.id]){H.got[h.id]++;const c=[0,150,300,700,1500][h.r];S.coins+=c;save();return say(SYS,['Tu glisses une invitation dans la boîte aux lettres…',`${h.n} (${R[0].toLowerCase()}) passe te saluer ! Comme ce personnage habite déjà à Bourg, il t’offre ${c} pièces.`],()=>openSheet('hab'))}
  H.got[h.id]=1;let inst,room=H.on.length<habSlots();if(room){H.on.push(h.id);inst=' Choisis maintenant où sa maison va se construire !'}else inst=` Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans « Habitants » pour lui faire de la place.`;save();
@@ -2533,7 +2598,7 @@ function habPlaceStart(id){const h=HAB.find(x=>x.id===id);if(!h)return;closeShee
 function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmode.x,dmode.z,id);if(err){sfx.no();return toast(err)}const H=HS(),move=dmode.move,x=dmode.x,z=dmode.z;if(!H.on.includes(id))H.on.push(id);
  habHouseDel(id);H.plot[id]=[x,z];const o=addHabHouse(id);stopDeco();if(P.x>=x-.2&&P.x<x+2.2&&P.z>=z-.2&&P.z<z+2.2){P.x=x+1;P.z=z+2.7}
  refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false}if(o)o.sh=.5;sfx.up();save();
- say({name:h.n,voice:h.voice||600},move?['C’est fait, ma maison a déménagé ! J’aime bien ce nouveau coin.']:[`Merci ! Je m’installe ici, ma maison est déjà prête.`,`Tu me trouveras souvent dans les parages. Mon talent est actif : ${pkTxt(h).toLowerCase()}.`])}
+ say({name:h.n,voice:h.voice||600},move?['C’est fait, ma maison a déménagé ! J’aime bien ce nouveau coin.']:[h.home||`Merci ! Je m’installe ici, ma maison est déjà prête.`,`Tu me trouveras souvent dans les parages. Mon talent est actif : ${pkTxt(h).toLowerCase()}.`])}
 function habHouseAct(o){const h=HAB.find(x=>x.id===o.hid);if(!h)return;const v=vils.find(x=>x.hab===o.hid);
  ask({name:`Maison de ${h.n}`,voice:h.voice||600},`La maison de ${h.n}, ${h.role}. Talent actif : ${pkTxt(h).toLowerCase()}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return talk(v);say({name:h.n,voice:h.voice||600},awakeV({})?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse demain matin !)')}},{l:'Déménager la maison',fn:()=>habPlaceStart(o.hid)},{l:'Rien',fn:null}])}
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
@@ -2548,10 +2613,10 @@ let habView='h';function habTab(B,h3,p){{const sg=document.createElement('div');
  if(S.invitR>0)row(B,IC.star,`Invitations spéciales : ${S.invitR}`,'Rare ou mieux garanti !',btn('Inviter',()=>useInvit(true)));
  const act=Object.keys(PK).filter(k=>perk(k)>0);p(act.length?'Bonus actifs : '+act.map(k=>PK[k].replace('{v}',perk(k))).join(' · '):'Aucun bonus actif. Installe des habitants pour profiter de leurs talents.');
  p(`Chaque habitant installé a sa maison sur ton île, là où tu la poses (${HAB_MAX} au maximum pour l’instant), et se promène autour. Plus un habitant est rare, plus son talent est puissant. Les personnages célèbres vivent sur l’Île mystère (ticket dans la Carte).`);
- const g=document.createElement('div');g.className='hgrid';for(const h of [...HAB].sort((a,b)=>b.r-a.r)){if(h.soon)continue;const got=H.got[h.id],on=H.on.includes(h.id);const c=document.createElement('div');c.className='hcard'+(got?'':' lock')+(on?' on':'');c.style.setProperty('--rc',RAR[h.r][1]);
+ const g=document.createElement('div');g.className='hgrid';for(const h of [...HAB].sort((a,b)=>b.r-a.r)){if(h.soon||h.secret&&!H.got[h.id])continue;const got=H.got[h.id],on=H.on.includes(h.id);const c=document.createElement('div');c.className='hcard'+(got?'':' lock')+(on?' on':'');c.style.setProperty('--rc',RAR[h.r][1]);
   const cv=document.createElement('canvas');cv.width=30;cv.height=30;const x=cv.getContext('2d');if(got)x.drawImage(portraitCanvas({S:habSet(h)}),0,0);else{x.fillStyle=RAR[h.r][1];x.font="800 18px 'Pixelify Sans'";x.textAlign='center';x.fillText('?',15,22)}
   const m=document.createElement('div');const b=document.createElement('b');b.textContent=got?h.n:(h.soon?'Personnage célèbre':'???');const i=document.createElement('i');i.textContent=RAR[h.r][0]+(got>1?` · ×${got}`:'')+(on?' · installé':'');m.append(b,i);c.append(cv,m);
-  const s=document.createElement('small');s.textContent=h.soon?'':got?`${h.role} · ${pkTxt(h)}${frTxt(h)}`:`Talent : ${pkTxt(h)} · ${h.src==='event'?'pendant les événements':h.src==='ile'?'sur l’Île mystère':'en exploration'}`;c.append(s);
+  const s=document.createElement('small');s.textContent=h.soon?'':got?`${h.role} · ${pkTxt(h)}${frTxt(h)}`:`Talent : ${pkTxt(h)} · ${h.src==='secret'?'code secret':h.src==='event'?'pendant les événements':h.src==='ile'?'sur l’Île mystère':'en exploration'}`;c.append(s);
   c.onclick=()=>{if(!got)return;const v=vils.find(x=>x.hab===h.id);say({name:h.n,voice:h.voice||600},v?[`${h.role}, ${h.pers}.`,`Amitié : niveau ${flvl(v)} · ${TIERS[tier(v)]}.`,`Talent : ${pkTxt(h)}.`]:[`${h.role}, ${h.pers}.`,'Pas encore installé dans le bourg.',`Talent : ${pkTxt(h)}.`])};if(got)c.append(btn(on?(H.plot[h.id]?'Retirer du bourg':'Choisir son terrain'):'Installer',()=>{if(on&&!H.plot[h.id])return habPlaceStart(h.id);if(on){habRemove(h.id);sfx.sel();toast(`${h.n} a quitté ton île. Tu peux le réinstaller quand tu veux.`);return openSheet('hab')}if(H.on.length>=sl){sfx.no();return toast(`Déjà ${HAB_MAX} habitants sur ton île : retire d’abord quelqu’un.`)}H.on.push(h.id);sfx.sel();save();habPlaceStart(h.id)}));g.append(c)}B.append(g);h3('Tes voisins et amis');friendsList(B,h3)}
 /* cartes */
 const IX0=61,IX1=82,IZ0=46,IZ1=63,ICX=71.5,ICZ=55,IDX=72,IDZ=60.4;
@@ -2563,7 +2628,7 @@ function isleObjects(seed){const r=rng(seed+77);for(let z=IZ0;z<=IZ1;z++)for(let
 const curMap=()=>S.isle===2?'myst':S.isle?'ile':S.city?'galerie':'bourg';
 let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key);if(occ[ix(visObj.x,visObj.z)]===visObj)occ[ix(visObj.x,visObj.z)]=null;visObj=null}}
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
-function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=HAB.filter(h=>h.r===r&&!h.soon&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
+function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=HAB.filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
 function mystAsk(m){closeSheet();ask(SYS,`Êtes-vous sûr de vouloir payer ${m==='c'?'800 pièces':'3 étoiles'} pour visiter une île mystère ?`,[{l:`Oui, je paie ${m==='c'?'800 pièces':'3 étoiles'}`,fn:()=>mystGo(m)},{l:'Non, retour à la carte',fn:()=>openSheet('carte')}])}
 function mystGo(m){if(m==='c'){if(S.coins<800)return;S.coins-=800}else{if(S.stars<3)return;S.stars-=3}sfx.coin();stat('ticket');closeSheet();const h=mystRoll();
  fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];refreshObj(o)}
