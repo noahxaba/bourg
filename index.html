@@ -228,6 +228,12 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 #inst .ok{background:#6a4c70;color:#ffd36b}#inst .skip{background:transparent;border-color:transparent;box-shadow:none;color:#8a6448;font-size:14px;padding:6px;text-decoration:underline}#inst.saf .acts{padding-bottom:34px}
 #inst .arw{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 4px);right:22px;font:700 30px 'Pixelify Sans',sans-serif;color:#6a4c70;animation:instB 1s ease-in-out infinite;pointer-events:none}
 @keyframes instB{0%,100%{transform:translateY(-8px)}50%{transform:translateY(2px)}}
+/* ===== Finitions de l'interface : fenêtres qui glissent, boutons qui s'enfoncent, tutoriel qui pulse puis se calme ===== */
+#sheet:not([hidden]){animation:shin .24s cubic-bezier(.2,1.2,.4,1)}#dlg:not([hidden]){animation:dlgin .2s ease-out}#ch:not([hidden]){animation:dlgin .16s ease-out}
+@keyframes shin{from{transform:translateY(38px);opacity:.4}}@keyframes dlgin{from{transform:translateY(10px);opacity:0}}
+button:active:not(:disabled){filter:brightness(.95);transform:translateY(2px)}
+#tuto{animation:tpulse 1.6s 3}
+@media (prefers-reduced-motion:reduce){#sheet,#dlg,#ch{animation:none!important}}
 /* ===== Écran titre ===== */
 #ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 26px);text-align:center;cursor:pointer;touch-action:none;transition:opacity .5s;background:linear-gradient(#1a102033,transparent 32%,transparent 62%,#1a102055)}
 #ttl[hidden]{display:none}#app.tmode :is(#hud,#tuto,#qp,#side,#bar,#mgrid,#lgrid,#zone,#ctx,#marks,#wish,#toast){display:none!important}#ttl.out{opacity:0;pointer-events:none}
@@ -1236,7 +1242,7 @@ function loadSave(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r)
 function freshState(ck){return{ck,seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1}}
 
 /* ================= AUDIO ================= */
-let ac=null,muted=false;
+let ac=null,muted=(()=>{try{return localStorage.getItem('bourg-son')==='0'}catch(e){return false}})();
 function au(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
 function tone(f,d=.04,type='square',v=.03,when=0){if(!ac||muted||ac.state!=='running')return;const t=ac.currentTime+Math.max(0,when);const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}
 const sfx={pick(){tone(880,.06);tone(1320,.09,'square',.03,.06)},coin(){[988,1319,1568].forEach((f,i)=>tone(f,.09,'square',.03,i*.07))},hit(){tone(140,.08,'triangle',.08);tone(90,.06,'square',.02,.03)},sel(){tone(660,.03,'square',.022)},up(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.12,'square',.03,i*.08))},no(){tone(150,.12,'square',.03)},splash(){tone(300,.15,'triangle',.05);tone(500,.1,'sine',.03,.08)}};
@@ -1310,7 +1316,7 @@ function openSheet(tab){const was=sheet;sheet=tab;$('sheet').hidden=false;$('she
   const b1=document.createElement('button');b1.className='gob';b1.textContent=S.intro?'Valider cette date':'C’est parti !';b1.onclick=()=>{{const ni=B.querySelector('.nmed input');if(ni&&ni.value.trim())S.name=ni.value.trim().slice(0,14)}const t=new Date(`${di.value||ymd(d)}T${ti.value||hmS(d)}:00`);apply(isNaN(t)?0:t.getTime()-Date.now())};
   const b2=document.createElement('button');b2.className='gob alt';b2.textContent='Utiliser l’heure du téléphone';b2.onclick=()=>{di.value=ymd(new Date());ti.value=hmS(new Date());if(S.intro)apply(0)};B.append(b1,b2);
   p(`Saison actuelle à Bourg : ${SEASONS[TH.season]}${TH.snow?' (le bourg est enneigé)':''}. ${S.off?'Décalage avec ton téléphone : '+Math.round(S.off/3600000)+' h.':'Synchronisé avec ton téléphone.'}`)}
- if(tab==='opt'){if(S&&mode==='play')codeEd(B,h3);row(B,null,muted?'Son : coupé':'Son : activé','Toucher pour changer',null,'tap',()=>{au();muted=!muted;openSheet('opt')});row(B,null,'Date et heure',`${fmtDate(nowD())} · ${hmS(nowD())}`,null,'tap',()=>openSheet('date'));row(B,null,'Sauvegarder','La partie se sauvegarde aussi toute seule.',null,'tap',()=>{save();toast('Partie sauvegardée')});
+ if(tab==='opt'){if(S&&mode==='play')codeEd(B,h3);row(B,null,muted?'Son : coupé':'Son : activé','Toucher pour changer',null,'tap',()=>{au();muted=!muted;try{localStorage.setItem('bourg-son',muted?'0':'1')}catch(e){}openSheet('opt')});row(B,null,'Date et heure',`${fmtDate(nowD())} · ${hmS(nowD())}`,null,'tap',()=>openSheet('date'));row(B,null,'Sauvegarder','La partie se sauvegarde aussi toute seule.',null,'tap',()=>{save();toast('Partie sauvegardée')});
   row(B,null,'Nouvelle partie','Recommencer depuis le début. La partie actuelle sera effacée.',null,'tap',()=>{closeSheet();ask(SYS,'Effacer cette partie et tout recommencer ?',[{l:'Oui, recommencer',fn:()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}},{l:'Non',fn:null}])});
   if(TEST){h3('Mode test (visible par toi seule)');p('Niveau 999, pièces et étoiles infinies, sac sans limite. Cette partie est séparée de ta vraie sauvegarde.');
    row(B,null,'Remplir le sac','99 de chaque matériau.',null,'tap',()=>{for(const k in RES)S.inv[k]=Math.max(S.inv[k]||0,99);save();toast('Sac rempli');openSheet('opt')});
@@ -1988,7 +1994,7 @@ function tuto(n){if(S.tuto===undefined||S.tuto>=9)return;if(n<=S.tuto)return;S.t
 function tutoDone(){return !S||S.tuto===undefined||S.tuto>=9}
 const UNLOCK={carnet:[2,'le Carnet (en bas à gauche) : collectionne poissons et insectes selon l’heure et la saison'],pet:[2,'']};
 function unl(k){return true}
-function tutoShow(){const el=$('tuto');if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||S.city||S.isle){el.hidden=true;return}el.hidden=false;el.classList.toggle('top',!!sheet);el.textContent=`${Math.min(S.tuto+1,4)}/4 · ${TUTO[S.tuto]}`}
+function tutoShow(){const el=$('tuto');if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||S.city||S.isle||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;el.classList.toggle('top',!!sheet);const t=`${Math.min(S.tuto+1,4)}/4 · ${TUTO[S.tuto]}`;if(el.textContent!==t){el.textContent=t;el.style.animation='none';void el.offsetWidth;el.style.animation=''}}
 function tutoTick(){if(S&&S.tuto===2&&(S.stats.bois||0)-(S.tutoB||0)>=3)tuto(3);tutoShow()}
 /* Récompenses de niveau */
 const LVR={};for(let l=2;l<=40;l++)LVR[l]={c:80*l+(l%5?0:200*l/5),s:1+(l%5===0?2:0)+(l%10===0?3:0)};
