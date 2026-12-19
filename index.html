@@ -381,9 +381,21 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #hud .chip{height:44px;padding:0 7px 0 4px;gap:4px;font:normal 18px Tiny5,'Pixelify Sans',sans-serif;border-radius:16px}
 #hud .chip img{flex-basis:20px;width:20px;height:20px}
 #hud .chip .long{font-size:15px}#hud .chip .wide{font-size:12px}
-/* monnaies : gros chiffres lisibles, pièce et cristal dessinés en grand */
+/* Boutique Diamant : boutique premium, reflets bleu diamant qui glissent, étincelles */
+#sheet.prem{background:linear-gradient(180deg,#e6f6ff,#fff6e2 34%);border-color:#2a3a84;box-shadow:0 0 0 3px #bfe8ff inset,0 -6px 24px #8fd8ff66}
+#sheet.prem header button.on{position:relative;overflow:hidden;background:linear-gradient(105deg,#9fd8ff,#e8f9ff 40%,#ffffff 50%,#c8e8ff 60%,#a8c0ff);background-size:260% 100%;color:#1e3a7a;border-color:#2a3a84;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84;animation:premsh 3.4s linear infinite;font-weight:800;letter-spacing:.5px}
+#sheet.prem header button.on:before{content:'◆';margin-right:6px;color:#3a86e0}#sheet.prem header button.on:after{content:'◆';margin-left:6px;color:#3a86e0}
+#sheet.prem .pban{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:2px 0 6px;padding:10px 14px;border:3px solid #2a3a84;border-radius:14px;background:linear-gradient(135deg,#1e3a7a,#3a6ad0 55%,#6cc8f8);color:#f4fdff;box-shadow:0 3px 0 #2a3a84}
+#sheet.prem .pban img{width:56px;height:56px;image-rendering:pixelated;filter:drop-shadow(0 0 6px #bfe8ff)}#sheet.prem .pban b{display:block;font-size:22px;letter-spacing:.5px;text-shadow:0 2px #1e2a5a}#sheet.prem .pban small{font-size:15px;color:#d8f2ff}#sheet.prem .pban .cic{width:18px;height:18px}
+#sheet.prem .pban:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff66 48%,transparent 60%);background-size:300% 100%;animation:premsh 3.4s linear infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#sheet.prem .pban:after{animation:none}}
+@keyframes premsh{from{background-position:130% 0}to{background-position:-130% 0}}
+#sheet.prem .ssec{color:#2c5ab8}#sheet.prem .ssec:after{background:linear-gradient(90deg,#6cc8f8,#e8f9ff,transparent)}#sheet.prem .shd b{color:#2c6ad0}
+#sheet.prem .scard{box-shadow:0 3px 0 #120c14,0 0 0 2px #bfe8ff}#sheet.prem .sbuy button:not(:disabled){background:linear-gradient(#e8f9ff,#9fd8ff);color:#1e3a7a;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84}
+@media (prefers-reduced-motion:reduce){#sheet.prem header button.on{animation:none}}
+/* monnaies : gros chiffres lisibles, pièce et diamant dessinés en grand */
 #hud #cur,#hud #cst{font-size:23px;gap:3px;padding-left:3px}#hud #cur img,#hud #cst img{flex-basis:28px;width:28px;height:28px}#hud #cur .long,#hud #cst .long{font-size:20px}#hud #cur .wide,#hud #cst .wide{font-size:17px}
-#hud #cst{background:#e4f3ff;color:#24407a}#hud #cur{color:#6a3418}
+#hud #cst{background:linear-gradient(#f2fbff,#d6efff);color:#1e3a7a}#hud #cur{color:#6a3418}
 .cic{width:1.2em;height:1.2em;vertical-align:-.25em;margin-left:3px;image-rendering:pixelated}button .cic{width:1.3em;height:1.3em}
 .scard .snm small{align-items:center}.scard .snm small .spr{font-size:14px;font-weight:800}.scard .spr .cic{width:15px;height:15px;vertical-align:-3px;margin-left:2px}
 #lvl #xpb{top:auto;height:5px;background:#d78c24}
@@ -412,7 +424,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
  <canvas id="c"></canvas>
  <div id="marks"></div>
  <div id="ctx"><img class="px" alt="Agir"><b id="ctxl"></b></div>
- <div id="hud" class="ov"><div class="chips"><button class="chip" id="lvl"><i id="xpb"></i><b id="lv">1</b><span id="pname">Moi</span><small id="xpt"></small></button><button class="chip" id="cst"><img class="px" id="istar" alt="Cristaux"><span id="stars">0</span></button><button class="chip" id="cur"><img class="px" id="icoin" alt="Pièces"><span id="coins">0</span></button></div></div><div id="clkw" class="ov"><i id="wxi">☀</i><b id="clk">08:00</b><small id="dtw" class="wd"></small><small id="dte"></small></div>
+ <div id="hud" class="ov"><div class="chips"><button class="chip" id="lvl"><i id="xpb"></i><b id="lv">1</b><span id="pname">Moi</span><small id="xpt"></small></button><button class="chip" id="cst"><img class="px" id="istar" alt="Diamants" data-cur="d"><span id="stars">0</span></button><button class="chip" id="cur"><img class="px" id="icoin" alt="Pièces" data-cur="c"><span id="coins">0</span></button></div></div><div id="clkw" class="ov"><i id="wxi">☀</i><b id="clk">08:00</b><small id="dtw" class="wd"></small><small id="dte"></small></div>
  <div id="zone" class="ov"></div><div id="qp" class="ov"></div><div id="side" class="ov"></div><button id="mgrid" class="ov" aria-label="Options"></button><div id="lgrid" class="ov"></div><div id="tuto" class="ov" hidden></div><button id="wish" class="ov" hidden>✨ Faire un vœu</button>
  <div id="joy"><i></i></div>
  <div id="ttl" hidden><div class="top"><div class="lgw" role="img" aria-label="Bourg"><img src="logo-lettres.png" alt=""><img class="nv" src="logo-neige.png" alt=""><i class="sh"></i><b style="--x:3;--y:2;--d:0s"></b><b style="--x:32;--y:1;--d:1.3s"></b><b style="--x:55;--y:5;--d:0.6s"></b><b style="--x:47;--y:1;--d:2.2s"></b><b style="--x:17;--y:4;--d:3.1s"></b><b style="--x:58;--y:21;--d:1.8s"></b><b style="--x:1;--y:21;--d:2.7s"></b></div><p id="ttown"></p><p id="ttlw"></p></div><div class="bot"><div id="welcome" hidden><canvas class="px" id="tface" width="30" height="30"></canvas><span id="tplayer"></span></div><div class="mn"><button id="tplay">Jouer</button><button id="topt">Options</button></div><small class="cr">Tous droits réservés, Noah ABATEGIOVANNI</small></div></div>
@@ -540,8 +552,8 @@ function mkIcons(){const I=(rows,pal)=>spr(rows,{k:K,...pal});
  IC.brique=I(["........","kkkkkkkk","kbbkbbbk","kkkkkkkk","kbbbkbbk","kkkkkkkk"],{b:'#c8603c'});
  /* pièce de Bourg : tranche épaisse, rebord gravé, petite maison en relief */
  IC.coin=I(["....kkkkkk....","..kkwwwYYYkk..",".kwwYYYYYYYyk.",".kwYddddddYyk.","kwYdyyddyyYydk","kwYdydTTdyYydk","kYYddTTTTdYydk","kYYdyTddTyYydk","kYYdyTddTyYydk",".kyYYYYYYYYdk.",".kodyyyyyyddk.","..koodddddok..","...kkooookk...",".....kkkk....."],{k:'#6a3418',w:'#fff4d6',Y:'#ffe27a',y:'#f6b93a',d:'#c9782a',o:'#a0521e',T:'#fff4d6'});
- /* cristal : la monnaie premium (clé S.stars inchangée), taillé en losange avec une étincelle */
- IC.star=I([".......k......","......kwk...s.",".....kwwLk.sws","....kwLLLMk.s.","...kwLLLLMMk..","..kwwwwwwwwwk.",".kLLLLLwMMMDDk",".kLLLLLwMMMDVk","..kLLLLwMMDVk.","...kLLLwMDVk..","....kLLwDVk...",".....kLwVk....","......kVk.....",".......k......"],{k:'#2a2e74',w:'#f2fbff',L:'#a6e8ff',M:'#56b6f6',D:'#3a74dc',V:'#4a4aa8',s:'#ffffff'});IC.cristal=IC.star;
+ /* diamant : la monnaie premium (clé S.stars inchangée), taille brillant avec table, ceinture et pointe */
+ IC.star=I(["...kkkkkkk...","..kwLLwMMDk..",".kwLLLwMMMDk.","kLLLLLwMMMMDk","kwwwwwwwwwwwk",".kLLLwMMMDDk.","..kLLwMMDVk..","...kLwMDVk...","....kLwVk....",".....kwk.....","......k......"],{k:'#2a3a84',w:'#f4fdff',L:'#bdf0ff',M:'#6cc8f8',D:'#3a86e0',V:'#5a5ac0'});IC.diamant=IC.star;
  IC.talk=I(["kkkkkkk.","kwwwwwk.","kwkwkwk.","kwwwwwk.",".kkwkk..","...k...."],{w:'#fff'});
  IC.hand=I(["..k.k...",".kwkwk..",".kwkwkk.",".kwwwwk.","kkwwwwk.","kwwwwk..",".kkkk..."],{w:'#ffe0c0'});
  IC.axe=I(["..kkk...",".kgggk..",".kggkbk.","..kkb...","...kb...","...kb...","....k..."],{g:'#c8d0e0',b:'#a8744e'});
@@ -1454,12 +1466,22 @@ let sheet=null;
 function row(B,icon,title,sub,right,cls,fn){const d=document.createElement('div');d.className='row'+(cls?' '+cls:'');if(icon)d.append(pick(icon));const m=document.createElement('div');const b=document.createElement('b');b.textContent=title;m.append(b);if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}d.append(m);
  if(right!=null){const r=document.createElement('span');r.className='r';if(right instanceof Node)r.append(right);else r.textContent=right;d.append(r)}if(fn)d.onclick=fn;B.append(d);return d}
 const _icu=new WeakMap(),icoURL=c=>{let u=_icu.get(c);if(!u){u=c.toDataURL();_icu.set(c,u)}return u};
-/* « 120 p. » / « 3 ◆ » : le chiffre suivi du vrai dessin de la pièce ou du cristal */
-function curTxt(el,t){t=String(t);const m=/^(.*?\d)\s(p\.|◆)$/.exec(t);if(!m||!IC.coin){el.textContent=t;return}el.textContent=m[1];const i=document.createElement('img');i.className='cic px';i.alt=m[2]==='◆'?' cristaux':' pièces';i.src=icoURL(m[2]==='◆'?IC.star:IC.coin);el.append(i)}
+/* « 120 p. » / « 3 ◆ » : le chiffre suivi du vrai dessin de la pièce ou du diamant */
+function curTxt(el,t){t=String(t);const m=/^(.*?\d)\s(p\.|◆)$/.exec(t);if(!m||!IC.coin){el.textContent=t;return}el.textContent=m[1];const i=document.createElement('img');i.className='cic px';i.alt=m[2]==='◆'?' diamants':' pièces';i.dataset.cur=m[2]==='◆'?'d':'c';i.src=icoURL(m[2]==='◆'?IC.star:IC.coin);el.append(i)}
+/* pièces et diamants animés en continu : chaque <img data-cur="c|d"> (barre du haut, prix) reçoit l'image du moment */
+let curF=null;function curFrames(){if(curF&&curF.src===IC.coin)return curF;const co=IC.coin,W=co.width,H=co.height,cs=[];
+ for(const k of[1,.84,.6,.32,.14,.32,.6,.84]){const[c,g]=mk(W,H);g.imageSmoothingEnabled=false;const w=Math.max(2,Math.round(W*k/2)*2);g.drawImage(co,(W-w)/2,0,w,H);cs.push(c)}
+ const di=IC.star,dw=di.width+3,dh=di.height+3,ds=[];for(let f=0;f<16;f++){const[c,g]=mk(dw,dh);g.drawImage(di,0,3);const b=f*2-6;
+  if(b>-4&&b<26){g.fillStyle='#ffffff';for(let y=0;y<di.height;y++)for(let x=0;x<di.width;x++){const q=x+y;if(q>=b&&q<b+2){const a=di.getContext('2d').getImageData(x,y,1,1).data;if(a[3]&&!(a[0]<60&&a[1]<80))g.fillRect(x,y+3,1,1)}}}
+  const sp=[0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0][f];g.fillStyle='#ffffff';if(sp){g.fillRect(dw-2,1,1,1);if(sp>1)g.fillRect(dw-3,1,3,1),g.fillRect(dw-2,0,1,3)}ds.push(c)}
+ curF={src:co,c:cs.map(icoURL),d:ds.map(icoURL),c0:icoURL(co),d0:icoURL(ds[15])};return curF}
+let curK='';function curTick(){if(!IC.coin||!IC.star)return;const F=curFrames(),t=performance.now()/1000,cp=(t%3.2)/3.2,ci=cp<.4?Math.floor(cp/.4*16)%8:-1,di=Math.floor((t*7.5)%28),dk=di<16?di:15,k=(RM?'-':ci)+'|'+(RM?'-':dk);if(k===curK)return;curK=k;
+ const cu=RM||ci<0?F.c0:F.c[ci],du=RM?F.d0:F.d[dk];for(const im of document.querySelectorAll('img[data-cur]')){const u=im.dataset.cur==='d'?du:cu;if(im.src!==u)im.src=u}}
+setInterval(curTick,60);
 const btn=(t,fn,dis)=>{const b=document.createElement('button');curTxt(b,t);b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
 function portraitCanvas(v){const[c,g]=mk(30,30);const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
 function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
- const pocket=tab==='sac'||tab==='hab'||tab==='objectifs';$('sheet').classList.toggle('pocket',pocket);
+ const pocket=tab==='sac'||tab==='hab'||tab==='objectifs';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');
   $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(pocket?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(pocket){b.textContent=tab==='hab'?'Vie du bourg':l}else b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
  if(tab==='sac')invTab(B,h3,p);
@@ -1487,7 +1509,7 @@ function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=
   if(!first)p(`Saison actuelle à Bourg : ${SEASONS[TH.season]}${TH.snow?' (le bourg est enneigé)':''}. ${S.off?'Décalage avec ton téléphone : '+Math.round(S.off/3600000)+' h.':'Synchronisé avec ton téléphone.'}`)}
  if(tab==='opt'){if(S&&mode==='play')codeEd(B,h3);row(B,null,muted?'Son : coupé':'Son : activé','Toucher pour changer',null,'tap',()=>{au();muted=!muted;setMix();try{localStorage.setItem('bourg-son',muted?'0':'1')}catch(e){}openSheet('opt')});soundControls(B);row(B,null,'Date et heure',`${fmtDate(nowD())} · ${hmS(nowD())}`,null,'tap',()=>openSheet('date'));row(B,null,'Sauvegarder','La partie se sauvegarde aussi toute seule.',null,'tap',()=>{save();toast('Partie sauvegardée')});
   row(B,null,'Nouvelle partie','Recommencer depuis le début. La partie actuelle sera effacée.',null,'tap',()=>{closeSheet();ask(SYS,'Effacer cette partie et tout recommencer ?',[{l:'Oui, recommencer',fn:()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}},{l:'Non',fn:null}])});
-  if(TEST){h3('Mode test (visible par toi seule)');p('Niveau 999, pièces et cristaux infinis. Cette partie est séparée de ta vraie sauvegarde.');
+  if(TEST){h3('Mode test (visible par toi seule)');p('Niveau 999, pièces et diamants infinis. Cette partie est séparée de ta vraie sauvegarde.');
    row(B,null,'Remplir le sac','99 de chaque matériau.',null,'tap',()=>{for(const k in RES)S.inv[k]=Math.max(S.inv[k]||0,99);save();toast('Sac rempli');openSheet('opt')});
    row(B,null,'Tous les objets de déco','+5 de chaque objet.',null,'tap',()=>{for(const k in DECO)S.dinv[k]=(S.dinv[k]||0)+5;save();toast('Objets ajoutés');openSheet('opt')});
    row(B,null,'Monter de 5 niveaux','Débloque recettes et récompenses.',null,'tap',()=>{const t=S.lv+5;while(S.lv<t)addXP(xpNeed(S.lv)-S.xp+1);save();openSheet('opt')});
@@ -1569,7 +1591,7 @@ function chat(v){if(isNoah(v))return noahTopics(v);
 function newReq(v){const r=Math.random;const n=1+(r()<.5);const need={};for(let i=0;i<n;i++){const k=any(v.need);need[k]=(need[k]||0)+(k==='poisson'||k==='luciole'||k==='brique'||k==='fer'?1+(r()*2|0):2+(r()*4|0))}const val=Object.entries(need).reduce((s,[k,q])=>s+price(k)*q,0);v.req={need,coins:Math.round(val*1.6+15),xp:8+n*3};v.reqAt=0}
 function giveReq(v){if(!has(v.req.need)){sfx.no();return say(v,isNoah(v)?`Il manque encore ${needTxt(v.req.need)}. Joseph a compté. Deux fois.`:`Il te manque encore un peu : ${needTxt(v.req.need)}. Pas de souci, je patiente !`)}pay(v.req.need);const q=v.req;S.coins+=q.coins;addXP(q.xp);friend(v,8);stat('help');P.joyT=.9;v.req=null;v.reqAt=gt()+90;sfx.coin();
  const bonus=Math.random()<.3?any(['planche','brique','fer']):null;if(bonus)addInv(bonus,1,true);if(isNoah(v)){save();return say(v,'Merci ! Voilà '+q.coins+' pièces'+(bonus?' et 1 '+rn(bonus).toLowerCase():'')+'. Roman voulait les garder.')}say(v,[`Merci, tu me sauves ! Voici ${q.coins} pièces${bonus?` et 1 ${rn(bonus).toLowerCase()}`:''}.`]);save()}
-function quest(v){const q=v.quest;ask(v,q.txt,[{l:has(q.need)?'Donner : '+needTxt(q.need):'Je reviens plus tard',fn:()=>{if(!has(q.need))return say(v,isNoah(v)?'Pas grave. Roman dit qu’on peut s’asseoir par terre. Roman a tort.':'Prends ton temps. Ça me fait déjà plaisir que tu y penses.');pay(q.need);v.qd=1;S.recipes.push(q.rec);S.coins+=300;friend(v,15);addXP(25);sfx.up();if(isNoah(v)){save();return say(v,['Merci ! Un banc pour quatre : Roman, Joseph, Roméo et moi.','Voilà le plan du banc et 300 pièces. Roméo a déjà choisi sa place. La mienne.'])}say(v,['Merci du fond du cœur !',`Tu reçois la recette spéciale « ${REC[q.rec].n} » et 5 cristaux.`]);save()}},{l:'Plus tard',fn:null}])}
+function quest(v){const q=v.quest;ask(v,q.txt,[{l:has(q.need)?'Donner : '+needTxt(q.need):'Je reviens plus tard',fn:()=>{if(!has(q.need))return say(v,isNoah(v)?'Pas grave. Roman dit qu’on peut s’asseoir par terre. Roman a tort.':'Prends ton temps. Ça me fait déjà plaisir que tu y penses.');pay(q.need);v.qd=1;S.recipes.push(q.rec);S.coins+=300;friend(v,15);addXP(25);sfx.up();if(isNoah(v)){save();return say(v,['Merci ! Un banc pour quatre : Roman, Joseph, Roméo et moi.','Voilà le plan du banc et 300 pièces. Roméo a déjà choisi sa place. La mienne.'])}say(v,['Merci du fond du cœur !',`Tu reçois la recette spéciale « ${REC[q.rec].n} » et 5 diamants.`]);save()}},{l:'Plus tard',fn:null}])}
 const NOAH_STORIES=[
  ["Roman",[
   ["Roman a fait un gâteau pour mon anniversaire.","Il était bon ?","Il était… courageux.","Il était beau ?","Il ressemblait à un caillou. Un caillou avec des bougies.","On l’a mangé quand même. Il a fallu un marteau."],
@@ -1855,7 +1877,7 @@ function tourRivals(day){const r=rng(S.seed+day*71);return TOUR_NPC.map(([n,k])=
 function tourFish(size){if(!tourOn())return;const t=tourState();t.sz.push(size);setTimeout(()=>toast(`Tournoi : ${size} cm · score ${tourScore(t)}`,IC.rod),1100)}
 function tourRank(t){const me=tourScore(t);const L=[...tourRivals(t.day),['Toi',me]].sort((a,b)=>b[1]-a[1]);return[L,L.findIndex(x=>x[0]==='Toi')+1]}
 function tourPayout(){const t=S.tour;if(!t||t.paid||!t.sz.length)return null;if(t.day===S.day&&tourOn())return null;t.paid=1;const[,rk]=tourRank(t);const R=[[800,0,1],[400,0,0],[150,0,0],[50,0,0]][rk-1];S.coins+=R[0];if(R[2])S.dinv.trophee=(S.dinv.trophee||0)+1;
- return`Tournoi de pêche : tu finis ${rk===1?'1ᵉʳ':rk+'ᵉ'} ! +${R[0]} pièces${R[1]?`, +${R[1]} ${R[1]>1?'cristaux':'cristal'}`:''}${R[2]?' et un trophée à exposer':''}.`}
+ return`Tournoi de pêche : tu finis ${rk===1?'1ᵉʳ':rk+'ᵉ'} ! +${R[0]} pièces${R[1]?`, +${R[1]} ${R[1]>1?'diamants':'diamant'}`:''}${R[2]?' et un trophée à exposer':''}.`}
 /* Pluie d'étoiles : certaines nuits claires */
 const showerNight=()=>{const h=hour();const d=h<5?S.day-1:S.day;return rng(S.seed+d*53)()<.22&&(h>=21||h<4)&&!S.inside&&/Soleil|Nuages/.test(S.wx||'')};
 const shoot={t:-1,x:0,y:0,cd:2};
@@ -1900,7 +1922,7 @@ function openCookie(){const q=Math.random();let txt;if(q<.55){const k=COOKIE[Mat
 /* ===== Galerie de Bourg (zone commerciale à part), établi, boutiques, progression ===== */
 const GX0=61,GX1=82,GZ0=22,GZ1=44,GDX=71;
 const inGal=(x,z)=>x>=OW&&z>=GZ0-1;
-const SHOP_B='Bric-à-Bourg',SHOP_E='Boutique Étoilée',SHOP_T='Toit Douillet',SHOP_C='Salon des Flocons';
+const SHOP_B='Bric-à-Bourg',SHOP_E='Boutique Diamant',SHOP_T='Toit Douillet',SHOP_C='Salon des Flocons';
 /* Plan : rangée de boutiques en haut, avenue centrale de l'arche à l'escalier, place à fontaine, allée des étals, pelouses et haies */
 function genCity(){for(let z=GZ0;z<=GZ1;z++)for(let x=GX0;x<=GX1;x++){const i=ix(x,z);hgt[i]=0;let g=GR;
   if(x>=GDX-1&&x<=GDX+2)g=PV;else if(z>=27&&z<=29&&x>GX0&&x<GX1)g=PV;else if(z>=31&&z<=35&&x>=67&&x<=76)g=PV;
@@ -1935,15 +1957,15 @@ function shopParts(kind){const t=TH,L=[];const sn=t.snow;
   lamp(1.6,0,fr);plant(2.3,0,fr,1.4);L.push([3.15,0,fr,.6,.04,.6,'#9a9488'],[3.15,0,fr,.5,.26,.5,'#b8b8c0'],[3.15,.26,fr,.44,.02,.44,sn?'#d4e8f6':'#8ac8f0'],[3.15,.26,fr,.1,.3,.1,'#c8c8d0'],[3.15,.56,fr,.14,.12,.14,'#bfe8ff',{b:1}]);
   L.push([.95,0,fr+.1,.06,.62,.06,'#6a4a2a'],[.95,.4,fr+.12,.46,.34,.04,'#2a3a30'],[.95,.62,fr+.15,.3,.03,.01,'#ffffff'],[.95,.52,fr+.15,.22,.03,.01,'#ffd36b']);
   return L}
- if(kind==='etoile'){/* boutique de mode à étage : mannequins habillés en vitrine, médaillon étoilé, portant de vêtements, dôme et étoile */
-  const wl='#d6c6f2',zc=-.5,D=2.6,h=2.7,fz=zc+D/2,W=3.8;L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.2,.05,'#b8a6e0'],[0,1.34,fz+.02,W+.04,.08,.06,'#e8c050']);
+ if(kind==='etoile'){/* boutique de mode à étage : mannequins habillés en vitrine, médaillon diamant, portant de vêtements, dôme et diamant */
+  const wl='#dcefff',zc=-.5,D=2.6,h=2.7,fz=zc+D/2,W=3.8;L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.2,.05,'#a8cdf4'],[0,1.34,fz+.02,W+.04,.08,.06,'#bfe6ff']);
   for(const x of[-1.22,1.22]){winS(L,x,.3,fz+.01,1.0,.92,'#f6f2fc','#c4d0f4')}
-  manq(-1.45,.3,fz+.12,'#f08ab0','#3a3a6a','#e8c050');manq(-1.0,.3,fz+.12,'#7ac8a0','#5a4a3a','#e86a6a');manq(1.0,.3,fz+.12,'#3a3a48','#3a3a48','#5aa8f0');manq(1.45,.3,fz+.12,'#e8c050','#8a3a3a','#b07af0');
-  L.push([0,0,fz+.03,.78,1.1,.06,'#6a3a9a'],[0,.92,fz+.03,.78,.42,.06,'#6a3a9a',{b:1}],[0,.4,fz+.08,.5,.5,.02,'#b89ae8',W_],[.22,.5,fz+.1,.06,.06,.03,'#e8c050']);
-  /* étage : grand médaillon doré à étoile et deux fenêtres */
+  manq(-1.45,.3,fz+.12,'#f08ab0','#3a3a6a','#bfe6ff');manq(-1.0,.3,fz+.12,'#7ac8a0','#5a4a3a','#e86a6a');manq(1.0,.3,fz+.12,'#3a3a48','#3a3a48','#5aa8f0');manq(1.45,.3,fz+.12,'#bfe6ff','#8a3a3a','#b07af0');
+  L.push([0,0,fz+.03,.78,1.1,.06,'#2c4a9c'],[0,.92,fz+.03,.78,.42,.06,'#2c4a9c',{b:1}],[0,.4,fz+.08,.5,.5,.02,'#9fd8f8',W_],[.22,.5,fz+.1,.06,.06,.03,'#bfe6ff']);
+  /* étage : grand médaillon de diamant et deux fenêtres */
   for(const x of[-1.3,1.3])winS(L,x,1.65,fz+.01,.5,.6,'#f6f2fc','#c4d0f4');
-  L.push([0,1.42,fz+.1,1.0,.9,.3,'#f6c040',{b:1}],[0,1.56,fz+.22,.72,.62,.1,'#6a3a9a',{b:1}],[0,1.7,fz+.3,.3,.3,.06,'#fff4c0',{b:1}],[0,2.28,fz+.1,.16,.16,.16,'#ffffff',{b:1}]);for(const x of[-.6,.6])L.push([x,2.05,fz+.1,.1,.1,.1,'#fff4c0',{b:1}]);
-  for(const x of[-1.75,1.75])L.push([x,0,fz+.3,.2,h,.2,'#f6f2fc'],[x,h-.1,fz+.3,.28,.1,.28,'#e8c050']);
+  L.push([0,1.42,fz+.1,1.0,.9,.3,'#cfeeff',{b:1}],[0,1.56,fz+.22,.72,.62,.1,'#2c4a9c',{b:1}],[0,1.7,fz+.3,.3,.3,.06,'#ffffff',{b:1}],[0,2.28,fz+.1,.16,.16,.16,'#ffffff',{b:1}]);for(const x of[-.6,.6])L.push([x,2.05,fz+.1,.1,.1,.1,'#ffffff',{b:1}]);
+  for(const x of[-1.75,1.75])L.push([x,0,fz+.3,.2,h,.2,'#f6f2fc'],[x,h-.1,fz+.3,.28,.1,.28,'#bfe6ff']);
   L.push([0,h,zc,W+.2,.24,D+.2,'#efe6ff'],[0,h+.06,fz+.11,W+.2,.08,.02,'#e8c050'],[0,h+.24,zc,3.0,1.5,2.2,'#9a7ad8',{b:1}],[0,h+.62,fz-.04,.6,.6,.06,'#ffe27a',{b:1}],[0,h+.62,fz,.34,.34,.04,'#ffffff',GL]);if(sn)L.push([0,h+.9,zc,1.9,.42,1.3,'#f4f6fc',{b:1}]);
   L.push([0,h+1.66,zc,.1,.3,.1,'#e8c050'],[0,h+1.92,zc,.42,.42,.1,'#ffe27a',GL],[0,h+1.92,zc,.16,.16,.12,'#ffffff',GL]);
   /* portant de vêtements et tapis devant */
@@ -2145,12 +2167,12 @@ function galLife(project,o,t){
  cx.save();for(let j=0;j<5;j++){const q=(t*.58+j*.2)%1,[x,y]=project(o.x+.55+Math.sin(q*5+j)*.11,.94+q*1.25,o.z+.88);cx.fillStyle='#fff4d6';cx.globalAlpha=.6*(1-q);cx.fillRect(Math.round(x),Math.round(y),2+Math.floor(q*3),2)}cx.restore()}}
 function galGarl(W2S,t){const C=noelOn()?['#c8403c','#3f8a55','#ffd34a','#ffffff']:['#ff6a6a','#ffd34a','#7ac8ff','#9ae08a','#d08aff'];for(const z of[30.5,39.5]){const[ax,ay]=W2S(69.5,1.5,z),[bx,by]=W2S(74.5,1.5,z);const n=Math.round((bx-ax)/7);for(let i=0;i<=n;i++){const u=i/n,x=Math.round(ax+(bx-ax)*u),y=Math.round(ay+(by-ay)*u+Math.sin(u*Math.PI)*14+Math.sin(t*2+i)*.6);cx.fillStyle='#5a4a4a';cx.fillRect(x,y,7,1);if(i<n&&i%1===0){cx.fillStyle=C[i%C.length];cx.fillRect(x+1,y+1,5,2);cx.fillRect(x+2,y+3,3,2);cx.fillRect(x+3,y+5,1,1)}}}}
 const GAL_QUIET=new Set(['lampadaire','jardiniere','lampe_g','haie','massif','arbre_v']);
-const GAL_SIGN={shop_bric:[SHOP_B,'#6a3a1e','#ffe08a',1.92,.85,'Objets et déco'],shop_etoile:[SHOP_E,'#5a3a9a','#fff0a0',3.0,.5,'Skins et mascottes'],shop_toit:[SHOP_T,'#1e4a6a','#dff4ff',2.8,.5,'Maisons, façades, sols'],shop_ferme:[SHOP_C+' · bientôt','#3f5a48','#f4ead6',1.72,1.45],arche:['Galerie de Bourg','#8a3a3a','#ffe9a8',2.05,.25]};
+const GAL_SIGN={shop_bric:[SHOP_B,'#6a3a1e','#ffe08a',1.92,.85,'Objets et déco'],shop_etoile:[SHOP_E,'#2c4a9c','#e6f8ff',3.0,.5,'Skins et mascottes · premium'],shop_toit:[SHOP_T,'#1e4a6a','#dff4ff',2.8,.5,'Maisons, façades, sols'],shop_ferme:[SHOP_C+' · bientôt','#3f5a48','#f4ead6',1.72,1.45],arche:['Galerie de Bourg','#8a3a3a','#ffe9a8',2.05,.25]};
 function galEnter(){fade(()=>{S.city=1;P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4},()=>toast(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'))}
 function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6}P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
 const nightPrice=()=>{const h=hour();return h>=20||h<6};
 const pr=c=>Math.round(c*(nightPrice()?1.25:1));
-/* ===== Boutique Étoilée : cosmétiques par rareté, garde-robe et apparence ===== */
+/* ===== Boutique Diamant : cosmétiques par rareté, garde-robe et apparence ===== */
 const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',6],['Épique','#b07af0',12],['Légendaire','#f6c040',25],['Ultra','#ff5ad8',0]];/* mêmes couleurs que les raretés des habitants */
 const COS_CAT=[['skin','Skins']];
 /* Un skin change tout le personnage d'un coup (pas de mélange de pièces).
@@ -2189,9 +2211,9 @@ const OLD_OUT=['k_orig','k_marin','k_jardinier','k_ours','k_chef','k_soldat','k_
 function own(){S.own=S.own||{hat:[0],out:[0],hair:[0]};return S.own}
 function cos(){if(!S.cos){const O=own();S.cos={own:[...new Set(O.out.map(i=>OLD_OUT[i]))].filter(x=>x&&COSI[x]&&COSI[x].r>=0),eq:{}}}
  const C=S.cos;if(!C.v2){C.v2=1;let back=0;C.own=C.own.filter(id=>{if(COSI[id])return true;if(id in COS_GONE)back+=COS_RAR[COS_GONE[id]][2];return false});for(const k of Object.keys(C.eq))if(k!=='skin'||!COSI[C.eq[k]])delete C.eq[k];delete C.tone;
-  if(back){S.stars+=back;setTimeout(()=>toast(`La boutique ne vend plus que des skins complets : ${back} cristaux t’ont été rendus.`),2500)}}
+  if(back){S.stars+=back;setTimeout(()=>toast(`La boutique ne vend plus que des skins complets : ${back} diamants t’ont été rendus.`),2500)}}
  if(!C.v3){C.v3=1;const O=S.own,hs=O&&O.hat?[...new Set(O.hat)].filter(i=>i>0&&i<=HAT_REFUND.length):[];const back=hs.reduce((a,i)=>a+COS_RAR[HAT_REFUND[i-1]][2],0);if(O)O.hat=[0];S.hat=0;
-  if(back){S.stars+=back;setTimeout(()=>toast(`Les bonnets ont quitté Bourg : ${back} cristaux t’ont été rendus. Les skins ont maintenant leurs propres chapeaux !`),3200)}}return C}
+  if(back){S.stars+=back;setTimeout(()=>toast(`Les bonnets ont quitté Bourg : ${back} diamants t’ont été rendus. Les skins ont maintenant leurs propres chapeaux !`),3200)}}return C}
 function cosHas(c){if(c.r<0)return true;return cos().own.includes(c.id)}
 function cosGive(id){const c=COSI[id];if(!c||cosHas(c))return;cos().own.push(id);celebrate(P,['#ffd36b','#c8a8ff','#fff4d6','#9ad8ff'],1)}
 function cosOn(c){const E=cos().eq;return E[c.cat]===c.id||(!E[c.cat]&&c.r<0)}
@@ -2207,7 +2229,7 @@ function lookPreview(B,tr,big){const wrap=document.createElement('div');wrap.cla
  if(tr){const c=document.createElement('small');c.innerHTML='';const b=document.createElement('b');b.textContent=tr.n;const s=document.createElement('span');s.className='rar';s.textContent=tr.r<0?'De base':COS_RAR[tr.r][0];s.style.background=tr.r<0?'#8a7a6a':COS_RAR[tr.r][1];c.append(b,document.createElement('br'),s);rb.append(c)}
  wrap.append(rb);B.append(wrap);paint();return wrap}
 function rarTag(c){const s=document.createElement('span');s.className='rar';s.textContent=c.r<0?'De base':COS_RAR[c.r][0];s.style.background=c.r<0?'#8a7a6a':COS_RAR[c.r][1];return s}
-/* ---- Boutique Étoilée façon vitrine : vedettes + boutique du jour, cartes animées sur fond de rareté ---- */
+/* ---- Boutique Diamant façon vitrine : vedettes + boutique du jour, cartes animées sur fond de rareté ---- */
 const COS_DESC={skin:'Skin complet'};
 const COS_BG=[['#d8dee6','#8a96a8'],['#8fd0ff','#2f6fc0'],['#d6a8ff','#6a34b0'],['#ffe08a','#d06a10'],['#8af4ff','#4a1490']];
 function shopKey(){const d=nowD();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
@@ -2215,7 +2237,7 @@ function shopKey(){const d=nowD();return d.getFullYear()*1e4+(d.getMonth()+1)*10
 const RF_COST={etoile:[3,'◆'],bric:[300,'p.'],maison:[400,'p.']};
 function rfN(s){const r=(S.rf||{})[s];return r&&r.k===shopKey()?r.n:0}
 const shopK=s=>shopKey()+rfN(s)*100003;
-function rfRow(B,s){const[c,u]=RF_COST[s],st=u==='◆',have=st?S.stars:S.coins;row(B,null,'↻ Rafraîchir la boutique','De nouveaux articles tout de suite, sans attendre minuit.',btn(`${c} ${u}`,()=>{if(have<c){sfx.no();return toast(st?'Pas assez de cristaux':'Pas assez de pièces')}if(st)S.stars-=c;else S.coins-=c;S.rf=S.rf||{};S.rf[s]={k:shopKey(),n:rfN(s)+1};sfx.up();save();openSheet(s);toast('Boutique rafraîchie : nouveaux articles !')},have<c))}
+function rfRow(B,s){const[c,u]=RF_COST[s],st=u==='◆',have=st?S.stars:S.coins;row(B,null,'↻ Rafraîchir la boutique','De nouveaux articles tout de suite, sans attendre minuit.',btn(`${c} ${u}`,()=>{if(have<c){sfx.no();return toast(st?'Pas assez de diamants':'Pas assez de pièces')}if(st)S.stars-=c;else S.coins-=c;S.rf=S.rf||{};S.rf[s]={k:shopKey(),n:rfN(s)+1};sfx.up();save();openSheet(s);toast('Boutique rafraîchie : nouveaux articles !')},have<c))}
 function shopDay(){const k=shopK('etoile'),R=rng((S.seed^k)*7+k),take=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length)o.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return o};
  const all=COS.filter(c=>c.cat==='skin'&&c.r>=0),feat=take(all.filter(c=>c.r===3),2),day=take(all.filter(c=>c.r<3),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;
  const pf=[...take(PETS.filter(a=>a.r===4),1),...take(PETS.filter(a=>a.r===3),1)],pd=take(PETS.filter(a=>a.r<4&&!pf.includes(a)),6);return{feat,day,promo,pf,pd}}
@@ -2243,6 +2265,8 @@ function shopCard(B,c,D,big,i){const has=cosHas(c),price=shopPrice(c,D);const d=
  const r=document.createElement('span');r.textContent=COS_RAR[c.r][0];const pr=document.createElement('span');pr.className='spr';curTxt(pr,has?'✓':`${price} ◆`);if(c===D.promo&&!has){const x=document.createElement('s');x.textContent=cosPrice(c);pr.prepend(x,' ')}s.append(r,pr);n.append(b,s);d.append(n);
  d.onclick=()=>{sfx.pick();shopSel=c;openSheet('etoile')};B.append(d)}
 /* mascottes en vitrine : même carte que les skins, fond de rareté, animées */
+/* bandeau de la Boutique Diamant : gros diamant animé, reflet qui glisse */
+function premBan(B){const d=document.createElement('div');d.className='pban';const i=document.createElement('img');i.className='px';i.alt='';i.dataset.cur='d';i.src=icoURL(IC.star);const t=document.createElement('div');const b=document.createElement('b');b.textContent='Boutique premium';const s=document.createElement('small');curTxt(s,`Tu as ${S.stars} ◆`);t.append(b,s);d.append(i,t);B.append(d)}
 function shopSec(B,t){const d=document.createElement('div');d.className='ssec';d.textContent=t;B.append(d)}
 function petShopCard(B,a,D,big,i){const has=!!PS().got[a.id],price=petPrice(a);const d=document.createElement('div');d.className='scard r'+petR(a)+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
  const cv=document.createElement('canvas');cv.className='shopc px';cv.width=big?72:56;cv.height=big?84:62;cv._pet=a;cv._draw=petCardDraw;cv._off=i*1.3;d.append(cv);
@@ -2257,7 +2281,7 @@ function petShopDetail(B,a,D,p){const ps=PS(),has=!!ps.got[a.id],price=petPrice(
  p(has?(on?'Elle vit déjà autour de ta tente.':'Elle est à toi : installe-la quand tu veux (Inventaire → Casier → Mascottes).'):`${['','Une petite boule de poils toute simple.','Elle sautille et laisse quelques étincelles.','Un halo doux, des reflets, et elle accourt quand tu passes !','Elle flotte, brille de mille feux et te fait la fête.'][a.r]} Une fois achetée, elle est à toi pour toujours.${inShop?'':' Elle n’est pas en boutique aujourd’hui.'}`);
  const row2=document.createElement('div');row2.className='sbuy';
  if(has)row2.append(on?btn('Autour de ta tente ✓',()=>{},true):btn('Installer autour de ma tente',()=>{petEquip(a.id);sfx.up();toast(`${a.n} s’installe autour de ta tente !`);openSheet('etoile')}));
- else if(inShop)row2.append(btn(`Acheter · ${price} ◆`,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de cristaux')}S.stars-=price;ps.got[a.id]=1;petEquip(a.id);sfx.up();stat('cosmetique');toast(`${a.n} : à toi pour toujours ! Elle t’attend autour de ta tente.`);shopSel=null;openSheet('etoile')},S.stars<price));
+ else if(inShop)row2.append(btn(`Acheter · ${price} ◆`,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de diamants')}S.stars-=price;ps.got[a.id]=1;petEquip(a.id);sfx.up();stat('cosmetique');toast(`${a.n} : à toi pour toujours ! Elle t’attend autour de ta tente.`);shopSel=null;openSheet('etoile')},S.stars<price));
  B.append(row2);shopLoop()}
 function starTab(B,h3,p){const D=shopDay();
  if(shopSel&&shopSel.pet)return petShopDetail(B,shopSel.pet,D,p);
@@ -2267,13 +2291,13 @@ function starTab(B,h3,p){const D=shopDay();
   p(has?'Il est à toi : porte-le quand tu veux depuis Inventaire → Casier.':`Essayé sur ton personnage. Une fois acheté, il est à toi pour toujours.${D.feat.includes(c)||D.day.includes(c)?'':' Il n’est pas en boutique aujourd’hui.'}`);
   const row2=document.createElement('div');row2.className='sbuy';
   if(has)row2.append(on?btn('Porté ✓',()=>{},true):btn('Porter',()=>{cosEquip(c);sfx.sel();openSheet('etoile')}));
-  else if(D.feat.includes(c)||D.day.includes(c))row2.append(btn(`Acheter · ${price} ◆`,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de cristaux')}S.stars-=price;cosGive(c.id);cosEquip(c);sfx.up();stat('cosmetique');toast(`${c.n} : à toi pour toujours !`);shopSel=null;openSheet('etoile')},S.stars<price));
+  else if(D.feat.includes(c)||D.day.includes(c))row2.append(btn(`Acheter · ${price} ◆`,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de diamants')}S.stars-=price;cosGive(c.id);cosEquip(c);sfx.up();stat('cosmetique');toast(`${c.n} : à toi pour toujours !`);shopSel=null;openSheet('etoile')},S.stars<price));
   B.append(row2);shopLoop();return}
- shopSec(B,'✦ Skins');const hd=document.createElement('div');hd.className='shd';hd.innerHTML='';const h=document.createElement('b');h.textContent='Vedettes';const cd=document.createElement('small');cd.append('Nouvelle boutique dans ');const sp=document.createElement('span');sp.id='shopcd';cd.append(sp);hd.append(h,cd);B.append(hd);
+ premBan(B);shopSec(B,'◆ Skins');const hd=document.createElement('div');hd.className='shd';hd.innerHTML='';const h=document.createElement('b');h.textContent='Vedettes';const cd=document.createElement('small');cd.append('Nouvelle boutique dans ');const sp=document.createElement('span');sp.id='shopcd';cd.append(sp);hd.append(h,cd);B.append(hd);
  const f=document.createElement('div');f.className='sgrid feat';D.feat.forEach((c,i)=>shopCard(f,c,D,1,i));B.append(f);
  const h2=document.createElement('div');h2.className='shd';const hb=document.createElement('b');hb.textContent='Boutique du jour';const hs=document.createElement('small');curTxt(hs,`${S.stars} ◆`);h2.append(hb,hs);B.append(h2);
  const g=document.createElement('div');g.className='sgrid';D.day.forEach((c,i)=>shopCard(g,c,D,0,i+2));B.append(g);
- shopSec(B,'✦ Mascottes');{const m=document.createElement('div');m.className='shd';const b=document.createElement('b');b.textContent='Vedettes';const s=document.createElement('small');s.textContent='Une seule vit autour de ta tente';m.append(b,s);B.append(m)}
+ shopSec(B,'◆ Mascottes');{const m=document.createElement('div');m.className='shd';const b=document.createElement('b');b.textContent='Vedettes';const s=document.createElement('small');s.textContent='Une seule vit autour de ta tente';m.append(b,s);B.append(m)}
  const pf=document.createElement('div');pf.className='sgrid feat';D.pf.forEach((a,i)=>petShopCard(pf,a,D,1,i+8));B.append(pf);
  {const m=document.createElement('div');m.className='shd';const b=document.createElement('b');b.textContent='Mascottes du jour';const s=document.createElement('small');curTxt(s,`${S.stars} ◆`);m.append(b,s);B.append(m)}
  const pg=document.createElement('div');pg.className='sgrid';D.pd.forEach((a,i)=>petShopCard(pg,a,D,0,i+10));B.append(pg);
@@ -2281,10 +2305,10 @@ function starTab(B,h3,p){const D=shopDay();
 function codeEd(B,h3){h3('Code secret');const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=20;i.placeholder='Entre un code';i.setAttribute('aria-label','Code secret');i.autocapitalize='characters';w.append(i,btn('OK',()=>{if(codeTry(i.value))openSheet('opt')}));B.append(w)}
 function lookTab(B,h3,p){const re=()=>openSheet('look');lookPreview(B,null);
  h3('Skins');{const ch=document.createElement('div');ch.className='wr';for(const c of COS.filter(c=>c.cat==='skin'&&cosHas(c))){const b=btn(c.n,()=>{cosEquip(c);sfx.sel();re()});if(cosOn(c))b.className='on';if(c.r>=0)b.style.borderColor=COS_RAR[c.r][1];ch.append(b)}B.append(ch)}
- p('Un skin change tout ton personnage. D’autres skins t’attendent à la Boutique Étoilée, renouvelée chaque jour.');
+ p('Un skin change tout ton personnage. D’autres skins t’attendent à la Boutique Diamant, renouvelée chaque jour.');
  h3('Code secret');{const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=20;i.placeholder='Entre un code';i.setAttribute('aria-label','Code secret');i.autocapitalize='characters';w.append(i,btn('OK',()=>{if(codeTry(i.value))re()}));B.append(w)}
- if(S.intro){const go=document.createElement('button');go.className='gob';go.textContent='★ Boutique Étoilée';go.onclick=()=>{if(S.city)openSheet('etoile');else toast('La Boutique Étoilée est à la Galerie de Bourg (bouton Carte).')};B.append(go)}}
-/* ===== Bric-à-Bourg et Toit Douillet : même vitrine que la Boutique Étoilée, payée en pièces =====
+ if(S.intro){const go=document.createElement('button');go.className='gob';go.textContent='◆ Boutique Diamant';go.onclick=()=>{if(S.city)openSheet('etoile');else toast('La Boutique Diamant est à la Galerie de Bourg (bouton Carte).')};B.append(go)}}
+/* ===== Bric-à-Bourg et Toit Douillet : même vitrine que la Boutique Diamant, payée en pièces =====
    la rareté suit le prix : plus c'est cher, plus c'est rare (mêmes couleurs que les skins) */
 const decoR=k=>{const c=DECO[k][1];return c<=6?0:c<=14?1:c<=25?2:3};
 const decoPrice=k=>DECO[k][1]*45+60;
@@ -2413,13 +2437,13 @@ function tutoTick(){if(S&&S.tuto===2&&(S.stats.bois||0)-(S.tutoB||0)>=3)tuto(3);
 const LVR={};for(let l=2;l<=40;l++)LVR[l]={c:80*l+(l%5?0:200*l/5),s:1+(l%5===0?2:0)+(l%10===0?3:0)};
 Object.assign(LVR[3],{d:'banc'});Object.assign(LVR[4],{hat:5});Object.assign(LVR[5],{out:1});Object.assign(LVR[6],{d:'lanterne',n:2});Object.assign(LVR[7],{hair:1});Object.assign(LVR[8],{hat:6});Object.assign(LVR[9],{d:'balancoire'});Object.assign(LVR[10],{out:2,d:'fontaine'});
 Object.assign(LVR[12],{hat:7});Object.assign(LVR[14],{d:'ev_sapin'});Object.assign(LVR[15],{out:3,d:'kiosque'});Object.assign(LVR[18],{hair:3});Object.assign(LVR[20],{out:5,d:'statue'});Object.assign(LVR[25],{hat:9,d:'aquarium'});Object.assign(LVR[30],{out:7,d:'horloge'});Object.assign(LVR[35],{hair:5});Object.assign(LVR[40],{d:'globe',hat:8});
-function lvrTxt(r){const a=[`${r.c} p.`,`${r.s} ${r.s>1?'cristaux':'cristal'}`];if(r.d)a.push(`${r.n||1}× ${DECO[r.d][0]}`);if(r.out)a.push(`Skin ${COSI[OLD_OUT[r.out]].n}`);if(r.hair)a.push(`Skin ${COSI[OLD_HAIR[r.hair]].n}`);return a.join(' · ')}
+function lvrTxt(r){const a=[`${r.c} p.`,`${r.s} ${r.s>1?'diamants':'diamant'}`];if(r.d)a.push(`${r.n||1}× ${DECO[r.d][0]}`);if(r.out)a.push(`Skin ${COSI[OLD_OUT[r.out]].n}`);if(r.hair)a.push(`Skin ${COSI[OLD_HAIR[r.hair]].n}`);return a.join(' · ')}
 function grantLvr(l){const r=LVR[l];if(!r)return'';const O=own();S.coins+=r.c;S.stars+=r.s;if(r.d)S.dinv[r.d]=(S.dinv[r.d]||0)+(r.n||1);if(r.out)cosGive(OLD_OUT[r.out]);if(r.hair)cosGive(OLD_HAIR[r.hair]);S.lvrc=l;return lvrTxt(r)}
 /* Écran Progression / Infos */
 function moonPhase(d){const lp=2551443,nm=new Date(Date.UTC(1970,0,7,20,35)).getTime()/1000;const ph=((d.getTime()/1000-nm)%lp)/lp;const N=['Nouvelle lune','Premier croissant','Premier quartier','Lune gibbeuse','Pleine lune','Lune gibbeuse','Dernier quartier','Dernier croissant'];return N[Math.floor((ph*8+.5))%8]}
 function wxAt(day,b){const tot=TH.wx.reduce((s,w)=>s+w[1],0);let q=rng(S.seed+day*31+b*7)()*tot;for(const[w,n]of TH.wx){q-=n;if(q<=0)return w}return TH.wx[0][0]}
 function seasonEnd(){const d=nowD();for(let i=1;i<200;i++){const x=new Date(d.getTime()+i*864e5);if(seasonOf(x,S.ck)!==TH.season)return[i,SEASONS[seasonOf(x,S.ck)]]}return[0,'']}
-function profTab(B,h3,p){const need=xpNeed(S.lv);h3(`Niveau ${S.lv}`);const b=document.createElement('div');b.className='bar2 big';const i=document.createElement('i');i.style.width=clamp(S.xp/need,0,1)*100+'%';const t=document.createElement('span');t.textContent=`${S.xp} / ${need} XP`;b.append(i,t);B.append(b);p(`Encore ${need-S.xp} XP pour le niveau ${S.lv+1}. Chaque niveau jusqu’au niveau 40 inclus rapporte au moins 1 cristal.`);
+function profTab(B,h3,p){const need=xpNeed(S.lv);h3(`Niveau ${S.lv}`);const b=document.createElement('div');b.className='bar2 big';const i=document.createElement('i');i.style.width=clamp(S.xp/need,0,1)*100+'%';const t=document.createElement('span');t.textContent=`${S.xp} / ${need} XP`;b.append(i,t);B.append(b);p(`Encore ${need-S.xp} XP pour le niveau ${S.lv+1}. Chaque niveau jusqu’au niveau 40 inclus rapporte au moins 1 diamant.`);
  h3('Récompenses de niveau');for(let l=Math.max(2,S.lv-2);l<=Math.min(40,S.lv+12);l++){const r=LVR[l];const got=l<=S.lv;row(B,got?IC.star:null,`Niveau ${l}${l===S.lv+1?' · prochain':''}`,lvrTxt(r),got?'✓':'',got?'':l===S.lv+1?'nx':'lock')}}
 function infoTab(B,h3,p){const d=nowD(),st=S.stats;const[sl,sn]=seasonEnd();const zn=Object.keys(S.zones||{}).length;
  h3('Le temps qu’il fait');row(B,null,d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),`${p2(d.getHours())}:${p2(d.getMinutes())} · ${SEASONS[TH.season]} en ${TH.n}`,'');
@@ -2428,7 +2452,7 @@ function infoTab(B,h3,p){const d=nowD(),st=S.stats;const[sl,sn]=seasonEnd();cons
  {const e=curEvent();row(B,null,'Agenda',[e?`${e.n} jusqu’au ${evEndTxt(e)}`:'Pas de fête en ce moment',d.getDay()===6?'Tournoi de pêche aujourd’hui (9 h – 18 h)':'Tournoi de pêche le samedi',merchDay()?'Marchand ambulant à la Galerie':'Pas de marchand aujourd’hui',showerNight()?'Pluie d’étoiles cette nuit !':''].filter(Boolean).join(' · '),'')}
  h3('Ton bourg');const nb=noteBourg();row(B,null,`${RANKS[rankI()][0]} · ${'★'.repeat(nb.n)}${'☆'.repeat(5-nb.n)}`,`Charme ${charm()} · rayon ${vRad()} cases · ${decos.length} objets posés · ${vils.filter(v=>v.res).length} habitant(s)`,'');
  row(B,null,`Maison : ${HOMES[H().lv][0]}`,H().lv<HOMES.length-1?`Prochain agrandissement : ${HOMES[H().lv+1][1]} p.`:'Maison au maximum','');row(B,null,`Carte : ${zn} / 7 lieux découverts`,`Pays : ${C[S.ck].n} · amis rencontrés : ${vils.filter(v=>v.met).length} / ${vils.length}`,'');
- h3('Ton compte');row(B,null,`${S.days||1} jour${(S.days||1)>1?'s':''} à Bourg`,`Depuis le ${new Date(S.since||Date.now()).toLocaleDateString('fr-FR')}`,'');row(B,IC.coin,`${S.coins} pièces · ${S.stars} cristaux`,`Carnet ${dexN()} / ${DEX_TOT} · succès ${Object.keys(S.ach).length} / ${ACH.length}`,'');
+ h3('Ton compte');row(B,null,`${S.days||1} jour${(S.days||1)>1?'s':''} à Bourg`,`Depuis le ${new Date(S.since||Date.now()).toLocaleDateString('fr-FR')}`,'');row(B,IC.coin,`${S.coins} pièces · ${S.stars} diamants`,`Carnet ${dexN()} / ${DEX_TOT} · succès ${Object.keys(S.ach).length} / ${ACH.length}`,'');
  row(B,null,'Récoltes',`${st.bois||0} bois · ${st.pierre||0} pierres · ${st.fruit||0} fruits · ${st.fleur||0} fleurs`,'');row(B,null,'Prises',`${st.poisson||0} poissons · ${st.insecte||0} insectes`,'');row(B,null,'Vie du bourg',`${st.craft||0} objets fabriqués · ${st.help||0} demandes · ${st.gift||0} cadeaux`,'')}
 let qpFlash=0,qpKey='';const QPI={help:'heart',gift:'heart',craft:'ham',deco:'brush',talk:'list',evtok:'star',neige:'neige'};
 function qpUpd(){const el=$('qp');el.hidden=true;if(S&&S.daily)side2();return;const busy=D.on||!!sheet||!!dmode||mode!=='play';if(!S||busy||!S.intro){el.hidden=true;return}el.hidden=false;ensureDaily();side2();const L=S.daily.list,dn=L.filter(o=>o.done).length,o=L.find(x=>!x.done);const key=JSON.stringify([L.map(x=>x.have),dn]);if(key===qpKey&&!qpFlash)return;qpKey=key;el.replaceChildren();el.classList.toggle('nl',!!(o&&o.nl));if(qpFlash){qpFlash=0;el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl')}
@@ -2711,11 +2735,11 @@ function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.
   const n=document.createElement('span');n.textContent=c.n;d.append(n);
   d.onclick=()=>{if(lockSel===c)return;sfx.pick();lockSel=c;re()};g.append(d)});
  if(S.intro&&COS.some(c=>c.cat===lockCat&&!cosHas(c))){const m=document.createElement('div');m.className='lkcard more';const s=document.createElement('span');s.textContent='Plus de looks';const i=document.createElement('b');i.textContent='★';m.append(i,s);
-  m.onclick=()=>{sfx.sel();if(S.city)openSheet('etoile');else toast('La Boutique Étoilée est à la Galerie de Bourg (bouton Carte).')};g.append(m)}
+  m.onclick=()=>{sfx.sel();if(S.city)openSheet('etoile');else toast('La Boutique Diamant est à la Galerie de Bourg (bouton Carte).')};g.append(m)}
  B.append(g);
  p(lockCat==='skin'?'Touche une carte pour voir le skin en grand, puis « Équiper ». La couleur du fond montre la rareté.':'Un skin avec casque ou chapeau garde le sien.');
  lockLoop()}
-/* petite carte : le personnage respire face à nous, sur le même fond de rareté que la Boutique Étoilée */
+/* petite carte : le personnage respire face à nous, sur le même fond de rareté que la Boutique Diamant */
 function lockDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv._c;g.imageSmoothingEnabled=false;const bg=COS_BG[Math.min(COS_BG.length-1,Math.max(0,c.r))];
  const gr=g.createRadialGradient(W/2,H*.4,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
@@ -2778,7 +2802,7 @@ $('wish').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 $('ctx').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();if(ctxT)ctxAct(ctxT)});
 $('dlgEnd').onclick=e=>{e.stopPropagation();if(!$('dlgEnd').hidden)dlgTap()};
 $('dlg').addEventListener('pointerdown',e=>{if(e.target===$('dlgEnd'))return;e.preventDefault();dlgTap()});
-$('lvl').onclick=()=>{if(mode==='play'&&!D.on)openSheet('profil')};$('qp').onclick=()=>{if(mode==='play'&&!D.on)openSheet('objectifs')};$('cst').onclick=()=>{if(mode==='play'&&!sheet&&!D.on)toast('Tes cristaux s’échangent contre des skins et des mascottes à la Boutique Étoilée.',IC.star)};$('clkw').onclick=()=>{if(mode==='play'&&!D.on)openSheet('infos')};$('cur').onclick=()=>{if(mode==='play'&&!D.on&&!sheet)openSheet('sac')};
+$('lvl').onclick=()=>{if(mode==='play'&&!D.on)openSheet('profil')};$('qp').onclick=()=>{if(mode==='play'&&!D.on)openSheet('objectifs')};$('cst').onclick=()=>{if(mode==='play'&&!sheet&&!D.on)toast('Tes diamants s’échangent contre des skins et des mascottes à la Boutique Diamant.',IC.star)};$('clkw').onclick=()=>{if(mode==='play'&&!D.on)openSheet('infos')};$('cur').onclick=()=>{if(mode==='play'&&!D.on&&!sheet)openSheet('sac')};
 const cam={x:0,y:0};let hits=[];
 function toCanvas(cxp,cyp){const r=cv.getBoundingClientRect();return[(cxp-r.left)/r.width*VW,(cyp-r.top)/r.height*VH]}
 function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py]=toCanvas(cxp,cyp);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const tx=Math.floor(wx),tz=Math.floor(wz);
@@ -3210,7 +3234,7 @@ const curMap=()=>S.isle===2?'myst':S.isle?'ile':S.city?'galerie':'bourg';
 let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key);if(occ[ix(visObj.x,visObj.z)]===visObj)occ[ix(visObj.x,visObj.z)]=null;visObj=null}}
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
 function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=HAB.filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
-function mystAsk(m){closeSheet();ask(SYS,`Êtes-vous sûr de vouloir payer ${m==='c'?'800 pièces':'3 cristaux'} pour visiter une île mystère ?`,[{l:`Oui, je paie ${m==='c'?'800 pièces':'3 cristaux'}`,fn:()=>mystGo(m)},{l:'Non, retour à la carte',fn:()=>openSheet('carte')}])}
+function mystAsk(m){closeSheet();ask(SYS,`Êtes-vous sûr de vouloir payer ${m==='c'?'800 pièces':'3 diamants'} pour visiter une île mystère ?`,[{l:`Oui, je paie ${m==='c'?'800 pièces':'3 diamants'}`,fn:()=>mystGo(m)},{l:'Non, retour à la carte',fn:()=>openSheet('carte')}])}
 function mystGo(m){if(m==='c'){if(S.coins<800)return;S.coins-=800}else{if(S.stars<3)return;S.stars-=3}sfx.coin();stat('ticket');closeSheet();const h=mystRoll();
  fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];refreshObj(o)}
   if(h&&h.sp){const o=addBld('visiteur',VIX,VIZ,1,1);visS=petSet(h).down;o.s=visS[0];o.pet=h.id;visObj=o}else if(h){const o=addBld('visiteur',VIX,VIZ,1,1);visS=habSet(h).down;o.s=visS[0];o.hab=h.id;visObj=o}},()=>{save();say(SYS,h?['Le bateau accoste sur l’Île mystère…',h.sp?`Un petit animal gambade au milieu de l’île. Va le voir !`:`Quelqu’un se promène au milieu de l’île. Va lui parler !`]:['Le bateau accoste sur l’Île mystère…','Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !'])})}
@@ -3387,7 +3411,7 @@ function wmDraw(st,t){const{g,W,H,is}=st;const S2=wmSprites(),dk=dark(),noel=noe
  [[-.62,-.2,S2.ppine],[.6,-.32,S2.ppine],[-.3,-.55,S2.ppine],[.68,.25,S2.mrock],[-.6,.35,S2.mrock]].sort((a,b)=>a[1]-b[1]).forEach(([dx,dy,s])=>at(s,M.x+dx*M.rx,my+dy*M.ry+4));
  // brume mauve qui s'enroule autour de l'île
  for(let i=0;i<3;i++){const a=t*.35+i*2.1,x=M.x+Math.cos(a)*(M.rx+2),y=my+Math.sin(a)*(M.ry*.6)+4,w=8+i*2;g.fillStyle=`rgba(232,220,255,${Math.sin(a)>0?.32:.16})`;g.fillRect(Math.round(x-w/2),Math.round(y),w,1);g.fillRect(Math.round(x-w/2+2),Math.round(y-1),w-4,1)}
- // halo du cristal qui pulse
+ // halo du diamant qui pulse
  const pu=.5+.5*Math.sin(t*2.2),cx1=Math.round(M.x),cy1=Math.round(my-2);
  for(let rr=12;rr>=4;rr-=4){g.fillStyle=`rgba(159,240,255,${(.07+.06*pu)*(lock?.4:1)})`;for(let y=-rr;y<=rr;y++){const w=Math.round(Math.sqrt(rr*rr-y*y));g.fillRect(cx1-w,cy1-6+Math.round(y*.8),w*2,1)}}
  at(S2.crys,cx1,cy1+2);
@@ -3430,7 +3454,7 @@ function wmDraw(st,t){const{g,W,H,is}=st;const S2=wmSprites(),dk=dark(),noel=noe
  st.pins.forEach((p,i)=>{p.el.style.transform=`translate(-50%,calc(-100% + ${Math.round(Math.sin(t*2.4+i*1.3)*2)}px))`})}
 const WM_INFO=()=>{const e=curEvent();return{
  bourg:{n:S.town||'Le Bourg',d:'Ton île enneigée : ta maison, tes habitants, la forêt, l’étang gelé et la plage. Une hache permet d’ouvrir les Terres Blanches derrière la lisière.'},
- galerie:{n:'Galerie de Bourg',d:`Bric-à-Bourg, Boutique Étoilée et Toit Douillet${e&&!noelOn()?', plus le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`},
+ galerie:{n:'Galerie de Bourg',d:`Bric-à-Bourg, Boutique Diamant et Toit Douillet${e&&!noelOn()?', plus le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`},
  myst:{n:'Île mystère',d:'Un habitant, parfois célèbre, ou un petit animal s’y promène… ou personne ! Ressources toujours fraîches. Chances : légendaire 3 %, épique 10 %, rare 20 %, commun 32 %, personne 35 %.'}}};
 function carteTab(B,h3,p){const cur=S.inside?'bourg':curMap()==='ile'?'myst':curMap();if(!wmSel)wmSel=cur;
  const box=document.createElement('div');box.className='wmap';B.append(box);
@@ -3484,10 +3508,10 @@ Object.assign(DSIZE,{ev_traineau:[2,1],igloo:[2,2]});
 Object.assign(REC,{ev_bonhomme:{n:'Bonhomme de neige',need:{neige:10},t:30,deco:1},lanterne_glace:{n:'Lanterne de glace',need:{neige:6,fer:1},t:30,deco:1},igloo:{n:'Igloo',need:{neige:30,bois:4},t:90,deco:1}});
 AUTO.add('boule');OB.boule={ic:'hand'};
 const noelOn=()=>{const e=curEvent();return!!(e&&e.id==='hiver')};
-const ADV=d=>d===25?['ev_sapin',1,'et 3 cristaux']:d===24?['ev_traineau',1]:d%8===0?[['ev_couronne','ev_sucre','ev_cadeaux'][d/8-1],1]:d%5===0?['star',1]:d%3===0?['neige',5]:d%2===0?['neige',6]:['coin',150+d*10];
+const ADV=d=>d===25?['ev_sapin',1,'et 3 diamants']:d===24?['ev_traineau',1]:d%8===0?[['ev_couronne','ev_sucre','ev_cadeaux'][d/8-1],1]:d%5===0?['star',1]:d%3===0?['neige',5]:d%2===0?['neige',6]:['coin',150+d*10];
 function advToday(){if(!noelOn()||nowD().getMonth()!==11)return 0;const d=nowD().getDate();return d<=25?d:0}
 function advGot(d){const y=nowD().getFullYear();if(!S.adv||S.adv.y!==y)S.adv={y,got:[]};return S.adv.got.includes(d)}
-function advTxt(r){const[k,n]=r;return k==='coin'?`${n} pièces`:k==='star'?`${n} cristal`:k==='neige'?`${n} boules de neige chez Frimas`:`${DECO[k][0]}${r[2]?' '+r[2]:''}`}
+function advTxt(r){const[k,n]=r;return k==='coin'?`${n} pièces`:k==='star'?`${n} diamant`:k==='neige'?`${n} boules de neige chez Frimas`:`${DECO[k][0]}${r[2]?' '+r[2]:''}`}
 function advOpen(d){if(advGot(d)||d!==advToday())return;const r=ADV(d);const[k,n]=r;if(DECO[k]){S.dinv[k]=(S.dinv[k]||0)+n;if(d===25)S.stars+=3}else if(k==='coin')S.coins+=n;else if(k==='star')S.stars+=n;else if(k==='neige')FS().dep+=n;S.adv.got.push(d);sfx.up();save();closeSheet();say({name:'Calendrier de l’Avent',voice:900},[`Case du ${d} décembre…`,`Tu trouves : ${advTxt(r)} !`],()=>openSheet('noel'))}
 function treeLights(o,X,Y,s,t){const h=((Math.imul(o.x,73856093)^Math.imul(o.z,19349663))>>>0);const C=['#ff5a5a','#ffe060','#70c8ff','#8af08a','#ffffff'];for(let i=0;i<7;i++){const f=i/6;const px=Math.round(X+s.w*(.3+.4*((i%2)?f:1-f))),py=Math.round(Y+s.h*(.16+.5*f));const on=Math.sin(t*3+i*1.7+h%7)>-.2;cx.fillStyle=C[(i+(h>>3))%5];if(on){cx.globalAlpha=.35;cx.fillRect(px-2,py-2,5,5);cx.globalAlpha=1;cx.fillRect(px-1,py-1,3,3)}else{cx.globalAlpha=.6;cx.fillRect(px,py,1,1);cx.globalAlpha=1}}}
 /* jauge de récolte */
@@ -3604,7 +3628,7 @@ function petDraw(L,t){if(!pet||S.city||S.isle||S.inside)return;const A=pet.S,dir
 function petIntro(){S.pets=PS();save();const c=petDef('caramel'),b=petDef('biscuit');
  ask(SYS,'Un chaton et un chiot se sont blottis contre ta tente pour avoir chaud. Lequel veux-tu adopter ?',[{l:`${c.n}, le ${c.desc}`,fn:()=>petAdopt('caramel',1)},{l:`${b.n}, le ${b.desc}`,fn:()=>petAdopt('biscuit',1)}])}
 function petAdopt(id,first){const ps=PS(),d=petDef(id);if(!d)return;const had=ps.got[id];ps.got[id]=(ps.got[id]||0)+1;if(!ps.eq||first){ps.eq=id;petSpawn();if(pet)poof(pet.x,pet.z)}sfx.up();save();
- say(SYS,first?[`${d.n} s’installe autour de ta tente !`,`Ta mascotte vit près de chez toi et te donne un bonus : ${petPk(d)}. Passe la voir et touche-la pour un câlin.`,'D’autres mascottes t’attendent à la Boutique Étoilée. Une seule vit autour de ta tente : change-la dans Inventaire → Casier → Mascottes.']:[`✦ ${RAR[d.r][0].toUpperCase()} ✦ ${d.n}, ${d.desc}, ${had?'revient te voir':'t’adopte'} !`,had?'Tu l’as déjà : il repart gambader, et te laisse 150 pièces trouvées dans les herbes.':`Son bonus quand il vit autour de ta tente : ${petPk(d)}. Choisis-le dans Inventaire → Casier → Mascottes.`]);if(had&&!first){S.coins+=150}}
+ say(SYS,first?[`${d.n} s’installe autour de ta tente !`,`Ta mascotte vit près de chez toi et te donne un bonus : ${petPk(d)}. Passe la voir et touche-la pour un câlin.`,'D’autres mascottes t’attendent à la Boutique Diamant. Une seule vit autour de ta tente : change-la dans Inventaire → Casier → Mascottes.']:[`✦ ${RAR[d.r][0].toUpperCase()} ✦ ${d.n}, ${d.desc}, ${had?'revient te voir':'t’adopte'} !`,had?'Tu l’as déjà : il repart gambader, et te laisse 150 pièces trouvées dans les herbes.':`Son bonus quand il vit autour de ta tente : ${petPk(d)}. Choisis-le dans Inventaire → Casier → Mascottes.`]);if(had&&!first){S.coins+=150}}
 function petTap(){const d=pet&&pet.d;if(!d)return;pet.face=Math.atan2(P.x-pet.x,P.z-pet.z);pet.mv=0;pet.tg=null;pet.via=null;pet.w=3;const who={name:d.n,voice:d.sp==='chat'?1150:880};
  ask(who,`${d.n} ${d.sp==='chat'?'ronronne':d.sp==='renne'?'fait briller son nez rouge':'remue la queue'} au pied de ta tente. Bonus : ${petPk(d)}.`,[{l:'Caresser',fn:petPat},{l:'Changer de mascotte',fn:()=>{lockCat='pet';lockSel=null;openSheet('casier')}},{l:'Rien',fn:null}])}
 function petPat(){const ps=PS(),d=pet.d;ps.love[d.id]=(ps.love[d.id]||0)+1;P.joyT=.9;pet.react=1.2;pet.hop=HOP;if(ps.pat!==S.day){ps.pat=S.day;addXP(10);toast(`♥ ${d.n} est aux anges ! +10 XP`)}else toast(`♥ ${d.n} adore les câlins.`);sfx.sel();save()}
@@ -3624,21 +3648,21 @@ function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((
   if(ps.eq===a.id){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
   const n=document.createElement('span');n.textContent=a.n;d.append(n);d.onclick=()=>{if(lockSel===a)return;sfx.pick();lockSel=a;re()};g.append(d)});
  if(own.length<PETS.length){const m=document.createElement('div');m.className='lkcard more';const s=document.createElement('span');s.textContent='Plus de mascottes';const i=document.createElement('b');i.textContent='★';m.append(i,s);
-  m.onclick=()=>{sfx.sel();if(S.city)openSheet('etoile');else toast('La Boutique Étoilée est à la Galerie de Bourg (bouton Carte).')};g.append(m)}
+  m.onclick=()=>{sfx.sel();if(S.city)openSheet('etoile');else toast('La Boutique Diamant est à la Galerie de Bourg (bouton Carte).')};g.append(m)}
  B.append(g);
- p(own.length?'Une seule mascotte vit autour de ta tente et te donne son bonus. Touche une carte, puis « Installer ». Plus elle est rare, plus elle brille !':'Pas encore de mascotte. Il y en a à la Boutique Étoilée et sur l’Île mystère.');lockLoop()}
+ p(own.length?'Une seule mascotte vit autour de ta tente et te donne son bonus. Touche une carte, puis « Installer ». Plus elle est rare, plus elle brille !':'Pas encore de mascotte. Il y en a à la Boutique Diamant et sur l’Île mystère.');lockLoop()}
 function petTag(d){const s=document.createElement('span');s.className='rar';s.textContent=COS_RAR[petR(d)][0];s.style.background=COS_RAR[petR(d)][1];return s}
 /* Habitants / Animaux : la mascotte du moment et la collection */
 function petTab(B,h3,p){const ps=PS(),d=petDef(ps.eq);const n=PETS.filter(a=>ps.got[a.id]).length;
  h3('Ta mascotte');if(d){row(B,petPortrait(d),`${d.n} · ${d.desc}`,`${RAR[d.r][0]} · vit autour de ta tente · ${ps.love[d.id]||0} câlin(s) · bonus : ${petPk(d)}`);
   const bx=document.createElement('div');bx.className='petb';bx.append(btn('Changer de mascotte',()=>{lockCat='pet';lockSel=null;openSheet('casier')}));B.append(bx)}
- else p('Pas encore de mascotte. Il y en a à la Boutique Étoilée et sur l’Île mystère.');
+ else p('Pas encore de mascotte. Il y en a à la Boutique Diamant et sur l’Île mystère.');
  p('Une seule mascotte vit autour de ta tente : elle s’y promène et te donne son bonus. Touche-la dans le bourg pour la caresser (un bonus d’XP par jour).');
  h3(`Mascottes : ${n} / ${PETS.length}`);const g=document.createElement('div');g.className='hgrid';
  for(const a of [...PETS].sort((x,y)=>x.r-y.r)){const got=ps.got[a.id],on=ps.eq===a.id;const c=document.createElement('div');c.className='hcard'+(got?'':' lock')+(on?' on':'');c.style.setProperty('--rc',RAR[a.r][1]);
   let cv;if(got)cv=petPortrait(a);else{const[cc,x]=mk(30,30);x.fillStyle=RAR[a.r][1];x.font="800 18px 'Pixelify Sans'";x.textAlign='center';x.fillText('?',15,22);cv=cc}
   const m=document.createElement('div');const b=document.createElement('b');b.textContent=got?a.n:'???';const i=document.createElement('i');i.textContent=RAR[a.r][0]+(on?' · chez toi':'');m.append(b,i);c.append(cv,m);
-  const s=document.createElement('small');s.textContent=got?`${a.desc} · ${petPk(a)}`:a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige, jusqu’au 31 janvier.':`Un ${a.sp==='chat'?'chaton':'chiot'} à trouver à la Boutique Étoilée ou sur l’Île mystère.`;c.append(s);
+  const s=document.createElement('small');s.textContent=got?`${a.desc} · ${petPk(a)}`:a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige, jusqu’au 31 janvier.':`Un ${a.sp==='chat'?'chaton':'chiot'} à trouver à la Boutique Diamant ou sur l’Île mystère.`;c.append(s);
   if(got&&!on)c.append(btn('Installer',()=>{petEquip(a.id);openSheet('hab')}));g.append(c)}B.append(g)}
 
 // Écran d'installation obligatoire : sur iPhone/iPad, le jeu ne se lance que depuis l'app installée (sauf mode test).
