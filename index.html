@@ -3995,18 +3995,36 @@ function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((
  B.append(g);
  p(own.length?'Une seule mascotte vit autour de ta tente et te donne son bonus. Touche une carte, puis « Installer ». Plus elle est rare, plus elle brille !':'Pas encore de mascotte. Il y en a à la Boutique Diamant et sur l’Île mystère.');lockLoop()}
 function petTag(d){const s=document.createElement('span');s.className='rar';s.textContent=COS_RAR[petR(d)][0];s.style.background=COS_RAR[petR(d)][1];return s}
-/* Habitants / Animaux : la mascotte du moment et la collection */
-function petTab(B,h3,p){const ps=PS(),d=petDef(ps.eq);const n=PETS.filter(a=>ps.got[a.id]).length;
- h3('Ta mascotte');if(d){row(B,petPortrait(d),`${d.n} · ${d.desc}`,`${RAR[d.r][0]} · vit autour de ta tente · ${ps.love[d.id]||0} câlin(s) · bonus : ${petPk(d)}`);
-  const bx=document.createElement('div');bx.className='petb';bx.append(btn('Changer de mascotte',()=>{lockCat='pet';lockSel=null;openSheet('casier')}));B.append(bx)}
- else p('Pas encore de mascotte. Il y en a à la Boutique Diamant et sur l’Île mystère.');
- p('Une seule mascotte vit autour de ta tente : elle s’y promène et te donne son bonus. Touche-la dans le bourg pour la caresser (un bonus d’XP par jour).');
- h3(`Mascottes : ${n} / ${PETS.length}`);const g=document.createElement('div');g.className='hgrid';
- for(const a of [...PETS].sort((x,y)=>x.r-y.r)){const got=ps.got[a.id],on=ps.eq===a.id;const c=document.createElement('div');c.className='hcard'+(got?'':' lock')+(on?' on':'');c.style.setProperty('--rc',RAR[a.r][1]);
-  let cv;if(got)cv=petPortrait(a);else{const[cc,x]=mk(30,30);x.fillStyle=RAR[a.r][1];x.font="800 18px 'Pixelify Sans'";x.textAlign='center';x.fillText('?',15,22);cv=cc}
-  const m=document.createElement('div');const b=document.createElement('b');b.textContent=got?a.n:'???';const i=document.createElement('i');i.textContent=RAR[a.r][0]+(on?' · chez toi':'');m.append(b,i);c.append(cv,m);
-  const s=document.createElement('small');s.textContent=got?`${a.desc} · ${petPk(a)}`:a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige, jusqu’au 31 janvier.':`Un ${a.sp==='chat'?'chaton':'chiot'} à trouver à la Boutique Diamant ou sur l’Île mystère.`;c.append(s);
-  if(got&&!on)c.append(btn('Installer',()=>{petEquip(a.id);openSheet('hab')}));g.append(c)}B.append(g)}
+/* Habitants / Mascottes : même page que les habitants (aperçu + grille, comme le Casier). Toutes les mascottes, des plus rares aux plus communes ; case grise mais sprite visible tant qu'on ne l'a pas */
+let petSel=null;const petGC={};
+function petGrey(cv){const d=cv._pet,W=cv.width,H=cv.height,key=d.id+W;if(!petGC[key]){const t=document.createElement('canvas');t.width=W;t.height=H;const g=t.getContext('2d');g.imageSmoothingEnabled=false;
+ const A=petSet(d),sp=A.down[0],k=d.id==='comete'?Math.min((W-2)/28,(H-4)/34,W>=80?2.5:W>=56?2:1):W>=56?2:1,bx=W/2,by=H-4;petPaint(g,sp,Math.round(bx-sp.ax*k),Math.max(0,Math.round(by-sp.ay*k)),d,0,k,0,by);
+ const q=g.getImageData(0,0,W,H),p=q.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;for(let j=0;j<3;j++)p[i+j]=(p[i+j]*.6+l*.4)*.85+14}g.putImageData(q,0,0);petGC[key]=t}
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=false;const gr=g.createRadialGradient(W/2,H*.4,2,W/2,H*.5,W*.8);gr.addColorStop(0,'#cfc6d6');gr.addColorStop(1,'#7a6e8c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
+ g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(W/2,H-4,W>=56?11:6,W>=56?3:2,0,0,7);g.fill();g.drawImage(petGC[key],0,0)}
+const petHow=a=>a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver à la Boutique Diamant (Galerie de Bourg) ou sur l’Île mystère.';
+function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
+ const sel=list.find(a=>a.id===petSel)||petDef(ps.eq)||list.find(a=>ps.got[a.id])||list[0];petSel=sel.id;
+ const re=()=>{const y=$('sbody').scrollTop;openSheet('hab');$('sbody').scrollTop=y};
+ const got=!!ps.got[sel.id],on=ps.eq===sel.id,R=COS_RAR[petR(sel)];
+ const hero=document.createElement('div');hero.className='lkhero hbhero';hero.style.setProperty('--rc',R[1]);
+ const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._pet=sel;cv._draw=got?petCardDraw:petGrey;cv._off=0;hero.append(cv);
+ const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;
+ const ds=document.createElement('small');ds.textContent=sel.desc.charAt(0).toUpperCase()+sel.desc.slice(1)+'.';
+ const tl=document.createElement('small');tl.className='hbtal';tl.textContent=`Bonus : ${petPk(sel)}`;inf.append(b,petTag(sel),ds,tl);
+ if(got){const lv=ps.love[sel.id]||0,c=document.createElement('small');c.textContent=on?`Vit autour de ta tente · ♥ ${lv} câlin${lv>1?'s':''}`:`♥ ${lv} câlin${lv>1?'s':''}`;inf.append(c);
+  const eb=btn(on?'Chez toi ✓':'Installer',()=>{petEquip(sel.id);sfx.up();toast(`${sel.n} s’installe autour de ta tente !`);re()},on);eb.className='lkeq'+(on?' on':'');inf.append(eb)}
+ else{const how=document.createElement('small');how.className='hbhow';how.textContent=petHow(sel);inf.append(how)}
+ hero.append(inf);B.append(hero);
+ const cats=document.createElement('div');cats.className='lkcats';const all=document.createElement('button');all.className='on';all.textContent=`Mascottes ${list.filter(a=>ps.got[a.id]).length}/${list.length}`;cats.append(all);B.append(cats);
+ const g=document.createElement('div');g.className='lkgrid hbgrid';
+ list.forEach((a,i)=>{const hg=!!ps.got[a.id],d=document.createElement('div');d.className='lkcard'+(a===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
+  const k=document.createElement('canvas');k.className='lockc px';k.width=56;k.height=64;k._pet=a;k._draw=hg?petCardDraw:petGrey;k._off=i*.37;d.append(k);
+  if(ps.eq===a.id){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
+  const n=document.createElement('span');n.textContent=a.n;d.append(n);
+  d.onclick=()=>{if(petSel===a.id)return;sfx.pick();petSel=a.id;re()};g.append(d)});
+ B.append(g);lockLoop()}
 
 // Écran d'installation obligatoire : sur iPhone/iPad, le jeu ne se lance que depuis l'app installée (sauf mode test).
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
