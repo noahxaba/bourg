@@ -1535,6 +1535,7 @@ function greetNeighbor(v){
   const words={noisette:'J’ai mis une étiquette « Pas à vendre ».',lilas:'J’ai souri en y repensant ce matin.',galet:'J’ai failli le montrer à un poisson !',basalte:'Ça m’a fait plaisir. Voilà, c’est dit.',brume:'Je m’en souviens jusque dans mes rêves.'};
   return 'Merci encore pour ton cadeau ('+item+'). '+(words[v.id]||'Ça me fait plaisir que tu aies pensé à moi.')
  }
+ if(v.walkLine&&m.story==null&&m.lastTopic==null){const line=v.walkLine;v.toldWalk=line;v.walkLine=null;return line}
  if(isNoah(v)){
   if(m.lastTopic!=null&&NOAH_STORIES[m.lastTopic]){const k=m.lastTopic;delete m.lastTopic;return ['Roman veut savoir si je t’ai raconté sa version ou la mienne.','Joseph a recompté. Il dit que c’est moi qui me trompe.','Roméo voudrait raconter la suite lui-même. Je crains le pire.','On reparle de Jouy-en-Josas ? J’ai encore raté le virage en bas de la côte.','J’ai refait le calcul à Jouy. Cette fois, j’ai même mis les parenthèses.'][k]}
   return 'À Jouy-en-Josas, j’ai trois frères et une seule calculatrice. Devine qui attend son tour.'
@@ -1552,7 +1553,7 @@ function adviceChat(v,stories){
 function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}];
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
  if(v.id==='noisette')ch.push({l:'Vendre',fn:()=>sellMenu(v)},{l:'Boutique',fn:()=>shop(v)});if(flvl(v)>=5&&!v.res&&!v.hab)ch.push({l:'Inviter au bourg',fn:()=>invite(v)});
- ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);ask(v,hi,ch)}
+ ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);clearStroll(v);v.wait=1.6;ask(v,hi,ch)}
 function chat(v){if(isNoah(v))return noahTopics(v);
  const m=v.memo||={},stories=NEIGHBOR_TALES[v.id];
  if(stories&&[1,4].includes(m.story)){const id=(m.next||0)%stories.length;return say(v,stories[id][m.story+2],()=>{delete m.story;m.next=(id+1)%stories.length;if(!m.next)m.cycleDay=S.day;finishChat(v)})}
@@ -2763,13 +2764,92 @@ function update(dt,t){if(mode!=='play')return;
  if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
  dlgTick(dt);
  for(const j of S.craft)if(!j.told){j.end=0;j.told=1;toast(`${REC[j.k].n} t’attend à l’établi !`,IC.ham);badge()}}
+/* Promenades du bourg. Les trajets et les pauses restent temporaires. */
+const WALKS={
+ noisette:[1.18,5,['tree','Je choisis les fruits du matin. Le premier qui sent bon, je le garde pour ma pause.'],['bld','Je fais le tour du quartier. C’est fou le nombre de gens qui ont besoin de monnaie !'],['home','Je recompte ma caisse. Si tu me fais rire, je vais encore devoir repartir de zéro.']],
+ lilas:[.85,7,['flower','Tu vois la rosée ? On dirait que les fleurs ont passé la nuit à enfiler des perles.'],['tree','Je regarde les ombres des branches. C’est mon horloge à moi.'],['bush','À cette heure-ci les feuilles se replient un peu. Je crois qu’elles bâillent.']],
+ galet:[1.65,4,['shore','Je cours le long du rivage avant que les vagues effacent mes traces.'],['shore','Je guette les petits ronds dans l’eau. Les poissons déjeunent aussi !'],['shell','Je cherche un coquillage pour écouter la mer en rentrant. Oui, même quand j’habite à côté.']],
+ basalte:[1.02,6,['rock','J’écoute la pierre. Si elle sonne creux, je la laisse dormir.'],['rock','Un coup sec. Puis on attend que l’écho finisse de donner son avis.'],['home','J’enlève les cailloux de mes chaussures. Y en a presque assez pour faire un mur.']],
+ brume:[.78,8,['fly','La première luciole vient de donner le signal. La nuit peut commencer.'],['tree','Quand les branches se croisent, elles dessinent des constellations.'],['flower','Avant le jour, les fleurs sont encore pleines de rêves.']],
+ h_noah:[1.26,6,['home','À Jouy-en-Josas, Roman me chronomètre quand je fais du calcul mental. Il compte plus lentement que moi.'],['tree','Joseph me demande combien il y a de branches. Je lui ai proposé une estimation. Il exige une démonstration.'],['home','Roméo a tracé un triangle sur mon cahier de maths. À quatre, avec Roman et Joseph, il nous manque un sommet.']]
+};
+function strollPlan(v){
+ const h=hour(),slot=v.night?(h>=19&&h<22?0:h>=2&&h<5?2:1):h<11?0:h<17?1:2;
+ const a=WALKS[v.id];if(a)return {speed:a[0],pause:a[1],kind:a[2+slot][0],line:a[2+slot][1]};
+ const seed=v.id.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
+ return {speed:.92+seed%6*.1,pause:4+seed%4,kind:['flower','tree','bld','bush','home'][(seed+slot+S.day)%5]}
+}
+function clearStroll(v){v.tgt=null;v.route=null;v.st=0;v.work=0;v.lookAt=null}
+function walkTile(x,z){return x>=0&&x<OW&&z>=0&&z<MH&&!solidAt(x,z)&&occ[ix(x,z)]?.kind!=='tree'}
+function walkStart(v){
+ const [x,z]=vilHome(v),open=(a,b)=>walkTile(Math.floor(a),Math.floor(b))&&free(a,b)&&Math.hypot(P.x-a,P.z-b)>.55&&!vils.some(o=>o!==v&&o.out&&Math.hypot(o.x-a,o.z-b)<.55);
+ if(open(x,z))return [x,z];
+ for(let r=1;r<=5;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+  if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;
+  const a=Math.floor(x)+i+.5,b=Math.floor(z)+j+.5;if(open(a,b))return [a,b]
+ }
+}
+function strollRoute(v){
+ const plan=strollPlan(v),[hx,hz]=vilHome(v),sx=Math.floor(v.x),sz=Math.floor(v.z),start=ix(sx,sz);
+ const far=Math.abs(sx-hx)+Math.abs(sz-hz)>9,queue=[start],prev=new Map([[start,-1]]),step=[1,-1,MW,-MW];
+ let best=-Infinity,end=start,look=null,matched=false;
+ // Chercher près du domicile habituel, ou rejoindre le quartier après un changement d’horaire.
+ for(let j=0;j<queue.length;j++){
+  const p=queue[j],x=p%MW,z=Math.floor(p/MW),dist=Math.hypot(x+.5-hx,z+.5-hz);
+  if(p!==start&&dist<=5&&gnd[p]!==BR&&!isQB(x,z)&&!vils.some(o=>o!==v&&o.out&&Math.abs(o.x-x-.5)<.65&&Math.abs(o.z-z-.5)<.65)){
+   let facing=null;
+   for(const d of step){const k=p+d,o=occ[k];
+    if(plan.kind==='shore'?gnd[k]===WA:o?.kind===plan.kind){facing=Math.atan2(k%MW-x,Math.floor(k/MW)-z);break}}
+   const match=facing!==null||plan.kind==='home'&&dist<2.2;
+   const score=(match?8:0)+Math.random()*3-dist*.32-(p===v.lastStop?5:0)-(Math.abs(x-sx)+Math.abs(z-sz)<2?1:0);
+   if(score>best){best=score;end=p;look=facing;matched=match}
+  }
+  if(far&&best>-Infinity)break;
+  for(const d of step){const k=p+d,nx=k%MW,nz=Math.floor(k/MW);
+   if(prev.has(k)||!walkTile(nx,nz)||(!far&&Math.abs(nx-sx)+Math.abs(nz-sz)>11))continue;
+   if(Math.abs(P.x-nx-.5)<.6&&Math.abs(P.z-nz-.5)<.6)continue;
+   prev.set(k,p);queue.push(k)}
+ }
+ if(end===start)return;
+ const path=[];for(let p=end;p!==start;p=prev.get(p))path.push([p%MW+.5,Math.floor(p/MW)+.5]);
+ if(Math.hypot(sx+.5-v.x,sz+.5-v.z)>.1&&walkTile(sx,sz))path.push([sx+.5,sz+.5]);
+ v.route=path;v.tgt=path.pop();v.lookAt=look;v.plan=plan;v.matched=matched;v.lastStop=end;v.st=0
+}
+function strollStep(v,dt){
+ const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z,d=Math.hypot(dx,dz);
+ if(d<.045){v.tgt=v.route.pop();if(v.tgt)return;
+  if(v.lookAt!=null)v.face=v.lookAt;else v.face=0;
+  v.wait=v.plan.pause+Math.random()*2;v.work=v.wait;v.pauseStart=v.wait;
+  if(v.matched&&v.plan.line&&v.plan.line!==v.toldWalk)v.walkLine=v.plan.line;
+  return}
+ if(!walkTile(Math.floor(v.tgt[0]),Math.floor(v.tgt[1]))){clearStroll(v);v.wait=.6;return}
+ const speed=Math.min(d,v.plan.speed*dt),x=v.x,z=v.z;v.face=Math.atan2(dx,dz);mv(v,dx/d*speed,dz/d*speed);
+ const moved=Math.hypot(v.x-x,v.z-z);v.ph+=moved/.14;
+ v.st=moved<speed*.2?v.st+dt:0;if(v.st>.65){clearStroll(v);v.wait=.8+Math.random()}
+}
 function vilsTick(dt){
- for(const v of vils){const aw=awakeV(v)&&unlockedFor(v);if(aw&&!v.out){const h=vilHome(v);v.x=h[0];v.z=h[1];v.out=true}else if(!aw&&v.out&&!(D.on&&D.who===v))v.out=false;
+ for(const v of vils){
+  const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,aw=awakeV(v)&&unlockedFor(v);
+  if(aw&&!v.out){if(v.retry>0){v.retry-=dt;continue}const spot=walkStart(v);if(!spot){v.retry=3;continue}const [x,z]=spot;v.x=x;v.z=z;v.out=true;v.bub=0;v.wait=Math.random()*2;clearStroll(v)}
+  else if(!aw&&v.out&&!talking&&!approach){v.out=false;clearStroll(v);v.walkLine=null}
   if(!v.out)continue;if(!v.req&&gt()>=v.reqAt&&v.met)newReq(v);
-  if(D.on&&D.who===v){v.face=Math.atan2(P.x-v.x,P.z-v.z);v.tgt=null}else if(v.bub>0)v.bub-=dt;
-  else if(v.tgt){const gx=v.tgt[0]-v.x,gz=v.tgt[1]-v.z,d=Math.hypot(gx,gz);if(d<.1){v.tgt=null;v.wait=1.5+Math.random()*4}else{const sp=1.2*dt;v.face=Math.atan2(gx,gz);if(!mv(v,gx/d*sp,gz/d*sp)){v.st=(v.st||0)+dt;if(v.st>.8){v.tgt=null;v.st=0}}else v.st=0;v.ph+=sp/.14}}
-  else{v.wait-=dt;if(v.wait<=0){v.wait=1;const h=vilHome(v);for(let i=0;i<8;i++){const tx=h[0]+(Math.random()*2-1)*3.5,tz=h[1]+(Math.random()*2-1)*3;if(!solidAt(Math.floor(tx),Math.floor(tz))){v.tgt=[tx,tz];break}}
-   const o=vils.find(o=>o!==v&&!(D.on&&D.who===o)&&o.out&&Math.hypot(o.x-v.x,o.z-v.z)<2.2&&o.bub<=0);if(o&&Math.random()<.35){if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}v.bub=o.bub=3.2;v.tgt=o.tgt=null;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)}}}}
+  if(talking||approach){v.face=Math.atan2(P.x-v.x,P.z-v.z);clearStroll(v);v.bub=0;v.wait=1.6;continue}
+  if(v.bub>0){v.bub-=dt;continue}
+  if(v.tgt){strollStep(v,dt);continue}
+  v.wait-=dt;v.work=Math.max(0,(v.work||0)-dt);
+  if(v.wait>0)continue;
+  clearStroll(v);v.walkLine=null;v.wait=2+Math.random();
+  const o=vils.find(o=>o!==v&&o.out&&o.bub<=0&&P.goal?.o?.npc!==o&&!(D.on&&D.who===o)&&Math.hypot(o.x-v.x,o.z-v.z)<2.2);
+  if(o&&Math.random()<.35){
+   if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}
+   clearStroll(o);o.walkLine=null;v.bub=o.bub=3.2;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)
+  }else strollRoute(v)
+ }
+}
+function neighborPose(v,A,t){
+ if(v.tgt)return A.walk[Math.floor(v.ph)%8];
+ if(!RM&&v.work>0&&!(D.on&&D.who===v)&&P.goal?.o?.npc!==v){const u=(v.pauseStart-v.work)%3.2;if(u<.72)return A.act[Math.min(3,Math.floor(u/.18))]}
+ return restPose(A,t,v.home[0])
 }
 function dlgTick(dt){
  if(D.on){const cur=D.pages[D.i];if(D.shown<cur.length){D.shown=Math.min(cur.length,D.shown+dt*31);const n=Math.floor(D.shown);if(n-D.last>=2){D.last=n;if(cur[n-1]&&cur[n-1]!==' ')tone((D.who.voice||420)+Math.random()*60,.03,'square',.016)}}
@@ -2831,7 +2911,7 @@ function drawW(t,dt){const TT=mode==='title';
   L.push({key,s:o.s,wx,wz,o,sh:o.sh})}
  for(const d of decos)if(d.k==='dalles'&&d.x>=x0-1&&d.x<=x1&&d.z>=z0-1&&d.z<=z1){const[sx,sy]=W2S(d.x+.5,0,d.z+.5);cx.drawImage(d.s.c,sx-d.s.ax,sy-d.s.ay)}
  if(!GBk)for(const c of cliffs)if(c.x>=x0-1&&c.x<=x1&&c.z>=z0-1&&c.z<=z1+3)L.push({key:c.z+.98,s:c.s,wx:c.x+.5,wz:c.z+.5,cl:1});
- galDraw(L,t);if(!GBk)for(const v of vils)if(v.out){const A=v.S[dirOf(v.face)];const sp=v.tgt?A.walk[Math.floor(v.ph)%8]:restPose(A,t,v.home[0]);L.push({key:v.z,s:sp,wx:v.x,wz:v.z,npc:v,ch:1,bob:happyHop(v)})}
+ galDraw(L,t);if(!GBk)for(const v of vils)if(v.out){const A=v.S[dirOf(v.face)];const sp=neighborPose(v,A,t);L.push({key:v.z,s:sp,wx:v.x,wz:v.z,npc:v,ch:1,bob:happyHop(v)})}
  {const A=P.S[P.dir||dirOf(P.face||0)];const sp=P.joyT>0?A.joy[Math.floor((1-P.joyT/.9)*8)%4]:P.actT>0?A.act[Math.min(3,Math.floor((1-P.actT/.42)*4))]:P.mv?(P.run?A.run:A.walk)[Math.floor(P.ph)%8]:restPose(A,P.idleT||0,1);const bob=P.joyT>0?Math.round(Math.sin((1-P.joyT/.9)*Math.PI)*5):P.mv?Math.round(Math.abs(Math.sin(P.ph*Math.PI/4))*(P.run?2:1)):0;L.push({key:P.z,s:sp,wx:P.x,wz:P.z,pl:1,ch:1,bob})}
  petDraw(L,t);friDraw(L,t);cineDraw(L,t);
  L.sort((a,b)=>a.key-b.key);
