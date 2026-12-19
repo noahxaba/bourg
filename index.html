@@ -350,6 +350,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .pocket .cell canvas{width:44px;height:44px;margin:3px auto 5px}
 .pocket .cell b{position:absolute;right:2px;top:2px;font-size:13px;line-height:18px;background:#53364a;color:#fff4d6;padding:0 5px;border-radius:8px}
 .pocket .cell.rc{border-color:var(--rc);box-shadow:inset 0 -5px 0 var(--rc)}.pocket button.cell.rc{box-shadow:inset 0 -5px 0 var(--rc),0 3px #dfbd8e}
+.sacpart{margin:14px 0 4px;padding:9px 12px;border-radius:13px;border:3px solid #5a3a28;box-shadow:0 3px #5a3a28}.sacpart b{display:block;font-size:17px}.sacpart small{display:block;font-size:13.5px;line-height:1.3;margin-top:2px}.sacpart.pose{background:#dff0d2;color:#2f5a34}.sacpart.garde{margin-top:22px;background:#f1e4cf;color:#5a3a28}
 .rarh{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding-bottom:4px;border-bottom:3px solid var(--rc)}.rarh .rar{font-size:15px;line-height:22px;padding:0 10px;border-radius:9px}.rarh small{color:#8a6a62;font-size:14px}
 #sheet.pocket h3{color:#8e501c;font-size:17px;margin:12px 0 6px}
 #sheet.pocket p,.pocket .row small{color:#71504b;line-height:1.35}
@@ -2753,23 +2754,27 @@ let invWarmT=0;function invWarm(){clearTimeout(invWarmT);if(!S)return;const Q=CO
 /* Sac : tout ce qu'on transporte, sur une seule page */
 function sacTab(B,h3,p){
  const cell=(gr,ic,n,name,r,fn)=>{const c=document.createElement(fn?'button':'div');c.className='cell rc';c.style.setProperty('--rc',COS_RAR[r][1]);c.append(pick(ic));const b=document.createElement('b');b.textContent=n;c.append(b,document.createTextNode(name));c.setAttribute('aria-label',(fn?'Poser ':'')+name+' · '+n+' · '+COS_RAR[r][0]);if(fn)c.onclick=fn;gr.append(c)};
- /* tout le sac sur une page, rangé par rareté : la plus rare en haut */
+ /* deux parties bien séparées : ce qui se pose dans le bourg, puis ce qui ne se pose pas ; dans chacune, la rareté la plus haute en haut */
  const ds=Object.keys(S.dinv).filter(k=>DECO[k]&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a)||DECO[a][0].localeCompare(DECO[b][0],'fr')),ms=Object.keys(RES).filter(k=>(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]||rn(a).localeCompare(rn(b),'fr'));
+ const ps=FRT.filter(f=>S.pousse&&S.pousse[f]>0),tools=TOOLS.filter(k=>S.inv[k]>0),lazy=[];
+ const part=(cls,title,sub)=>{const d=document.createElement('div');d.className='sacpart '+cls;const b=document.createElement('b');b.textContent=title;const t=document.createElement('small');t.textContent=sub;d.append(b,t);B.append(d)};
+ const groups=(L,rOf,add)=>{for(let r=3;r>=0;r--){const g=L.filter(k=>rOf(k)===r);if(!g.length)continue;
+  const hd=document.createElement('div');hd.className='rarh';hd.style.setProperty('--rc',COS_RAR[r][1]);const c=document.createElement('small');c.textContent=g.length+(g.length>1?' sortes':' sorte');hd.append(rarTag({r}),c);B.append(hd);
+  const gr=document.createElement('div');gr.className='grid';for(const k of g)add(gr,k,r);B.append(gr)}};
  h3(`Ton sac · charme ${charm()} (${RANKS[rankI()][0]})`);
- if(!ds.length&&!ms.length)p('Ton sac est vide. Approche-toi des arbres et des fleurs pour récolter, ou fabrique une décoration à ton établi.');else p(ds.length?'Du plus rare au plus commun. Touche une décoration pour la poser.':'Du plus rare au plus commun.');
- const lazy=[];
- for(let r=3;r>=0;r--){const d=ds.filter(k=>decoR(k)===r),m=ms.filter(k=>resR(k)===r);if(!d.length&&!m.length)continue;
-  const hd=document.createElement('div');hd.className='rarh';hd.style.setProperty('--rc',COS_RAR[r][1]);const t=rarTag({r}),c=document.createElement('small'),n=d.length+m.length;c.textContent=n+(n>1?' sortes':' sorte');hd.append(t,c);B.append(hd);
-  const gr=document.createElement('div');gr.className='grid';
-  for(const k of d){const go=()=>{closeSheet();startDeco(k)};if(thumbC[k])cell(gr,thumbC[k],'×'+S.dinv[k],DECO[k][0],r,go);else{cell(gr,mk(34,34)[0],'×'+S.dinv[k],DECO[k][0],r,go);lazy.push([gr.lastChild.firstChild,k])}}
-  for(const k of m)cell(gr,ico(k),S.inv[k],rn(k),r);B.append(gr)}
+ if(!ds.length&&!ms.length&&!ps.length&&!tools.length)p('Ton sac est vide. Approche-toi des arbres et des fleurs pour récolter, ou fabrique une décoration à ton établi.');
+ part('pose','À poser dans le bourg','Touche un objet pour le placer où tu veux.');
+ if(!ds.length&&!ps.length)p('Rien à poser pour l’instant. Fabrique une décoration à ton établi ou achètes-en au Bric-à-Bourg.');
+ groups(ds,decoR,(gr,k,r)=>{const go=()=>{closeSheet();startDeco(k)};if(thumbC[k])cell(gr,thumbC[k],'×'+S.dinv[k],DECO[k][0],r,go);else{cell(gr,mk(34,34)[0],'×'+S.dinv[k],DECO[k][0],r,go);lazy.push([gr.lastChild.firstChild,k])}});
  /* les vignettes pas encore dessinées arrivent une à une, sans bloquer l'ouverture */
  const fill=()=>{if(sheet!=='sac'||!lazy.length)return;const t=performance.now();while(lazy.length&&performance.now()-t<8){const[ph,k]=lazy.shift();if(ph.isConnected)ph.replaceWith(pick(decoThumb(k)))}if(lazy.length)setTimeout(fill,30)};if(lazy.length)setTimeout(fill,60);
+ if(ps.length){h3('Pousses d’arbres');p('Place-toi devant un coin d’herbe libre, puis « Planter ».');for(const f of ps)row(B,fruitSpr(f),`Pousse de ${FRN[f][2].toLowerCase()} ×${S.pousse[f]}`,`Donne des ${FRN[f][1]} chaque jour.`,btn('Planter',()=>{closeSheet();plantTree(f)}))}
  row(B,IC.brush,'Modifier le bourg','Déplace ou range ce qui est déjà posé. Un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}));
-
- {const ps=FRT.filter(f=>S.pousse&&S.pousse[f]>0);if(ps.length){h3('Pousses d’arbres');p('Place-toi devant un coin d’herbe libre, puis « Planter ».');for(const f of ps)row(B,fruitSpr(f),`Pousse de ${FRN[f][2].toLowerCase()} ×${S.pousse[f]}`,`Donne des ${FRN[f][1]} chaque jour.`,btn('Planter',()=>{closeSheet();plantTree(f)}))}}
- const tools=TOOLS.filter(k=>S.inv[k]>0);if(tools.length){h3('Outils');tools.forEach(k=>row(B,ico(k),`${k==='hachette'?'Hache':k==='hache'?'Hache solide':'Kit de pont'} ×${S.inv[k]}`,k==='hachette'?`Abat les arbres pour agrandir ta carte. Encore ${S.axeU||12} coups avant de casser.`:k==='hache'?'Dégage le tronc vers la clairière.':'Répare le pont de la carrière.'))}
- p('Tu peux poser tes décorations jusqu’à '+vRad()+' cases autour de la place.')}
+ p('Tu peux poser tes décorations jusqu’à '+vRad()+' cases autour de la place.');
+ part('garde','Matériaux et récoltes','Ils ne se posent pas : sers-t’en à l’établi, offre-les aux habitants ou vends-les au Bric-à-Bourg.');
+ if(!ms.length&&!tools.length)p('Rien pour l’instant. Approche-toi des arbres, rochers et fleurs pour récolter.');
+ groups(ms,resR,(gr,k,r)=>cell(gr,ico(k),S.inv[k],rn(k),r));
+ if(tools.length){h3('Outils');tools.forEach(k=>row(B,ico(k),`${k==='hachette'?'Hache':k==='hache'?'Hache solide':'Kit de pont'} ×${S.inv[k]}`,k==='hachette'?`Abat les arbres pour agrandir ta carte. Encore ${S.axeU||12} coups avant de casser.`:k==='hache'?'Dégage le tronc vers la clairière.':'Répare le pont de la carrière.'))}}
 let dmode=null,sacSec='casier';
 function startDeco(k){if(k==='etabli')tuto(1);dmode={k,r:0,x:Math.floor(P.x+Math.sin(P.face||0)*1.5),z:Math.floor(P.z+Math.cos(P.face||0)*1.5)};$('deco').hidden=false;updDeco();sync()}
 function stopDeco(){dmode=null;$('deco').hidden=true;sync()}
