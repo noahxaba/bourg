@@ -1639,7 +1639,7 @@ const known=()=>{const L=[];for(let l=1;l<=S.lv;l++)(LVL_UNLOCK[l]||[]).forEach(
 const craftMax=k=>Math.min(99,...Object.entries(REC[k].need).map(([x,n])=>Math.floor(haveK(x)/n)));
 function craftGive(k,n){const r=REC[k];if(r.out){if(r.out[0]==='hache'||r.out[0]==='kitpont'||r.out[0]==='hachette')S.inv[r.out[0]]=(S.inv[r.out[0]]||0)+r.out[1]*n;else addInv(r.out[0],r.out[1]*n,true)}else S.dinv[k]=(S.dinv[k]||0)+(r.deco||1)*n}
 function startCraft(k,n=1){const r=REC[k];if(!benchNear()){sfx.no();return}n=Math.min(n,craftMax(k));if(n<1){sfx.no();return toast('Il te manque des ingrédients')}tuto(4);for(let i=0;i<n;i++)pay(r.need);craftGive(k,n);addXP(5*n);stat('craft',n);sfx.craft();const q=(r.out?r.out[1]:(r.deco||1))*n;toast(`${r.out?rn(r.out[0]):DECO[k][0]} ×${q} fabriqué${q>1?'s':''} ! Rangé dans ton sac.`,ico(r.out?r.out[0]:k));craftRedraw(k,q);save()}
-function collect(j){S.craft.splice(S.craft.indexOf(j),1);craftGive(j.k,1);
+function collect(j){const r=REC[j.k];S.craft.splice(S.craft.indexOf(j),1);craftGive(j.k,1);
  addXP(5);stat('craft');sfx.coin();toast(`${r.n} récupéré !`,ico(r.out?r.out[0]:j.k));if(sheet==='craft')craftRedraw();badge();save()}
 
 /* ---- personnages ---- */
