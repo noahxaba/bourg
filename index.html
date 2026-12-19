@@ -1275,13 +1275,14 @@ function readBourgMidi(buf){
  if(!events.length||!tick||!tempo||pending.size)throw Error('Partition MIDI invalide');
  return{events,ticks:tick,dt:tempo/480000000}
 }
-const musicBook={},mixLevels=[.72,.58,.75];
+const musicBook={},mixLevels=[.15,.58,.75];
 try{const u=JSON.parse(localStorage.getItem('bourg-mix'));mixLevels.forEach((v,i)=>{if(u&&Number.isFinite(u[i]))mixLevels[i]=clamp(u[i],0,1)})}catch{}
 let soundBus,scoreVoice,scoreStart=0,scoreIndex=0,airNoise,airAt=0;
 function mixer(){
  if(!soundBus)soundBus=mixLevels.map(v=>{const g=ac.createGain();g.gain.value=muted||document.hidden?0:v;g.connect(ac.destination);return g});
  return soundBus}
-function setMix(){if(ac)mixer().forEach((g,i)=>g.gain.setTargetAtTime(muted||document.hidden?0:mixLevels[i],ac.currentTime,.025))}
+let musicDuck=false;
+function setMix(){if(ac)mixer().forEach((g,i)=>g.gain.setTargetAtTime(muted||document.hidden?0:mixLevels[i]*(i===0&&musicDuck?.5:1),ac.currentTime,muted||document.hidden?.025:.09))}
 document.addEventListener('visibilitychange',setMix);
 function soundControls(B){
  ['Musique','Ambiance','Bruitages'].forEach((name,i)=>{const input=document.createElement('input');input.type='range';input.min=0;input.max=100;input.value=Math.round(mixLevels[i]*100);input.setAttribute('aria-label',name);input.style.cssText='width:min(35vw,158px);height:30px;accent-color:#a95631;touch-action:pan-y';
@@ -1323,6 +1324,7 @@ function villageAir(t){
 function musicTick(){
  if(!ac||ac.state!=='running')return;
  const t=ac.currentTime,active=mode==='play'&&S&&!document.hidden&&!muted;
+ if(musicDuck!==!!D.on){musicDuck=!!D.on;setMix()}
  if(active)villageAir(t);
  const key=active&&mixLevels[0]?(S.city?'Galerie':noelOn()?'Snowfall':'Bourg'):'';
  const score=musicBook[key];
