@@ -1311,7 +1311,7 @@ const KEY=TEST?'bourg2d-test':'bourg2d-v1';
 let tapN=0,tapT=0;function testTap(){const t=Date.now();tapN=t-tapT<900?tapN+1:1;tapT=t;if(tapN<7)return;tapN=0;closeSheet();ask(SYS,TEST?'Quitter le mode test et revenir à ta vraie partie ?':'Activer le mode test ? Ressources infinies, avec une partie séparée de ta vraie sauvegarde.',[{l:TEST?'Quitter le mode test':'Activer le mode test',fn:()=>{save();try{TEST?localStorage.removeItem('bourg-test'):localStorage.setItem('bourg-test','1')}catch(e){}location.href=location.pathname}},{l:'Annuler',fn:null}])}
 function testFill(){if(!TEST||!S)return;if(S.coins<1e6)S.coins=999999;if(S.stars<100)S.stars=999;if(S.lv<999){for(let l=(S.lvrc||1)+1;l<=40;l++)grantLvr(l);S.lv=999;S.lvrc=999;S.xp=0;S.stars=999;S.slots=Math.max(S.slots||2,3)}}
 if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='MODE TEST ∞';b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:30;pointer-events:none;font:10px 'Pixelify Sans',monospace;color:#fff;background:#c0392bcc;padding:2px 6px;border-radius:6px";document.body.append(b)});
-function save(){if(!S||!P||(mode==='title'&&TFRESH))return;try{S.px=P.x;S.pz=P.z;S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id}));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(!S||!P||(mode==='title'&&TFRESH))return;try{S.px=P.x;S.pz=P.z;S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id}));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function freshState(ck){return{ck,seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1}}
 
@@ -1502,12 +1502,66 @@ function collect(j){const r=REC[j.k];if(craftRoom(j.k)<1){full(!r.out||TOOLS.inc
 
 /* ---- personnages ---- */
 function stopForChat(v){P.goal=null;P.vx=P.vz=0;P.mv=false;face(v.x,v.z)}
+/* Souvenirs des voisins. Chaque conseil a deux suites, racontées à la discussion suivante. */
+const NEIGHBOR_TALES={
+ noisette:[
+ ["J’ai une pomme toute biscornue. Personne n’en veut. Tu ferais quoi, toi ?","Une tarte","Une seule pomme, une seule part. Ça me paraît raisonnable.","J’ai suivi ton idée de tarte. L’odeur a attiré six clients. J’ai dû couper ma part en sept.","Dessine-lui des yeux","Avec deux pépins ? Attends, j’essaie… Oh. Elle me ressemble.","Tu te souviens de la pomme à qui on a fait des yeux ? On m’a proposé douze pièces. J’ai refusé. C’est ma collègue."],
+ ["J’ai envie de changer le nom de mon étal. Tu votes pour quoi ?","Chez Noisette","Court. Simple. Et je sais déjà l’écrire !","J’ai écrit « Chez Noisette » comme tu disais. Maintenant on me demande à quelle heure je rentre chez moi.","Au juste poire","Oh là là. C’est affreux. Je prends mon pinceau.","Depuis ton « Au juste poire », les gens entrent pour corriger ma pancarte. Et repartent avec des fruits."] ],
+ lilas:[
+ ["Une pousse a traversé une fente de mon banc. Je lui laisse la place ?","Assieds-toi à côté","Je vais lui laisser le côté au soleil.","J’ai suivi ton conseil. On partage le banc. Hier, sa première feuille s’est posée sur ma main.","Offre-lui un pot","Un pot près du banc, alors. Pour qu’elle garde la vue.","La petite pousse est bien dans son pot. Sur le banc, il reste un trou juste assez grand pour regarder passer les fourmis."],
+ ["J’ai deux graines sans étiquette. On les sème où ?","Près du sentier","Alors on les verra en rentrant.","Tes deux graines près du sentier ont levé. Ce sont des tournesols. Ils ont déjà tourné le dos à la route !","L’une près de l’autre","Oui… je crois qu’elles se connaissent déjà.","J’ai semé les deux graines ensemble. Leurs tiges se sont enroulées. On dirait qu’elles dansent."] ],
+ galet:[
+ ["Je viens de trouver un galet parfaitement plat. Record de ricochets ou porte-bonheur ?","Vise le record","Compte avec moi. Un, deux…","Tu te rappelles mon lancer ? Sept bonds ! Au huitième, c’était un poisson qui sautait. J’ai failli tricher.","Garde-le","Je vais le glisser dans ma poche à hameçons.","Ton porte-bonheur a marché. J’ai rien pêché, mais en le cherchant j’ai retrouvé la clé de chez moi !"],
+ ["Je m’entraîne à courir sur le sable. Tu me choisis un adversaire ?","Ton ombre","Elle a exactement ma foulée. Ça va être serré.","J’ai couru contre mon ombre comme tu disais. Au coucher du soleil, elle avait dix mètres d’avance !","La marée","Je pars pieds nus. On sait jamais.","J’ai battu la marée à l’aller. Au retour, elle avait emporté ma ligne d’arrivée."] ],
+ basalte:[
+ ["Ma chaise boite. J’ai qu’une pierre plate. Je cale la chaise ou la table ?","La chaise","Enfin quelqu’un qui se soucie de mon dos.","J’ai calé la chaise comme tu disais. Maintenant que je bouge plus, je vois à quel point la table bouge.","La table","Bon. Au moins la soupe restera dans le bol.","La table tient. Bonne idée. J’ai scié les pieds de la chaise depuis. Je mange un peu bas."],
+ ["J’ai trouvé une pierre en forme de cœur. T’en fais pas une histoire. Je la mets où ?","Sur ta cheminée","Derrière la pendule, alors.","Ta pierre en cœur est sur ma cheminée. J’ai rangé la pendule. Elle cachait la vue.","Dans ta poche","Hmpf. J’ai déjà des cailloux plein les poches.","J’ai gardé le cœur dans ma poche. Les autres pierres l’ont poli. Tiens, regarde comme il brille."] ],
+ brume:[
+ ["Une luciole s’est posée sur ma manche. Si elle me guide, je la suis ?","Suis-la","Alors je vais marcher assez lentement pour ne pas la dépasser.","La luciole que tu m’as dit de suivre m’a ramenée ici. Je crois qu’elle cherchait à te voir.","Attends ici","On va voir si elle sait attendre, elle aussi.","Tu avais raison d’attendre. Une deuxième lumière est arrivée. La première était un rendez-vous."],
+ ["Si je confie un secret au vent, où va-t-il le ranger ?","Dans les feuilles","Alors il faudra écouter les arbres.","J’ai écouté les feuilles comme tu disais. Elles chuchotent toutes en même temps. Mon secret est bien gardé.","Sous ton oreiller","Je laisserai la fenêtre entrouverte.","Le vent a glissé mon secret sous l’oreiller, comme tu l’avais prédit. Ce matin, je l’ai retrouvé en rêve."] ]
+};
+const HELLO_BOURG={
+ noisette:['Pile à l’heure ! Je viens de ranger ma caisse.','Je t’ai gardé une place de ce côté du comptoir.','Ah, mon moment préféré de la journée !'],
+ lilas:['Doucement… Il y a quelque chose qui pousse ici.','Je reconnais ton pas entre les arbres.','Viens, on a le temps de regarder les feuilles.'],
+ galet:['Hé ! Pause sur le sable ?','Je te voyais arriver de loin !','Deux minutes avec toi, et je repars en pleine forme !'],
+ basalte:['Hmpf. Je t’écoute.','Ah, toi. Tu peux rester.','Tiens, j’ai dégagé le rocher à côté du mien. Assieds-toi.'],
+ brume:['Je me demandais qui arrivait…','J’ai reconnu ton ombre.','J’aime bien le silence juste avant que tu me parles.']
+};
+function greetNeighbor(v){
+ const m=v.memo||{},f=flvl(v),name=S.name||'toi';
+ if(m.giftKey&&RES[m.giftKey]){
+  const item=rn(m.giftKey).toLowerCase();delete m.giftKey;
+  if(isNoah(v))return 'J’ai écrit « '+item+' » dans mon cahier de maths. Roman, Joseph et Roméo veulent déjà savoir si ça se divise par quatre.';
+  const words={noisette:'J’ai mis une étiquette « Pas à vendre ».',lilas:'J’ai souri en y repensant ce matin.',galet:'J’ai failli le montrer à un poisson !',basalte:'Ça m’a fait plaisir. Voilà, c’est dit.',brume:'Je m’en souviens jusque dans mes rêves.'};
+  return 'Merci encore pour ton cadeau ('+item+'). '+(words[v.id]||'Ça me fait plaisir que tu aies pensé à moi.')
+ }
+ if(isNoah(v)){
+  if(m.lastTopic!=null&&NOAH_STORIES[m.lastTopic]){const k=m.lastTopic;delete m.lastTopic;return ['Roman veut savoir si je t’ai raconté sa version ou la mienne.','Joseph a recompté. Il dit que c’est moi qui me trompe.','Roméo voudrait raconter la suite lui-même. Je crains le pire.','On reparle de Jouy-en-Josas ? J’ai encore raté le virage en bas de la côte.','J’ai refait le calcul à Jouy. Cette fois, j’ai même mis les parenthèses.'][k]}
+  return 'À Jouy-en-Josas, j’ai trois frères et une seule calculatrice. Devine qui attend son tour.'
+ }
+ if(m.story!=null&&NEIGHBOR_TALES[v.id])return {noisette:'Ton conseil a fait des merveilles à la boutique !',lilas:'Ton conseil a porté ses fruits… Tu veux savoir ?',galet:'Hé ! J’ai testé ton conseil. Quelle aventure !',basalte:'Ton conseil… Hmpf. Tu veux le verdict ?',brume:'Ton conseil a fait son chemin. Écoute…'}[v.id];
+ if(v.talk&&v.chat<S.day&&m.returnDay!==S.day){m.returnDay=S.day;v.memo=m;return (hour()<12?'Bonjour':hour()<18?'Salut':'Bonsoir')+', '+name+' ! '+(f>=5?'Ça m’a manqué de discuter avec toi.':'Ça fait plaisir de te revoir.')}
+ const hi=HELLO_BOURG[v.id];if(hi)return hi[Math.min(2,tier(v))];
+ return v.talk?(f>=5?'Ah, '+name+' ! Je me disais justement que ça faisait du bien de te voir.':'On reprend notre conversation ?'):'Bonjour ! Moi, c’est '+v.name+'. Tu as un moment ?'
+}
+function adviceChat(v,stories){
+ const m=v.memo||={},id=(m.next||0)%stories.length,story=stories[id];
+ const answer=i=>say(v,story[i+1],()=>{m.story=i;finishChat(v)});
+ ask(v,story[0],[{l:story[1],fn:()=>answer(1)},{l:story[4],fn:()=>answer(4)},{l:'À plus tard',fn:null}])
+}
 function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}];
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
  if(v.id==='noisette')ch.push({l:'Vendre',fn:()=>sellMenu(v)},{l:'Boutique',fn:()=>shop(v)});if(flvl(v)>=5&&!v.res&&!v.hab)ch.push({l:'Inviter au bourg',fn:()=>invite(v)});
- ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):any(['À plus tard !','Reviens vite !','Bonne route !']))});const L=v.L[tier(v)];let hi=L[v.talk%L.length];if(Array.isArray(hi))hi=hi.join(" ");if(v.req&&!isNoah(v))hi+=` Au fait... j'aurais besoin de ${needTxt(v.req.need)}.`;ask(v,hi,ch)}
-function chat(v){if(isNoah(v))return noahTopics(v);const others=vils.filter(o=>o!==v&&o.met);const pool=[...v.L[tier(v)]];if(others.length){const o=any(others);pool.push(any([`Tu connais ${o.name} ? On a parlé de toi hier. En bien, promis.`,`${o.name} m'a appris un truc génial. Je ne m'en souviens plus, mais c'était génial.`,`J'aimerais bien passer plus de temps avec ${o.name}. Tu crois qu'on s'entendrait ?`]))}
- say(v,any(pool),()=>finishChat(v))}
+ ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);ask(v,hi,ch)}
+function chat(v){if(isNoah(v))return noahTopics(v);
+ const m=v.memo||={},stories=NEIGHBOR_TALES[v.id];
+ if(stories&&[1,4].includes(m.story)){const id=(m.next||0)%stories.length;return say(v,stories[id][m.story+2],()=>{delete m.story;m.next=(id+1)%stories.length;if(!m.next)m.cycleDay=S.day;finishChat(v)})}
+ if(stories&&v.talk%4===1&&(m.next===1||m.cycleDay!==S.day))return adviceChat(v,stories);
+ const other=m.neighbor&&vils.find(o=>o.id===m.neighbor&&o.met&&!isNoah(o));
+ if(other&&v.talk%3===0){const line={noisette:'On a essayé de décider combien vaut un bon fou rire. On a fini par en avoir un gratuit.',lilas:'On a regardé une fourmi porter une miette. On a fait tout le chemin avec elle.',galet:'On a fait la course jusqu’au bout du chemin. On a oublié de dire où était le bout.',basalte:'On est restés un moment sans rien dire. Excellente conversation.',brume:'On a fermé les yeux pour écouter le bourg. Il est bien plus grand comme ça.'};
+  return say(v,'J’ai croisé '+other.name+'. '+(line[v.id]||'On a parlé de nos premiers jours ici. Tu te souviens du jour où on s’est rencontrés ?'),()=>{delete m.neighbor;finishChat(v)})}
+ const pool=v.L[tier(v)],idx=m.tier===tier(v)?((m.line||0)+1)%pool.length:0;
+ say(v,pool[idx],()=>{m.tier=tier(v);m.line=idx;finishChat(v)})}
 function newReq(v){const r=Math.random;const n=1+(r()<.5);const need={};for(let i=0;i<n;i++){const k=any(v.need);need[k]=(need[k]||0)+(k==='poisson'||k==='luciole'||k==='brique'||k==='fer'?1+(r()*2|0):2+(r()*4|0))}const val=Object.entries(need).reduce((s,[k,q])=>s+price(k)*q,0);v.req={need,coins:Math.round(val*1.6+15),xp:8+n*3};v.reqAt=0}
 function giveReq(v){if(!has(v.req.need)){sfx.no();return say(v,isNoah(v)?`Il manque encore ${needTxt(v.req.need)}. Joseph a compté. Deux fois.`:`Il te manque encore un peu : ${needTxt(v.req.need)}. Pas de souci, je patiente !`)}pay(v.req.need);const q=v.req;S.coins+=q.coins;addXP(q.xp);friend(v,8);stat('help');P.joyT=.9;v.req=null;v.reqAt=gt()+90;sfx.coin();
  const bonus=Math.random()<.3?any(['planche','brique','fer']):null;if(bonus)addInv(bonus,1,true);if(isNoah(v)){save();return say(v,'Merci ! Voilà '+q.coins+' pièces'+(bonus?' et 1 '+rn(bonus).toLowerCase():'')+'. Roman voulait les garder.')}say(v,[`Merci, tu me sauves ! Voici ${q.coins} pièces${bonus?` et 1 ${rn(bonus).toLowerCase()}`:''}.`]);save()}
@@ -1538,7 +1592,7 @@ function finishChat(v){v.talk++;v.chat=S.day;stat('talk');friend(v,3);addXP(1);s
 function noahTopics(v){ask(v,any(['Salut ! Une histoire sur mes frères, ou une colle de maths ?','J’ai trois frères et zéro minute de calme. Je te raconte ?','Roman, Joseph ou Roméo ? Choisis, ils ont tous fait une bêtise.']),NOAH_STORIES.map(([l],i)=>({l,fn:()=>noahStory(v,i)})).concat({l:'Retour',fn:()=>talk(v)}))}
 function noahStory(v,i){
  const [topic,stories]=NOAH_STORIES[i],idx=(v.noahRead?.[i]||0)%stories.length,[intro,a,ra,b,rb,end]=stories[idx];
- const reply=r=>say(v,[r,end],()=>{(v.noahRead||=[])[i]=(idx+1)%stories.length;finishChat(v)});
+ const reply=r=>say(v,[r,end],()=>{(v.noahRead||=[])[i]=(idx+1)%stories.length;(v.memo||={}).lastTopic=i;finishChat(v)});
  ask(v,intro,[{l:a,fn:()=>reply(ra)},{l:b,fn:()=>reply(rb)},{l:'Changer de sujet',fn:()=>noahTopics(v)},{l:'À plus !',fn:null}])}
 function giftMenu(v,page=0){
  const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]||0)>0),n=isNoah(v);
@@ -1546,7 +1600,7 @@ function giftMenu(v,page=0){
  const size=5,last=Math.ceil(ks.length/size)-1;page=Math.min(page,last);
  const ch=ks.slice(page*size,page*size+size).map(k=>({l:rn(k)+' ×'+S.inv[k],fn:()=>{
  if(!(S.inv[k]>0))return giftMenu(v,page);
- S.inv[k]--;v.gift=S.day;stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k);
+ S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k);
  const gain=fav?12:lk?6:2;friend(v,gain);addXP(2);sfx.pick();save();
  const msg=n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.';
  if(ks.some(j=>S.inv[j]>0))ask(v,msg,[{l:'Offrir encore',fn:()=>giftMenu(v,page)},{l:'Terminer',fn:null}]);else say(v,msg)}}));
@@ -2715,7 +2769,7 @@ function vilsTick(dt){
   if(D.on&&D.who===v){v.face=Math.atan2(P.x-v.x,P.z-v.z);v.tgt=null}else if(v.bub>0)v.bub-=dt;
   else if(v.tgt){const gx=v.tgt[0]-v.x,gz=v.tgt[1]-v.z,d=Math.hypot(gx,gz);if(d<.1){v.tgt=null;v.wait=1.5+Math.random()*4}else{const sp=1.2*dt;v.face=Math.atan2(gx,gz);if(!mv(v,gx/d*sp,gz/d*sp)){v.st=(v.st||0)+dt;if(v.st>.8){v.tgt=null;v.st=0}}else v.st=0;v.ph+=sp/.14}}
   else{v.wait-=dt;if(v.wait<=0){v.wait=1;const h=vilHome(v);for(let i=0;i<8;i++){const tx=h[0]+(Math.random()*2-1)*3.5,tz=h[1]+(Math.random()*2-1)*3;if(!solidAt(Math.floor(tx),Math.floor(tz))){v.tgt=[tx,tz];break}}
-   const o=vils.find(o=>o!==v&&!(D.on&&D.who===o)&&o.out&&Math.hypot(o.x-v.x,o.z-v.z)<2.2&&o.bub<=0);if(o&&Math.random()<.35){v.bub=o.bub=3.2;v.tgt=o.tgt=null;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)}}}}
+   const o=vils.find(o=>o!==v&&!(D.on&&D.who===o)&&o.out&&Math.hypot(o.x-v.x,o.z-v.z)<2.2&&o.bub<=0);if(o&&Math.random()<.35){if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}v.bub=o.bub=3.2;v.tgt=o.tgt=null;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)}}}}
 }
 function dlgTick(dt){
  if(D.on){const cur=D.pages[D.i];if(D.shown<cur.length){D.shown=Math.min(cur.length,D.shown+dt*31);const n=Math.floor(D.shown);if(n-D.last>=2){D.last=n;if(cur[n-1]&&cur[n-1]!==' ')tone((D.who.voice||420)+Math.random()*60,.03,'square',.016)}}
