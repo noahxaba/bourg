@@ -1234,7 +1234,7 @@ let GP=null;
 const isLandG=g=>g===GR||g===SA||g===PA;
 function paintGround(){const PAD=40,W=MW*TW,H=MH*TD;[GC,gcx]=mk(W,H+PAD);const t=TH;
  GP={W,H,PAD,nA:vnoise(S.seed+1,40),nB:vnoise(S.seed+2,40),nT:vnoise(S.seed+3,64),nD:vnoise(S.seed+4,11),cls:new Uint8Array(W*H)};
- gpCls(0,0,W,H);gpPix(0,0,W,H);gpDetails(0,0,W,H,rng(S.seed+77),2600,700);const cls=GP.cls;
+ gpCls(0,0,W,H);gpPix(0,0,W,H);gpDetails(0,0,W,H);const cls=GP.cls;
  // glace : reflets obliques et fines fissures
  {const ri=rng(S.seed+91);for(let k=0;k<900;k++){const x=Math.floor(ri()*W),y=Math.floor(ri()*H);if(cls[y*W+x]!==ICE)continue;const py=y+PAD;if(ri()<.55){gcx.fillStyle='#ffffff';for(let j=0;j<4;j++)if(cls[Math.min(H-1,y+j)*W+Math.min(W-1,x+j*2)]===ICE)gcx.fillRect(x+j*2,py+j,2,1)}else{gcx.fillStyle='#9cc4e2';let cx0=x,cy0=py;for(let j=0;j<5;j++){gcx.fillRect(cx0,cy0,1,1);cx0+=ri()<.5?1:-1;cy0+=ri()<.6?1:0;if(cls[Math.min(H-1,cy0-PAD)*W+Math.max(0,Math.min(W-1,cx0))]!==ICE)break}}}}
  // pont
@@ -1256,15 +1256,53 @@ function gpPix(X0,Y0,X1,Y1){const{W,H,PAD,nT,nD,cls}=GP,t=TH;
   const k=((y-Y0)*w+(x-X0))*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=255}
  gcx.putImageData(im,X0,Y0+PAD)}
 /* touffes, fleurettes et petits cailloux */
-function gpDetails(X0,Y0,X1,Y1,r,N1,N2){const{W,PAD,cls}=GP,t=TH,fl=t.flowers,w=X1-X0,h=Y1-Y0;
- for(let k=0;k<N1;k++){const x=X0+Math.floor(r()*w),y=Y0+Math.floor(r()*h);const g=cls[y*W+x];const q=r();if(g!==GR||y<4)continue;const py=y+PAD;
-  if(q<.72){gcx.fillStyle=t.snow?mix(t.grass2,'#a8b0d8',.4):shade(t.grass2,-.08);gcx.fillRect(x,py,1,2);gcx.fillRect(x+2,py-1,1,3);gcx.fillRect(x+4,py,1,2);gcx.fillStyle=t.snow?'#ffffff':mix(t.grass,'#ffffff',.25);gcx.fillRect(x+1,py+1,1,1);gcx.fillRect(x+3,py+1,1,1)}
-  else if(q<.9&&!t.snow){const fc=fl[(r()*fl.length)|0];gcx.fillStyle=fc;gcx.fillRect(x,py,2,2);gcx.fillStyle=shade(fc,-.25);gcx.fillRect(x+1,py+1,1,1);gcx.fillStyle='#fff8e0';gcx.fillRect(x,py,1,1)}
-  else{gcx.fillStyle=t.snow?'#c8d0ea':shade(t.grass2,-.2);gcx.fillRect(x,py,3,1);gcx.fillStyle=t.snow?'#ffffff':mix(t.grass,'#ffffff',.3);gcx.fillRect(x,py-1,2,1)}}
- for(let k=0;k<N2;k++){const x=X0+Math.floor(r()*w),y=Y0+Math.floor(r()*h);const g=cls[y*W+x];if(g!==PA&&g!==SA)continue;gcx.fillStyle=shade(g===PA?t.path:t.sand,-.14);gcx.fillRect(x,y+PAD,2,1);gcx.fillStyle=mix(g===PA?t.path:t.sand,'#ffffff',.3);gcx.fillRect(x,y+PAD-1,2,1)}}
+/* Motifs ancrés au monde. Une retouche de chemin rejoue seulement les motifs qui croisent la zone repeinte. */
+function gpDetails(X0,Y0,X1,Y1){
+ const {W,H,PAD,cls}=GP,t=TH,s=S.seed,aut=t.season==='automne',spring=t.season==='printemps';
+ const root=shade(t.grass2,-.18),tip=mix(t.grass,'#fff8c4',.47),snowLo=mix(t.grass2,'#829dc9',.43),snowHi='#ffffff';
+ const sandLo=shade(t.sand,-.15),sandHi=mix(t.sand,'#fff9e2',.64),soil=shade(t.path,-.18),stone=mix(t.path,'#fff4d8',.36);
+ let x,y,g;
+ function run(dx,dy,n,c){
+  const v=y+dy;if(v<Y0||v>=Y1)return;
+  const a=Math.max(x+dx,X0),b=Math.min(x+dx+n,X1);if(a>=b)return;
+  for(let u=Math.max(0,x+dx);u<Math.min(W,x+dx+n);u++)if(cls[v*W+u]!==g)return;
+  gcx.fillStyle=c;gcx.fillRect(a,v+PAD,b-a,1)
+ }
+ function tuft(u,v,h){
+  run(u-2,v,5,root);run(u-2,v-1,1,root);run(u+2,v-1,1,root);
+  for(let j=1;j<h;j++)run(u,v-j,1,root);
+  run(u-1,v-1,1,tip);run(u+1,v-2,1,tip);run(u,v-h,1,tip)
+ }
+ for(let j=Math.max(0,Math.floor((Y0-8)/18));j*18<Math.min(H,Y1+8);j++)for(let i=Math.max(0,Math.floor((X0-12)/24));i*24<Math.min(W,X1+12);i++){
+  x=i*24+Math.floor(hash3(i,j,s+41)*24);y=j*18+Math.floor(hash3(i,j,s+42)*18);
+  if(x>=W||y>=H)continue;g=cls[y*W+x];
+  const q=hash3(i,j,s+43),p=hash3(i,j,s+44);
+  if(g===GR){
+   if(q>.35+.43*hash3(i>>1,j>>1,s+45))continue;
+   if(t.snow){
+    if(p<.44){run(-4,1,9,snowLo);run(-2,2,5,snowLo);run(-4,0,8,snowHi);run(-2,-1,5,snowHi);run(6,0,2,snowHi)}
+    else if(p<.74){run(-3,0,6,snowLo);run(-2,-1,1,root);run(0,-2,1,root);run(2,-1,1,root);run(-1,-1,3,snowHi);run(-3,1,5,snowHi)}
+    else{run(-1,0,3,snowHi);run(0,-1,1,snowHi);run(0,1,1,snowHi);run(4,2,2,snowLo)}
+   }else if(aut&&p<.52){
+    const c=p<.24?'#ce7342':'#edaa48';run(-2,1,4,root);run(-2,0,4,c);run(0,-1,3,c);run(0,0,1,'#ffde84');run(-3,2,1,root);run(5,-3,2,c)
+   }else if(t.season==='ete'&&p<.26){
+    tuft(0,0,3);run(-1,-4,1,'#e5bf61');run(-2,-5,2,'#ffec9f');run(3,-2,1,root);run(4,-3,1,'#f9df84')
+   }else if(p<(spring?.52:.16)){
+    const c=t.flowers[Math.floor(hash3(i,j,s+46)*t.flowers.length)];
+    run(-1,1,3,root);run(0,0,1,root);run(-1,-2,3,c);run(0,-3,1,c);run(0,-1,1,c);run(0,-2,1,'#fff7c0');run(4,0,2,c);run(5,-1,1,'#fff7c0');
+    if(spring){run(-5,2,2,root);run(-5,1,2,'#fffce7');run(-4,0,1,c);run(2,-5,2,c);run(3,-6,1,'#fffce7')}
+   }else{tuft(0,0,2+Math.floor(p*3));if(p>.77)tuft(6,3,2)}
+  }else if(g===SA&&q<.48){
+   run(-3,0,5,sandLo);run(-2,-1,5,sandHi);run(3,-1,2,sandLo);run(4,-2,2,sandHi);if(p<.45)run(-5,2,2,sandHi)
+  }else if((g===PA||g===QU)&&q<.4){
+   const lo=g===QU?shade(t.rock,-.12):soil,hi=g===QU?mix(t.rock,'#ffffff',.5):stone;
+   run(-2,0,4,lo);run(-1,-1,3,hi);run(4,2,2,lo);run(4,1,1,hi)
+  }
+ }
+}
 /* repeint le sol autour d'une case (chemins tracés) */
 function repaintTile(x,z){if(!GP||!GC)return;const{W,H}=GP;const X0=Math.max(0,(x-1)*TW),X1=Math.min(W,(x+2)*TW),Y0=Math.max(0,(z-1)*TD),Y1=Math.min(H,(z+2)*TD);
- gpCls(X0,Y0,X1,Y1);const Yp=Math.max(0,Y0-4);gpPix(X0,Yp,X1,Y1);gpDetails(X0,Y0,X1,Y1,rng(S.seed+x*131+z*977+(S.paths&&S.paths[x+','+z]||0)),Math.round(2600*(X1-X0)*(Y1-Y0)/(W*H)),Math.round(700*(X1-X0)*(Y1-Y0)/(W*H)))}
+ gpCls(X0,Y0,X1,Y1);const Yp=Math.max(0,Y0-4);gpPix(X0,Yp,X1,Y1);gpDetails(X0,Yp,X1,Y1)}
 /* ===== Terraformage : chemins tracés à la main, comme on veut ===== */
 const PSTY=[[PA,'Terre'],[G_PAV,'Pavés'],[G_BRI,'Briques'],[G_PLA,'Planches'],[SA,'Sable']];
 function pathBase(g){return g===G_BRI?(TH.snow?'#c87a68':'#c8684e'):g===G_PLA?'#c08a58':TH.snow?'#b8b4c8':'#b4aca0'}
