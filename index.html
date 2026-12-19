@@ -394,7 +394,7 @@ function themeFor(ck,se){const b=C[ck],t={...b,season:se,day:[...b.day],wx:b.wx.
  return t}
 
 /* ================= DONNÉES ================= */
-const RES={bois:['Bois',4],pierre:['Pierre',5],fruit:['Baies',20],f_pomme:['Pommes',20],f_poire:['Poires',20],f_peche:['Pêches',20],f_cerise:['Cerises',20],f_orange:['Oranges',20],fruitor:['Fruit doré',300],neige:['Boules de neige',8],fleur:['Fleurs',7],champi:['Champignons',14],poisson:['Poisson',22],coquille:['Coquillages',16],fer:['Fer',18],gemme:['Gemme',80],luciole:['Luciole',40],planche:['Planche',12],brique:['Brique',14]};
+const RES={bois:['Bois',4],pierre:['Pierre',5],fruit:['Baies',20],f_pomme:['Pommes',20],f_poire:['Poires',20],f_peche:['Pêches',20],f_cerise:['Cerises',20],f_orange:['Oranges',20],fruitor:['Fruit doré',300],neige:['Boules de neige',8],fleur:['Fleurs',7],champi:['Champignons',14],poisson:['Poisson',22],coquille:['Coquillages',16],fer:['Fer',18],luciole:['Luciole',40],planche:['Planche',12],brique:['Brique',14]};
 const rn=k=>RES[k][0];
 const isFr=k=>k==='fruit'||k.startsWith('f_');
 const BAGS=[['Petit sac',12,10,0],['Sac moyen',18,15,1500],['Grand sac',26,22,5000],['Sac d’explorateur',36,32,15000]],MSTK=30,OSTK=10,TOOLS=['hache','kitpont'];
@@ -413,9 +413,9 @@ const REC={
  banc:{n:'Banc',need:{planche:3},t:40,deco:1},table:{n:'Table',need:{planche:2,bois:1},t:40,deco:1},pot:{n:'Pot de fleurs',need:{brique:1,fleur:2},t:30,deco:1},panier:{n:'Panier de fruits',need:{fruit:3,bois:1},t:30,deco:1},
  lanterne:{n:'Lanterne',need:{fer:1,planche:1},t:45,deco:1},reparer:{n:'Kit de pont',need:{planche:5,fer:1},t:45,out:['kitpont',1]},
  cabane:{n:'Cabane',need:{planche:8,brique:4},t:90,deco:1},dalles:{n:'Dalles ×4',need:{brique:2},t:15,deco:4},fanion:{n:'Guirlande de fanions',need:{planche:1,fleur:3},t:30,deco:1},
- hache:{n:'Hache solide',need:{fer:2,planche:2},t:60,out:['hache',1]},fontaine:{n:'Fontaine',need:{brique:6,gemme:1},t:90,deco:1},balancoire:{n:'Balançoire',need:{planche:4,fer:1},t:60,deco:1},
- statue:{n:'Statue du fondateur',need:{brique:5,gemme:2},t:120,deco:1},kiosque:{n:'Kiosque à musique',need:{planche:10,brique:6,fer:2},t:150,deco:1},
- arche:{n:'Arche fleurie',need:{planche:3,fleur:6},t:60,deco:1},bassin:{n:'Bassin à poissons',need:{brique:4,poisson:2},t:60,deco:1},rocaille:{n:'Rocaille de gemmes',need:{pierre:6,gemme:1},t:60,deco:1},hamac:{n:'Hamac de plage',need:{planche:2,coquille:4},t:60,deco:1},bocal:{n:'Bocal à lucioles',need:{luciole:3,fer:1},t:60,deco:1}};
+ hache:{n:'Hache solide',need:{fer:2,planche:2},t:60,out:['hache',1]},fontaine:{n:'Fontaine',need:{brique:6},t:90,deco:1},balancoire:{n:'Balançoire',need:{planche:4,fer:1},t:60,deco:1},
+ statue:{n:'Statue du fondateur',need:{brique:5},t:120,deco:1},kiosque:{n:'Kiosque à musique',need:{planche:10,brique:6,fer:2},t:150,deco:1},
+ arche:{n:'Arche fleurie',need:{planche:3,fleur:6},t:60,deco:1},bassin:{n:'Bassin à poissons',need:{brique:4,poisson:2},t:60,deco:1},rocaille:{n:'Rocaille',need:{pierre:6},t:60,deco:1},hamac:{n:'Hamac de plage',need:{planche:2,coquille:4},t:60,deco:1},bocal:{n:'Bocal à lucioles',need:{luciole:3,fer:1},t:60,deco:1}};
 const DECO={tabouret:['Tabouret',3],cloture:['Clôture',2],feu:['Feu de camp',6],banc:['Banc',6],table:['Table',6],pot:['Pot de fleurs',5],panier:['Panier de fruits',5],lanterne:['Lanterne',8],cabane:['Cabane',20],dalles:['Dalle',1],fanion:['Guirlande',6],fontaine:['Fontaine',25],balancoire:['Balançoire',14],statue:['Statue',35],kiosque:['Kiosque',45],arche:['Arche fleurie',18],bassin:['Bassin',18],rocaille:['Rocaille',18],hamac:['Hamac',14],bocal:['Bocal à lucioles',16],lampion:['Arbre à lampions',30],ballon:['Ballons',8]};
 const RANKS=[['Campement',0,8],['Hameau',30,9],['Village',90,11],['Bourgade',180,13],['Ville',320,15],['Cité',520,17],['Empire',800,20]];
 const NPC=[
@@ -428,10 +428,10 @@ const NPC=[
  {id:'galet',name:'Galet',role:'pêcheur',pers:'sportif',zone:'plage',home:[49.5,50],body:'#6ab0c8',belly:'#e0f4fa',hat:'casquette',hatC:'#f0b43c',voice:420,fav:'poisson',likes:['coquille','fruit'],need:['poisson','coquille','bois'],
   quest:{need:{poisson:4,brique:4},txt:'Un bassin pour mes poissons préférés, ce serait le rêve ! 4 poissons et 4 briques ?',rec:'bassin'},
   L:[["Yo ! T'as vu cette vague ? Moi non plus, la mer est plate aujourd'hui.","Salut ! Je cours, je nage, je pêche. Et toi ?"],["Hé ! Ma partenaire d'entraînement !","Cent ricochets ce matin. Bon, trois. Mais beaux."],["T'es la seule qui suit mon rythme. Respect.","Je t'ai gardé le meilleur coin de pêche. Ne le dis à personne."],["Meilleurs amis pour la vie, c'est comme une marée : ça revient toujours.","Quand je gagnerai une médaille, je te la dédie."]]},
- {id:'basalte',name:'Basalte',role:'mineur',pers:'bougon',zone:'carriere',home:[28.5,9],body:'#8a7a70',belly:'#c8bcb0',hat:'casque',hatC:'#e5b33a',voice:260,fav:'gemme',likes:['fer','brique'],need:['pierre','fer','brique'],lock:3,
-  quest:{need:{gemme:1,pierre:6},txt:'Hmpf. Une rocaille, ça te dit ? Ramène 6 pierres et une gemme. Et ne traîne pas.',rec:'rocaille'},
-  L:[["Hmpf. Encore un visiteur. Ne touche à rien.","Qu'est-ce que tu veux ? La pierre, ça ne se mérite pas en papotant."],["Ah. C'est toi. ...Ça va.","Tu tapes les rochers correctement, maintenant. Pas mal."],["Je ne le dirai qu'une fois : tu es quelqu'un de bien.","J'ai trouvé une gemme en forme de cœur. Je l'ai rangée. Pour rien. Hmpf."],["Bon. D'accord. Tu es ma meilleure amie. Content ?","Sans toi, je serais encore seul dans ce trou. Merci."]]},
- {id:'brume',name:'Brume',role:'veilleuse',pers:'mystérieuse',zone:'clairiere',home:[7.5,8],body:'#5a6ab0',belly:'#c8d0ff',hat:'lanterne',hatC:'#ffe08a',voice:980,fav:'luciole',likes:['gemme','fleur'],need:['luciole','fleur','champi'],lock:5,night:true,
+ {id:'basalte',name:'Basalte',role:'mineur',pers:'bougon',zone:'carriere',home:[28.5,9],body:'#8a7a70',belly:'#c8bcb0',hat:'casque',hatC:'#e5b33a',voice:260,fav:'pierre',likes:['fer','brique'],need:['pierre','fer','brique'],lock:3,
+  quest:{need:{pierre:6},txt:'Hmpf. Une rocaille, ça te dit ? Ramène 6 pierres. Et ne traîne pas.',rec:'rocaille'},
+  L:[["Hmpf. Encore un visiteur. Ne touche à rien.","Qu'est-ce que tu veux ? La pierre, ça ne se mérite pas en papotant."],["Ah. C'est toi. ...Ça va.","Tu tapes les rochers correctement, maintenant. Pas mal."],["Je ne le dirai qu'une fois : tu es quelqu'un de bien.","J'ai trouvé une pierre en forme de cœur. Je l'ai rangée. Pour rien. Hmpf."],["Bon. D'accord. Tu es ma meilleure amie. Content ?","Sans toi, je serais encore seul dans ce trou. Merci."]]},
+ {id:'brume',name:'Brume',role:'veilleuse',pers:'mystérieuse',zone:'clairiere',home:[7.5,8],body:'#5a6ab0',belly:'#c8d0ff',hat:'lanterne',hatC:'#ffe08a',voice:980,fav:'luciole',likes:['coquille','fleur'],need:['luciole','fleur','champi'],lock:5,night:true,
   quest:{need:{luciole:4,fer:1},txt:'La nuit est longue sans lumière apprivoisée. Un bocal, pour 4 lucioles et un peu de fer ?',rec:'bocal'},
   L:[["...Tu me vois ? Peu de gens me voient.","La lune m'a parlé de toi."],["Tu reviens la nuit. Tu aimes les mystères, alors.","Les lucioles t'aiment bien. C'est rare."],["Je t'ai réservé une étoile. Celle de gauche. Non, l'autre.","Les nuits sont plus douces depuis que tu les traverses."],["Tu es ma lumière préférée. Ne le répète pas aux lucioles.","Je resterai, tant que tu restes."]]}];
 const FLV=[0,10,25,45,70,100,140,190,250,320];
@@ -458,7 +458,6 @@ function mkIcons(){const I=(rows,pal)=>spr(rows,{k:K,...pal});
  IC.poisson=I(["........","...kkk..","k.kbbbk.","kkbwbbbk","kkbbbbbk","k.kbbbk.","...kkk.."],{b:'#6aa4de',w:K});
  IC.coquille=I(["........","..kkkk..",".kpPpPk.","kpPpPpPk","kPpPpPpk",".kkkkkk."],{p:'#f2c6d4',P:'#d590aa'});
  IC.fer=I(["........","..kkkk..",".kffFFk.","kffFFffk","kFFffFFk",".kkkkkk."],{f:'#b8c4d8',F:'#7a8aa0'});
- IC.gemme=I(["..kkkk..",".kwccCk.","kwcccCCk",".kccCCk.","..kcCk..","...kk..."],{w:'#fff',c:'#7fe0ff',C:'#3fa0e0'});
  IC.luciole=I(["...yy...","..yYYy..",".kkYYkk.",".kbkkbk.","..kkkk..","...kk..."],{y:'#f4ffb0',Y:'#d8ff6a',b:'#3a3a48'});
  IC.planche=I(["........","kkkkkkkk","kbbbbbbk","kBBBBBBk","kbbbbbbk","kkkkkkkk"],{b:'#d8a46e',B:'#a87444'});
  IC.brique=I(["........","kkkkkkkk","kbbkbbbk","kkkkkkkk","kbbbkbbk","kkkkkkkk"],{b:'#c8603c'});
@@ -1331,7 +1330,7 @@ function collect(j){const r=REC[j.k];{const ok=r.out?(TOOLS.includes(r.out[0])?o
 function talk(v){v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}];
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
  if(v.id==='noisette')ch.push({l:'Vendre',fn:()=>sellMenu(v)},{l:'Boutique',fn:()=>shop(v)});if(flvl(v)>=5&&!v.res&&!v.hab)ch.push({l:'Inviter au bourg',fn:()=>invite(v)});
- ch.push({l:'Au revoir',fn:()=>say(v,any(['À plus tard !','Reviens vite !','Bonne route !']))});const L=v.L[tier(v)];let hi=L[v.talk%L.length];if(v.req)hi+=` Au fait... j'aurais besoin de ${needTxt(v.req.need)}.`;ask(v,hi,ch)}
+ ch.push({l:'Au revoir',fn:()=>say(v,any(['À plus tard !','Reviens vite !','Bonne route !']))});const L=v.L[tier(v)];let hi=L[v.talk%L.length];if(Array.isArray(hi))hi=hi.join(" ");if(v.req)hi+=` Au fait... j'aurais besoin de ${needTxt(v.req.need)}.`;ask(v,hi,ch)}
 function chat(v){v.talk++;const others=vils.filter(o=>o!==v&&o.met);const pool=[...v.L[tier(v)]];if(others.length){const o=any(others);pool.push(any([`Tu connais ${o.name} ? On a parlé de toi hier. En bien, promis.`,`${o.name} m'a appris un truc génial. Je ne m'en souviens plus, mais c'était génial.`,`J'aimerais bien passer plus de temps avec ${o.name}. Tu crois qu'on s'entendrait ?`]))}
  if(v.chat!==S.day){v.chat=S.day;stat('talk');friend(v,3);addXP(1)}say(v,any(pool))}
 function newReq(v){const r=Math.random;const n=1+(r()<.5);const need={};for(let i=0;i<n;i++){const k=any(v.need);need[k]=(need[k]||0)+(k==='poisson'||k==='luciole'||k==='brique'||k==='fer'?1+(r()*2|0):2+(r()*4|0))}const val=Object.entries(need).reduce((s,[k,q])=>s+price(k)*q,0);v.req={need,coins:Math.round(val*1.6+15),xp:8+n*3};v.reqAt=0}
@@ -1360,7 +1359,7 @@ const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’h
    for(let i=1;i<n;i++)fly.push({ic:fruitSpr(f,gold),x:P.x+(i-1.5)*.35,z:P.z,t:-i*.12,n:1});
    if(gold){sfx.coin();toast(`${nm[0][0].toUpperCase()+nm[0].slice(1)} dorée ! Elle se vend 300 pièces au Bric-à-Bourg.`,fruitSpr(f,1))}else toast(`+${n} ${nm[1]}`,fruitSpr(f));addXP(1);refreshObj(o);if(!ready)return save()}
   if(!ready)return;if(mRoom('bois')<1)return fk?void 0:full();evDrop(.22);tryBug('t');o.sh=.35;sfx.hit();addInv('bois',(1+(Math.random()<.4))*(Math.random()<perk('bois')/100?2:1));addXP(1);S.cd[o.key]=gt()+regrow(2);setTimeout(()=>refreshObj(o),250);return}
- case'rock':if(!ready)return toast('Ce rocher est épuisé pour l’instant.');evDrop(.22);tryBug('r');o.sh=.35;sfx.hit();if(o.ore&&Math.random()<.12)addInv('gemme');else if(o.ore&&Math.random()<.5)addInv('fer');else addInv('pierre',1+(Math.random()<.4));addXP(1);S.cd[o.key]=gt()+regrow(3);setTimeout(()=>refreshObj(o),250);return;
+ case'rock':if(!ready)return toast('Ce rocher est épuisé pour l’instant.');evDrop(.22);tryBug('r');o.sh=.35;sfx.hit();if(o.ore&&Math.random()<.5)addInv('fer');else addInv('pierre',1+(Math.random()<.4));addXP(1);S.cd[o.key]=gt()+regrow(3);setTimeout(()=>refreshObj(o),250);return;
  case'bush':if(!ready)return toast('Les fruits repoussent…');evDrop(.22);sfx.pick();addInv('fruit',2);addXP(1);S.cd[o.key]=gt()+regrow(4);refreshObj(o);return;
  case'flower':if(!ready)return;evDrop(.22);tryBug('f');sfx.pick();addInv('fleur');addXP(1);S.cd[o.key]=gt()+regrow(5);refreshObj(o);return;
  case'champi':if(!ready)return;sfx.pick();addInv('champi');addXP(1);S.cd[o.key]=gt()+regrow(8);refreshObj(o);return;
@@ -1458,13 +1457,15 @@ function expEnsure(){const b=expBlk();if(S.exp&&S.exp.b===b)return;const r=rng(S
 function expStat(k,n){expEnsure();for(const o of S.exp.list)if(o.k===k&&!o.done){o.have+=n;if(o.have>=o.n){o.done=true;S.coins+=o.c;addXP(4);setTimeout(()=>{toast(`Objectif express ✓ +${o.c} pièces`,IC.coin);sfx.coin()},300);if(S.exp.list.every(x=>x.done)&&!S.exp.bonus){S.exp.bonus=1;S.coins+=100;setTimeout(()=>toast('Les 3 objectifs express ! +100 pièces',IC.coin),1500)}}}}
 function expLeft(){const m=180-(S.min%180);return m>=60?`${Math.floor(m/60)} h ${String(Math.floor(m%60)).padStart(2,'0')}`:`${Math.ceil(m)} min`}
 /* Cadeau du jour : série de 7 jours */
-const LOGIN=[['50 pièces',()=>S.coins+=50],['5 bois et 5 pierres',()=>{addInv('bois',5,true);addInv('pierre',5,true)}],['100 pièces',()=>S.coins+=100],['120 pièces',()=>S.coins+=120],['1 gemme',()=>addInv('gemme',1,true)],['3 fer',()=>addInv('fer',3,true)],['500 pièces et un objet rare',()=>{S.coins+=500;const k=COOKIE[Math.floor(Math.random()*COOKIE.length)];S.dinv[k]=(S.dinv[k]||0)+1}]];
+const LOGIN=[['50 pièces',()=>S.coins+=50],['5 bois et 5 pierres',()=>{addInv('bois',5,true);addInv('pierre',5,true)}],['100 pièces',()=>S.coins+=100],['120 pièces',()=>S.coins+=120],['80 pièces',()=>S.coins+=80],['3 fer',()=>addInv('fer',3,true)],['500 pièces et un objet rare',()=>{S.coins+=500;const k=COOKIE[Math.floor(Math.random()*COOKIE.length)];S.dinv[k]=(S.dinv[k]||0)+1}]];
 function checkLogin(){if(!S||!P||!S.intro||D.on||sheet||fading||dmode||mode!=='play')return;if(S.login&&S.login.day===S.day)return;const pr=S.login;const st=pr&&pr.day===S.day-1?pr.streak%7+1:1;S.login={day:S.day,streak:st};
  const[l,fn]=LOGIN[st-1];fn();sfx.coin();save();say(SYS,[`Cadeau du jour ${st} / 7 : ${l} !`,st<7?`Reviens demain pour le cadeau ${st+1}. Au 7ᵉ jour d’affilée : 500 pièces et un objet rare.`:'Série de 7 jours complète, bravo ! Une nouvelle série commence demain.'])}
 function loginStrip(){const st=S.login&&S.login.day===S.day?S.login.streak:0;return LOGIN.map((x,i)=>i<st?'●':'○').join(' ')}
 /* La Bourse aux bulbes a été retirée : les bulbes encore en poche sont remboursés au prix d’achat */
 const dow=()=>nowD().getDay(),wkOf=()=>S.day-dow();
 function bulbRefund(){if(S&&S.inv&&S.inv.bulbe>0){const v=S.inv.bulbe*(S.bulbPaid||100);S.coins+=v;S.inv.bulbe=0;setTimeout(()=>toast(`La Bourse ferme : tes bulbes t’ont été rachetés ${v} pièces.`),2500)}}
+function gemRefund(){if(S.gemV1)return;S.gemV1=1;const n=S.inv.gemme||0;if(n>0){S.coins+=80*n;delete S.inv.gemme;setTimeout(()=>toast('Tes gemmes ont été rachetées pour '+80*n+' pièces.'),5500)}
+ for(const v of S.vs||[]){const q=v.req?.need;if(q?.gemme){q.bois=(q.bois||0)+q.gemme;delete q.gemme}}}
 /* ===== Lot 2 : événements de saison, tournoi de pêche, pluie d'étoiles ===== */
 RES.eclat=['Éclat d’étoile',60];
 const EVENTS=[{id:'hiver',n:'Noël à Bourg',tc:'#ffd34a',m:11,d0:1,d1:31,m2:0,d2:31,items:[['ev_traineau',60],['ev_sapin',40],['ev_cadeaux',30],['ev_bonhomme',25],['ev_couronne',20],['ev_sucre',18],['ev_guirlande',15]]},
@@ -1553,7 +1554,7 @@ function merchant(){if(!merchOn())return say(SYS,'Le marchand ambulant est repar
    return{l:sold?`${nm} · vendu`:`${nm} · ${pc}`,fn:()=>{if(sold)return say(W,'Déjà vendu ! Reviens la prochaine fois.');if(t==='b'){if(S.coins<pr(400)){sfx.no();return say(W,'Il te manque quelques pièces.')}S.coins-=pr(400);S.mb.b.push(i);return openCookie()}if(t==='d'&&oFull(k))return;if(S.coins<pr(c)){sfx.no();return say(W,'Hmm, il te manque quelques pièces.')}S.coins-=pr(c);S.mb.b.push(i);if(t==='d')S.dinv[k]=(S.dinv[k]||0)+1;else addInv(k,1,true);sfx.coin();save();say(W,`${nm}, excellent choix !`)}}}),{l:'Au revoir',fn:null}])}
 /* Biscuits surprise : 3 étoiles chez Noisette */
 const COOKIE=['ev_sapin','ev_bonhomme','ev_guirlande','ev_tonnelle','ev_oeuf','ev_cerf','ev_parasol','ev_chateau','ev_bouee','ev_citrouille','ev_epouv','ev_feuilles','gramophone','aquarium','horloge','globe','lampe_etoile','mobile_etoile'];
-function openCookie(){const q=Math.random();let txt;if(q<.55){const k=COOKIE[Math.floor(Math.random()*COOKIE.length)];S.dinv[k]=(S.dinv[k]||0)+1;txt=`un objet rare : ${DECO[k][0]} !`}else if(q<.75){addInv('eclat',2,true);txt='2 éclats d’étoile !'}else if(q<.92){S.coins+=350;txt='350 pièces !'}else{addInv('gemme',2,true);txt='2 gemmes !'}
+function openCookie(){const q=Math.random();let txt;if(q<.55){const k=COOKIE[Math.floor(Math.random()*COOKIE.length)];S.dinv[k]=(S.dinv[k]||0)+1;txt=`un objet rare : ${DECO[k][0]} !`}else if(q<.75){addInv('eclat',2,true);txt='2 éclats d’étoile !'}else if(q<.92){S.coins+=350;txt='350 pièces !'}else{S.coins+=160;txt='160 pièces !'}
  stat('biscuit');sfx.up();if(P)P.joyT=.9;save();say(SYS,['Tu croques le biscuit… crac !',`Dedans, un petit papier : « Bonne fortune ». Et… ${txt}`])}
 /* ===== Galerie de Bourg (zone commerciale à part), établi, boutiques, progression ===== */
 const GX0=61,GX1=82,GZ0=22,GZ1=44,GDX=71;
@@ -1812,8 +1813,9 @@ function shopDraw(cv,set,t,c,big){const g=cv.getContext('2d'),W=cv.width,H=cv.he
  const sc=Math.max(1,Math.floor(Math.min(W/38,(H-6)/44))),bx=W/2,by=H-4;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9*sc,2.5*sc,0,0,7);g.fill();
  g.drawImage(sp.c,Math.round(bx-sp.ax*sc),Math.round(by-sp.ay*sc),sp.c.width*sc,sp.c.height*sc)}
 let shopSel=null,shopRaf=0;const SHOPX=['etoile','bric','maison'];
-function shopLoop(){cancelAnimationFrame(shopRaf);const t0=performance.now();const step=()=>{const cvs=[...document.querySelectorAll('#sbody canvas.shopc')];if(!cvs.length||!SHOPX.includes(sheet))return;const t=(performance.now()-t0)/1000;
- let lz=performance.now();for(const cv of cvs){if(!cv._set&&cv._setF&&performance.now()-lz<10)cv._set=cv._setF();if(!cv._img&&cv._imgF&&performance.now()-lz<10)cv._img=cv._imgF();if(cv._set)shopDraw(cv,cv._set,t+cv._off,cv._c,cv._big);else if(cv._draw)cv._draw(cv,t+cv._off)}const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function visibleCards(cards){const box=$('sbody').getBoundingClientRect();return Array.from(cards).filter(c=>{const b=c.getBoundingClientRect();return b.bottom>=box.top-48&&b.top<=box.bottom+48})}
+function shopLoop(){cancelAnimationFrame(shopRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.shopc');if(!cards.length)return;let last=-Infinity;const step=now=>{if(!SHOPX.includes(sheet)||!cards[0].isConnected)return;if(now-last<32){shopRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;
+ let lz=performance.now();for(const cv of cvs){if(!cv._set&&cv._setF&&performance.now()-lz<5)cv._set=cv._setF();if(!cv._img&&cv._imgF&&performance.now()-lz<5)cv._img=cv._imgF();if(cv._set)shopDraw(cv,cv._set,t+cv._off,cv._c,cv._big);else if(cv._draw)cv._draw(cv,t+cv._off)}const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
  shopRaf=requestAnimationFrame(step)};shopRaf=requestAnimationFrame(step)}
 function shopCard(B,c,D,big,i){const has=cosHas(c),price=shopPrice(c,D);const d=document.createElement('div');d.className='scard r'+c.r+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[c.r][1]);
  const cv=document.createElement('canvas');cv.className='shopc px';cv.width=big?72:56;cv.height=big?84:62;cv._setF=()=>shopSet(c);cv._c=c;cv._off=i*1.3;d.append(cv);
@@ -1922,7 +1924,7 @@ function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day
  p(`Touche un objet pour le voir de près. La rareté suit le prix : Commun, Rare, Épique, Légendaire. Plus c’est rare, plus ça donne de charme. Chaque objet est vendu une fois ; le stock change à minuit.${nightPrice()?' 🌙 Tarif de nuit : +25 %.':''}`);
  h3('Jardinerie');p('Une pousse se plante devant toi, sur l’herbe ou le sable. Elle grandit en une nuit et donne ses fruits chaque jour.');
  for(const f of FRT){const c=pr(POUSSE_P),n=FRN[f];row(B,fruitSpr(f),`Pousse de ${n[2].toLowerCase()}`,`Des ${n[1]} chaque jour${S.pousse&&S.pousse[f]?` · tu en as ${S.pousse[f]}`:''}`,coinBtn(`${c} p.`,c,()=>{S.coins-=c;S.pousse=S.pousse||{};S.pousse[f]=(S.pousse[f]||0)+1;sfx.coin();stat('achat');toast(`Pousse de ${n[2].toLowerCase()} : dans ton Sac !`,fruitSpr(f));save();openSheet('bric')}))}
- {const cc=pr(500);row(B,IC.heart,'Biscuit surprise','Un objet rare, des éclats, des pièces ou des gemmes.',btn(`${cc} p.`,()=>{if(S.coins<cc){sfx.no();return toast('Pas assez de pièces')}S.coins-=cc;closeSheet();openCookie()},S.coins<cc))}
+ {const cc=pr(500);row(B,IC.heart,'Biscuit surprise','Un objet rare, des éclats, ou des pièces.',btn(`${cc} p.`,()=>{if(S.coins<cc){sfx.no();return toast('Pas assez de pièces')}S.coins-=cc;closeSheet();openCookie()},S.coins<cc))}
  shopLoop()}
 
 /* ---- Toit Douillet ---- */
@@ -2247,7 +2249,7 @@ function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.
  lockCats(B);
  const g=document.createElement('div');g.className='lkgrid';
  items.forEach((c,i)=>{const d=document.createElement('div');d.className='lkcard'+(c===sel?' sel':'');d.style.setProperty('--rc',lockCol(c));
-  const k=document.createElement('canvas');k.className='lockc px';k.width=44;k.height=52;k._set=lockSet(c);k._c=c;k._off=i*.37;k._mini=1;d.append(k);
+  const k=document.createElement('canvas');k.className='lockc px';k.width=44;k.height=52;k._c=c;k._off=i*.37;k._mini=1;d.append(k);
   if(cosOn(c)){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
   const n=document.createElement('span');n.textContent=c.n;d.append(n);
   d.onclick=()=>{if(lockSel===c)return;sfx.pick();lockSel=c;re()};g.append(d)});
@@ -2262,8 +2264,8 @@ function lockDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv.
  g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
  if(c.r>=3)for(let i=0;i<4;i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
  const sp=cv._set.down[Math.floor(t*3)%8],bx=W/2,by=H-3;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9,2.5,0,0,7);g.fill();g.drawImage(sp.c,Math.round(bx-sp.ax),Math.round(by-sp.ay))}
-function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const step=()=>{const cvs=[...document.querySelectorAll('#sbody canvas.lockc')];if(!cvs.length||sheet!=='sac')return;const t=(performance.now()-t0)/1000;
- for(const cv of cvs){if(cv._draw)cv._draw(cv,t+cv._off);else if(cv._mini)lockDraw(cv,t+cv._off);else shopDraw(cv,cv._set,t,cv._c,1)}lockRaf=requestAnimationFrame(step)};lockRaf=requestAnimationFrame(step)}
+function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.lockc');if(!cards.length)return;let last=-Infinity;const step=now=>{if(sheet!=='sac'||!cards[0].isConnected)return;if(now-last<32){lockRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;
+ const start=performance.now();for(const cv of cvs){if(cv._mini&&!cv._set){if(performance.now()-start>5)continue;cv._set=lockSet(cv._c)}if(cv._draw)cv._draw(cv,t+cv._off);else if(cv._mini)lockDraw(cv,t+cv._off);else shopDraw(cv,cv._set,t,cv._c,1)}lockRaf=requestAnimationFrame(step)};lockRaf=requestAnimationFrame(step)}
 /* Sac : tout ce qu'on transporte, sur une seule page */
 function sacTab(B,h3,p){const bg=BAGS[bagI()];
  const cap=(u,c,t)=>{const d=document.createElement('div');d.className='capb';const tt=document.createElement('small');tt.textContent=`${t} : ${u} / ${c} cases`;const b2=document.createElement('div');b2.className='bar2';const i=document.createElement('i');i.style.width=clamp(u/c,0,1)*100+'%';if(u>=c)i.style.background='#e0707a';b2.append(i);d.append(tt,b2);B.append(d)};
@@ -2476,7 +2478,7 @@ function drawW(t,dt){const TT=mode==='title';
  if(ISO&&S.isle===2)mystMist(t);showerDraw();drawGauge(W2S);galBubbles(W2S,t);if(GBk){cx.font="700 10px 'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="600 8px 'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="700 10px 'Pixelify Sans'"}}cx.textAlign='left'}
  // icône contextuelle
  if(ctxT&&!cine){const c=tcenter(ctxT);const top=ctxT.fri?3.1:ctxT.npc||ctxT.gn?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y]=toCss(sx,sy);ctxEl.style.display='grid';ctxEl.style.left=X+'px';ctxEl.style.top=Y+'px';const ik=ctxT.npc||ctxT.gn||ctxT.fri?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.kind==='tree'?'Couper':'';const e=$('ctxl');if(e.textContent!==l)e.textContent=l}}else ctxEl.style.display='none';
- const seen=new Set();for(const v of vils){if(!v.out||TT)continue;let txt=null,cls='';if(v.bub>0){txt='…♪';cls='c'}else if(!v.met){txt='?';cls='q'}else if(v.req)txt='!';else if(flvl(v)>=3&&!v.qd){txt='♥';cls='q'}if(!txt||(D.on&&D.who===v))continue;seen.add(v.id);let el=markEls.get(v.id);if(!el){el=document.createElement('i');marks.append(el);markEls.set(v.id,el)}el.textContent=txt;el.className=cls;const[sx,sy]=W2S(v.x,2.25,v.z);const[X,Y]=toCss(sx,sy);el.style.left=X+'px';el.style.top=Y+'px';el.style.display='block'}
+ const seen=new Set();for(const v of vils){if(!v.out||TT)continue;let txt=null,cls='';if(v.bub>0){txt='…♪';cls='c'}else if(v.met&&!v.req&&flvl(v)>=3&&!v.qd){txt='♥';cls='q'}if(!txt||(D.on&&D.who===v))continue;seen.add(v.id);let el=markEls.get(v.id);if(!el){el=document.createElement('i');marks.append(el);markEls.set(v.id,el)}el.textContent=txt;el.className=cls;const[sx,sy]=W2S(v.x,2.25,v.z);const[X,Y]=toCss(sx,sy);el.style.left=X+'px';el.style.top=Y+'px';el.style.display='block'}
  if(FRI&&friOn()&&!TT&&!(D.on&&D.who===FRIW)&&!(ctxT&&ctxT.fri)){seen.add('fri');let el=markEls.get('fri');if(!el){el=document.createElement('i');marks.append(el);markEls.set('fri',el)}el.textContent='❄';el.className='fri';const[sx,sy]=W2S(FRI.x,2.55,FRI.z);const[X,Y]=toCss(sx,sy-(FRI.mv?Math.abs(Math.sin(FRI.ph*Math.PI))*6:0));el.style.left=X+'px';el.style.top=Y+'px';el.style.display='block'}
  for(const[id,el]of markEls)if(!seen.has(id))el.style.display='none';
  const h=hour(),hh=Math.floor(h),mm=Math.floor(S.min%60);const kk=`${S.name}|${S.lv}|${S.xp}|${S.coins}|${S.stars}|${hh}${mm}|${S.wx}`;if(kk!==hudKey){hudKey=kk;$('lv').textContent=S.lv;$('xpb').style.width=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%';$('xpt').textContent=`${S.xp} / ${xpNeed(S.lv)} XP`;$('coins').textContent=S.coins;$('stars').textContent=S.stars;$('clk').textContent=`${p2(hh)}:${p2(mm)}`;{const d=nowD();$('dtw').textContent=d.toLocaleDateString('fr-FR',{weekday:'long'});$('dte').textContent=d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}$('wxi').textContent=dark()>.5&&S.wx==='Soleil'?'🌙':WXI[S.wx]||'☀';$('pname').textContent=S.name||'Moi'}}
@@ -2492,7 +2494,7 @@ function resize(){const sa=navigator.standalone||matchMedia('(display-mode: stan
 addEventListener('resize',resize);for(const ev of['orientationchange','pageshow','load'])addEventListener(ev,()=>setTimeout(resize,60));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(resize,60)});if(window.visualViewport)visualViewport.addEventListener('resize',resize);for(const t of[150,500,1200,2500])setTimeout(resize,t);addEventListener('orientationchange',()=>setTimeout(resize,300));
 
 /* ================= DÉMARRAGE ================= */
-function buildWorld(){bulbRefund();snowRefund();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];for(const k in BK)delete BK[k];for(const k in thumbC)delete thumbC[k];
+function buildWorld(){gemRefund();bulbRefund();snowRefund();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];for(const k in BK)delete BK[k];for(const k in thumbC)delete thumbC[k];
  genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);habMigrate();for(const id of HS().on)addHabHouse(id);
  for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){objs.delete(o.key);occ[ix(x,z)]=null}}}
  for(const d of S.dc||[]){if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;continue}decos.push(d);placeDeco(d)}{const nz=NPC.find(n=>n.id==='noisette');if(nz)nz.home=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;vils=[...NPC,...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
@@ -2532,37 +2534,42 @@ const HAB=[
  {id:'boussole',n:'Boussole',r:2,role:'cartographe',pers:'curieux',p:['invit',25],src:'explo',fav:'coquille',look:{hair:'#3a3a4a',jacket:'#c8a060',pants:'#4a5a3a',style:'epis',skin:'#c8906a',skinS:'#a8724e'},voice:480},
  {id:'cerfeuil',n:'Cerfeuil',r:2,role:'herboriste',pers:'calme',p:['vente',6],src:'explo',fav:'champi',look:{hair:'#5a7a4a',jacket:'#7ab088',pants:'#4a4038',style:'carre'},voice:560},
  {id:'sesame',n:'Sésame',r:2,role:'acrobate',pers:'joueuse',p:['defi',15],src:'event',fav:'fruit',look:{hair:'#f0d070',jacket:'#e07ab0',pants:'#3a4a7a',style:'long'},voice:940},
- {id:'aurore',n:'Aurore',r:3,role:'astronome',pers:'mystérieuse',p:['xp',12],src:'event',fav:'gemme',look:{hair:'#2a2a6a',jacket:'#8a7ae0',pants:'#2a2a48',style:'long'},voice:700},
+ {id:'aurore',n:'Aurore',r:3,role:'astronome',pers:'mystérieuse',p:['xp',12],src:'event',fav:'fleur',look:{hair:'#2a2a6a',jacket:'#8a7ae0',pants:'#2a2a48',style:'long'},voice:700},
  {id:'majolique',n:'Majolique',r:3,role:'potière',pers:'appliquée',p:['vente',10],src:'explo',fav:'brique',look:{hair:'#c86a3a',jacket:'#4ab0b0',pants:'#5a4a3a',style:'carre',skin:'#b07850',skinS:'#90603c'},voice:620},
  {id:'givre',n:'Givre',r:3,role:'sculpteur de glace',pers:'élégant',p:['neige',50],src:'event',fav:'fer',look:{hair:'#e8f0ff',jacket:'#8ac0e8',pants:'#4a5a78',style:'epis'},voice:420},
  {id:'lafontaine',n:'Jean de La Fontaine',r:2,role:'fabuliste',pers:'malicieux',p:['xp',8],src:'ile',fav:'fleur',look:{hair:'#4a3020',jacket:'#6a4a8a',pants:'#3a3a48',style:'long'},voice:500,famous:1},
  {id:'eiffel',n:'Gustave Eiffel',r:2,role:'ingénieur',pers:'méthodique',p:['vente',7],src:'ile',fav:'fer',look:{hair:'#8a8a90',jacket:'#4a4a5a',pants:'#2a2a38',style:'carre'},voice:360,famous:1},
- {id:'curie',n:'Marie Curie',r:3,role:'scientifique',pers:'passionnée',p:['xp',15],src:'ile',fav:'gemme',look:{hair:'#6a5a50',jacket:'#2a2a30',pants:'#2a2a30',style:'carre'},voice:780,famous:1},
+ {id:'curie',n:'Marie Curie',r:3,role:'scientifique',pers:'passionnée',p:['xp',15],src:'ile',fav:'pierre',look:{hair:'#6a5a50',jacket:'#2a2a30',pants:'#2a2a30',style:'carre'},voice:780,famous:1},
  {id:'verne',n:'Jules Verne',r:3,role:'écrivain voyageur',pers:'rêveur',p:['invit',60],src:'ile',fav:'coquille',look:{hair:'#d8d8d8',jacket:'#3a5a4a',pants:'#3a3a40',style:'epis'},voice:420,famous:1},
  {id:'vinci',n:'Léonard de Vinci',r:4,role:'génie inventeur',pers:'curieux de tout',p:['defi',40],src:'ile',fav:'planche',look:{hair:'#e4e0d8',jacket:'#8a2a2a',pants:'#5a2020',style:'long',skin:'#e8b890',skinS:'#c8966e'},hat:'#3a2a2a',voice:330,famous:1},
- {id:'cleopatre',n:'Cléopâtre',r:4,role:'reine d’Égypte',pers:'majestueuse',p:['rente',400],src:'ile',fav:'gemme',look:{hair:'#14141c',jacket:'#f4ead6',pants:'#e0b040',style:'carre',skin:'#c8906a',skinS:'#a8724e',eye:'#2a6a8a'},voice:720,famous:1},
+ {id:'cleopatre',n:'Cléopâtre',r:4,role:'reine d’Égypte',pers:'majestueuse',p:['rente',400],src:'ile',fav:'coquille',look:{hair:'#14141c',jacket:'#f4ead6',pants:'#e0b040',style:'carre',skin:'#c8906a',skinS:'#a8724e',eye:'#2a6a8a'},voice:720,famous:1},
  /* habitant secret : n'apparaît qu'avec le code NOAH (Profil → Code secret). Jamais tiré au sort, jamais sur l'Île mystère */
- {id:'noah',n:'Noah',r:4,role:'héros cosmique de Jouy-en-Josas',pers:'nostalgique et blagueur',p:['xp',20],src:'secret',secret:1,fav:'gemme',voice:560,
+ {id:'noah',n:'Noah',r:4,role:'héros cosmique de Jouy-en-Josas',pers:'nostalgique et blagueur',p:['xp',20],src:'secret',secret:1,fav:'f_pomme',voice:560,
   look:{hair:'#13204a',skin:'#c8905e',jacket:'#1c2a5a',pants:'#1c2a5a',boots:'#1c2a5a',fx:['g:nova:#1c2a5a:#e01818','nova:#f6d000:#6ad8ff'],anim:12},
   home:'Une maison avec une galaxie au-dessus du toit ? Franchement, c’est mieux qu’à Jouy-en-Josas.',
   lines:[
    ['Salut ! Moi c’est Noah. Je viens de Jouy-en-Josas. Tu connais ? Non ? Personne ne connaît.',
     ['Tu as tapé mon nom dans les codes secrets ?','Bravo. Tu es officiellement la personne la plus curieuse du bourg.'],
     'À Jouy-en-Josas, le truc le plus excitant de la semaine, c’est quand le bus arrive à l’heure.',
+    'Mon casque capte les signaux de trois galaxies. Pour les horaires du bus de Jouy, par contre, je dois encore aller voir à l’arrêt.',
     'Ce casque ? Il protège des météorites. Et des questions gênantes.',
     ['Tu as vu Joseph passer ?','Si un seau est renversé, une barrière ouverte et trois poules en liberté… c’était Joseph.']],
    ['Joseph m’a dit qu’il allait « juste ranger un peu ». Depuis, on ne retrouve plus le pont.',
+    'Roman a posé son filet pour faire une pause. Le chat griffon dort dedans. Roman n’ose plus bouger.',
     ['Roméo ? Il doit encore être en train de chasser le chat plume.','Ça fait trois jours. Le chat plume, lui, a l’air de bien s’amuser.'],
     ['Roman est parti chasser le chat griffon ce matin.','Il a pris un filet, une lampe et un sandwich. Le chat griffon a mangé le sandwich.'],
     'À Jouy-en-Josas, il y a une colline, des vaches et… encore des vaches. Ici, au moins, il y a des étoiles.',
+    'Joseph m’a rendu mon tournevis. Je ne lui avais rien prêté. Je vais vérifier le pont.',
     'Si tu entends un grand « BOUM » au loin, ne t’inquiète pas. C’est sûrement Joseph.'],
    [['Un jour, Roméo et Roman ont voulu chasser le chat plume et le chat griffon en même temps.','Ils se sont attrapés l’un l’autre. Les deux chats ont applaudi.'],
     ['Tu as vu la galaxie au-dessus de ma maison ?','À Jouy-en-Josas, j’avais un lampadaire qui clignotait. C’est presque pareil. Presque.'],
     'Le soir, à Jouy, je regardais le ciel en attendant qu’il se passe quelque chose. Ici, il se passe toujours quelque chose.',
+    'Roméo m’a laissé une plume devant la porte. Enfin, je crois que c’est lui. Il y avait aussi deux petites traces de pattes.',
     'Joseph a voulu m’aider à décorer. Maintenant j’ai une chaussette sur la cheminée. Une seule. Je ne sais pas où est l’autre.',
     ['Roméo m’a juré qu’il avait presque attrapé le chat plume.','« Presque », ça veut dire qu’il a trouvé une plume. Par terre.']],
    ['Merci de m’avoir fait venir. Bourg, c’est mieux que Jouy-en-Josas. Mais ne le dis pas à Jouy-en-Josas.',
     ['Si un jour Roméo attrape le chat plume…','… et que Roman attrape le chat griffon…','… Joseph aura déjà tout cassé avant. Comme d’habitude.'],
+    'À Jouy, je gardais toujours une place à côté de moi à l’arrêt de bus. Ici, sur mon banc, c’est la tienne.',
     'Tu es ce qui m’est arrivé de mieux depuis le jour où le bus de Jouy est passé à l’heure.',
     ['Tu veux un secret ?','L’étoile de mon casque brille plus fort quand je suis content. Là, elle brille beaucoup.'],
     'Joseph, Roméo, Roman… et toi. Ça fait une sacrée équipe. Un peu bancale, mais une sacrée équipe.']]},
@@ -2576,7 +2583,7 @@ function perk(t){if(!S||!S.hab)return 0;let s=0;for(const id of S.hab.on){if(!S.
 const pkTxt=h=>PK[h.p[0]].replace('{v}',h.p[1]);
 function habDefs(){const H=HS();return H.on.map((id,i)=>{const h=HAB.find(x=>x.id===id);if(!h||h.soon||!H.plot[id])return null;NPC_LOOK['h_'+id]=h.look;HAT_OF['h_'+id]=h.hat||null;const f=h.fav;
  const L=h.lines||[[`Bonjour ! Moi c’est ${h.n}, ${h.role}. Merci pour l’invitation !`,`Bourg me plaît déjà. Mon talent : ${pkTxt(h).toLowerCase()}.`],['Ah, te voilà ! Je commence à bien connaître le coin.',`J’adore ${rn(f).toLowerCase()}, au cas où tu chercherais un cadeau.`],['Je raconte à tout le monde que tu m’as invité ici.','On forme une belle équipe, tous les deux.'],['Bourg, c’est chez moi maintenant. Grâce à toi.','Si tu as besoin de moi, je suis toujours dans le coin.']];
- return{id:'h_'+id,hab:id,name:h.n,role:h.role,pers:h.pers,zone:'village',home:habHome(id),body:'#ccc',belly:'#fff',hat:'',hatC:'#fff',voice:h.voice||600,fav:f,likes:[f,'fleur'],need:[f,'bois','pierre'],quest:{need:{[f]:5,planche:3},txt:`Pour me sentir vraiment chez moi, il me faudrait 5 ${rn(f).toLowerCase()} et 3 planches. Tu m’aides ?`,rec:'banc'},L}}).filter(Boolean)}
+ return{id:'h_'+id,hab:id,name:h.n,role:h.role,pers:h.pers,zone:'village',home:habHome(id),body:'#ccc',belly:'#fff',hat:'',hatC:'#fff',voice:h.voice||600,fav:f,likes:[f,'fleur'],need:[...(id==="noah"?[]:[f]),'bois','pierre'],quest:id==="noah"?{need:{bois:5,planche:3},txt:"Tu aurais 5 bois et 3 planches ? Je voudrais un banc pour regarder les étoiles.",rec:"banc"}:{need:{[f]:5,planche:3},txt:`Pour me sentir vraiment chez moi, il me faudrait 5 ${rn(f).toLowerCase()} et 3 planches. Tu m’aides ?`,rec:'banc'},L}}).filter(Boolean)}
 function refreshVils(){save();vils=[...NPC,...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)))}
 function rollHab(minR){const L=HAB.filter(h=>!h.soon&&!h.secret&&h.src!=='ile');let tot=0;const W=[0,0,0,0,0];for(let r=Math.max(1,minR);r<=4;r++)if(L.some(h=>h.r===r)){W[r]=RAR[r][2];tot+=W[r]}let q=Math.random()*tot,r=1;for(let i=1;i<=4;i++){if(!W[i])continue;r=i;q-=W[i];if(q<=0)break}const c=L.filter(h=>h.r===r);return c[Math.floor(Math.random()*c.length)]}
 function useInvit(special){const H=HS();if(special){if(!(S.invitR>0))return;S.invitR--}else{if(!(S.invit>0))return;S.invit--}const h=rollHab(special?2:1);const R=RAR[h.r];closeSheet();sfx.up();
@@ -2925,10 +2932,10 @@ function petCardDraw(cv,t){const d=cv._pet,g=cv.getContext('2d'),W=cv.width,H=cv
  g.globalAlpha=.18;g.fillStyle='#fff';for(let i=0;i<5;i++){const x=(i*W/4+t*6)%(W+20)-10;g.fillRect(x,0,3,H)}g.globalAlpha=1;
  if(d.r>=4){g.globalAlpha=.16+.08*Math.sin(t*2);g.fillStyle=d.glow;g.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.4;g.moveTo(W/2,H*.55);g.arc(W/2,H*.55,W,a,a+.18)}g.fill();g.globalAlpha=1}
  const A=petSet(d),ph=Math.floor(t/2.4),dir=['down','left','down','right'][ph%4];const sp=dir==='down'?A.down[Math.floor(t*3)%8]:A.walk[dir][Math.floor(t*(d.r>=3?8:6))%8];
- const k=W>=56?2:1;let hop=0;
+ const k=d.id==='comete'&&W>=80?3:W>=56?2:1;let hop=0;
  if(d.r>=2){const per=d.r>=4?1.3:d.r>=3?1.8:3,q=t%per;if(q<.4)hop=Math.sin(q/.4*Math.PI)*(2+d.r)}if(d.r>=4)hop+=1.5+Math.sin(t*2.4)*1.5;
  const bx=W/2,by=H-4;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,Math.max(3,8-hop*.6)*k/1.4,2*k/1.4,0,0,7);g.fill();
- petPaint(g,sp,Math.round(bx-sp.ax*k),Math.round(by-sp.ay*k-hop*k*.7),d,t,k,0,by)}
+ petPaint(g,sp,Math.round(bx-sp.ax*k),Math.max(0,Math.round(by-sp.ay*k-hop*k*.7)),d,t,k,0,by)}
 /* ---- la mascotte vit autour de ta maison : elle se promène, fait la sieste, ne te suit plus ---- */
 function petSpot(){const[x,z,w,d]=homeFoot(),R=Math.random,s=R();if(s<.3)return[x-.7-R()*1.4,z+d*.35+R()*(d*.65+1.2)];if(s<.6)return[x+w+.7+R()*1.4,z+d*.35+R()*(d*.65+1.2)];return[x-.6+R()*(w+1.2),z+d+.6+R()*1.9]}
 function petSpawn(){const d=petDef(PS().eq);if(!d||!S.ha){pet=null;return}const[x,z]=petSpot();pet={d,S:petSet(d),x,z,face:0,ph:0,mv:0,w:1+Math.random()*2,tg:null,via:null,hop:0,react:0,rc:2,sp:1.4}}
@@ -2948,7 +2955,8 @@ function petTick(dt){if(!S||mode!=='play')return;
  const dx=g[0]-pet.x,dz=g[1]-pet.z,dd=Math.hypot(dx,dz);
  if(dd>.08){const st=Math.min(dd,pet.sp*dt);pet.x+=dx/dd*st;pet.z+=dz/dd*st;pet.face=Math.atan2(dx,dz);pet.mv=1;pet.ph+=st*2.4}
  else if(pet.via)pet.via=null;else{pet.tg=null;pet.mv=0;pet.w=1.5+Math.random()*(d.r>=3?3:6);pet.face=0;if(pet.ph%1)pet.ph=Math.ceil(pet.ph)}}
-function petDraw(L,t){if(!pet||S.city||S.isle||S.inside)return;const A=pet.S,dir=dirOf(pet.face);const sp=pet.mv?A.walk[dir][Math.floor(pet.ph*2)%8]:A.down[Math.floor(t*3)%8];
+function petDraw(L,t){if(!pet||S.city||S.isle||S.inside)return;const A=pet.S,dir=dirOf(pet.face);let sp=pet.mv?A.walk[dir][Math.floor(pet.ph*2)%8]:A.down[Math.floor(t*3)%8];
+ if(pet.d.id==='comete'){if(!sp.large){const w=Math.round(sp.w*1.25),h=Math.round(sp.h*1.25),[c,g]=mk(w,h);g.imageSmoothingEnabled=false;g.drawImage(sp.c,0,0,w,h);const data=g.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h);for(let i=0;i<mask.length;i++)mask[i]=data[i*4+3]?1:0;sp.large={c,w,h,mask,ax:Math.round(sp.ax*w/sp.w),ay:h-1,mir:sp.mir}}sp=sp.large}
  let bob=pet.mv?Math.abs(Math.sin(pet.ph*Math.PI))*2:0;if(pet.hop>0)bob+=Math.sin((1-pet.hop/HOP)*Math.PI)*(4+pet.d.r);if(pet.d.r>=4)bob+=2+Math.sin(t*2.4)*1.5;
  L.push({key:pet.z,s:sp,wx:pet.x,wz:pet.z,ch:1,pet:1,bob:Math.round(bob)})}
 function petIntro(){S.pets=PS();save();const c=petDef('caramel'),b=petDef('biscuit');
@@ -3077,20 +3085,21 @@ function cometeBuy(){if(PS().got.comete)return;if(friBal()<COMETE_PRICE){sfx.no(
 const RENNE_G=[".........b....b.....","........bb....bb....",".........bb..bb.....","..........b..b......",".......K..b..b..K...","......KTKKb..bKKTK..","......KOObbKKbbOOK..",".......KTObbbbOTK...","........KOOOOOOK....","..K.....KOKTTKOK....",".KOK....KOKTTKOK....",".KORKK..KTTRRTTK....",".KORRRKKKKTRRTK.....","..KKRRRKgYKTTK......","..KORRRKgggKKK......",".KTOwRRRKYgggYK.....",".KOOKwwwRRKKRRK.....",".KTOOOKOwRRRwwK.....",".KOKOKKOKwwwOOK.....",".OKKO..KTOKKKTOK....","KT..TO..KTO..KTOK...","KT..KTO..KTO..KTOK..","KT...KTO..KTO..KTbK.","KTb...Kbb..KTb..Kbb.","KTb...Kbb...Kbb....."];
 function buildGridPet(d){const P2=d.pal,base=d.grid.map(r=>r.split(''));const W=base[0].length+2,pad=1;
  const H=base.length+pad+1;const mkF=(rows,mir)=>{let g=Array.from({length:H},()=>Array(W).fill(null));rows.forEach((r,y)=>r.forEach((c,x)=>{if(c!=='.')g[y+pad][x+1]=P2[c]}));if(mir)g=g.map(r=>r.slice().reverse());const sp=gridSprite(g);sp.ax=mir?W-1-(d.cx+1):d.cx+1;sp.ay=H-1;sp.mir=mir;return sp};
- const blink=base.map(r=>r.slice());for(const[x,y]of d.eyes)blink[y][x]=d.lid;
- /* pas de course : les sabots se replient d'une ligne, puis se posent */
- const tuck=base.slice(0,-1).map(r=>r.slice());
- const F=[mkF(base,0),mkF(blink,0),mkF(tuck,0)],M=[mkF(base,1),mkF(blink,1),mkF(tuck,1)];
- const idle=a=>[a[0],a[0],a[0],a[0],a[0],a[1],a[0],a[0]],walk=a=>[a[0],a[0],a[2],a[2],a[0],a[0],a[2],a[2]];
- return{down:idle(F),up:idle(F),left:idle(F),right:idle(M),walk:{down:walk(F),up:walk(F),left:walk(F),right:walk(M)}}}
+ const blink=base.map(r=>r.slice());for(const[x,y]of d.eyes)blink[y][x]=blink[y+1][x]=d.lid;
+ /* Deux paires de sabots alternent, la queue se relève au repos. */
+ const pose=(phase,tail)=>{const rows=base.map(row=>row.slice());if(tail)for(let y=9;y<=12;y++)for(let x=1;x<=3;x++){rows[y-1][x]=base[y][x];if(y===12)rows[y][x]=x===1?'.':'K'}
+ if(phase)for(let y=20;y<base.length;y++){rows[y].fill('.');for(let x=0;x<base[y].length;x++){const c=base[y][x];if(c==='.')continue;const lift=(x<(y-20)*.65+3||x>=8+(y-20)*.65&&x<12+(y-20)*.65)===(phase>0);const dx=y>=22?(lift?-1:1):0;rows[y-(lift?1:0)][Math.max(0,Math.min(rows[y].length-1,x+dx))]=c}}return rows};
+ const frames=m=>[base,blink,pose(1,1),pose(-1,0),pose(0,1)].map(rows=>mkF(rows,m)),F=frames(0),M=frames(1);
+ const idle=a=>[a[0],a[4],a[4],a[0],a[0],a[1],a[0],a[0]],walk=a=>[a[0],a[2],a[2],a[4],a[0],a[3],a[3],a[0]];
+ return{down:idle(F),up:idle(F),left:idle(M),right:idle(F),walk:{down:walk(F),up:walk(F),left:walk(M),right:walk(F)}}}
 PETS.push({id:'comete',n:'Comète',sp:'renne',r:5,ev:1,desc:'renne de Noël au nez rouge',p:['vente',12],glow:'#ffd0a0',nose:'#ff4a4a',grid:RENNE_G,cx:9,eyes:[[10,9],[13,9]],lid:'O',
  pal:{K:'#2a1a1a',b:'#6a3a14',O:'#e8742e',T:'#ffcf96',R:'#e8303c',g:'#3a9a3a',Y:'#ffe84a',w:'#ffffff'}});
 RAR[5]=['Ultra','#ff5ad8',0];
 /* le nez de Comète s'illumine */
-function petNose(g,sp,X,Y,d,t,k){const nx=sp.mir?sp.w-13:13,ny=13;const a=.3+.25*Math.sin(t*4);g.globalAlpha=a;g.fillStyle=d.nose;g.beginPath();g.arc(X+nx*k,Y+ny*k,2.6*k,0,7);g.fill();g.globalAlpha=a*.45;g.beginPath();g.arc(X+nx*k,Y+ny*k,4.6*k,0,7);g.fill();g.globalAlpha=1}
+function petNose(g,sp,X,Y,d,t,k){const nx=(sp.mir?9:13)*sp.w/22,ny=13*sp.h/27;const a=.3+.25*Math.sin(t*4);g.globalAlpha=a;g.fillStyle=d.nose;g.beginPath();g.arc(X+nx*k,Y+ny*k,2.6*k,0,7);g.fill();g.globalAlpha=a*.45;g.beginPath();g.arc(X+nx*k,Y+ny*k,4.6*k,0,7);g.fill();g.globalAlpha=1}
 /* ---- onglet « Évènement » : tout l'évènement, animé ---- */
 let evRaf=0;
-function evLoop(){cancelAnimationFrame(evRaf);const t0=performance.now();const step=()=>{const cvs=[...document.querySelectorAll('#sbody canvas.evc')];if(!cvs.length||!['noel','frimas'].includes(sheet))return;const t=(performance.now()-t0)/1000;for(const cv of cvs)cv._draw(cv,t+(cv._off||0));evRaf=requestAnimationFrame(step)};evRaf=requestAnimationFrame(step)}
+function evLoop(){cancelAnimationFrame(evRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.evc');if(!cards.length)return;let last=-Infinity;const step=now=>{if(!['noel','frimas'].includes(sheet)||!cards[0].isConnected)return;if(now-last<32){evRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;for(const cv of cvs)cv._draw(cv,t+(cv._off||0));evRaf=requestAnimationFrame(step)};evRaf=requestAnimationFrame(step)}
 function evCanvas(w,h,draw,cls,off){const c=document.createElement('canvas');c.width=w;c.height=h;c.className='evc px'+(cls?' '+cls:'');c._draw=draw;c._off=off||0;return c}
 const EVSNOW=Array.from({length:46},(_,i)=>[(i*53.7)%1,(i*31.3)%1,.4+((i*17)%10)/10]);
 /* bannière : nuit étoilée, guirlande qui clignote, Frimas et Comète qui gambadent dans la neige */
