@@ -1,0 +1,158 @@
+# AGENTS.md — règles communes pour travailler sur Bourg
+
+Ce fichier est lu automatiquement par Codex (OpenAI) et par Claude Code (via `CLAUDE.md`).
+Les deux agents suivent les mêmes règles. **Lis-le en entier avant de toucher au code.**
+Tout le texte du jeu, les commits et les PR sont en **français**.
+
+---
+
+## 1. Le jeu en bref
+
+**Bourg** est un jeu mobile « cozy » en pixel art, en format vertical, pensé pour iPhone et installé sur l'écran d'accueil (PWA). Le joueur vit sur une petite île enneigée : il récolte, pêche, décore, agrandit sa maison, accueille des habitants et collectionne skins et mascottes. Ton doux, jamais punitif, pas de publicité, pas d'achat réel.
+
+La personne qui dirige le projet s'appelle Louise (compte GitHub `noahxaba`). C'est elle qui décide de ce qui entre dans le jeu et qui fusionne les PR.
+
+## 2. Règle actuelle : on n'ajoute plus de contenu, on améliore l'existant
+
+Jusqu'à nouvel ordre de Louise :
+
+- **Pas de nouvelle fonctionnalité, île, boutique, monnaie, habitant, skin, mascotte ou évènement** sans demande explicite de sa part.
+- Le travail consiste à **polir ce qui existe** : bugs, lisibilité, fluidité, qualité des sprites, ergonomie sur iPhone, cohérence visuelle, textes.
+- **Ne réintroduis jamais ce qui a été retiré** (voir section 6), même partiellement, même « en option ».
+- Si une demande est ambiguë, choisis l'interprétation la plus prudente (améliorer plutôt qu'ajouter) et dis-le dans la PR.
+
+## 3. Organisation du code
+
+Le dépôt est volontairement minimal : pas de framework, pas de build, pas de dépendances. Tout tourne tel quel dans le navigateur.
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | **Tout le jeu** (≈ 3 200 lignes, ≈ 570 Ko) : CSS, moteur, graphismes générés par le code, interface, sauvegarde. |
+| `sw.js` | Service worker (hors ligne + mises à jour automatiques). Contient la version du cache `V`. |
+| `manifest.webmanifest`, `icon*.png`, `logo*.png` | Installation sur l'écran d'accueil, logos. |
+| `docs/charte.md` | Charte visuelle (à respecter pour tout graphisme ou écran). |
+| `docs/planche-personnage.png` | Planche de référence du personnage. |
+| `tools/sprites-origine.json`, `tools/retouche.py` | Planche d'origine du personnage ; `python3 tools/retouche.py` la retouche et la recopie dans `index.html` (ligne `const SPR=`). |
+| `README.md` | Mode d'emploi pour joueurs et testeurs (mode test, codes secrets, installation). |
+
+Le dossier partagé du projet contient d'anciennes copies (`bourg2d/`, `bourg/`, `givrebourg/`, `pixel-empire/`) : **la seule source de vérité est ce dépôt**.
+
+### 3.1 Se repérer dans `index.html`
+
+Le fichier est découpé par des commentaires de section. Cherche-les plutôt que de lire tout le fichier :
+
+```
+grep -n "/\* =====" index.html
+```
+
+Sections principales (dans l'ordre) : thème crème et écran titre (CSS) · `PAYS` (`const C`, thèmes par pays et saison) · `DONNÉES` (`RES`, `REC`, `DECO`, `NPC`, `ACH`…) · `ICÔNES` (`IC`) · personnage de base (`SPR`, `HERO_LOOK`, `NPC_LOOK`) · `MONDE` (carte `MW×MH`, types de sol `GR SA WA PA…`, `ZN`) · terraformage/chemins (`PSTY`) · `ÉTAT` (`TEST`, `KEY`, `save()`, `loadSave()`, `freshState()`) · `AUDIO` · `UI` (`openSheet`, dialogues `ask`/`say`) · boucle quotidienne, pêche (`FISH`), insectes (`BUGS`) · évènements de saison (`EVENTS`) · note du bourg, marchand · Galerie de Bourg et boutiques · Boutique Étoilée (`COS_RAR`, `COS`, `COSI`, `cos()`) · maison du joueur · maisons des habitants (`HSTY`) · cinématique de Gaston · inventaire (Casier + Sac) · `ENTRÉES` · `PERSONNAGES` (codes secrets `codeTry`, `noahCode`) · `TEMPS` · `BOUCLE` (`loop`, `update`, `draw`) · `DÉMARRAGE` (`buildWorld`, `start`, `enter`) · cartes, habitants, Noël, neige · carte illustrée à trois îles · évènement de Noël (Monsieur Frimas).
+
+Style du code : JavaScript compact, souvent une fonction par ligne, noms courts. **Garde ce style** et n'entreprends pas de reformatage ou de découpage du fichier : ça rendrait chaque PR impossible à relire et provoquerait des conflits avec l'autre agent.
+
+### 3.2 Service worker : incrémenter le cache à chaque PR
+
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v47`).
+- Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
+- Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
+- Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
+- Mentionne la version dans le message de commit, entre parenthèses, comme l'historique : `… (cache v48)`.
+- Le service worker ne s'enregistre qu'en `https:` et pas sur les domaines `claude` (aperçus d'artefacts).
+
+### 3.3 Sauvegarde et migrations : ne jamais casser une partie existante
+
+- La partie est dans `localStorage`, clé `bourg2d-v1` (`bourg2d-test` en mode test). L'objet d'état global s'appelle `S` ; `freshState()` donne une partie neuve ; `save()` écrit, `loadSave()` lit.
+- **Les joueurs gardent leur partie d'une version à l'autre.** Toute modification de la forme de `S` doit lire les anciennes sauvegardes sans erreur (valeurs par défaut avec `S.x=S.x||…`).
+- **Quand on retire quelque chose que le joueur possédait, on le rembourse une seule fois**, avec un drapeau de version et un petit message (`toast`). Exemples existants à imiter :
+  - `cos()` : drapeaux `S.cos.v2` (anciennes tenues → étoiles) et `S.cos.v3` (bonnets → étoiles, table `HAT_REFUND`).
+  - `bulbRefund()` (appelée dans `buildWorld()`) : bulbes de la Bourse rachetés en pièces.
+  - Maisons des habitants : les anciennes parties gardent les 3 premiers habitants et reçoivent une maison près de leur ancien coin.
+- Ne renomme pas une clé de `S` existante. Ne change jamais la clé `KEY`.
+- Teste toujours avec une sauvegarde ancienne (ou au moins une partie déjà avancée) en plus d'une partie neuve.
+
+### 3.4 Graphismes : tout est dessiné par le code
+
+- Il n'y a quasiment pas d'images : sprites, décors, icônes et maisons sont **générés en JavaScript** (pixels sur canvas, volumes « cuits » par `bake()`), puis mis en cache.
+- Respecte `docs/charte.md` : vue trois-quarts plongeante, lumière en haut à gauche, **ombres teintées violet froid** (`#3a2c5c`) et reflets crème (`#fff4d6`), jamais de noir pur ni de gris, contours plus sombres que la couleur voisine, teintes pastel, 4 nuances max par matière.
+- Interface : panneaux crème (fond `#fff6e2`, texte prune `#4a2e3a`, titres ambre `#c0761a`, contour `#5a3a28`), coins arrondis, contour 3 px, ombre plate 3 px. **Une seule chose qui clignote à la fois.**
+- Police réellement chargée : **Pixelify Sans** (Google Fonts). La charte mentionne Tiny5, mais c'est le code qui fait foi.
+- Les sprites ont une marge autour (pour les chapeaux et les halos). Un nouveau sprite doit exister sous les 4 angles (face, côté, dos) et suivre les mêmes animations que le personnage de base.
+- Les skins ont leurs propres couvre-chefs dessinés : **il n'existe plus de bonnet séparé**.
+- Zones de l'écran : en haut identité et monnaies ; à droite actions du moment ; en bas la barre de navigation (Inventaire, Carte, Habitants).
+
+## 4. Ce qui existe aujourd'hui (décembre 2026)
+
+- **Trois îles** sur une carte illustrée animée (un seul appui pour voyager) : **le Bourg** (île enneigée bordée de plage, sans zone rocheuse, arbres clairsemés qu'on peut traverser), **la Galerie de Bourg** (zone commerçante vivante, passants animés, façades propres à chaque boutique) et **l'Île mystère** (isolée en pleine mer, payante avec confirmation, on y recrute un habitant).
+- **Boutiques de la Galerie** : **Bric-à-Bourg** (Acheter / Vendre avec rareté, objets, Jardinerie avec pousses), **Boutique Étoilée** (skins et mascottes par rareté : Commun, Rare, Épique, Légendaire, Ultra), **Toit Douillet** (maisons et agrandissement). Bouton Rafraîchir payant.
+- **Maison du joueur** au cœur du jeu : 8 maisons au design unique, prix progressifs, agrandissement immédiat (on paie et c'est fait) avec la cinématique de Gaston le bricoleur, travaux de nuit, intérieur.
+- **Habitants** : personnages avec amitié, demandes, quêtes, cadeaux. **3 habitants installés au maximum** ; chacun a sa maison à son image (18 styles) et se promène autour ; son talent ne compte qu'une fois installé.
+- **Noah**, habitant légendaire **secret** : débloqué uniquement par le code `NOAH` (Profil → Code secret), jamais par invitation ni sur l'Île mystère. Maison avec galaxie animée. Répliques sur Jouy-en-Josas, Joseph, Roméo et Roman. Ne pas le rendre visible autrement.
+- **Code secret `ASTRALIS`** : skin Ultra « Voyageur cosmique » animé (aussi `?astralis`).
+- **Skins** complets avec vrais couvre-chefs, légendaires animés ; **mascottes** animées qui vivent autour de la tente.
+- **Inventaire** : onglet **Casier** (skins et mascottes sur fond de rareté, aperçu, Équiper) et **Sac** (décorations, matériaux, outils ; une case par fruit).
+- **Évènement de Noël, jusqu'au 31 janvier** : Monsieur Frimas et ses échanges contre des boules de neige, Comète le renne Ultra, onglet Évènement animé, calendrier de l'Avent en décembre. Il s'éteint tout seul après le 31 janvier (`EVENTS`, `evEnd`, `noelOn`).
+- **Chemins** tracés à la main (terre, pavés, briques, planches, sable, gomme), sauvegardés dans `S.paths`.
+- **Fruits** visibles sur environ la moitié des arbres (pomme, poire, pêche, cerise, orange), fruits dorés rares, repousse quotidienne, **cueillette automatique** en s'approchant (fruits et bois), bouton « Couper » avec une hache.
+- **Pêche** à la touche : ombre du poisson, « ! » à toucher au bon moment, « Parfait ! », séries d'affilée.
+- Boucle quotidienne (objectifs express, carnet de collection, cadeau du jour), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
+- **Écran titre** avec le bourg qui vit et logo animé ; **tutoriel** ; **Options dans le Profil**.
+- **Installation obligatoire sur iPhone/iPad** (écran bloquant dans Safari ; `?install` pour le prévisualiser).
+- **Mode test caché** : `?test` (niveau 999, ressources infinies, sauvegarde séparée), ou 7 appuis sur « Écran d'accueil » dans Options. `?normal` pour sortir.
+
+## 5. Pas de bouton ou de mention visible
+
+Le mode test, les codes secrets et Noah ne doivent jamais apparaître pour un joueur normal (pas de bouton, pas d'indice dans l'interface).
+
+## 6. Ce qui a été retiré (ne pas réintroduire)
+
+- **Bonnets** (catégorie, boutique, casier, bonnet générique sur les skins) : remboursés en étoiles.
+- **Bourse aux bulbes** : bulbes rachetés.
+- **Île des Brises**.
+- **Carte « Noël à Bourg »** (île séparée sur la carte ; l'évènement de Noël, lui, existe toujours).
+- **Salon des Flocons** (boutique ; il n'en reste qu'une façade fermée « bientôt » dans la Galerie, via `SHOP_C` : ne pas la rouvrir).
+- **Zone rocheuse** du Bourg.
+- **Prêt de maison** pour l'agrandissement.
+- Aussi : vendeurs devant les boutiques, boutons Options et Décorer de la barre, ancienne intro noire, teintures/tenues/accessoires séparés (remplacés par des skins complets).
+
+## 7. Flux de travail entre agents (Codex et Claude)
+
+1. **Un sujet = une branche = une PR.** Ne pousse jamais directement sur `main`. Nom de branche libre mais explicite (Claude utilise `claude/…`, Codex peut utiliser `codex/…`).
+2. **Pars toujours de `main` à jour** (`git fetch origin main`) juste avant de commencer.
+3. **Un seul agent par zone du jeu à la fois.** Avant de commencer, regarde les PR ouvertes (`gh pr list` ou l'onglet Pull requests) : si une PR ouverte touche la même zone (même section de `index.html`, même boutique, même système), ne travaille pas dessus en parallèle.
+4. **Une PR doit être fusionnée avant d'enchaîner** sur un sujet voisin. Comme presque tout est dans `index.html`, deux PR ouvertes en même temps entrent facilement en conflit.
+5. Avant d'ouvrir ou de mettre à jour une PR : mets ta branche à jour avec `main`, résous les conflits, **revérifie le numéro de cache** (section 3.2).
+6. **Aperçu Netlify** : chaque PR reçoit automatiquement un aperçu (`https://deploy-preview-<numéro>--celadon-pie-bf084a.netlify.app`) avec un QR code pour l'ouvrir sur iPhone. Louise teste là. Le jeu en production est servi par GitHub Pages depuis `main`.
+7. **Seule Louise fusionne.** Un agent ne fusionne jamais une PR, la sienne comprise.
+8. Garde les PR petites et ciblées. Pas de refactorisation, de reformatage ou de renommage en masse non demandés.
+
+### Description de PR (modèle utilisé jusqu'ici)
+
+Titre court en français qui dit ce que le joueur verra. Corps :
+
+```
+## Ce qui change
+- … (du point de vue du joueur, en phrases simples)
+- Cache du service worker : vNN.
+
+## Vérifié
+Comment tu as testé (navigateur, taille d'écran, mode test, dates simulées, ancienne sauvegarde), et « aucune erreur dans la console ».
+```
+
+Mets à jour `README.md` si tu changes quelque chose qui y est décrit (mode test, codes, installation).
+
+## 8. Tester
+
+Il n'y a pas de suite de tests automatisés. On teste dans le navigateur :
+
+```
+npx http-server -c-1 .
+```
+
+puis `http://localhost:8080/?test` en vue mobile (≈ 390 × 844). Vérifie :
+
+- aucune erreur dans la console ;
+- une partie neuve **et** une sauvegarde existante ;
+- le rendu en hiver et dans au moins un autre thème si tu touches au décor ;
+- si tu touches à Noël : une date pendant l'évènement et une après le 31 janvier ;
+- le format iPhone (encoches, `env(safe-area-inset-*)`, pas de bord noir).
+
+Le service worker ne s'active pas en `http://localhost`, ce qui évite les soucis de cache pendant les tests.
