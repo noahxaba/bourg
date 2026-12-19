@@ -19,7 +19,7 @@ puis ouvrir http://localhost:8080 en vue mobile.
 Stockée dans le navigateur (`localStorage`, clé `bourg2d-v1`). Elle est propre à chaque adresse : garder toujours la même URL.
 
 ## Mode test (caché)
-Ouvrir le jeu avec `?test` à la fin de l'adresse (ex. `https://…/?test`) : niveau 999, pièces et cristaux infinis, sac sans limite, et un bloc « Mode test » dans Options (remplir le sac, tous les objets de déco, +5 niveaux, finir les fabrications). La partie test a sa propre sauvegarde (`bourg2d-test`) et ne touche pas à la vraie. Le mode reste actif sur cet appareil jusqu'à « Quitter le mode test » ou `?normal`. Aucun bouton ne le montre aux autres joueurs.
+Ouvrir le jeu avec `?test` à la fin de l'adresse (ex. `https://…/?test`) : niveau 999, pièces et cristaux infinis, et un bloc « Mode test » dans Options (remplir le sac, tous les objets de déco, +5 niveaux, finir les fabrications). La partie test a sa propre sauvegarde (`bourg2d-test`) et ne touche pas à la vraie. Le mode reste actif sur cet appareil jusqu'à « Quitter le mode test » ou `?normal`. Aucun bouton ne le montre aux autres joueurs.
 Dans l'app installée (où `?test` ne passe pas) : Options, puis toucher 7 fois de suite la ligne « Écran d'accueil ». Le même geste permet d'en sortir.
 
 ## Écran d'installation (iPhone)
