@@ -1745,7 +1745,7 @@ setInterval(curTick,60);
 const btn=(t,fn,dis)=>{const b=document.createElement('button');curTxt(b,t);b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
 function portraitCanvas(v){const[c,g]=mk(30,30);if(FACES[v.id]){faceArt(g,v.id,'calm',false,false);return c}const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
 function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],visite:[['visite','Cadeau de visite']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
- const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='visite';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft')craftCat=S&&S.tuto===3?'mat':null;
+ const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='visite'||tab==='carnet';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft')craftCat=S&&S.tuto===3?'mat':null;
   $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(pocket?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(pocket){b.textContent=tab==='hab'?'Vie du bourg':l}else b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
  if(tab==='sac')invTab(B,h3,p);
@@ -2019,14 +2019,43 @@ function fishDraw(W2S,t){const f=fsh;if(!f)return;cx.font="700 10px 'Pixelify Sa
  cx.textAlign='left'}
 function tryBug(src){const ch={t:.18,f:.15,r:.12}[src]||0;if(Math.random()>ch)return;const L=activeNow(BUGS,src);if(!L.length)return;const s=wPick(L);
  setTimeout(()=>{addInv('insecte',1,true);toast(`Tu attrapes : ${s[1]} !`,bugIcon(s[2]));sfx.pick();addXP(1);dexAdd('b',s)},450)}
-function carnetTab(B,h3,p){const n=dexN();h3(`Carnet · ${n} / ${DEX_TOT} pages`);const b=document.createElement('div');b.className='bar2';const i=document.createElement('i');i.style.width=n/DEX_TOT*100+'%';b.append(i);B.append(b);
- const nx=Math.ceil((n+1)/5)*5;p(`Prochaine récompense à ${nx} pages : ${nx*20} pièces. Chaque nouvelle espèce rapporte 50 pièces (120 si elle est rare).`);
- const se=SEAL[TH.season];const newF=activeNow(FISH).filter(s=>!S.dex?.['f:'+s[0]]).length,newB=activeNow(BUGS).filter(s=>!S.dex?.['b:'+s[0]]).length;
- p(newF+newB?`En ce moment (${SEAN[se]}, ${Math.floor(S.min/60)} h) : ${newF} poisson${newF>1?'s':''} et ${newB} insecte${newB>1?'s':''} jamais vus sont de sortie !`:'Rien de nouveau à cette heure-ci. Reviens à un autre moment de la journée ou de l’année.');
- for(const[kind,list,t]of[['f',FISH,'Poissons'],['b',BUGS,'Insectes']]){h3(t);const gr=document.createElement('div');gr.className='grid';
-  for(const s of list){const e=S.dex?.[kind+':'+s[0]];const c=document.createElement('div');c.className='cell';c.append(pick(spIcon(kind,s,e)));const bb=document.createElement('b');bb.textContent=e?(kind==='f'?`${e.max} cm`:`×${e.n}`):'';c.append(bb,document.createTextNode(e?s[1]:'???'));
-   c.onclick=()=>toast(e?`${s[1]} · ${[...s[3]].map(x=>SEAN[x]).join(', ')} · ${hTxt(s[4])}${s[7]?' · par temps de pluie':''}${'★'.repeat(s[5])}`:`Encore inconnu${s[5]>=3?' · une espèce rare':''}.`);gr.append(c)}B.append(gr)}
- p('Astuce : les insectes se cachent dans les arbres, les fleurs et sous les rochers. Les poissons changent selon l’heure et la saison.')}
+/* Carnet : rangé comme le Casier et les Habitants. Poissons / Insectes, du plus rare au plus commun ; tout est visible,
+   les espèces jamais vues restent en case grise avec leur sprite un peu passé ; on touche une case pour voir sa fiche en haut. */
+let dexView='f',dexSel=null;const DEX_SRC={f:'dans les fleurs',t:'dans les arbres',r:'sous les rochers',n:'la nuit, dans l’herbe'};
+function dexGrey(kind,c){const k='g'+kind+c;if(SPI[k])return SPI[k];const o=kind==='f'?fishIcon(c):bugIcon(c),t=document.createElement('canvas');t.width=o.width;t.height=o.height;const g=t.getContext('2d');g.drawImage(o,0,0);
+ const d=g.getImageData(0,0,t.width,t.height),q=d.data;for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;const l=q[i]*.3+q[i+1]*.59+q[i+2]*.11;for(let j=0;j<3;j++)q[i+j]=(q[i+j]*.45+l*.55)*.8+20}g.putImageData(d,0,0);return SPI[k]=t}
+/* en vitrine, chaque espèce vit : le poisson nage d'un côté à l'autre, l'insecte volette sur place ; les rares scintillent */
+function dexDraw(cv,t){const{_k:kind,_s:s,_got:got,_big:big}=cv,g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=got?COS_BG[s[5]-1]:['#cfc6d6','#7a6e8c'];
+ const gr=g.createRadialGradient(W/2,H*.45,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.globalAlpha=.16;g.fillStyle='#fff';if(kind==='f')for(let i=0;i<3;i++){const y=(H-((t*8+i*H/3)%H)),x=(i*W*.37+W*.2)%W;g.fillRect(x,y,2,2)}else for(let i=0;i<4;i++){const x=(i*W/3+t*6)%(W+20)-10;g.fillRect(x,0,3,H)}g.globalAlpha=1;
+ if(got&&s[5]>=2)for(let i=0;i<(s[5]>=3?4:2);i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
+ const ic=got?(kind==='f'?fishIcon(s[2]):bugIcon(s[2])):dexGrey(kind,s[2]),sc=Math.max(1,Math.floor(Math.min(W*.72/ic.width,H*.6/ic.height))),w=ic.width*sc,h=ic.height*sc;
+ let x=(W-w)/2,y=(H-h)/2-H*.04,fl=0;if(kind==='f'){const ph=Math.sin(t*.9);x+=ph*W*.08;y+=Math.sin(t*3)*sc*.6;fl=Math.cos(t*.9)<0}else{y+=Math.sin(t*4)*sc*.8;x+=Math.sin(t*1.3)*sc}
+ g.fillStyle='rgba(58,44,92,.3)';g.beginPath();g.ellipse(W/2,H-H*.13,w*.36,sc*1.2,0,0,7);g.fill();
+ g.save();if(fl){g.translate(Math.round(x)*2+w,0);g.scale(-1,1)}g.drawImage(ic,Math.round(x),Math.round(y),w,h);g.restore()}
+function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s[0]]).length;
+ bookNav(B,[['f',`Poissons ${cnt('f',FISH)}/${FISH.length}`],['b',`Insectes ${cnt('b',BUGS)}/${BUGS.length}`]],dexView,k=>{dexView=k;dexSel=null;openSheet('carnet')});
+ const kind=dexView,list=[...(kind==='f'?FISH:BUGS)].sort((a,b)=>b[5]-a[5]||a[1].localeCompare(b[1],'fr')),now=activeNow(list);
+ const sel=list.find(s=>s[0]===dexSel)||list.find(s=>now.includes(s)&&!S.dex?.[kind+':'+s[0]])||list.find(s=>S.dex?.[kind+':'+s[0]])||list[0];dexSel=sel[0];
+ const re=()=>{const y=$('sbody').scrollTop;openSheet('carnet');$('sbody').scrollTop=y};
+ const e=S.dex?.[kind+':'+sel[0]],R=RAR[sel[5]];
+ const hero=document.createElement('div');hero.className='lkhero hbhero';hero.style.setProperty('--rc',R[1]);
+ const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._k=kind;cv._s=sel;cv._got=!!e;cv._big=1;cv._draw=dexDraw;cv._off=0;hero.append(cv);
+ const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel[1];
+ const rt=document.createElement('span');rt.className='rar';rt.textContent=R[0];rt.style.background=R[1];inf.append(b,rt);
+ const sm=t=>{const x=document.createElement('small');x.textContent=t;inf.append(x);return x};
+ sm(`${[...sel[3]].map(x=>SEAN[x]).join(', ').replace(/^./,c=>c.toUpperCase())} · ${hTxt(sel[4])}${sel[7]?' · sous la pluie':''}`);
+ if(kind==='b')sm(`Se cache ${DEX_SRC[sel[6]]}.`);
+ if(e)sm(kind==='f'?`Record : ${e.max} cm · pêché ×${e.n}`:`Attrapé ×${e.n}`).className='hbtal';
+ else sm(now.includes(sel)?'De sortie en ce moment !':'Pas encore dans ton carnet.').className='hbhow';
+ hero.append(inf);B.append(hero);
+ const cats=document.createElement('div');cats.className='lkcats';const all=document.createElement('button');all.className='on';const nx=Math.ceil((n+1)/5)*5;all.textContent=n>=DEX_TOT?`Carnet complet ${n}/${DEX_TOT}`:`Pages ${n}/${DEX_TOT} · ${nx*20} p. à ${nx}`;cats.append(all);B.append(cats);
+ const g=document.createElement('div');g.className='lkgrid hbgrid';
+ list.forEach((s,i)=>{const k=kind+':'+s[0],hg=!!S.dex?.[k],d=document.createElement('div');d.className='lkcard'+(s===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',RAR[s[5]][1]);
+  const c=document.createElement('canvas');c.className='lockc px';c.width=56;c.height=64;c._k=kind;c._s=s;c._got=hg;c._draw=dexDraw;c._off=i*.37;d.append(c);
+  const t=document.createElement('span');t.textContent=s[1];d.append(t);
+  d.onclick=()=>{if(dexSel===s[0])return;sfx.pick();dexSel=s[0];re()};g.append(d)});
+ B.append(g);lockLoop()}
 /* Objectifs express : 3 mini-missions renouvelées toutes les 3 heures */
 const EXP_POOL=[['bois','Récolter 5 bois',5],['pierre','Casser 4 pierres',4],['fleur','Cueillir 3 fleurs',3],['poisson','Pêcher 2 poissons',2],['insecte','Attraper 1 insecte',1],['talk','Terminer 2 discussions',2],['fruit','Cueillir 3 fruits',3],['help','Aider 1 habitant',1],['gift','Offrir 1 cadeau',1],['craft','Fabriquer 1 objet',1]];
 const expBlk=()=>S.day*8+Math.floor(S.min/180);
@@ -3078,7 +3107,7 @@ function lockDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv.
  g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
  if(c.r>=3)for(let i=0;i<4;i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
  const sp=cv._set.down[Math.floor(t*3)%8],bx=W/2,by=H-3;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9,2.5,0,0,7);g.fill();g.drawImage(sp.c,Math.round(bx-sp.ax),Math.round(by-sp.ay))}
-function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.lockc');if(!cards.length)return;let last=-Infinity;const step=now=>{if((sheet!=='sac'&&sheet!=='hab')||!cards[0].isConnected)return;if(now-last<32){lockRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;
+function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.lockc');if(!cards.length)return;let last=-Infinity;const step=now=>{if((sheet!=='sac'&&sheet!=='hab'&&sheet!=='carnet')||!cards[0].isConnected)return;if(now-last<32){lockRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;
  const start=performance.now();for(const cv of cvs){if(cv._mini&&!cv._set){if(performance.now()-start>5)continue;const st=lockSet(cv._c);st.down;cv._set=st}if(cv._draw)cv._draw(cv,t+cv._off);else if(cv._mini)lockDraw(cv,t+cv._off);else shopDraw(cv,cv._set,t,cv._c,1)}lockRaf=requestAnimationFrame(step)};lockRaf=requestAnimationFrame(step)}
 /* préparation en douce, quelques millisecondes à la fois pendant qu'on joue : les cartes du Casier sont prêtes avant qu'on ouvre l'inventaire (les skins animés, plus lourds, restent dessinés à l'ouverture) */
 let invWarmT=0;function invWarm(){clearTimeout(invWarmT);if(!S)return;const Q=COS_CAT.flatMap(([k])=>lockItems(k)).filter(c=>{const{L}=myLook(c);return!(L&&(L.cosmos||L.anim))}).map(c=>()=>lockSet(c).down);
