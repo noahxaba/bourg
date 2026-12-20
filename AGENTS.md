@@ -87,6 +87,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Habitants** : personnages avec amitié, demandes, quêtes, cadeaux. **3 habitants installés au maximum** ; chacun a sa maison à son image (18 styles) et se promène autour ; son talent ne compte qu'une fois installé.
 - **Noah**, habitant légendaire **secret** : débloqué uniquement par le code `NOAH` (Profil → Code secret), jamais par invitation ni sur l'Île mystère. Maison avec galaxie animée. Répliques sur Jouy-en-Josas, Joseph, Roméo et Roman. Ne pas le rendre visible autrement.
 - **Code secret `ASTRALIS`** : skin Ultra « Voyageur cosmique » animé (aussi `?astralis`).
+- **Plume**, mascotte Ultra **secrète** (chat sibérien) : débloquée uniquement par le code `PLUME`, jamais en boutique ni sur l'Île mystère (`secret:1` dans `PETS`).
 - **Skins** complets avec vrais couvre-chefs, légendaires animés ; **mascottes** animées qui vivent autour de la tente.
 - **Inventaire** : onglet **Casier** (skins et mascottes sur fond de rareté, aperçu, Équiper) et **Sac** (décorations, matériaux, outils ; une case par fruit).
 - **Évènement de Noël, jusqu'au 31 janvier** : Monsieur Frimas et ses échanges contre des boules de neige, Comète le renne Ultra, onglet Évènement animé, calendrier de l'Avent en décembre. Il s'éteint tout seul après le 31 janvier (`EVENTS`, `evEnd`, `noelOn`).

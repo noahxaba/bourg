@@ -3123,8 +3123,12 @@ const reach=o=>o.kind==='bld'?Math.max(o.w,o.d)/2+.9:o.kind==='log'?1.9:o.kind==
 function rebuildPlayer(){if(CODE_URL&&S&&!cosHas(COSI.k_cosmos)){codeTry(CODE_WORD);return}const{L,hat}=myLook();P.S=heroSet(L,hat);P.cos=!!L.cosmos}
 /* code secret : le skin Ultra « Voyageur cosmique ». Deux façons : taper le code dans Profil → Code secret, ou ouvrir le jeu avec ?astralis à la fin de l'adresse (comme ?test pour le mode test) */
 const CODE_WORD='ASTRALIS',CODE_URL=(()=>{try{return new URLSearchParams(location.search).has('astralis')}catch(e){return false}})();
-function codeTry(v){const w=String(v||'').trim().toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(w==='NOAH'){noahCode();return false}if(w!==CODE_WORD){sfx.no();toast('Code inconnu');return false}
+function codeTry(v){const w=String(v||'').trim().toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(w==='NOAH'){noahCode();return false}if(w==='PLUME'){plumeCode();return false}if(w!==CODE_WORD){sfx.no();toast('Code inconnu');return false}
  const c=COSI.k_cosmos;if(cosHas(c)){toast('Le Voyageur cosmique est déjà à toi !');return true}cosGive(c.id);cosEquip(c);sfx.up();if(P)P.joyT=.9;setTimeout(()=>toast('✦ Skin Ultra débloqué : Voyageur cosmique !'),600);save();return true}
+/* code secret PLUME : Plume, chat sibérien Ultra, s'installe autour de ta tente */
+function plumeCode(){const ps=PS(),d=petDef('plume');sfx.up();if(P)P.joyT=.9;if(ps.got.plume){toast('Plume est déjà à toi ! Elle t’attend autour de ta tente.');return}
+ ps.got.plume=1;ps.eq='plume';petSpawn();if(pet){poof(pet.x,pet.z);pet.react=1.2;pet.hop=HOP}save();closeSheet();
+ say(SYS,['✦ Code secret ✦ Un gros nuage de poils blancs tombe de la neige…',`Plume, ${d.desc}, s’installe autour de ta tente !`,`Son bonus : ${petPk(d)}. Touche-la pour un câlin, elle adore ça.`])}
 /* code secret NOAH : Noah, habitant légendaire caché, rejoint ta collection ; tu choisis où poser sa maison (galaxie au-dessus du toit) */
 function noahCode(){const H=HS(),id='noah';sfx.up();if(P)P.joyT=.9;
  if(H.on.includes(id)&&H.plot[id]){toast('Noah habite déjà à Bourg ! Va lui dire bonjour.',IC.hab);return}
@@ -3672,7 +3676,7 @@ function isleObjects(seed){const r=rng(seed+77);for(let z=IZ0;z<=IZ1;z++)for(let
 const curMap=()=>S.isle===2?'myst':S.isle?'ile':S.city?'galerie':'bourg';
 let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key);if(occ[ix(visObj.x,visObj.z)]===visObj)occ[ix(visObj.x,visObj.z)]=null;visObj=null}}
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
-function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=HAB.filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
+function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=HAB.filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!x.secret&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
 function mystAsk(m){closeSheet();ask(SYS,`Êtes-vous sûr de vouloir payer ${m==='c'?'800 pièces':'3 diamants'} pour visiter une île mystère ?`,[{l:`Oui, je paie ${m==='c'?'800 pièces':'3 diamants'}`,fn:()=>mystGo(m)},{l:'Non, retour à la carte',fn:()=>openSheet('carte')}])}
 function mystGo(m){if(m==='c'){if(S.coins<800)return;S.coins-=800}else{if(S.stars<3)return;S.stars-=3}sfx.coin();stat('ticket');closeSheet();const h=mystRoll();
  fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];refreshObj(o)}
@@ -3996,7 +4000,9 @@ function petInk(G,pal){const H=G.length,W=G[0].length,em=(x,y)=>!G[y]||!G[y][x],
 /* une image : dir = down/up/left, s = pas (-1 immobile, 0 à 3 en marche), q = position de la queue (0 ou 1), bl = yeux fermés, br = la tête respire */
 function petFrame(d,dir,s,q,bl,br){const cat=d.sp==='chat',fl=d.fluff,mk=d.mk,W=32,H=27,G=Array.from({length:H},()=>Array(W).fill(null));
  const put=(x,y,c)=>{if(c&&c!=='.'&&G[y]&&x>=0&&x<W)G[y][x]=c},row=(x,y,str)=>{for(let i=0;i<str.length;i++)put(x+i,y,str[i])},rows=(x,y,a)=>a.forEach((r,i)=>row(x,y+i,r));
- const tail=(x,y,pts,w,tip,tc)=>pts.forEach(([a,b],i)=>{for(let k=0;k<w;k++)put(x+a+k,y+b,i>=pts.length-(tip||0)?'w':(mk&&i%3===1?'d':tc||'b'))});
+ const tail=(x,y,pts,w,tip,tc)=>pts.forEach(([a,b],i)=>{for(let k=0;k<w;k++)put(x+a+k,y+b,i>=pts.length-(tip||0)?(fl?'d':'w'):(mk&&i%3===1?'d':tc||'b'))});
+ /* fourrure (Plume) : des touffes de poils débordent sur les côtés et en bas, la silhouette devient ronde et duveteuse */
+ const fur=(y0,y1)=>{const A=G.map(r=>r.slice());for(let y=y0;y<y1;y++)for(let x=1;x<W-1;x++){if(A[y][x])continue;const l=A[y][x-1],r=A[y][x+1],u=A[y-1][x],n=l||r||u;if(n&&!/[eohHnty]/.test(n)&&((x*7+y*13)%3===0||(u&&!l&&!r&&(x+y)%2===0)))G[y][x]=/[pc]/.test(n)?'b':n}};
  const eyes=a=>{if(!bl)return a;const er=a.map((r,i)=>/e/.test(r)?i:-1).filter(i=>i>=0),last=er[er.length-1];return a.map((r,i)=>er.includes(i)?r.replace(/[ehH]/g,i===last?'o':'b'):r)};
  const side=dir==='left',back=dir==='up',gy=25;
  if(!side){const x0=7,hy=gy-21+(br?1:0),fw=fl?1:0;
@@ -4019,6 +4025,7 @@ function petFrame(d,dir,s,q,bl,br){const cat=d.sp==='chat',fl=d.fluff,mk=d.mk,W=
    if(d.mark){put(x0+8,hy+4,'M');put(x0+9,hy+4,'m');put(x0+8,hy+5,'m');put(x0+9,hy+5,'m')}}
   else{if(mk)for(const[x,y]of[[6,3],[8,3],[9,3],[11,3],[6,6],[8,6],[9,6],[11,6]])put(x0+x,hy+y,'d');if(mk==='patch')for(let y=15;y<18;y++)for(let x=9;x<13;x++)put(x0+x,gy-21+y,'E');
    tail(x0+8,gy-21,cat?[[0,18],[1,18],[2,18],[3,17],[4,17],[5,16],[6,16],[7,15],[8,14],[9,13],[10,12],[10+q,11],[10+q,10],[9+q*2,9]].slice(0,fl?14:13):[[0,18],[1,17],[2+q,16],[3+q*2,15]],fl?3:2,cat?(fl?2:0):1,'d')}
+  if(fl){if(!back)for(let y=hy+10;y<hy+13;y++)for(let x=x0+2;x<x0+16;x++)if(G[y][x]==='b')G[y][x]='w';fur(hy+5,gy)}
   const sp=gridSprite(petInk(G,d._pal));sp.ax=x0+9+1;sp.ay=gy;sp.back=back;return sp}
  /* profil (vers la gauche ; la droite est le miroir) */
  const x0=2,A=s<0?[0,0]:[[-1,0],[0,0],[1,0],[0,1]][s],Bq=s<0?[0,0]:[[1,0],[0,1],[-1,0],[0,0]][s];
@@ -4036,6 +4043,7 @@ function petFrame(d,dir,s,q,bl,br){const cat=d.sp==='chat',fl=d.fluff,mk=d.mk,W=
  if(mk==='patch')for(let y=3;y<8;y++)for(let x=5;x<10;x++)if(G[hy+y][x0+x]==='b'&&(x-7)**2+(y-5.5)**2<6)put(x0+x,hy+y,'E');
  if(d.mark){put(x0+4,hy+3,'M');put(x0+5,hy+3,'m');put(x0+4,hy+4,'m');put(x0+5,hy+4,'m')}
  row(x0+7,gy-8,'ccyc');
+ if(fl){for(let y=hy+9;y<hy+12;y++)for(let x=x0;x<x0+8;x++)if(G[y][x]==='b')G[y][x]='w';fur(hy+5,gy-3)}
  const sp=gridSprite(petInk(G,d._pal));sp.ax=x0+12;sp.ay=gy;return sp}
 function petMirror(sp){const[c,g]=mk(sp.w,sp.h);g.translate(sp.w,0);g.scale(-1,1);g.drawImage(sp.c,0,0);const m=new Uint8Array(sp.w*sp.h);for(let y=0;y<sp.h;y++)for(let x=0;x<sp.w;x++)m[y*sp.w+x]=sp.mask[y*sp.w+sp.w-1-x];return{c,w:sp.w,h:sp.h,ax:sp.w-1-sp.ax,ay:sp.ay,mask:m,mir:1}}
 function buildPetSet(d){if(d.grid)return buildGridPet(d);d._pal=d.mark?{...d.pal,m:d.mark,M:'#ffffff'}:d.pal;
@@ -4133,20 +4141,20 @@ function petTag(d){const s=document.createElement('span');s.className='rar';s.te
 let petSel=null;const petGC={};
 function petGrey(cv){const d=cv._pet,W=cv.width,H=cv.height,key=d.id+W;if(!petGC[key]){const t=document.createElement('canvas');t.width=W;t.height=H;const g=t.getContext('2d');g.imageSmoothingEnabled=false;
  const A=petSet(d),sp=A.down[0],k=d.id==='comete'?Math.min((W-2)/28,(H-4)/34,W>=80?2.5:W>=56?2:1):W>=56?2:1,bx=W/2,by=H-4;petPaint(g,sp,Math.round(bx-sp.ax*k),Math.max(0,Math.round(by-sp.ay*k)),d,0,k,0,by);
- const q=g.getImageData(0,0,W,H),p=q.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;for(let j=0;j<3;j++)p[i+j]=(p[i+j]*.6+l*.4)*.85+14}g.putImageData(q,0,0);petGC[key]=t}
+ const q=g.getImageData(0,0,W,H),p=q.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;if(d.secret){p[i]=58;p[i+1]=44;p[i+2]=92;continue}const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;for(let j=0;j<3;j++)p[i+j]=(p[i+j]*.6+l*.4)*.85+14}g.putImageData(q,0,0);petGC[key]=t}
  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;const gr=g.createRadialGradient(W/2,H*.4,2,W/2,H*.5,W*.8);gr.addColorStop(0,'#cfc6d6');gr.addColorStop(1,'#7a6e8c');g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
  g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(W/2,H-4,W>=56?11:6,W>=56?3:2,0,0,7);g.fill();g.drawImage(petGC[key],0,0)}
-const petHow=a=>a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver à la Boutique Diamant (Galerie de Bourg) ou sur l’Île mystère.';
+const petHow=a=>a.secret?'Personne ne sait comment la faire venir…':a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver à la Boutique Diamant (Galerie de Bourg) ou sur l’Île mystère.';
 function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
  const sel=list.find(a=>a.id===petSel)||petDef(ps.eq)||list.find(a=>ps.got[a.id])||list[0];petSel=sel.id;
  const re=()=>{const y=$('sbody').scrollTop;openSheet('hab');$('sbody').scrollTop=y};
  const got=!!ps.got[sel.id],on=ps.eq===sel.id,R=COS_RAR[petR(sel)];
  const hero=document.createElement('div');hero.className='lkhero hbhero';hero.style.setProperty('--rc',R[1]);
  const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._pet=sel;cv._draw=got?petCardDraw:petGrey;cv._off=0;hero.append(cv);
- const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;
- const ds=document.createElement('small');ds.textContent=sel.desc.charAt(0).toUpperCase()+sel.desc.slice(1)+'.';
- const tl=document.createElement('small');tl.className='hbtal';tl.textContent=`Bonus : ${petPk(sel)}`;inf.append(b,petTag(sel),ds,tl);
+ const hide=sel.secret&&!got,inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=hide?'???':sel.n;
+ const ds=document.createElement('small');ds.textContent=hide?'Une mascotte mystérieuse.':sel.desc.charAt(0).toUpperCase()+sel.desc.slice(1)+'.';
+ const tl=document.createElement('small');tl.className='hbtal';tl.textContent=hide?'Bonus : ???':`Bonus : ${petPk(sel)}`;inf.append(b,petTag(sel),ds,tl);
  if(got){const lv=ps.love[sel.id]||0,c=document.createElement('small');c.textContent=on?`Vit autour de ta tente · ♥ ${lv} câlin${lv>1?'s':''}`:`♥ ${lv} câlin${lv>1?'s':''}`;inf.append(c);
   const eb=btn(on?'Chez toi ✓':'Installer',()=>{petEquip(sel.id);sfx.up();toast(`${sel.n} s’installe autour de ta tente !`);re()},on);eb.className='lkeq'+(on?' on':'');inf.append(eb)}
  else{const how=document.createElement('small');how.className='hbhow';how.textContent=petHow(sel);inf.append(how)}
@@ -4156,7 +4164,7 @@ function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,
  list.forEach((a,i)=>{const hg=!!ps.got[a.id],d=document.createElement('div');d.className='lkcard'+(a===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
   const k=document.createElement('canvas');k.className='lockc px';k.width=56;k.height=64;k._pet=a;k._draw=hg?petCardDraw:petGrey;k._off=i*.37;d.append(k);
   if(ps.eq===a.id){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
-  const n=document.createElement('span');n.textContent=a.n;d.append(n);
+  const n=document.createElement('span');n.textContent=a.secret&&!hg?'???':a.n;d.append(n);
   d.onclick=()=>{if(petSel===a.id)return;sfx.pick();petSel=a.id;re()};g.append(d)});
  B.append(g);lockLoop()}
 
@@ -4263,6 +4271,9 @@ function buildGridPet(d){
  A[dir]=[rest,wag,wag,rest,rest,shut,rest,rest];
  A.walk[dir]=[0,2,3,1,0,-2,-3,-1].map((n,i)=>n?frame(dir,n,i<4?1:0,0):i?wag:rest)}
  return A}
+/* mascotte secrète : n'arrive qu'avec le code PLUME (Profil → Code secret). Jamais en boutique ni sur l'Île mystère */
+PETS.push({id:'plume',n:'Plume',sp:'chat',r:5,secret:1,desc:'chat sibérien tout en fourrure',p:['xp',15],glow:'#d4ecff',fluff:1,mk:'neva',
+ pal:{b:'#cdc6d2',d:'#958ca2',p:'#f6b6c2',w:'#fdfaf7',e:'#4aa2f0',h:'#ffffff',n:'#d9989e',c:'#9ad0f4',y:'#ffffff',o:'#4e4260'}});
 PETS.push({id:'comete',n:'Comète',sp:'renne',r:5,ev:1,desc:'renne de Noël au nez rouge',p:['vente',12],glow:'#ffd0a0',nose:'#ff4a4a',grid:RENNE_G,
  pal:{K:'#492839',b:'#79432e',h:'#bc7140',y:'#d78b30',a:'#ae5130',O:'#e88139',T:'#ffca85',t:'#fff0c1',p:'#fa9991',W:'#ffada3',R:'#ed3944',r:'#ad2742',g:'#15574d',G:'#3eaa72',Y:'#ffda58',w:'#fff4d6'}});
 RAR[5]=['Ultra','#ff5ad8',0];
