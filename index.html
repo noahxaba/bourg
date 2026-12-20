@@ -1307,8 +1307,34 @@ function genTerrain(seed){gnd=new Uint8Array(MW*MH);hgt=new Uint8Array(MW*MH);co
  for(let z=PDZ-3;z<=PDZ+3;z++)for(let x=PDX-4;x<=PDX+4;x++){const d=Math.hypot((x+.5-PDX)/3.6,(z+.5-PDZ)/2.5)+(n2(x,z)-.5)*.25;if(d<1)gnd[ix(x,z)]=snow?ICE:WA}
  // banquise le long du rivage (jamais près de l'embouchure ni du ruisseau)
  if(snow)for(let z=STZ+4;z<MH;z++)for(let x=0;x<OW;x++){const i=ix(x,z);if(gnd[i]!==WA||Math.abs(x-riverX(z))<7||Math.min(x,OW-1-x,z,MH-1-z)<1)continue;let land=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]===SA)land=true;if(land&&n2(x,z)>.42)gnd[i]=ICE}
- for(let x=12;x<=41;x++)setPath(x,34);for(let z=26;z<=WSZ-2;z++)setPath(VX,z);for(let x=VX;x<=VX+4;x++)setPath(x,29);for(let z=STZ+2;z<=33;z++)setPath(28,z);for(let x=VX-6;x<=VX;x++)setPath(x,WSZ-2);genRoom();genCity();genIsle();gnd0=gnd.slice();applyPaths()}
+ for(let x=12;x<=41;x++)setPath(x,34);for(let z=26;z<=WSZ-2;z++)setPath(VX,z);for(let x=VX;x<=VX+4;x++)setPath(x,29);for(let z=STZ+2;z<=33;z++)setPath(28,z);for(let x=VX-6;x<=VX;x++)setPath(x,WSZ-2);genRoom();genCity();genIsle();npcSites();gnd0=gnd.slice();applyPaths()}
 function setPath(x,z){const i=ix(x,z);if(gnd[i]===GR||gnd[i]===SA)gnd[i]=PA}
+/* Maisons des premiers habitants (Parmentier, Monet, Cousteau) : déjà bâties dès le début de la partie, dans un coin dégagé, avec un chemin qui rejoint la route.
+   L'endroit est choisi une fois (S.npcH) puis gardé ; les anciennes parties évitent ta maison, tes décorations et les maisons de tes habitants. */
+const NPC_HZ={noisette:[35,27],lilas:[11,30],galet:[48,38]};
+function npcHFree(x,z,id){const n=NPC.find(v=>v.id===id);for(let zz=z;zz<z+3;zz++)for(let xx=x;xx<x+2;xx++){if(!inb(xx,zz)||xx>=OW||zoneAt(xx,zz)!==n.zone||isQB(xx,zz))return false;const g=gnd[ix(xx,zz)];if(g!==GR&&g!==SA&&!(zz===z+2&&g===PA))return false}
+ if(x<=30&&x+2>=29&&z<=34&&z+3>=33)return false;
+ if(S.ha){const[ax,az]=S.ha;if(x+2>ax-6&&x<ax+2&&z+3>az-5&&z<az+3)return false}
+ const pl=S.hab&&S.hab.plot||{};for(const k in pl){const[px,pz]=pl[k];if(x+2>px-2&&x<px+4&&z+3>pz-2&&z<pz+5)return false}
+ for(const d of S.dc||[]){if(d.x>=OW)continue;const[sw,sd]=decoFootOf(d.k,d.r||0);if(x<d.x+sw+1&&x+2>d.x-1&&z<d.z+sd+1&&z+3>d.z-1)return false}
+ for(const q of S.plant||[])if(q.x>=x-1&&q.x<x+3&&q.z>=z-1&&q.z<z+4)return false;
+ for(const k in S.npcH)if(k!==id){const[qx,qz]=S.npcH[k];if(Math.abs(qx-x)<6&&Math.abs(qz-z)<6)return false}return true}
+function npcSites(){S.npcH=S.npcH||{};for(const id in NPC_HZ){let p=S.npcH[id];if(!p){const[ax,az]=NPC_HZ[id];
+  for(let r=0;r<12&&!p;r++)for(let dz=-r;dz<=r&&!p;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;if(npcHFree(ax+dx,az+dz,id)){p=[ax+dx,az+dz];break}}
+  if(!p)continue;S.npcH[id]=p}npcRoad(p[0],p[1])}}
+/* chemin de terre de la porte jusqu'à la route la plus proche (le plus court, en évitant les maisons) */
+function npcRoad(x,z){const door=[ix(x,z+2),ix(x+1,z+2)],pl=S.hab&&S.hab.plot||{},hf=S.ha?homeFootMax():null,
+  blk=(a,b)=>{for(const k in S.npcH){const[qx,qz]=S.npcH[k];if(a>=qx&&a<qx+2&&b>=qz&&b<qz+2)return true}for(const k in pl){const[qx,qz]=pl[k];if(a>=qx&&a<qx+2&&b>=qz&&b<qz+2)return true}return hf&&a>=hf[0]&&a<hf[0]+hf[2]&&b>=hf[1]&&b<hf[1]+hf[3]};
+ const prev=new Map(),q=[...door];door.forEach(i=>prev.set(i,-1));let end=-1;
+ for(let h=0;h<q.length&&end<0;h++){const i=q[h],cx=i%MW,cz=(i/MW)|0;for(const[dx,dz]of[[0,1],[-1,0],[1,0],[0,-1]]){const nx=cx+dx,nz=cz+dz;if(!inb(nx,nz)||nx>=OW||Math.abs(nx-x)>24||Math.abs(nz-z)>24)continue;const j=ix(nx,nz);if(prev.has(j)||blk(nx,nz))continue;const g=gnd[j];
+  if(g===PA||g===BR){prev.set(j,i);end=j;break}if(g===GR||g===SA){prev.set(j,i);q.push(j)}}}
+ for(const i of door)setPath(i%MW,(i/MW)|0);if(end>=0)for(let i=prev.get(end);i>=0;i=prev.get(i))setPath(i%MW,(i/MW)|0)}
+function addNpcHouses(){for(const n of NPC){n.home0=n.home0||n.home;n.home=n.home0}for(const id in S.npcH||{}){const[x,z]=S.npcH[id],n=NPC.find(v=>v.id===id);if(!n)continue;
+ for(let zz=z-2;zz<z+6;zz++)for(let xx=x-3;xx<x+5;xx++){if(!inb(xx,zz))continue;const i=ix(xx,zz),o=occ[i];if(!o||!o.key||o.kind==="bld"||o.kind==="deco")continue;const foot=xx>=x&&xx<x+2&&zz>=z&&zz<z+2;
+  if(foot||(['tree','rock','bush'].includes(o.kind)&&o.pd===undefined)){objs.delete(o.key);occ[i]=null;if(foot&&o.pd!==undefined)S.plant=(S.plant||[]).filter(q=>q.x!==o.x||q.z!==o.z)}}
+ const o={kind:'bld',type:'npc_'+id,nid:id,x,z,w:2,d:2,key:'n_'+id};o.s=habHouseS(id);for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);n.home=[x+1,z+2.6]}}
+function npcHouseAct(o){const n=NPC.find(x=>x.id===o.nid);if(!n)return;const v=vils.find(x=>x.id===o.nid),who={name:n.name,voice:n.voice};
+ ask({name:`Maison de ${n.name}`,voice:n.voice},`La maison de ${n.name}, ${n.role}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return talk(v);say(who,awakeV(n)?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse plus tard !)')}},{l:'Rien',fn:null}])}
 const blocks=new Set(['rock','bush','bld','deco','log']);
 const isQB=(x,z)=>x===28&&(z===STZ||z===STZ+1);
 function solidAt(x,z){if(!inb(x,z))return true;if(S&&S.bridge&&isQB(x,z))return false;const g=gnd[ix(x,z)];if(g===WA||g===CL||g===VO||g===IW||PART.has(ix(x,z)))return true;const o=occ[ix(x,z)];return o&&blocks.has(o.kind)}
@@ -1938,7 +1964,7 @@ const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’h
  case'brokenbridge':if(S.bridge)return;if(!S.inv.kitpont)return say(SYS,S.lv<3?'Le pont est cassé. Il faudra un kit de pont (niveau 3).':'Le pont est cassé. Fabrique un kit de pont à ton établi (5 planches, 1 fer).');S.inv.kitpont--;S.bridge=true;occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=null;refreshObj(o);sfx.up();addXP(20);say(SYS,['Tu répares le pont, planche après planche.','La Pinède du Nord est accessible ! On y entend quelqu’un ronchonner.']);save();return;
  case'boule':{const n=Math.max(1,Math.round((o.big?3:1)*(1+snowWave(performance.now()/1000))*(1+perk('neige')/100)));sfx.pick();addInv('neige',n);evDrop(.15);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;return}
  case'bld':return bldAct(o);case'deco':return decoAct(o)}}
-function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.hid)return habHouseAct(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));return n&&n.out?galTalk(n):toast('Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return openSheet('bric');if(o.type==='shop_etoile')return openSheet('etoile');if(o.type==='shop_toit')return openSheet('maison');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;if(o.type==='tente')return ask(SYS,`${HOMES[H().lv][0]} · ${H().pend?'travaux en cours':HOMES[H().lv+1]?`prochain agrandissement : ${HOMES[H().lv+1][1]} p.`:'la plus belle maison du bourg'}`,[{l:'Entrer',fn:homeEnter},{l:'Sauvegarder',fn:()=>{save();say(SYS,'Partie sauvegardée.')}},{l:'Rester dehors',fn:null}]);
+function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.hid)return habHouseAct(o);if(o.nid)return npcHouseAct(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));return n&&n.out?galTalk(n):toast('Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return openSheet('bric');if(o.type==='shop_etoile')return openSheet('etoile');if(o.type==='shop_toit')return openSheet('maison');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;if(o.type==='tente')return ask(SYS,`${HOMES[H().lv][0]} · ${H().pend?'travaux en cours':HOMES[H().lv+1]?`prochain agrandissement : ${HOMES[H().lv+1][1]} p.`:'la plus belle maison du bourg'}`,[{l:'Entrer',fn:homeEnter},{l:'Sauvegarder',fn:()=>{save();say(SYS,'Partie sauvegardée.')}},{l:'Rester dehors',fn:null}]);
  if(o.type==='atelier')return openSheet('craft');if(o.type==='etal'){const n=vils.find(v=>v.id==='noisette');return n.out?talk(n):say(SYS,'L’étal est fermé. Parmentier dort.')}}
 function decoAct(d){if(d.k==='etabli')return openSheet('craft');if(d.k==='fontaine'){if(S.wish===S.day)return say(SYS,'Tu as déjà fait un vœu aujourd’hui.');S.wish=S.day;if(Math.random()<.4){S.coins+=60;sfx.coin();return say(SYS,['Tu fais un vœu…','Des pièces scintillent au fond de l’eau. +60 pièces !'])}return say(SYS,'Tu fais un vœu. Il se réalisera peut-être demain.')}
  if(d.k==='balancoire'||d.k==='hamac'||d.k==='banc')return toast('Tu te poses un instant. Ça fait du bien.');if(d.k==='cabane'){const v=vils.find(v=>v.res&&v.res.id===d.id);return say(SYS,v?`La cabane de ${v.name}.`:'Une cabane libre. Invite une amie à y vivre !')}toast(DECO[d.k][0])}
@@ -2827,6 +2853,7 @@ const roomWD=()=>flPlan()[1]||HOMES[H().lv][4];
 /* les meubles de la maison sont rangés par étage (d.f) ; ceux du Bourg sont toujours là */
 const onFl=d=>d.x<OW||(d.f||0)===(H().fl||0);let STAIR=new Set(),PART=new Set();/* PART : cases des cloisons, solides mais parquetées */
 const inRoom=(x,z)=>{const[w,d]=roomWD();return x>=RX&&x<RX+w&&z>=RZ&&z<RZ+d};
+function homeFootMax(){const[ax,az]=S.ha||[30,32];return[ax-4,az-3,4,3]}
 function homeFoot(){const[fw,fd]=HOMES[H().lv][3];const[ax,az]=S.ha||[30,32];return[ax-fw,az-fd,fw,fd]}
 function tentOk(x,z){for(let zz=z-1;zz<z+2;zz++)for(let xx=x-2;xx<x+2;xx++){if(!inb(xx,zz)||xx>=OW||zoneAt(xx,zz)!=='village')return'Choisis un endroit dans le village';const g=gnd[ix(xx,zz)];if(g===WA||g===CL||g===BR||g===VO||g===PV)return'Impossible ici';const o=occ[ix(xx,zz)];if(o&&(o.kind==='bld'||o.kind==='log'||o.kind==='brokenbridge'||o.kind==='deco'))return'La place est prise'}if(Math.hypot(x+1-VX,z+1-VZ)>11)return'Un peu trop loin de la place du village';for(const xx of[x,x+1]){const g=gnd[ix(xx,z+2)];if(!inb(xx,z+2)||g===WA||g===CL)return'L’entrée serait bloquée'}return null}
 function startTent(){dmode={k:'__tent',r:0,x:Math.floor(P.x)-1,z:Math.floor(P.z)-3};$('deco').hidden=false;updDeco();sync()}
@@ -2932,8 +2959,12 @@ const HSTY={
  chaplin:{wall:'#f4ead6',roof:'#8a2a3a',rk:'flat',trim:'#3a3046',door:'#3a3046',x:(L,c)=>{L.push([0,c.h+.1,c.zf+.02,c.w+.04,.3,.06,'#3a3046'],[0,c.h+.14,c.zf+.06,c.w-.1,.22,.02,'#f6d080',GL]);for(let i=0;i<6;i++)L.push([-.62+i*.25,c.h+.42,c.zf+.04,.06,.06,.04,'#ffe9a0',GL]);L.push([.86,0,.74,.03,.55,.03,'#5a4a3a'],[.86,.36,.76,.3,.36,.03,'#f4ead6'],[.86,.42,.78,.12,.18,.01,'#2e2e38'],[.86,.6,.78,.14,.04,.01,'#2e2e38'])}},
  baker:{wall:'#f4e2c0',roof:'#c8901e',rk:'ridge',shut:'#e87aa0',x:(L,c)=>{for(const s of[-1,1]){L.push([s*.86,0,.42,.32,1.25,.32,'#ecd6b0'],[s*.86,.7,.59,.1,.16,.01,'#5a4a6a']);hCone(L,s*.86,1.25,.42,.24,.5,'#c8403c')}for(let i=0;i<7;i++)L.push([-.6+i*.2,c.h-.04-Math.sin(i/6*Math.PI)*.1,c.zf+.03,.05,.05,.03,['#ffe680','#ff8ab0','#8ad8ff'][i%3],GL])}},
  noah:{wall:'#efe8f6',roof:'#1c2a5a',door:'#1c2a5a',shut:'#f6d000',trim:'#2e3f7a',x:(L,c)=>{L.push([0,.62,c.zf+.02,.2,.05,.02,'#e01818'],[0,.57,c.zf+.02,.05,.15,.02,'#e01818']);L.push([.88,0,.72,.05,.36,.05,'#3a3a48'],[.88,.36,.72,.1,.1,.3,'#3a3a48',{rx:-.6}],[.88,.44,.6,.08,.08,.04,'#9ad8ff',GL])}},
+ /* les premiers habitants : l'étal de primeurs de Parmentier, la maison rose aux volets verts de Monet (Giverny), la maison-bateau de Cousteau */
+ noisette:{wall:'#f4e6c8',roof:'#c8603a',rk:'ridge',shut:'#5a6aa0',box:1,x:(L,c)=>{for(let i=0;i<2;i++){const x=.62+i*.3;L.push([x,0,.88,.26,.18,.22,'#b07a4e',{b:1}],[x,.18,.88,.22,.02,.18,'#6a4a32']);for(const[a,b]of[[-.05,-.04],[.06,.03],[0,.05]])L.push([x+a,.2,.88+b,.09,.07,.08,i?'#e05a48':'#c8a060',{b:1}])}L.push([-.25,c.h-.06,c.zf+.12,.9,.05,.26,'#e8dcc0',{rx:.35}]);for(let i=0;i<4;i++)L.push([-.58+i*.22,c.h-.07,c.zf+.13,.11,.06,.27,'#5a6aa0',{rx:.35}])}},
+ lilas:{wall:'#f2c2bc',roof:'#8a98aa',rk:'gable',shut:'#4a9a5a',trim:'#4a9a5a',door:'#4a9a5a',x:(L,c)=>{L.push([.82,0,.84,.03,.5,.03,'#8a5a3a',{rz:-.15}],[.98,0,.84,.03,.5,.03,'#8a5a3a',{rz:.15}],[.9,.3,.86,.3,.24,.03,'#fff4d6'],[.86,.36,.88,.1,.08,.01,'#7ab8e0'],[.96,.34,.88,.07,.06,.01,'#f6b8cc']);hBush(L,-.96,.55,.26);for(const[x,z,k]of[[-.98,.78,0],[-.86,.64,1],[-1.04,.6,2]])L.push([x,.24,z,.08,.06,.08,TH.flowers[k%TH.flowers.length]])}},
+ galet:{wall:'#f4f2ec',roof:'#3a6aa0',rk:'ridge',round:1,trim:'#d8a040',door:'#c8403a',x:(L,c)=>{L.push([.88,0,.62,.05,.5,.05,'#7a5a3a'],[.88,.32,.66,.32,.32,.04,'#e85a4a'],[.88,.32,.68,.18,.18,.02,'#f4f2ec'],[.88,.44,.7,.06,.06,.02,'#e85a4a']);L.push([0,c.h*.82,c.zf+.03,.04,.24,.02,'#3a4a6a'],[0,c.h*.92,c.zf+.03,.14,.03,.02,'#3a4a6a'],[0,c.h*.74,c.zf+.03,.18,.04,.02,'#3a4a6a'])}},
  mozart:{wall:'#c83a4a',roof:'#f4f2f8',trim:HZ.gold,x:(L,c)=>{for(const s of[-1,1])L.push([s*.7,0,c.zf+.04,.1,c.h,.06,'#f4ead6']);L.push([0,c.h+.02,c.zf+.02,c.w+.06,.05,.05,HZ.gold]);L.push([.32,c.h+.72,.05,.05,.32,.05,HZ.gold],[.26,c.h+.7,.05,.14,.1,.1,HZ.gold,{b:1}],[.4,c.h+1,.05,.12,.05,.05,HZ.gold])}}};
-function habHouseParts(id){const h=HAB.find(x=>x.id===id)||HAB[0],lk=h.look,st=HSTY[id]||{},L=[];
+function habHouseParts(id){const h=HAB.find(x=>x.id===id)||(NPC_LOOK[id]?{look:NPC_LOOK[id]}:HAB[0]),lk=h.look,st=HSTY[id]||{},L=[];
  const wall=st.wall||mixC(lk.jacket,'#fff6e8',.5),roof=st.roof||shade(lk.jacket,-.15),trim=st.trim||shade(lk.pants,.1),door=st.door||lk.pants;
  const w=1.5,d=1.15,hh=st.h||.78,zf=d/2,c={w,d,h:hh,zf,wall,roof};
  if(st.body==='round'){hOcta(L,0,0,0,w*.86,hh,wall);if(st.stripe)for(let i=0;i<4;i++)L.push([0,i*hh/4,0,w*.88,hh/8,w*.88,st.stripe,{ry:i*.4}]);}
@@ -3496,9 +3527,9 @@ addEventListener('resize',resize);for(const ev of['orientationchange','pageshow'
 
 /* ================= DÉMARRAGE ================= */
 function buildWorld(){gemRefund();bulbRefund();snowRefund();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];for(const k in BK)delete BK[k];for(const k in thumbC)delete thumbC[k];
- genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);habMigrate();for(const id of HS().on)addHabHouse(id);
+ genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);addNpcHouses();habMigrate();for(const id of HS().on)addHabHouse(id);
  for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){objs.delete(o.key);occ[ix(x,z)]=null}}}
- {let back=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800)}{const nz=NPC.find(n=>n.id==='noisette');if(nz)nz.home=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;vils=[...NPC,...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
+ {let back=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;vils=[...NPC,...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
  P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;S.lastRank=S.lastRank??rankI();setTimeout(galWarm,1500)}
 function preview(ck){const save0=TH;TH=themeFor(ck,seasonOf(new Date(),ck));const[c,g]=mk(60,60);g.fillStyle=TH.grass;g.fillRect(0,0,60,60);g.fillStyle=TH.water;g.fillRect(0,50,60,10);const tr=bakeParts(treeParts(TH.tree,true,false),{shadow:false});g.drawImage(tr.c,Math.round(46-tr.ax),Math.round(44-tr.ay));const hs=bakeParts(houseParts(1,.8,.6,(TH.walls||[TH.wall])[0],{wins:[-.25,.25]}),{shadow:false});g.drawImage(hs.c,Math.round(20-hs.ax),Math.round(42-hs.ay));TH=save0;return c}
 function showTitle(){return start(freshState('france'));mode='title';$('load').hidden=true;$('title').hidden=false;$('hud').hidden=true;sync();const sv=loadSave();$('cont').hidden=!sv;if(sv)$('cont').textContent=`Continuer · ${C[sv.ck].n}`;
@@ -3606,8 +3637,8 @@ const HAB=[
   lines:[['Bonjour ! Wolfgang Amadeus Mozart, compositeur. J’ai écrit ma première musique à cinq ans.','J’ai composé un menuet en t’attendant. Il dure trois secondes. Tu es arrivé vite.','Je peux jouer du clavecin les yeux bandés. Je ne le fais que devant un public. Tu es mon public.'],['Tu entends la neige ? Elle tombe en trois temps. C’est une valse.','J’ai écrit une chanson sur ton île. Le refrain dit « Bourg, Bourg, Bourg ». C’est un brouillon.','J’adore les blagues. Pourquoi le piano est-il triste ? Parce qu’on lui tape toujours dessus.'],['Je t’ai écrit une petite musique de nuit. Pour que tu dormes bien.','Ma sœur Nannerl jouait aussi bien que moi. Tu lui ressembles : tu as l’oreille.','Je compose en mangeant. Ce matin, j’ai écrit une sonate à la confiture.'],['J’ai écrit plus de six cents œuvres. Notre amitié est la plus réussie.','Avec toi, même le silence ressemble à une jolie musique.','Si tu es triste un jour, viens. Je jouerai jusqu’à ce que tu souries.']]}];
 const HOMEH=[[24.5,27],[36.5,27],[24.5,40.5],[36.5,40.5],[21.5,33.5],[38.5,30],[27.5,43],[33.5,43.5],[22.5,37],[37.5,37]];
 function HS(){S.hab=S.hab||{got:{},on:[]};if(!S.hab.plot)S.hab.plot={};/* v2 : les habitants inventés sont devenus des personnages historiques (même identifiant : amitié, maison et talent gardés). Petit message une seule fois */if(!S.hab.v2){S.hab.v2=1;if(['pepin','mirabelle','praline','cabestan','griotte','boussole','cerfeuil','sesame','aurore','majolique','givre'].some(id=>S.hab.got[id]))setTimeout(()=>toast('Surprise : tes habitants ont révélé leur vraie identité. Ce sont des personnages célèbres de l’histoire !',IC.hab),2500)}return S.hab}
-/* 3 habitants au maximum sur ton île pour le moment : chacun a sa maison, choisie à l'endroit que tu veux */
-const HAB_MAX=3,habSlots=()=>HAB_MAX;
+/* 6 habitants au maximum sur ton île pour le moment : chacun a sa maison, choisie à l'endroit que tu veux */
+const HAB_MAX=6,habSlots=()=>HAB_MAX;
 const habHome=id=>{const p=HS().plot[id];return p?[p[0]+1,p[1]+2.6]:null};
 function perk(t){if(!S||!S.hab)return 0;let s=0;for(const id of S.hab.on){if(!S.hab.plot||!S.hab.plot[id])continue;const h=HAB.find(x=>x.id===id);if(h&&h.p&&h.p[0]===t)s+=h.p[1]}const pe=S.pets&&S.pets.eq&&PETS.find(x=>x.id===S.pets.eq);if(pe&&pe.p&&pe.p[0]===t)s+=pe.p[1];return s}
 const pkTxt=h=>PK[h.p[0]].replace('{v}',h.p[1]);
@@ -3628,7 +3659,7 @@ function addHabHouse(id){const p=HS().plot[id];if(!p)return null;const[x,z]=p;
  const o={kind:'bld',type:'hab_'+id,hid:id,x,z,w:2,d:2,key:'h_'+id};o.s=habHouseS(id);for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);return o}
 function habHouseDel(id){const o=objs.get('h_'+id);if(!o)return;for(let zz=o.z;zz<o.z+2;zz++)for(let xx=o.x;xx<o.x+2;xx++)if(occ[ix(xx,zz)]===o)occ[ix(xx,zz)]=null;objs.delete(o.key)}
 function habRemove(id){const H=HS();H.on=H.on.filter(x=>x!==id);delete H.plot[id];habHouseDel(id);refreshVils();save()}
-/* anciennes parties : au plus 3 habitants, et ceux déjà installés reçoivent une maison près de leur ancien coin */
+/* anciennes parties : au plus 6 habitants, et ceux déjà installés reçoivent une maison près de leur ancien coin */
 function habMigrate(){const H=HS();if(H.on.length>HAB_MAX)H.on=H.on.slice(0,HAB_MAX);if(!S.habMig){S.habMig=1;H.on.forEach((id,i)=>{if(H.plot[id])return;const[hx,hz]=HOMEH[i%HOMEH.length];
   for(let r=0;r<9&&!H.plot[id];r++)for(let dz=-r;dz<=r&&!H.plot[id];dz++)for(let dx=-r;dx<=r;dx++){const x=Math.floor(hx)-1+dx,z=Math.floor(hz)-2+dz;if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;
    if(!habPlotOk(x,z,id)&&!(S.dc||[]).some(d=>{const[sw,sd]=decoFootOf(d.k,d.r||0);return x<d.x+sw&&x+2>d.x&&z<d.z+sd&&z+3>d.z})&&!Object.values(H.plot).some(([px,pz])=>Math.abs(px-x)<3&&Math.abs(pz-z)<3)){H.plot[id]=[x,z];addHabHouse(id);break}}})}}
@@ -3795,7 +3826,7 @@ function wmTheme(){const tk=TH.ck+TH.season;if(WMS.th===tk)return WMS;WMS.th=tk;
  const palm=wmSpr([".LL...LL.","LLLL.LLLd","L..LLL..d","...LtL...","....t....","....t....","...t.....","...t.....","...t....."],{L,d:L2,t:tr});
  WMS.rtree=rt(0);WMS.rtreeF=rt(1);
  if(TH.tree==='palm'){WMS.tA=palm;WMS.tB=TH.tree2?WMS.rtree:palm}else if(TH.tree==='pine'||sn){WMS.tA=pn(1,sn?'#3f8a55':L,sn?'#2c6a48':L2);WMS.tB=pn(0,sn?'#4a9460':L,sn?'#2c6a48':L2)}else{WMS.tA=WMS.rtreeF;WMS.tB=WMS.rtree}
- const H=WMS.house,ws=TH.walls||[];WMS.houses=[H(ws[1]||'#f4ead6','#c8403c',sn),H(ws[2]||'#e8c9a0','#6a8ad0',sn),H(ws[3]||'#dcd0f0','#4a9a6a',sn)];
+ const H=WMS.house,ws=TH.walls||[];WMS.houses=[H(ws[1]||'#f4ead6','#c8403c',sn),H(ws[2]||'#e8c9a0','#6a8ad0',sn),H(ws[3]||'#dcd0f0','#4a9a6a',sn),H('#f2c2bc','#8a98aa',sn),H('#f4f2ec','#3a6aa0',sn),H('#f4e6c8','#c8603a',sn)];
  {const h=H(ws[0]||'#fff4d6',TH.roof||'#e07a3a',sn),[c,g]=mk(h.width+4,h.height+6);g.drawImage(h,0,6);g.fillStyle='#4a3a50';g.fillRect(3,0,1,11);g.fillStyle='#ffd36b';g.fillRect(4,0,4,3);g.fillStyle='#c0761a';g.fillRect(4,2,4,1);WMS.home=c}
  WMS.bench=wmSpr(sn?["wwwww","bbbbb","k...k"]:["bbbbb","BBBBB","k...k"],{w:'#f4f6fc',b:'#c8945e',B:'#a8744e',k:'#6a4a3a'});
  return WMS}
@@ -3850,7 +3881,7 @@ function wmDraw(st,t){const{g,W,H,is}=st;const S2=wmSprites(),dk=dark(),noel=noe
  else for(let i=0;i<14;i++){const a=i*2.4,r=.25+(i*37%50)/100;px(B.x+Math.cos(a)*r*B.rx*.8,B.y+Math.sin(a)*r*B.ry*.8,TH.flowers[i%TH.flowers.length])}
  const pc=sn?'#d6d0e6':TH.path,pcD=wmH(pc,-.14);
  const path=(a,b,bend=0)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let i=0;i<=n;i++){const k=i/n,x=a[0]+(b[0]-a[0])*k+Math.sin(k*Math.PI)*bend,y=a[1]+(b[1]-a[1])*k;px(x-1,y+1,pcD,3,1);px(x-1,y,pc,3,1)}};
- const fc=[B.x+.02*B.rx,B.y+.24*B.ry],home=[0,-.36],hab=[[-.46,-.12],[.44,-.08],[.3,.4]],nH=Math.min(3,(HS().on||[]).length);
+ const fc=[B.x+.02*B.rx,B.y+.24*B.ry],home=[0,-.36],hab=[[-.46,-.12],[.44,-.08],[.3,.4],[-.22,.06],[.62,.2],[-.06,.56]],nH=Math.min(6,(HS().on||[]).length);
  const hs=[home,...hab.slice(0,nH)];
  hs.forEach(([dx,dy],i)=>path(fc,[B.x+dx*B.rx-1,B.y+dy*B.ry+6],i%2?3:-3));path(fc,[B.x+.6*B.rx,B.y+.86*B.ry],-2);path(fc,[B.x-.46*B.rx,B.y+.34*B.ry],2);
  // étang (gelé l'hiver) avec un éclat qui passe
@@ -3862,7 +3893,7 @@ function wmDraw(st,t){const{g,W,H,is}=st;const S2=wmSprites(),dk=dark(),noel=noe
  objsB.push([noel?S2.sapin:S2.fount,fc[0],fc[1]+(noel?5:1),'c']);objsB.push([S2.rock,B.x+.66*B.rx,B.y+.2*B.ry+3]);objsB.push([S2.bench,B.x+.24*B.rx,B.y+.2*B.ry+3]);
  objsB.sort((a,b)=>a[2]-b[2]).forEach(o=>at(o[0],o[1],o[2]));
  // habitants qui se promènent devant chez eux
- hab.slice(0,nH).forEach(([dx,dy],i)=>{const k=Math.sin(t*.5+i*2.1),x=B.x+dx*B.rx+k*6,y=B.y+dy*B.ry+10,stp=Math.floor(t*5+i)%2;px(x-1,y-5,'#3a2a40',3,6);px(x-1,y-3,['#e8a25a','#8a6ad0','#4a9a6a'][i],3,2);px(x-1,y-5,'#f4d2b0',3,2);px(x+(stp?-1:1),y+1,'#3a2a40')});
+ hab.slice(0,nH).forEach(([dx,dy],i)=>{const k=Math.sin(t*.5+i*2.1),x=B.x+dx*B.rx+k*6,y=B.y+dy*B.ry+10,stp=Math.floor(t*5+i)%2;px(x-1,y-5,'#3a2a40',3,6);px(x-1,y-3,['#e8a25a','#8a6ad0','#4a9a6a','#e06a8a','#5a8ad0','#d8a040'][i],3,2);px(x-1,y-5,'#f4d2b0',3,2);px(x+(stp?-1:1),y+1,'#3a2a40')});
  // fumée des cheminées
  hs.forEach(([dx,dy],i)=>{const cx0=B.x+dx*B.rx+(i?3:1),cy0=B.y+dy*B.ry+6-14;for(let k=0;k<3;k++){const q=((t*.6+k/3+i*.27)%1);const x=cx0+Math.sin(q*5+i)*2*q,y=cy0-q*12;px(x,y,q<.5?'#f4f6fc':'#dfe6f4',q<.3?1:2,q<.3?1:2)}});
  // petite barque de pêche ancrée au large, bouchon et ronds dans l'eau
