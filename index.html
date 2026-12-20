@@ -3127,9 +3127,9 @@ const CODE_WORD='ASTRALIS',CODE_URL=(()=>{try{return new URLSearchParams(locatio
 function codeTry(v){const w=String(v||'').trim().toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(w==='NOAH'){noahCode();return false}if(w==='PLUME'){plumeCode();return false}if(w!==CODE_WORD){sfx.no();toast('Code inconnu');return false}
  const c=COSI.k_cosmos;if(cosHas(c)){toast('Le Voyageur cosmique est déjà à toi !');return true}cosGive(c.id);cosEquip(c);sfx.up();if(P)P.joyT=.9;setTimeout(()=>toast('✦ Skin Ultra débloqué : Voyageur cosmique !'),600);save();return true}
 /* code secret PLUME : Plume, chat sibérien Ultra, s'installe autour de ta tente */
-function plumeCode(){const ps=PS(),d=petDef('plume');sfx.up();if(P)P.joyT=.9;if(ps.got.plume){toast('Plume est déjà à toi ! Elle t’attend autour de ta tente.');return}
+function plumeCode(){const ps=PS(),d=petDef('plume');sfx.up();if(P)P.joyT=.9;if(ps.got.plume){toast('Plume est déjà à toi ! Il t’attend autour de ta tente.');return}
  ps.got.plume=1;ps.eq='plume';petSpawn();if(pet){poof(pet.x,pet.z);pet.react=1.2;pet.hop=HOP}save();closeSheet();
- say(SYS,['✦ Code secret ✦ Un gros nuage de poils blancs tombe de la neige…',`Plume, ${d.desc}, s’installe autour de ta tente !`,`Son bonus : ${petPk(d)}. Touche-la pour un câlin, elle adore ça.`])}
+ say(SYS,['✦ Code secret ✦ Un gros nuage de poils blancs tombe de la neige…',`Plume, ${d.desc}, s’installe autour de ta tente !`,`Son bonus : ${petPk(d)}. Touche-le pour un câlin, il adore ça.`])}
 /* code secret NOAH : Noah, habitant légendaire caché, rejoint ta collection ; tu choisis où poser sa maison (galaxie au-dessus du toit) */
 function noahCode(){const H=HS(),id='noah';sfx.up();if(P)P.joyT=.9;
  if(H.on.includes(id)&&H.plot[id]){toast('Noah habite déjà à Bourg ! Va lui dire bonjour.',IC.hab);return}
@@ -3966,12 +3966,12 @@ function drawGauge(W2S){if(!hv.o||hv.t<.05)return;const c=tcenter(hv.o);const[sx
 
 /* ---- animaux de compagnie ---- */
 const PETS=[
- {id:'caramel',n:'Caramel',sp:'chat',r:1,desc:'chaton roux',p:['fruit',3],pal:{b:'#f4a860',d:'#d9803e',p:'#fab0bc',w:'#fff4e6',e:'#2a1e28',h:'#ffffff',n:'#e8788a',c:'#e0506a',y:'#ffd84a',o:'#5a3020'},mk:'blaze'},
+ {id:'caramel',n:'Caramel',sp:'chat',r:1,ref:1,desc:'chaton roux et blanc',p:['fruit',3],pal:{b:'#f4a860',d:'#d9803e',p:'#fab0bc',w:'#fff4e6',e:'#2a1e28',h:'#ffffff',n:'#e8788a',c:'#e0506a',y:'#ffd84a',o:'#5a3020'}},
  {id:'reglisse',n:'Réglisse',sp:'chat',r:1,desc:'chaton noir',p:['vente',2],pal:{b:'#4a4260',d:'#342e48',p:'#f098b0',w:'#f4f0fa',e:'#f6d04a',h:'#ffffff',n:'#f098b0',c:'#6ab0e8',y:'#ffd84a',o:'#16121e'}},
- {id:'biscuit',n:'Biscuit',sp:'chien',r:1,desc:'chiot sable',p:['bois',4],pal:{b:'#ecc48e',d:'#c89a60',E:'#a8703c',p:'#f6a8b0',w:'#fff6ea',e:'#2a1e28',h:'#ffffff',n:'#3a2a2a',c:'#4a8ae0',y:'#ffd84a',t:'#f07a8a',o:'#5a3a20'}},
- {id:'domino',n:'Domino',sp:'chien',r:1,desc:'chiot noir et blanc',p:['xp',3],pal:{b:'#f6f2ee',d:'#d8d0cc',E:'#34303c',p:'#f6a8b0',w:'#ffffff',e:'#2a1e28',h:'#ffffff',n:'#34303c',c:'#e0506a',y:'#ffd84a',t:'#f07a8a',o:'#2a2430'},mk:'patch'},
- /* même chat et même chien, autres couleurs. mk = motif du pelage (tabby rayé, patch tache), glow = halo des rares, stars = pelage étoilé */
- {id:'grisou',n:'Grisou',sp:'chat',r:1,desc:'chaton gris tigré',p:['neige',10],pal:{b:'#a8a8b6',d:'#7c7c8c',p:'#f0a8b8',w:'#f4f4f8',e:'#2a1e28',h:'#ffffff',n:'#e8788a',c:'#5ab06a',y:'#ffd84a',o:'#34343f'},mk:'tabby'},
+ {id:'biscuit',n:'Biscuit',sp:'chien',r:1,ref:1,desc:'chiot roux et blanc',p:['bois',4],pal:{b:'#ecc48e',d:'#c89a60',E:'#a8703c',p:'#f6a8b0',w:'#fff6ea',e:'#2a1e28',h:'#ffffff',n:'#3a2a2a',c:'#4a8ae0',y:'#ffd84a',t:'#f07a8a',o:'#5a3a20'}},
+ {id:'domino',n:'Domino',sp:'chien',r:1,desc:'chiot noir et blanc',p:['xp',3],pal:{b:'#f6f2ee',d:'#d8d0cc',E:'#34303c',p:'#f6a8b0',w:'#ffffff',e:'#2a1e28',h:'#ffffff',n:'#34303c',c:'#e0506a',y:'#ffd84a',t:'#f07a8a',o:'#2a2430'}},
+ /* même chat et même chien, autres couleurs. glow = halo des rares, stars = pelage étoilé */
+ {id:'grisou',n:'Grisou',sp:'chat',r:1,desc:'chaton gris tigré',p:['neige',10],pal:{b:'#a8a8b6',d:'#7c7c8c',p:'#f0a8b8',w:'#f4f4f8',e:'#2a1e28',h:'#ffffff',n:'#e8788a',c:'#5ab06a',y:'#ffd84a',o:'#34343f'}},
  {id:'moka',n:'Moka',sp:'chien',r:1,desc:'chiot chocolat',p:['rente',30],pal:{b:'#9a6440',d:'#74482c',E:'#5a3420',p:'#f6a8b0',w:'#ecd0aa',e:'#1e1418',h:'#ffffff',n:'#2a1a1a',c:'#e0506a',y:'#ffd84a',t:'#f07a8a',o:'#3a2414'}},
  {id:'flocon',n:'Flocon',sp:'chat',r:2,desc:'chaton blanc aux yeux bleus',p:['xp',6],glow:'#bfe4ff',pal:{b:'#f6f4fa',d:'#d8d4e8',p:'#f8b0c4',w:'#ffffff',e:'#3a8ae0',h:'#ffffff',n:'#f098b0',c:'#6ab0e8',y:'#c8e8ff',o:'#5a5a7a'}},
  {id:'guimauve',n:'Guimauve',sp:'chat',r:2,desc:'chaton rose bonbon',p:['vente',4],glow:'#ffc8dc',pal:{b:'#f6b8cc',d:'#e890b0',p:'#fff0f4',w:'#fff4f8',e:'#4a2a48',h:'#ffffff',n:'#d8607a',c:'#ffffff',y:'#ffd84a',o:'#7a3a5a'}},
@@ -3979,91 +3979,45 @@ const PETS=[
  {id:'brume',n:'Brume',sp:'chien',r:2,desc:'chiot gris-bleu',p:['invit',20],glow:'#c8d8f0',pal:{b:'#9ab0cc',d:'#7890b0',E:'#5a6a8a',p:'#f6a8b0',w:'#eef2fa',e:'#2a1e28',h:'#ffffff',n:'#3a3a4a',c:'#f0c040',y:'#ffffff',t:'#f07a8a',o:'#323a50'}},
  {id:'lavande',mark:'#fff0a0',n:'Lavande',sp:'chat',r:3,desc:'chatte mauve rêveuse',p:['fruit',10],glow:'#d0a8ff',pal:{b:'#bc9cec',d:'#9474d4',p:'#ffd0f0',w:'#f6eeff',e:'#ffe060',h:'#ffffff',n:'#f098c8',c:'#5ad0c0',y:'#ffffff',o:'#40287a'}},
  {id:'menthe',mark:'#f06aa0',n:'Menthe',sp:'chien',r:3,desc:'chiot vert d’eau',p:['defi',15],glow:'#90ffd8',pal:{b:'#8ae0c0',d:'#5ac0a0',E:'#3a9a88',p:'#f6b8c8',w:'#f0fff8',e:'#1e3a3a',h:'#ffffff',n:'#2a4a48',c:'#f06aa0',y:'#ffe060',t:'#f07a8a',o:'#1a504a'}},
- {id:'corail',mark:'#ffffff',n:'Corail',sp:'chat',r:3,desc:'chaton corail des lagons',p:['rente',80],glow:'#ffb0a0',pal:{b:'#ff8a70',d:'#e86050',p:'#ffd8c8',w:'#fff4ec',e:'#2a8ab0',h:'#ffffff',n:'#d84060',c:'#40c0e0',y:'#ffffff',o:'#6a2424'},mk:'tabby'},
+ {id:'corail',mark:'#ffffff',n:'Corail',sp:'chat',r:3,desc:'chaton corail des lagons',p:['rente',80],glow:'#ffb0a0',pal:{b:'#ff8a70',d:'#e86050',p:'#ffd8c8',w:'#fff4ec',e:'#2a8ab0',h:'#ffffff',n:'#d84060',c:'#40c0e0',y:'#ffffff',o:'#6a2424'}},
  {id:'soleil',mark:'#ff7a2a',n:'Soleil',sp:'chat',r:4,desc:'chat d’or vivant',p:['vente',8],glow:'#ffe070',pal:{b:'#ffd040',d:'#f0a020',p:'#fff0b0',w:'#fff8d8',e:'#c84a10',h:'#ffffff',n:'#f07a3a',c:'#ffffff',y:'#ff6a3a',o:'#7a3e06'}},
  {id:'givre',mark:'#ffffff',n:'Givre',sp:'chien',r:4,desc:'chien de cristal',p:['xp',12],glow:'#a8f0ff',pal:{b:'#c8f0ff',d:'#90d8f8',E:'#5ab0e8',p:'#e8f8ff',w:'#ffffff',e:'#2a5ad0',h:'#ffffff',n:'#4a7ad8',c:'#ffffff',y:'#9af0ff',t:'#a8d8ff',o:'#24508a'}},
  {id:'cosmo',mark:'#ffe060',n:'Cosmo',sp:'chat',r:4,desc:'chat de la voie lactée',p:['bois',15],glow:'#c070ff',stars:1,pal:{b:'#3e2c88',d:'#2a1a64',p:'#ff8ad8',w:'#6a5ad0',e:'#ffe060',h:'#ffffff',n:'#ff8ad8',c:'#4ad0ff',y:'#ffe060',o:'#120828'}}];
-/* ---- chats et chiens, d'après les deux modèles de Noah : grosse tête, grands yeux à paupière sombre et reflet, oreilles roses (chat) ou tombantes (chien),
-   museau blanc, bandana à cœur ou collier à médaille, ventre et chaussettes blanches ombrés de lilas, quatre pattes, queue qui bat.
-   Lettres : b pelage (reflet et ombre calculés), d pelage foncé, w blanc, s blanc ombré, E oreille de chien, p rose, e œil, i iris clair, h reflet,
-   n truffe, o trait sombre, t langue, c collier, C collier ombré, y médaille. Chaque pièce posée devant une autre a un liseré plus sombre. ---- */
-const PT={
- cf:['.bb..............bb.','.bdb............bdb.','.bpdb..........bdpb.','.bppdbbbbbbbbbbdppb.','.bpppbbbbbbbbbbpppb.','bbbppbbbbbbbbbbppbbb','bbbbbbbbbbbbbbbbbbbb','booooobbbbbbbbooooob','bbehhebbbbbbbbehhebb','bbeheebbbbbbbbeheebb','bbeeiebbwnnwbbeeiebb','bppbbbwwowwowwbbbppb','.bbbbswwwttwwwsbbbb.','..bbbsswwwwwwssbbb..','....bbbssssssbbb....'],
- df:['.....bbbbwwbbbb.....','...bbbbbbwwbbbbbb...','..EEbbbbbwwbbbbbEE..','.EEEEbbbbwwbbbbEEEE.','EEEEEbbbbwwbbbbEEEEE','EEEEboooowwoooobEEEE','EEEEbehhewwehhebEEEE','EEEEbeheewweheebEEEE','EEEEbeeiewweeiebEEEE','EEEEbbbwwnnwwbbbEEEE','.EEEppbwwwwwwbppEEE.','.EEEbbwwowwowwbbEEE.','..EE.bswwttwwsb.EE..','......bsswwssb......'],
- bf:['...bbccccccccccbb...','...bbbCccyyccCbbb...','...bbbbbCyyCbbbbb...','..bbbbwwwwwwwwbbbb..','..bbbwwwwwwwwwwbbb..','.bbbbwwwwwwwwwwbbbb.','.bbbbswwwwwwwwsbbbb.'],
- cs:['.....b......b.....','....bdb....bdb....','....bpdb..bdpb....','...bbppbbbbppbb...','..bbbbbbbbbbbbbb..','.bbbbbbbbbbbbbbbb.','.bboooobbbbbbbbbb.','.bbehhebbbbbbbbbbb','.bbeheebbbbbbbbbbb','.wbeeiebbbbbbbbbbb','nwwwbbbbppbbbbbbbb','owwwwbbbbbbbbbbbb.','.twwsbbbbbbbbbbbb.','..ssssbbbbbbbbbb..'],
- ds:['.....bbbbbbb......','...bbbbbbbbbbb....','..bbbbbbbbbbbbb...','.bbbbbbbbEEEEbb...','.boooobbEEEEEEb...','.behhebbEEEEEEb...','wbeheebbEEEEEEb...','wbeeiebbEEEEEEb...','nwwwbbbbbEEEEb....','wwwwwbbbbEEEEb....','owwwwbbbbbEEb.....','.twwsbbbbbbEb.....','..sssbbbbbbb......','..................'],
- bs:['..........bbbbbbbbbbbbbbb...','........bbbbbbbbbbbbbbbbbbb.','.......bbbbbbbbbbbbbbbbbbbbb','.......wwbbbbbbbbbbbbbbbbbbb','.......wwwwbbbbbbbbbbbbbbbbb','........wwwwwwwwwwwwbbbbbbb.','.........sswwwwwwsssbbbbbb..']};
-function petInk(G,pal,post){const H=G.length,W=G[0].length,em=(x,y)=>!G[y]||!G[y][x],sh={};
- if(!pal._sh)pal._sh={L:GTONE(pal.b,1),S:GTONE(pal.b,-1),W:mixC(GTONE(pal.w||pal.b,-1),'#c8a8d8',.35),Q:pal.E?GTONE(pal.E,-1):pal.d,R:pal.E?GTONE(pal.E,1):pal.b,D:GTONE(pal.d||pal.b,-1),
-  i:mixC(pal.e,'#ffffff',.38),t:pal.t||pal.n||pal.p,C:GTONE(pal.c,-1),s:mixC(GTONE(pal.w||pal.b,-1),'#c8a8d8',.35),x:GTONE(pal.p,-1)};
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=G[y][x];if(!c)continue;const dn=em(x,y+1)||em(x+1,y),up=em(x,y-1)||(em(x-1,y)&&y<H*.6);
-  if(c==='b')sh[x+','+y]=up?'L':dn?'S':0;else if(c==='w'&&em(x+1,y))sh[x+','+y]='W';else if(c==='E')sh[x+','+y]=dn?'Q':up?'R':0;else if(c==='d'&&dn)sh[x+','+y]='D'}
- for(const k in sh){if(!sh[k])continue;const[x,y]=k.split(',').map(Number);G[y][x]=sh[k]}
- const col=c=>pal[c]||pal._sh[c]||pal.b,out=G.map(r=>r.map(c=>c?col(c):null));
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(G[y][x])continue;const n=[[0,1],[0,-1],[1,0],[-1,0]].map(([a,b])=>G[y+b]&&G[y+b][x+a]).find(Boolean);if(n)out[y][x]=mixC(GTONE(col(n),-2),pal.o,.6)}
- for(const[x,y,c]of post||[])if(out[y]&&x>=0&&x<W&&!out[y][x])out[y][x]=col(c);
- return out}
-/* une image : dir = down/up/left, s = pas (-1 immobile, 0 à 3 en marche), q = queue (0 ou 1), bl = yeux fermés, br = la tête respire */
-function petFrame(d,dir,s,q,bl,br){const cat=d.sp==='chat',fl=d.fluff,mk=d.mk,W=36,H=29,gy=27,G=Array.from({length:H},()=>Array(W).fill(null)),Ly=Array.from({length:H},()=>Array(W).fill(0)),post=[];let ly=1;
- const put=(x,y,c)=>{if(c&&c!=='.'&&G[y]&&x>=0&&x<W){G[y][x]=c;Ly[y][x]=ly}},rows=(x,y,a)=>a.forEach((r,j)=>{for(let i=0;i<r.length;i++)put(x+i,y+j,r[i])});
- const eyes=a=>{if(!bl)return a;const er=a.map((r,i)=>/[hei]/.test(r)?i:-1).filter(i=>i>=0),last=er[er.length-1];return a.map((r,i)=>er.includes(i)?r.replace(/[hei]/g,i===last?'o':'b'):r)};
- /* liseré : le bord d'une pièce posée devant une autre s'assombrit (tête sur le corps, pattes de devant, queue) */
- const edge=(lv)=>{const E=G.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=Ly[y][x];if(!lv.includes(l))continue;for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]]){const L=Ly[y+b]&&Ly[y+b][x+a];if(L&&L<l){E[y][x]={b:'d',w:'s',d:'D',E:'Q'}[G[y][x]]||G[y][x];break}}}for(let y=0;y<H;y++)G[y]=E[y]};
- const fur=(y0,y1)=>{const A=G.map(r=>r.slice());for(let y=y0;y<y1;y++)for(let x=1;x<W-1;x++){if(A[y][x])continue;const l=A[y][x-1],r=A[y][x+1],u=A[y-1][x],n=l||r||u;if(n&&!/[eohinty]/.test(n)&&((x*7+y*13)%3===0||(u&&!l&&!r&&(x+y)%2===0)))put(x,y,/[pc]/.test(n)?'b':n)}};
- const tl=(pts,w,tip,c)=>pts.forEach(([x,y],i)=>{for(let k=0;k<w;k++)put(x+k,y,i>=pts.length-tip?(fl?'d':'w'):k===w-1?'d':(mk&&i%3===1?'d':c||'b'))});
- if(dir==='left'){const oy=gy-22,x0=1,A=s<0?[0,0]:[[-1,0],[0,0],[1,0],[0,1]][s],B=s<0?[0,0]:[[1,0],[0,1],[-1,0],[0,0]][s];
-  const leg=(x,[dx,lf],far)=>{for(let i=0;i<6-lf;i++){const u=x0+x+Math.round(dx*i/5),c=i<4-lf?(far?'d':'b'):(far?'s':'w');put(u,oy+17+i,c);put(u+1,oy+17+i,c)}};
-  ly=1;leg(12,B,1);leg(21,A,1);
-  ly=2;const T=cat?(q?[[26,13],[27,12],[28,11],[29,10],[29,9],[30,8],[30,7],[30,6],[30,5],[29,4]]:[[26,13],[27,12],[28,11],[28,10],[29,9],[29,8],[29,7],[29,6],[28,5],[27,4]]):(q?[[26,12],[27,11],[28,10],[29,9],[29,8]]:[[26,12],[27,11],[27,10],[28,9],[28,8]]);
-  tl(T.map(([x,y])=>[x0+x-1,oy+y]),fl?3:2,cat?(fl?3:0):2);
-  ly=3;rows(x0,oy+10,PT.bs);if(fl){rows(x0+5,oy+12,['wwww','wwwww','.wwwwww'])}
-  if(mk)for(const[x,y]of[[14,0],[17,0],[20,0],[14,1],[17,1],[20,1],[23,2],[23,3]])put(x0+x,oy+10+y,'d');
-  if(mk==='patch')for(let y=1;y<5;y++)for(let x=14;x<20;x++)if((x-16.5)**2+(y-2.5)**2<5)put(x0+x,oy+10+y,'E');
-  if(cat&&!fl)for(const[x,y]of[[21,3],[20,4],[20,5]])put(x0+x,oy+10+y,'d');
-  ly=4;leg(9,A,0);leg(24,B,0);
-  ly=5;const hy=oy+(br?1:0);rows(x0,hy,eyes(cat?PT.cs:PT.ds));
-  if(mk==='tabby'||mk==='neva')for(const[x,y]of[[8,4],[9,4],[10,4],[9,5],[14,7],[15,8],[14,9]])put(x0+x,hy+y,'d');
-  if(mk==='neva')for(const[x,y]of[[2,5],[7,5],[8,6],[9,7]])put(x0+x,hy+y,'d');
-  if(mk==='blaze')for(const[x,y]of[[10,4],[11,4],[12,4],[9,5],[10,5],[11,5],[12,5],[8,6],[9,6],[10,6],[11,6],[8,7],[9,7],[10,7]])put(x0+x,hy+y,'w');
-  if(mk==='patch')for(let y=4;y<10;y++)for(let x=1;x<8;x++)if(/[bw]/.test(G[hy+y][x0+x])&&(x-4)**2+(y-7)**2<8)put(x0+x,hy+y,'E');
-  if(fl){for(let y=hy+9;y<hy+13;y++)for(let x=x0;x<x0+9;x++)if(G[y][x]==='b')put(x,y,'w')}
-  if(d.mark){put(x0+5,hy+3,'M');put(x0+6,hy+3,'m');put(x0+5,hy+4,'m');put(x0+6,hy+4,'m')}
-  ly=6;if(cat){[...'ccycC'].forEach((c,i)=>put(x0+5+i,oy+14,c));[...'Cyc'].forEach((c,i)=>put(x0+6+i,oy+15,c))}else{[...'ccccc'].forEach((c,i)=>put(x0+4+i,oy+13,c));put(x0+6,oy+14,'y');put(x0+6,oy+15,'C')}
-  edge([2,4,5,6]);if(fl)fur(oy+4,gy-5);
-  if(cat)post.push([x0-1,hy+11,'S'],[x0-2,hy+12,'S'],[x0-1,hy+13,'S']);
-  const sp=gridSprite(petInk(G,d._pal,post));sp.ax=x0+16;sp.ay=gy;return sp}
- /* face et dos */
- const back=dir==='up',x0=8,hy=gy-25+(br?1:0),up1=s===1,up2=s===3;
- const leg=(x,lift,far)=>{const c=far?'d':'b',f=far?'s':'w';for(let i=0;i<4;i++){const y=gy-3+i-(lift?1:0);if(lift&&i===3)break;put(x0+x,y,i<2?c:f);put(x0+x+1,y,i<2?c:f);if(!far)put(x0+x+2,y,i<2?c:i===3?'s':f)}};
- ly=1;if(!back){const T=cat?(q?[[13,14],[14,13],[15,12],[16,11],[16,10],[17,9],[17,8],[17,7],[16,6]]:[[13,14],[14,13],[15,12],[15,11],[16,10],[16,9],[16,8],[15,7],[15,6]]):(q?[[13,13],[14,12],[15,11],[16,10]]:[[13,13],[14,13],[15,12],[16,12]]);tl(T.map(([x,y])=>[x0+x,gy-21+y]),fl?3:2,cat?(fl?3:0):1)}
- leg(1,up2,1);leg(16,up1,1);
- ly=2;rows(x0,gy-10,back?PT.bf.map((r,i)=>i?r.replace(/[wsyCc]/g,'b'):r):PT.bf);
- if(fl){rows(x0+2,gy-8,['.wwwwwwwwwwwwww.','wwwwwwwwwwwwwwww'])}
- ly=3;leg(5,up1);leg(11,up2);
- if(back)for(let x=0;x<20;x++){if(G[gy][x0+x]==='w')G[gy][x0+x]='d';if(G[gy-1][x0+x]==='w')G[gy-1][x0+x]='d'}
- ly=4;let hd=(cat?PT.cf:PT.df);hd=back?hd.map(r=>r.replace(cat?/[^.]/g:/[^.E]/g,'b')):eyes(hd);rows(x0,hy,hd);
- if(!back){if(mk==='tabby'||mk==='neva')for(const[x,y]of[[7,3],[9,3],[10,3],[12,3],[8,4],[9,4],[10,4],[11,4],[9,5],[10,5],[0,8],[19,8],[1,9],[18,9]])put(x0+x,hy+y,'d');
-  if(mk==='neva')for(const[x,y]of[[2,6],[3,6],[4,6],[5,6],[14,6],[15,6],[16,6],[17,6]])put(x0+x,hy+y,'d');
-  if(mk==='blaze')for(const[x,y]of[[10,3],[11,3],[12,3],[13,3],[10,4],[11,4],[12,4],[13,4],[14,4],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[11,6],[12,6],[13,6],[14,6],[15,6],[12,7],[13,7]])put(x0+x,hy+y,'w');
-  if(mk==='patch')for(let y=4;y<11;y++)for(let x=1;x<9;x++)if(/[bw]/.test(G[hy+y][x0+x])&&(x-6)**2+(y-7)**2<9)put(x0+x,hy+y,'E');
-  if(fl)for(let y=hy+11;y<hy+14;y++)for(let x=x0+1;x<x0+19;x++)if(G[y][x]==='b')put(x,y,'w');
-  if(d.mark){put(x0+9,hy+3,'M');put(x0+10,hy+3,'m');put(x0+9,hy+4,'m');put(x0+10,hy+4,'m')}}
- else{if(mk==='tabby'||mk==='neva')for(const[x,y]of[[7,4],[9,4],[10,4],[12,4],[6,8],[9,8],[10,8],[13,8]])put(x0+x,hy+y,'d');
-  ly=5;const T=cat?[[9,21],[9,20],[9,19],[9,18],[9+q,17],[9+q,16],[10+q,15],[10+q,14],[11+q,13],[12+q,12],[13+q,12]]:[[9,20],[9,19],[9+q,18],[10+q,17]];tl(T.map(([x,y])=>[x0+x,gy-25+y]),3,cat?(fl?3:0):1,'b')}
- if(!back&&cat)post.push([x0-1,hy+10,'S'],[x0-2,hy+11,'S'],[x0-1,hy+12,'S'],[x0+20,hy+10,'S'],[x0+21,hy+11,'S'],[x0+20,hy+12,'S']);
- edge([3,4,5]);if(fl)fur(hy+5,gy-1);
- const sp=gridSprite(petInk(G,d._pal,post));sp.ax=x0+10;sp.ay=gy;sp.back=back;return sp}
+/* ---- chats et chiens : les deux modèles de Noah, repris pixel pour pixel (PREF, relevés sur ses images) ; les autres mascottes en changent seulement les couleurs.
+   Lettres : o contour, O contour doux, D ombre bordeaux, d pelage foncé, b pelage, L reflet, E/R oreilles du chien, w blanc, s blanc ombré lilas, p/q rose des oreilles,
+   n truffe, t langue, e pupille, i iris, h reflet des yeux, c/C bandana ou collier, y médaille. Les animations bougent des morceaux du dessin sans le redessiner :
+   la tête respire, les yeux clignent, la queue bat, une patte se lève à chaque pas. Autour de la tente, la mascotte est réduite de moitié ; en grand dans la galerie. ---- */
+const PREF={chat:{pal:{"o":"#1a0308","D":"#88213b","p":"#e92c67","q":"#fe709f","b":"#d4906c","w":"#fbfef4","d":"#c6603c","e":"#1a0308","i":"#88213b","h":"#fcfef7","n":"#fe709f","s":"#d0a8b9","t":"#e92c67","c":"#e92c67","C":"#fe709f"},rows:'...........oooo...............oo........|...........oDDDDo............oooo.......|..........ooDppDoooDoooooo.oooppo.......|..........oDpqppDooDbbbwwwoDDDopo.......|..........oDpqqppDbbbbbbwwwddDopo.......|..........oDpqqqpbbbbbbbbwwwdddDo.......|..........oDpqpbbbbbbobbbwwwwdodDo......|..........oDppdbbbbbbobbbwwwwddddDo.....|..........oDDdbbbbbeeebbbwwwwwdeeie.....|..........oDDbbbbbbeeeebwwwwwheeeee.....|..........oddbbbbeeehheewwwwweehhee.....|..........oddbbbeeeeehhehwwwweeehhee....|..........oddbbbbeeeeeeeewwwheeeeeee....|..........oddbbbbeieeeieewwDiheeeiido...|..........odddbbbeiieiidewwnnwieiihdo...|........ddossdbbbwdiiidwhDwoowDDDwdwdd..|.........dooddswddddddwwwwottowdddwwwdd.|........d.dddsssdwwwwwwwwwwttwwwwwwddd.d|.........d.ossssswwwwwwwwwwwwwwwwssso.d.|............osssssswwwwwwwwwwwwwwsso....|.............ossssssssswwwwwwwsssso.....|..............oddsssssssssssssssoo......|..............ooodddssssssssssso........|................ooooccccccCoCoo.........|................odcccccccCCoccc.........|.ooooo.........odbbbbbbbccCoCbbo........|oobbboo.......odbbbwwwwwwcwwCwboo.......|oddbbbo.......odbbwwwwwwwccCCwbdo.......|oDddbbo......oodbbwwowwwwwccwbbdoo......|oDDdbbo......oddbbwwwowwwwwwwbdbdoo.....|oDddbbo.....ooddbswwwwoowwwwwddwwdo.....|oDDddbo.....oddbsswwwwwwowwwwoswwwoo....|oDDddboo...ooddbosswwwwwwowwsoswwwwo....|oDDddbdo..ooddddoosswwwwwoowsoswwwwo....|ooDDdddoo.oddbbdddosssswwowwsoswwso.....|.ooDDdbbo.odbbbdddoossssoowwsosssso.....|..oDDddbboddbbbbdddooosoowwwsooooo......|...oDDddbodbbbbbbbdsssoowwwwssdo........|...ooDDdddDbbbbwwwbwdswwwwwwsdddo.......|....ooDDdDDbbbbwwwwwwswwwwwwsswwo.......|.....ooDDDDbbbwwwwwwwswwwwwsswwwo.......|......ooooDbswwwwwwwssswwsssswsso.......|.........oosswwwwwwwsssssssssssso.......|..........ossssswwssosssssssssso........|..........ossssssssoooDDsssssso.........|..........osssssosoo.ooDDDDssoo.........|..........oDsswwwoo...ooDDsswwoo........|..........oDDsDwDo.....ooDsDwDwo........|...........ooooooo......ooooooo.........'.split('|')},
+ chien:{pal:{"o":"#02010c","D":"#88203b","w":"#fefefe","b":"#c75f3a","R":"#fc9d57","E":"#c75f3a","e":"#02010c","i":"#88203b","h":"#fefefe","s":"#cbb2d2","O":"#4c2a50","c":"#d4214f","y":"#fc9d57"},rows:'................oooooo.............|..............ooDwwwwooo...........|..........oooooDwwwwwbbboooo.......|.........oobDDbbbbwwwwbbbDDDo......|.......ooRbbDbbbbbbwwwwwbbDDbo.....|......ooRRDDDbbbbbbbwwwbbbbDDDo....|......oREEDDbbbbbbbbwwwbbbbbbDEo...|....ooEEERDbbbDDDbbbwwwbbDDDbDEEo..|....oRREEEDbbeeeeebbwwwbbeeebiEEEo.|..ooEEEEEEDbeeehheebwwwbehheeiEEEoo|..oEEEEEEEDbeheheeebwwwbeheehieEEEo|..oDEEEEEoDbehheeeibwwwbeeeihieEEDo|..oDDEEEEoDbeebeeibwwwoobeeihieEEDo|..oDDEEEEoDbiieiibwwwobbehbhebeoEDo|...oDDEEDobbbbbbbwwwwoooowwwbbEoDDo|...oDDDEDowwwbwwwwwwwwowwwwwwwEoDDo|....ooDDoossswwwwwwwwwowwwwwwssoDoo|.....oDDoOssswwwwwwwoosowwwwssOooo.|.....ooDooOOssswwwwwwwwwwssssOooo..|.......oooooOsOssswwwwwwwOOsOo.o...|.oooo.....oooooOssssssssOoooo......|.owwo.......ooDDDoooooooDDo........|.owwo.......oDDDDcccccccDDo........|.owwo.....ooDbssDDDDowooDso........|owwso....oDbbbwwsssOoyyoswso.......|owwsso...obbbbwwwwwsobbowwwo.......|osssboo.oDbbbwwwwwwwsoowwwso.......|osbbbDooDDbbbwwwwwwwwwswwsso.......|oobbDDDoDbbbbwwwwwwwwwwssOOo.......|.obDDDDobbbwswwwwwwswswsOOso.......|..oDDDDobwwwssswwwwosssoosso.......|..ooDDDobwwwssswwwwossoossso.......|...ooooowwwsssswwwwosoosssso.......|.......owwwssoowwwwooossssso.......|.......oswssoboswsswooOsssso.......|.......ossosobbosossobOsssso.......|.......ooooooooooooooooooooo.......'.split('|')}};
+const PRZ={chat:{eye:[[8,15,16,24,'b'],[8,14,28,35,'w']],hb:22,tl:[25,32,0,8],ft:[43,48,[10,18],[21,32]],mk:[21,4]},chien:{eye:[[8,13,12,19,'b'],[8,13,24,30,'b']],hb:19,tl:[20,26,0,6],ft:[32,36,[7,18],[19,27]],mk:[20,3]}};
+function petCols(d){const p=d.pal;if(d.ref)return PREF[d.sp].pal;
+ return{o:p.o,O:mixC(p.o,p.b,.3),D:GTONE(p.d,-1),d:p.d,b:p.b,L:GTONE(p.b,1),E:p.E||p.d,R:GTONE(p.E||p.b,1),w:p.w,s:mixC(GTONE(p.w,-1),'#c8a8d8',.45),p:p.p,q:mixC(p.p,'#ffffff',.35),n:p.n,t:p.n,e:mixC(p.e,p.o,.75),i:p.e,h:'#ffffff',c:p.c,C:mixC(p.c,'#ffffff',.4),y:p.y,m:d.mark||p.y,M:'#ffffff'}}
+/* une pose : br = la tête descend d'un pixel, q = queue écartée, bl = yeux fermés, ft = patte levée (0 gauche, 1 droite) */
+function petPose(d,br,q,bl,ft){const Z=PRZ[d.sp],R=PREF[d.sp].rows,H=R.length+2,W=R[0].length+2,G=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{const c=R[y-1]&&R[y-1][x-1];return c&&c!=='.'?c:null}));
+ const mv=(y0,y1,x0,x1,dx,dy)=>{const B=[];for(let y=y0+1;y<=y1+1;y++)for(let x=x0+1;x<=x1+1;x++){if(G[y][x])B.push([x,y,G[y][x]]);G[y][x]=null}for(const[x,y,c]of B)if(G[y+dy])G[y+dy][x+dx]=c};
+ if(bl)for(const[y0,y1,x0,x1,f]of Z.eye){const lo={};for(let y=y0+1;y<=y1+1;y++)for(let x=x0+1;x<=x1+1;x++)if(/[eih]/.test(G[y][x])){G[y][x]=f;lo[x]=y}for(const x in lo)G[lo[x]-1][x]='o'}
+ if(d.mark){const[x,y]=Z.mk;G[y+1][x+1]='M';G[y+1][x+2]='m';G[y+2][x+1]='m';G[y+2][x+2]='m'}
+ if(q){const[y0,y1,x0,x1]=Z.tl;mv(y0,y1-2,x0,x1,-1,0)}
+ if(ft!=null){const[y0,y1,L,Rr]=Z.ft,[x0,x1]=ft?Rr:L;mv(y0,y1,x0,x1,0,-1)}
+ if(br)mv(0,Z.hb,0,W-3,0,1);
+ return G}
+function petPaintG(d,G){const C=petCols(d);return G.map(r=>r.map(c=>c?C[c]||C.b:null))}
+/* moitié de taille : chaque carré de 2×2 garde le détail le plus présent (les yeux comptent double), puis le contour est redessiné tout autour */
+function petHalf(g){const H=Math.ceil(g.length/2),W=Math.ceil(g[0].length/2),wt={e:2,i:1.5,h:1.4,n:1.5,t:1.2,c:1.2,y:1.5,M:2,m:1.5};
+ const o=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{const n={};let k=0;for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const c=g[y*2+b]&&g[y*2+b][x*2+a];if(c){k++;if(c!=='o'&&c!=='O')n[c]=(n[c]||0)+(wt[c]||1)}}if(k<2)return null;
+  const ks=Object.keys(n);return ks.length?ks.sort((a,b)=>n[b]-n[a])[0]:'o'}));
+ return o.map((r,y)=>r.map((c,x)=>c&&[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>!(o[y+b]&&o[y+b][x+a]))?'o':c))}
 function petMirror(sp){const[c,g]=mk(sp.w,sp.h);g.translate(sp.w,0);g.scale(-1,1);g.drawImage(sp.c,0,0);const m=new Uint8Array(sp.w*sp.h);for(let y=0;y<sp.h;y++)for(let x=0;x<sp.w;x++)m[y*sp.w+x]=sp.mask[y*sp.w+sp.w-1-x];return{c,w:sp.w,h:sp.h,ax:sp.w-1-sp.ax,ay:sp.ay,mask:m,mir:1}}
-function buildPetSet(d){if(d.grid)return buildGridPet(d);d._pal=d.mark?{...d.pal,m:d.mark,M:'#ffffff'}:d.pal;
- const A={walk:{}},F=(dir,s,q,bl,br)=>petFrame(d,dir,s,q,bl,br);
- for(const dir of['down','up','left']){const r0=F(dir,-1,0),r1=F(dir,-1,1),b0=F(dir,-1,0,0,1),b1=F(dir,-1,1,0,1),sh=dir==='up'?r0:F(dir,-1,0,1);
-  /* au repos : elle respire, la queue bat, elle cligne des yeux */
-  A[dir]=[r0,r0,b1,b1,r1,sh,r0,b0];
-  /* en marche : quatre temps, la queue suit */
-  const w=[0,1,2,3].map(s=>F(dir,s,s>>1));A.walk[dir]=[w[0],w[0],w[1],w[1],w[2],w[2],w[3],w[3]]}
- A.right=A.left.map(petMirror);A.walk.right=A.walk.left.map(petMirror);A.down=A.down;return A}
-const petSC={};function petSet(d){return petSC[d.id]||(petSC[d.id]=buildPetSet(d))}
+function buildPetSet(d,big){if(d.grid)return buildGridPet(d);
+ const F=(br,q,bl,ft)=>{let g=petPose(d,br,q,bl,ft);if(!big){g=petHalf(g);
+  /* en petit, les yeux sont redessinés nets : pupille, reflet en haut, iris en bas (ou un trait quand elle cligne) */
+  for(const[y0,y1,x0,x1,f]of PRZ[d.sp].eye){const X0=(x0+1)>>1,X1=(x1+1)>>1,Y0=(y0+1+(br?1:0))>>1,Y1=(y1+1+(br?1:0))>>1;for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)if(/[eiho]/.test(g[y][x]||'')&&g[y][x]!=='o'||(g[y][x]==='o'&&y>Y0&&y<Y1&&x>X0&&x<X1))g[y][x]=f;
+   const cx=Math.round((X0+X1)/2)-2,cy=Math.round((Y0+Y1)/2)-1;(bl?['....','....','oooo']:['eeee','ehee','eiie']).forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.')g[cy+j][cx+i]=c}))}}
+  g=petPaintG(d,g);const sp=gridSprite(g);let ay=g.length-1;while(ay>0&&!g[ay].some(Boolean))ay--;sp.ay=ay;sp.ax=Math.round(g[0].length*(d.sp==='chat'?.52:.5));return sp};
+ const r0=F(),t1=F(0,1),b0=F(1),b1=F(1,1),bl=F(0,0,1),lL=F(0,1,0,0),lR=F(0,0,0,1);
+ /* le modèle regarde vers la droite : la vue de gauche est son miroir ; face et dos montrent le modèle */
+ const idle=[r0,r0,b1,b1,t1,bl,r0,b0],walk=[r0,lL,lL,t1,r0,lR,lR,t1],A={down:idle,up:idle,right:idle,left:idle.map(petMirror),walk:{down:walk,up:walk,right:walk,left:walk.map(petMirror)}};return A}
+const petSC={},petSB={};function petSet(d,big){return big?petSB[d.id]||(petSB[d.id]=buildPetSet(d,1)):petSC[d.id]||(petSC[d.id]=buildPetSet(d))}
 function petPortrait(d,sz){sz=sz||30;const[c,g]=mk(sz,sz);const s=petSet(d).down[0];const k=Math.floor(Math.min((sz-2)/s.w,(sz-2)/s.h));g.imageSmoothingEnabled=false;g.drawImage(s.c,(sz-s.w*k)>>1,(sz-s.h*k)>>1,s.w*k,s.h*k);return c}
 function PS(){S.pets=S.pets||{got:{},eq:null,love:{}};S.pets.love=S.pets.love||{};return S.pets}
 const petDef=id=>PETS.find(p=>p.id===id);
@@ -4091,8 +4045,8 @@ function petCardDraw(cv,t){const d=cv._pet,lk=cv._lock,g=cv.getContext('2d'),W=c
  const gr=g.createRadialGradient(W/2,H*.42,2,W/2,H*.5,W*.75);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.globalAlpha=.18;g.fillStyle='#fff';for(let i=0;i<5;i++){const x=(i*W/4+t*6)%(W+20)-10;g.fillRect(x,0,3,H)}g.globalAlpha=1;
  if(d.r>=4&&!lk){g.globalAlpha=.16+.08*Math.sin(t*2);g.fillStyle=d.glow;g.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.4;g.moveTo(W/2,H*.55);g.arc(W/2,H*.55,W,a,a+.18)}g.fill();g.globalAlpha=1}
- const A=petSet(d),ph=Math.floor(t/2.4),dir=['down','left','down','right'][ph%4];const sp=dir==='down'?A.down[Math.floor(t*3)%8]:A.walk[dir][Math.floor(t*(d.r>=3?8:6))%8];
- const k=d.id==='comete'?Math.min((W-2)/28,(H-4)/34,W>=80?2.5:W>=56?2:1):Math.min((W-2)/33,(H-4)/27,W>=80?2.5:W>=56?2:1);let hop=0;
+ const A=petSet(d,1),ph=Math.floor(t/2.4),dir=['down','left','down','right'][ph%4];const sp=dir==='down'?A.down[Math.floor(t*3)%8]:A.walk[dir][Math.floor(t*(d.r>=3?8:6))%8];
+ const k=d.id==='comete'?Math.min((W-2)/28,(H-4)/34,W>=80?2.5:W>=56?2:1):Math.max(1,Math.floor(Math.min((W-2)/sp.w,(H-6)/sp.h)));let hop=0;
  if(d.r>=2){const per=d.r>=4?1.3:d.r>=3?1.8:3,q=t%per;if(q<.4)hop=Math.sin(q/.4*Math.PI)*(2+d.r)}if(d.r>=4)hop+=1.5+Math.sin(t*2.4)*1.5;
  const bx=W/2,by=H-4;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,Math.max(3,8-hop*.6)*k/1.4,2*k/1.4,0,0,7);g.fill();
  const px=Math.round(bx-sp.ax*k),py=Math.max(0,Math.round(by-sp.ay*k-hop*k*.7));if(!lk)return petPaint(g,sp,px,py,d,t,k,0,by);
@@ -4151,7 +4105,7 @@ function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((
 function petTag(d){const s=document.createElement('span');s.className='rar';s.textContent=COS_RAR[petR(d)][0];s.style.background=COS_RAR[petR(d)][1];return s}
 /* Habitants / Mascottes : même page que les habitants (aperçu + grille, comme le Casier). Toutes les mascottes, des plus rares aux plus communes ; case grise mais sprite visible tant qu'on ne l'a pas */
 let petSel=null;const petGC={};
-const petHow=a=>a.secret?'Personne ne sait comment la faire venir…':a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver à la Boutique Diamant (Galerie de Bourg) ou sur l’Île mystère.';
+const petHow=a=>a.secret?'Personne ne sait comment le faire venir…':a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver à la Boutique Diamant (Galerie de Bourg) ou sur l’Île mystère.';
 function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
  const sel=list.find(a=>a.id===petSel)||petDef(ps.eq)||list.find(a=>ps.got[a.id])||list[0];petSel=sel.id;
  const re=()=>{const y=$('sbody').scrollTop;openSheet('hab');$('sbody').scrollTop=y};
@@ -4278,7 +4232,7 @@ function buildGridPet(d){
  A.walk[dir]=[0,2,3,1,0,-2,-3,-1].map((n,i)=>n?frame(dir,n,i<4?1:0,0):i?wag:rest)}
  return A}
 /* mascotte secrète : n'arrive qu'avec le code PLUME (Profil → Code secret). Jamais en boutique ni sur l'Île mystère */
-PETS.push({id:'plume',n:'Plume',sp:'chat',r:5,secret:1,desc:'chat sibérien tout en fourrure',p:['xp',15],glow:'#d4ecff',fluff:1,mk:'neva',
+PETS.push({id:'plume',n:'Plume',sp:'chat',r:5,secret:1,desc:'chat sibérien tout en fourrure',p:['xp',15],glow:'#d4ecff',
  pal:{b:'#cdc6d2',d:'#958ca2',p:'#f6b6c2',w:'#fdfaf7',e:'#4aa2f0',h:'#ffffff',n:'#d9989e',c:'#9ad0f4',y:'#ffffff',o:'#4e4260'}});
 PETS.push({id:'comete',n:'Comète',sp:'renne',r:5,ev:1,desc:'renne de Noël au nez rouge',p:['vente',12],glow:'#ffd0a0',nose:'#ff4a4a',grid:RENNE_G,
  pal:{K:'#492839',b:'#79432e',h:'#bc7140',y:'#d78b30',a:'#ae5130',O:'#e88139',T:'#ffca85',t:'#fff0c1',p:'#fa9991',W:'#ffada3',R:'#ed3944',r:'#ad2742',g:'#15574d',G:'#3eaa72',Y:'#ffda58',w:'#fff4d6'}});
