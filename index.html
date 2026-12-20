@@ -440,16 +440,25 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #hud .chip img{flex-basis:20px;width:20px;height:20px}
 #hud .chip .long{font-size:15px}#hud .chip .wide{font-size:12px}
 /* Boutique Diamant : boutique premium, reflets bleu diamant qui glissent, étincelles */
-#sheet.prem{background:linear-gradient(180deg,#e6f6ff,#fff6e2 34%);border-color:#2a3a84;box-shadow:0 0 0 3px #bfe8ff inset,0 -6px 24px #8fd8ff66}
+#sheet.prem{background:radial-gradient(ellipse 90% 40% at 50% 0,#4a78d855,transparent 70%),repeating-linear-gradient(45deg,#bfe8ff10 0 1px,transparent 1px 24px),repeating-linear-gradient(-45deg,#bfe8ff10 0 1px,transparent 1px 24px),linear-gradient(180deg,#26357a,#1c2760 45%,#161e4c);color:#eaf4ff;--mut:#bcd2f4;border-color:#10173e;box-shadow:0 0 0 2px #8fd8ff inset,0 0 0 4px #2a3a84 inset,0 -6px 28px #6cc8f888}
+/* écrin : de fines étincelles qui s'allument tour à tour dans le velours */
+#sheet.prem:before,#sheet.prem:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 78% 9%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 91% 42%,#dff4ff 98%,transparent),radial-gradient(1px 1px at 33% 61%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 6% 83%,#dff4ff 98%,transparent),radial-gradient(1px 1px at 64% 92%,#fff 98%,transparent);animation:premtw 3.2s ease-in-out infinite}
+#sheet.prem:after{background:radial-gradient(1px 1px at 24% 7%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 55% 33%,#dff4ff 98%,transparent),radial-gradient(1px 1px at 96% 70%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 44% 78%,#fff 98%,transparent),radial-gradient(1px 1px at 3% 50%,#dff4ff 98%,transparent),radial-gradient(1.5px 1.5px at 84% 96%,#fff 98%,transparent);animation-delay:-1.6s}
+@keyframes premtw{0%,100%{opacity:.15}50%{opacity:.9}}
+#sheet.prem>header,#sheet.prem>#sbody{position:relative;z-index:1}
+#sheet.prem #sbody p{color:#c8dcff}#sheet.prem .row{border-bottom:2px dashed #3a4c96}#sheet.prem .row b{color:#f4fbff}#sheet.prem .sdt b{color:#ffffff;text-shadow:0 2px #10173e}#sheet.prem .sdt small{color:#c8dcff}#sheet.prem #shopcd{color:#ffd77a}
+#sheet.prem .sdet{border-color:#10173e;box-shadow:0 3px 0 #10173e,0 0 0 2px #bfe8ff,0 0 16px #6cc8f866}
 #sheet.prem header button.on{position:relative;overflow:hidden;background:linear-gradient(105deg,#9fd8ff,#e8f9ff 40%,#ffffff 50%,#c8e8ff 60%,#a8c0ff);background-size:260% 100%;color:#1e3a7a;border-color:#2a3a84;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84;animation:premsh 3.4s linear infinite;font-weight:800;letter-spacing:.5px}
 #sheet.prem header button.on:before{content:'◆';margin-right:6px;color:#3a86e0}#sheet.prem header button.on:after{content:'◆';margin-left:6px;color:#3a86e0}
-#sheet.prem .pban{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:2px 0 6px;padding:10px 14px;border:3px solid #2a3a84;border-radius:14px;background:linear-gradient(135deg,#1e3a7a,#3a6ad0 55%,#6cc8f8);color:#f4fdff;box-shadow:0 3px 0 #2a3a84}
+#sheet.prem .pban{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:2px 0 6px;padding:12px 14px;border:3px solid #10173e;border-radius:14px;background:conic-gradient(from 200deg at 15% 50%,#2a4aa8,#4a86e0 12%,#2c56b8 24%,#6cb0f0 38%,#3a6ad0 52%,#8fd0ff 66%,#3a72d8 80%,#2a4aa8);color:#f4fdff;box-shadow:0 3px 0 #10173e,0 0 0 2px #ffd77a99 inset,0 0 18px #6cc8f866}
+#sheet.prem .pban:before{content:'';position:absolute;left:calc(14px + 32px - 120px);top:calc(50% - 120px);width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(#ffffff2a 0 9deg,transparent 9deg 30deg);animation:premsp 16s linear infinite;pointer-events:none}#sheet.prem .pban>*{position:relative;z-index:1}
+@keyframes premsp{to{transform:rotate(360deg)}}
 #sheet.prem .pban img{width:64px;height:64px;margin:-4px;image-rendering:pixelated;filter:drop-shadow(0 0 6px #bfe8ff)}#sheet.prem .pban b{display:block;font-size:22px;letter-spacing:.5px;text-shadow:0 2px #1e2a5a}#sheet.prem .pban small{font-size:15px;color:#d8f2ff}#sheet.prem .pban .cic{width:24px;height:24px;vertical-align:-7px;margin-left:3px}
 #sheet.prem .pban:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff66 48%,transparent 60%);background-size:300% 100%;animation:premsh 3.4s linear infinite;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#sheet.prem .pban:after{animation:none}}
+@media (prefers-reduced-motion:reduce){#sheet.prem .pban:after,#sheet.prem .pban:before,#sheet.prem:before,#sheet.prem:after{animation:none}}
 @keyframes premsh{from{background-position:130% 0}to{background-position:-130% 0}}
-#sheet.prem .ssec{color:#2c5ab8}#sheet.prem .ssec:after{background:linear-gradient(90deg,#6cc8f8,#e8f9ff,transparent)}#sheet.prem .shd b{color:#2c6ad0}
-#sheet.prem .scard{box-shadow:0 3px 0 #120c14,0 0 0 2px #bfe8ff}#sheet.prem .sbuy button:not(:disabled){background:linear-gradient(#e8f9ff,#9fd8ff);color:#1e3a7a;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84}
+#sheet.prem .ssec{color:#e8f8ff;text-shadow:0 0 10px #6cc8f8,0 2px #10173e}#sheet.prem .ssec:after{background:linear-gradient(90deg,#bfe8ff,#6cc8f8 40%,transparent)}#sheet.prem .shd b{color:#9fe0ff;text-shadow:0 2px #10173e}#sheet.prem .shd small{color:#c8dcff;opacity:1}
+#sheet.prem .scard{box-shadow:0 3px 0 #0c1230,0 0 0 2px #bfe8ff,0 0 14px #6cc8f855}#sheet.prem .sbuy button:not(:disabled){background:linear-gradient(#e8f9ff,#9fd8ff);color:#1e3a7a;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84}
 @media (prefers-reduced-motion:reduce){#sheet.prem header button.on{animation:none}}
 /* monnaies : gros chiffres lisibles, pièce et diamant dessinés en grand */
 #hud #cur,#hud #cst{font-size:23px;gap:5px;padding:0 8px;justify-content:center}#hud #cur>span,#hud #cst>span{flex:0 1 auto;text-align:left;line-height:1}#hud #cur img,#hud #cst img{flex-basis:28px;width:28px;height:28px}#hud #cst img{flex-basis:32px;width:32px;height:32px;margin:0 -2px}#hud #cur .long,#hud #cst .long{font-size:20px}#hud #cur .wide,#hud #cst .wide{font-size:17px}
@@ -2269,21 +2278,27 @@ function shopParts(kind){const t=TH,L=[];const sn=t.snow;
   lamp(1.6,0,fr);plant(2.3,0,fr,1.4);L.push([3.15,0,fr,.6,.04,.6,'#9a9488'],[3.15,0,fr,.5,.26,.5,'#b8b8c0'],[3.15,.26,fr,.44,.02,.44,sn?'#d4e8f6':'#8ac8f0'],[3.15,.26,fr,.1,.3,.1,'#c8c8d0'],[3.15,.56,fr,.14,.12,.14,'#bfe8ff',{b:1}]);
   L.push([.95,0,fr+.1,.06,.62,.06,'#6a4a2a'],[.95,.4,fr+.12,.46,.34,.04,'#2a3a30'],[.95,.62,fr+.15,.3,.03,.01,'#ffffff'],[.95,.52,fr+.15,.22,.03,.01,'#ffd36b']);
   return L}
- if(kind==='etoile'){/* boutique de mode à étage : mannequins habillés en vitrine, médaillon diamant, portant de vêtements, dôme et diamant */
-  const wl='#dcefff',zc=-.5,D=2.6,h=2.7,fz=zc+D/2,W=3.8;L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.2,.05,'#a8cdf4'],[0,1.34,fz+.02,W+.04,.08,.06,'#bfe6ff']);
-  for(const x of[-1.22,1.22]){winS(L,x,.3,fz+.01,1.0,.92,'#f6f2fc','#c4d0f4')}
-  manq(-1.45,.3,fz+.12,'#f08ab0','#3a3a6a','#bfe6ff');manq(-1.0,.3,fz+.12,'#7ac8a0','#5a4a3a','#e86a6a');manq(1.0,.3,fz+.12,'#3a3a48','#3a3a48','#5aa8f0');manq(1.45,.3,fz+.12,'#bfe6ff','#8a3a3a','#b07af0');
-  L.push([0,0,fz+.03,.78,1.1,.06,'#2c4a9c'],[0,.92,fz+.03,.78,.42,.06,'#2c4a9c',{b:1}],[0,.4,fz+.08,.5,.5,.02,'#9fd8f8',W_],[.22,.5,fz+.1,.06,.06,.03,'#bfe6ff']);
-  /* étage : grand médaillon de diamant et deux fenêtres */
-  for(const x of[-1.3,1.3])winS(L,x,1.65,fz+.01,.5,.6,'#f6f2fc','#c4d0f4');
-  L.push([0,1.42,fz+.1,1.0,.9,.3,'#cfeeff',{b:1}],[0,1.56,fz+.22,.72,.62,.1,'#2c4a9c',{b:1}],[0,1.7,fz+.3,.3,.3,.06,'#ffffff',{b:1}],[0,2.28,fz+.1,.16,.16,.16,'#ffffff',{b:1}]);for(const x of[-.6,.6])L.push([x,2.05,fz+.1,.1,.1,.1,'#ffffff',{b:1}]);
-  for(const x of[-1.75,1.75])L.push([x,0,fz+.3,.2,h,.2,'#f6f2fc'],[x,h-.1,fz+.3,.28,.1,.28,'#bfe6ff']);
-  L.push([0,h,zc,W+.2,.24,D+.2,'#efe6ff'],[0,h+.06,fz+.11,W+.2,.08,.02,'#e8c050'],[0,h+.24,zc,3.0,1.5,2.2,'#9a7ad8',{b:1}],[0,h+.62,fz-.04,.6,.6,.06,'#ffe27a',{b:1}],[0,h+.62,fz,.34,.34,.04,'#ffffff',GL]);if(sn)L.push([0,h+.9,zc,1.9,.42,1.3,'#f4f6fc',{b:1}]);
-  L.push([0,h+1.66,zc,.1,.3,.1,'#e8c050'],[0,h+1.92,zc,.42,.42,.1,'#ffe27a',GL],[0,h+1.92,zc,.16,.16,.12,'#ffffff',GL]);
-  /* portant de vêtements et tapis devant */
-  const fr=fz+.8;L.push([0,0,fr,.8,.02,.7,'#c04a8a']);L.push([-1.4,0,fr,.06,.9,.06,'#c8c8d0'],[1.4,0,fr,.06,.9,.06,'#c8c8d0'],[-.95,0,fr,.06,.9,.06,'#c8c8d0'],[-1.17,.88,fr,.5,.04,.04,'#c8c8d0'],[1.17,.88,fr,.5,.04,.04,'#c8c8d0'],[.95,0,fr,.06,.9,.06,'#c8c8d0']);
-  for(const[x,c]of[[-1.32,'#5aa8f0'],[-1.17,'#f0c040'],[-1.02,'#e86a6a'],[1.02,'#7ac8a0'],[1.17,'#b07af0'],[1.32,'#ff9ab8']])L.push([x,.42,fr,.13,.44,.2,c]);
-  xmasS(L,-1.8,1.8,h-.05,fz+.12);return L}
+ if(kind==='etoile'){/* écrin de cristal : façade capitonnée en losanges, colonnes d'argent, porte en arche, et un diamant géant taillé posé sur le toit */
+  const wl='#b8dcfa',zc=-.5,D=2.6,h=2.5,fz=zc+D/2,W=3.8,au='#e8c050';L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.22,.06,'#7e9ad8'],[0,.2,fz+.03,W+.04,.04,.06,au],[0,1.3,fz+.02,W+.04,.08,.07,'#f4f8ff'],[0,1.36,fz+.06,W+.04,.03,.04,au]);
+  /* étage capitonné : losanges de cristal en deux tons */
+  for(let r=0;r<4;r++)for(let x=-1.68+(r%2)*.19;x<1.72;x+=.38)L.push([x,1.44+r*.23,fz+.015,.2,.2,.02,r%2?'#e8f6ff':'#8fc4f4',{rz:.785}]);
+  /* vitrines : velours bleu nuit, mannequins habillés, fronton doré */
+  for(const x of[-1.2,1.2]){winS(L,x,.32,fz+.01,1.0,.88,'#f4f8ff','#3a4a9c');L.push([x,1.22,fz+.07,1.16,.06,.06,au])}
+  manq(-1.45,.32,fz+.12,'#f08ab0','#3a3a6a','#bfe6ff');manq(-.98,.32,fz+.12,'#7ac8a0','#5a4a3a','#e86a6a');manq(.98,.32,fz+.12,'#fff4d6','#3a3a6a','#5aa8f0');manq(1.45,.32,fz+.12,'#bfe6ff','#8a3a3a','#b07af0');
+  /* porte en arche, cadre d'or, vitrail en losange */
+  L.push([0,0,fz+.02,.92,1.18,.05,au],[0,.98,fz+.02,.92,.48,.05,au,{b:1}],[0,0,fz+.04,.76,1.1,.05,'#2c3a8c'],[0,.9,fz+.04,.76,.42,.05,'#2c3a8c',{b:1}],[0,.64,fz+.08,.3,.3,.02,'#bfe8ff',{rz:.785,m:'win'}],[.26,.46,fz+.09,.06,.06,.03,au]);
+  /* colonnes d'argent, bases et chapiteaux dorés */
+  for(const x of[-1.86,1.86])L.push([x,0,fz+.28,.24,h,.24,'#eef4ff'],[x,0,fz+.28,.32,.14,.32,au],[x,h-.12,fz+.28,.32,.12,.32,au],[x,h,fz+.28,.16,.16,.16,'#bfe8ff',GL]);
+  /* corniche blanche et or */
+  L.push([0,h,zc,W+.24,.18,D+.24,'#f4f8ff'],[0,h+.04,fz+.13,W+.24,.07,.02,au],[0,h+.18,zc,W-.1,.03,D-.1,'#7ea4e8']);for(let i=-4;i<=4;i++)for(let k=-2;k<=2;k++)if((i+k)%2===0)L.push([i*.42,h+.2,zc+k*.5,.3,.02,.3,'#a8ccf8',{ry:.785}]);if(sn)L.push([0,h+.18,zc-.7,W-.3,.05,.9,'#f4f6fc',{b:1}],[1.2,h+.18,zc+.6,.9,.04,.6,'#f4f6fc',{b:1}]);
+  /* socle de cristal cerclé d'or, sous le diamant */
+  const by=h+.18,zg=zc+.1;L.push([0,by,zg,1.3,.14,1.3,'#d8e4f8',{ry:.785}],[0,by,zg,1.3,.14,1.3,'#c8d8f4'],[0,by+.14,zg,.8,.06,.8,au,{ry:.785}],[0,by+.2,zg,.3,.08,.3,'#bfe8ff']);
+  /* le diamant géant flotte au-dessus du socle : il est dessiné à part (diamSpr), pour briller et scintiller */
+  /* devant : tapis bleu nuit bordé d'or, poteaux dorés et cordons de velours */
+  const fr=fz+.78;L.push([0,0,fr,.96,.02,.84,au],[0,0,fr,.84,.03,.76,'#2c3a8c']);
+  for(const s of[-1,1]){for(const x of[.66,1.56])L.push([s*x,0,fr+.1,.16,.06,.16,au],[s*x,0,fr+.1,.06,.56,.06,au],[s*x,.56,fr+.1,.12,.12,.12,'#fff4b0',{b:1}]);
+   for(let i=0;i<5;i++){const u=(i+.5)/5;L.push([s*(.66+.9*u),.46-Math.sin(u*Math.PI)*.14,fr+.1,.2,.06,.05,'#c8304a'])}}
+  xmasS(L,-1.8,1.8,h-.05,fz+.14);return L}
  if(kind==='toit'){/* agence de l'habitat : maquettes de maisons de plus en plus grandes en vitrine, nuancier de façades, pots de peinture, grande maison-enseigne sur le toit */
   const wl='#7cbcd8',zc=-.5,D=2.6,h=2.4,fz=zc+D/2,W=3.8;L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.18,.05,'#4a7a98'],[0,1.1,fz+.02,W+.06,.08,.06,'#f4f8fc']);
   winS(L,-.85,.26,fz+.01,1.9,.72,'#f4f8fc','#cfe8f4');L.push([-.85,.26,fz+.08,1.8,.08,.24,'#f4f8fc']);house(-1.5,.34,fz+.14,.6,'#f4ead6','#c8503a');house(-.95,.34,fz+.14,.85,'#f6c8c0','#5a78b8');house(-.25,.34,fz+.14,1.1,'#e8d8f4','#3f8a5a');
@@ -2471,7 +2486,24 @@ function galTalk(n){
  const [intro,label,answer]=lines[k],hello=hour()<6?'Encore debout ? ':hour()<11?'Bonjour ! ':hour()>=18?'Bonsoir ! ':'';
  ask(who,(k===0?hello:'')+(typeof intro==='function'?intro():intro),[{l:label,fn:()=>say(who,answer)},{l:'À bientôt !',fn:null}])}
 /* guirlandes de fanions au-dessus de l'avenue */
+/* le diamant géant de la Boutique Diamant : dessiné pixel par pixel une fois (facettes qui convergent vers la pointe, lumière en haut à gauche) */
+let DIAM=null;function diamSpr(){if(DIAM)return DIAM;const R=36,Hc=14,Hp=36,W=R*2+2,H=Hc+Hp+3,gy=Hc+1,[c,g]=mk(W,H),im=g.createImageData(W,H),put=(x,y,h)=>{const k=(y*W+x)*4,v=hex(h);im.data[k]=v[0];im.data[k+1]=v[1];im.data[k+2]=v[2];im.data[k+3]=255};
+ const CR=['#ffffff','#e8f8ff','#bfe8ff','#8fd0ff','#5aa8f0'],PV=['#8fd0ff','#bfe8ff','#5aa8f0','#3a7ad8','#2f62c0'];
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const X=x-W/2+.5;let col=null;
+  if(y<gy){const t=(gy-y)/Hc,hw=R-(R-21)*t;if(Math.abs(X)>hw)continue;const u=X/hw,top=t>.55,k=u<-.62?0:u<-.2?1:u<.2?2:u<.62?3:4;col=top?CR[[2,0,1,2,3][k]]:CR[[3,1,2,3,4][k]];if(y===1)col='#ffffff'}
+  else if(y===gy){if(Math.abs(X)>R)continue;col='#ffffff'}
+  else{const t=(y-gy)/Hp,hw=R*(1-t)+.6;if(Math.abs(X)>hw)continue;const u=X/hw,k=u<-.6?0:u<-.2?1:u<.2?2:u<.6?3:4;col=PV[k];if(y===gy+1&&Math.abs(X)<R-1)col='#bfe8ff'}
+  put(x,y,col)}
+ const a0=new Uint8Array(W*H);for(let i=0;i<W*H;i++)a0[i]=im.data[i*4+3];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(a0[i])continue;if((x>0&&a0[i-1])||(x<W-1&&a0[i+1])||(y>0&&a0[i-W])||(y<H-1&&a0[i+W]))put(x,y,'#2a3a84')}
+ g.putImageData(im,0,0);const[c2,g2]=mk(W,H);DIAM={c,c2,g2,W,H,gy};return DIAM}
+/* il flotte doucement, un reflet le traverse de temps en temps, une étincelle s'allume à la fois ; la nuit, un halo bleu l'entoure */
+function diamDraw(project,o,t){const d=diamSpr(),[sx,sy]=project(o.x+o.w/2,3.62,o.z+o.d/2-.4),bob=RM?0:Math.round(Math.sin(t*1.6)*1.5),X=Math.round(sx-d.W/2),Y=Math.round(sy-d.gy)+bob,dk=dark();
+ if(dk>.05){cx.save();cx.globalCompositeOperation='lighter';const gr=cx.createRadialGradient(sx,Y+d.gy,2,sx,Y+d.gy,54);gr.addColorStop(0,`rgba(120,200,255,${.42*dk})`);gr.addColorStop(1,'rgba(120,200,255,0)');cx.fillStyle=gr;cx.fillRect(sx-56,Y+d.gy-56,112,112);cx.restore()}
+ const q=RM?-1:(t%4.6)/1.1;if(q>=0&&q<1){const g=d.g2;g.globalCompositeOperation='source-over';g.clearRect(0,0,d.W,d.H);g.drawImage(d.c,0,0);g.globalCompositeOperation='source-atop';const x=-24+q*(d.W+48);g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(x,0);g.lineTo(x+9,0);g.lineTo(x-9,d.H);g.lineTo(x-18,d.H);g.fill();g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(x+13,0);g.lineTo(x+16,0);g.lineTo(x-2,d.H);g.lineTo(x-5,d.H);g.fill();cx.drawImage(d.c2,X,Y)}else cx.drawImage(d.c,X,Y);
+ if(RM)return;const SP=[[-22,-9],[14,-11],[-30,1],[27,2],[-8,13],[9,26],[-2,-12],[33,-3]],j=Math.floor(t/.8),ph=(t/.8)%1,[px,py]=SP[(j*5)%SP.length],a=Math.sin(ph*Math.PI),r=Math.round(a*4);
+ if(r>0){const x=X+d.W/2+px,y=Y+d.gy+py;cx.fillStyle='#ffffff';cx.fillRect(x,y-r,1,r*2+1);cx.fillRect(x-r,y,r*2+1,1);if(r>2){cx.fillStyle='#fff4d6';cx.fillRect(x-1,y-1,3,3);cx.fillStyle='#ffffff';cx.fillRect(x,y,1,1)}}}
 function galLife(project,o,t){
+ if(o.type==='shop_etoile')diamDraw(project,o,t);
  if(o.type==='fontaine_v'){
  for(let j=0;j<8;j++){const q=(t*(TH.snow?.42:1.28)+j*.371)%1,side=j%2?1:-1;
  const [x,y]=TH.snow?project(o.x+1+.63*Math.sin(j*4),.42,o.z+1+.6*Math.cos(j*4)):project(o.x+1+side*(.06+.58*q),1.53+.8*q-1.91*q*q,o.z+1+.33*q);
@@ -2480,7 +2512,7 @@ function galLife(project,o,t){
  cx.save();for(let j=0;j<5;j++){const q=(t*.58+j*.2)%1,[x,y]=project(o.x+.55+Math.sin(q*5+j)*.11,.94+q*1.25,o.z+.88);cx.fillStyle='#fff4d6';cx.globalAlpha=.6*(1-q);cx.fillRect(Math.round(x),Math.round(y),2+Math.floor(q*3),2)}cx.restore()}}
 function galGarl(W2S,t){const C=noelOn()?['#c8403c','#3f8a55','#ffd34a','#ffffff']:['#ff6a6a','#ffd34a','#7ac8ff','#9ae08a','#d08aff'];for(const z of[30.5,39.5]){const[ax,ay]=W2S(69.5,1.5,z),[bx,by]=W2S(74.5,1.5,z);const n=Math.round((bx-ax)/7);for(let i=0;i<=n;i++){const u=i/n,x=Math.round(ax+(bx-ax)*u),y=Math.round(ay+(by-ay)*u+Math.sin(u*Math.PI)*14+Math.sin(t*2+i)*.6);cx.fillStyle='#5a4a4a';cx.fillRect(x,y,7,1);if(i<n&&i%1===0){cx.fillStyle=C[i%C.length];cx.fillRect(x+1,y+1,5,2);cx.fillRect(x+2,y+3,3,2);cx.fillRect(x+3,y+5,1,1)}}}}
 const GAL_QUIET=new Set(['lampadaire','jardiniere','lampe_g','haie','massif','arbre_v']);
-const GAL_SIGN={shop_bric:[SHOP_B,'#6a3a1e','#ffe08a',1.92,.85,'Objets et déco'],shop_etoile:[SHOP_E,'#2c4a9c','#e6f8ff',3.0,.5,'Skins et mascottes · premium'],shop_toit:[SHOP_T,'#1e4a6a','#dff4ff',2.8,.5,'Maisons, façades, sols'],shop_ferme:[SHOP_C+' · bientôt','#3f5a48','#f4ead6',1.72,1.45],arche:['Galerie de Bourg','#8a3a3a','#ffe9a8',2.05,.25]};
+const GAL_SIGN={shop_bric:[SHOP_B,'#6a3a1e','#ffe08a',1.92,.85,'Objets et déco'],shop_etoile:[SHOP_E,'#2c4a9c','#e6f8ff',2.2,.95,'Skins et mascottes · premium'],shop_toit:[SHOP_T,'#1e4a6a','#dff4ff',2.8,.5,'Maisons, façades, sols'],shop_ferme:[SHOP_C+' · bientôt','#3f5a48','#f4ead6',1.72,1.45],arche:['Galerie de Bourg','#8a3a3a','#ffe9a8',2.05,.25]};
 function galEnter(){fade(()=>{S.city=1;P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4},()=>toast(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'))}
 function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6}P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
 const nightPrice=()=>{const h=hour();return h>=20||h<6};
@@ -3494,7 +3526,7 @@ function drawW(t,dt){const TT=mode==='title';
  if(roomSky)roomLamps(W2S,roomSky,t);
  const tw=twilight();if(dk>0||tw>0){if(!LC||LC.width!==Math.ceil(VW/2)||LC.height!==Math.ceil(VH/2))[LC,lg]=mk(Math.ceil(VW/2),Math.ceil(VH/2));const lights=[[P.x,1.2,P.z,S.lantern?3:1.8]];
   for(const d of decos)if(['lanterne','feu','lampion','bocal','rocaille','fontaine'].includes(d.k))lights.push([d.x+.5,1,d.z+.5,d.k==='lanterne'||d.k==='feu'?3:2]);
-  for(const o of objs.values()){if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v')lights.push(o.type==='lampe_g'?[o.x+.5,1.3,o.z+.5,3]:[o.x+o.w/2,.6,o.z+o.d+.2,2.6]);else if(o.kind==='fly'&&o.s)lights.push([o.x+.5,.5,o.z+.5,1.4])}
+  for(const o of objs.values()){if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'){lights.push(o.type==='lampe_g'?[o.x+.5,1.3,o.z+.5,3]:[o.x+o.w/2,.6,o.z+o.d+.2,2.6]);if(o.type==='shop_etoile'&&S.city)lights.push([o.x+o.w/2,3.62,o.z+o.d/2-.4,2.2])}else if(o.kind==='fly'&&o.s)lights.push([o.x+.5,.5,o.z+.5,1.4])}
   for(const d of decos)if(d.k==='cabane')lights.push([d.x+1,.6,d.z+2.2,2.2]);
   const tint=mix(mix('#ffffff',hour()<12?'#ffd1de':'#ffc787',Math.min(1,tw)*.75),TH.aurora?'#56649e':'#62558c',dk);lg.globalCompositeOperation='source-over';lg.fillStyle=tint;lg.fillRect(0,0,LC.width,LC.height);
   if(dk>.05)for(const[lx,ly,lz,r]of lights){const[sx,sy]=W2S(lx,ly,lz);const x=sx/2,y=sy/2,rr=r*TW/2;if(x<-rr||y<-rr||x>LC.width+rr||y>LC.height+rr)continue;const gr=lg.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(255,236,214,.95)');gr.addColorStop(.55,'rgba(255,236,214,.5)');gr.addColorStop(1,'rgba(255,236,214,0)');lg.fillStyle=gr;lg.fillRect(x-rr,y-rr,rr*2,rr*2)}
