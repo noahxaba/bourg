@@ -1,4 +1,4 @@
-const V='bourg-v98';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
+const V='bourg-v99';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
 // À chaque mise en ligne : incrémenter V. Le jeu détecte le nouveau service worker et se recharge tout seul.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
