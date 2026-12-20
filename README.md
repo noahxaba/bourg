@@ -29,3 +29,4 @@ Sur iPhone/iPad, le jeu ne se lance que depuis l'app installée : dans un naviga
 À taper dans Profil, puis « Code secret » :
 - `ASTRALIS` : le skin Ultra « Voyageur cosmique » (ou `?astralis` à la fin de l’adresse).
 - `NOAH` : Noah, habitant légendaire caché (héros cosmique de Jouy-en-Josas). Il n’apparaît jamais par invitation ni sur l’Île mystère. On choisit où poser sa maison, qui a une galaxie animée au-dessus du toit.
+- `PLUME` : Plume, mascotte Ultra cachée (un chat sibérien tout en fourrure, yeux bleus). Elle s’installe tout de suite autour de la tente. Jamais en boutique ni sur l’Île mystère ; dans la galerie des mascottes, elle reste une silhouette « ??? » tant qu’on n’a pas le code.
