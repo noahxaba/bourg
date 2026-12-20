@@ -395,6 +395,9 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .cnav{position:sticky;top:0;z-index:3;display:flex;gap:5px;background:#fff6e2;padding:2px 0 8px}.cnav button{flex:1;min-width:0;padding:6px 2px;font-size:13px;border-radius:10px}.cnav button.on{background:#ffd77a;color:#4a2e3a}.cnav .cbk{flex:0 0 auto;padding:6px 8px}
 .chead{padding:9px 12px;border-radius:13px;border:3px solid #5a3a28;box-shadow:0 3px #5a3a28;background:var(--bg);margin:0 0 6px}.chead b{display:block;font-size:24px;line-height:1.1;color:#4a2e3a}.chead span{display:block;font-size:13.5px;line-height:1.3;margin-top:2px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:6px 0 12px}
+.sellc .cph{height:70px}.sellc .cph canvas{object-fit:fill;filter:drop-shadow(0 2px 0 rgba(58,44,92,.28))}.sellc>b{font-size:15px;margin-top:2px}
+.sellc>small{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:13px;line-height:18px}.sellc .rk{color:color-mix(in srgb,var(--rc) 55%,#4a2e3a);font-weight:700}.sellc .pu{white-space:nowrap;color:#71504b}.sellc .pu .cic{width:15px;height:15px;vertical-align:-3px}
+.sellc .sbts{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:2px}.sellc .sbts button{width:100%;min-height:40px;padding:2px 6px;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:center}.sellc .sbts button .cic{width:17px;height:17px;flex:none;margin-left:4px}.sellc .sbts button.all{background:#ffd77a;color:#4a2e3a;box-shadow:inset 0 -3px 0 #e0a84a}
 .cprod{position:relative;display:flex;flex-direction:column;gap:5px;padding:6px 6px 7px;background:#fffaf0;border:2px solid #ecd6b2;border-radius:12px;min-width:0}
 .cph{position:relative;display:flex;align-items:center;justify-content:center;height:74px;border-radius:9px;background:radial-gradient(circle at 50% 45%,#fffaf0 0 30%,color-mix(in srgb,var(--rc) 35%,#fff6e2) 75%);border:2px solid color-mix(in srgb,var(--rc) 60%,#5a3a28)}.cph canvas{width:52px;height:52px;object-fit:contain}
 .ctag{position:absolute;right:-4px;bottom:-6px;padding:0 6px;border-radius:7px;background:#ffd77a;color:#4a2e3a;border:2px solid #5a3a28;font-size:12px;line-height:17px;font-weight:700;transform:rotate(-4deg)}
@@ -2842,6 +2845,12 @@ const resR=k=>{const v=RES[k][1];return v<=8?0:v<=25?1:v<=80?2:3};
 const decoSell=k=>Math.round(decoPrice(k)*.3);
 let bricSel=null,bricView='acheter',bricSer='tout';
 function bricItem(k,D){const sold=decoR(k)>0&&S.bb.b.includes(k),p=bricPrice(k,D);return{n:DECO[k][0],r:decoR(k),img:decoThumb(k),price:sold?'Vendu':`${p} p.`,old:k===D.promo&&!sold?pr(decoPrice(k)):null,tag:k===D.promo?'−30 %':null,own:sold?'Vendu':(S.dinv[k]>0?`×${S.dinv[k]}`:null),sel:()=>{bricSel=k;openSheet('bric')}}}
+/* icône de la vente : contour noir remplacé par une teinte plus sombre de la couleur voisine (charte), agrandie en pixels entiers */
+const _sic=new WeakMap();function sellIco(c,box){let o=_sic.get(c);if(!o){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h),a=d.data,s0=a.slice(),k=hex(K),isK=i=>s0[i+3]>200&&s0[i]===k[0]&&s0[i+1]===k[1]&&s0[i+2]===k[2];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!isK(i))continue;let r=0,gg=0,b=0,n=0;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const X=x+dx,Y=y+dy;if((dx||dy)&&X>=0&&Y>=0&&X<w&&Y<h){const j=(Y*w+X)*4;if(s0[j+3]>200&&!isK(j)){r+=s0[j];gg+=s0[j+1];b+=s0[j+2];n++}}}
+  const cc=n?shadeH([r/n,gg/n,b/n],-.7):SH_C;a[i]=cc[0];a[i+1]=cc[1];a[i+2]=cc[2]}
+ const[cv,g]=mk(w,h);g.putImageData(d,0,0);_sic.set(c,o=cv)}
+ const cv=pick(o),m=Math.max(o.width,o.height),z=m>box||m*Math.floor(box/m)<box*.7?box/m:Math.floor(box/m);cv.style.width=Math.round(o.width*z)+'px';cv.style.height=Math.round(o.height*z)+'px';return cv}
 function rarRow(d,r){d.style.boxShadow=`inset 4px 0 0 ${COS_RAR[r][1]}`;return d}
 function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day:D.key,b:[]};
  if(bricView==='chemins'&&pathSel!==null)return bricPaths(B,h3,p);
@@ -2850,12 +2859,14 @@ function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day
    [sold||!inShop?btn(sold?'Vendu ! Nouveau stock demain.':'Pas en boutique aujourd’hui',()=>{},true):coinBtn(`Acheter · ${c} p.`,c,()=>{S.coins-=c;S.dinv[k]=(S.dinv[k]||0)+1;if(!cl)S.bb.b.push(k);sfx.coin();stat('achat');toast(`${DECO[k][0]} : dans ton inventaire, onglet Sac !`);save();bricSel=null;openSheet('bric')})])}
  {const sg=document.createElement('div');sg.className='seg';for(const[k,l]of[['acheter','Acheter'],['chemins','Chemins'],['vendre','Vendre']]){const b=btn(l,()=>{bricView=k;sfx.sel();openSheet('bric')});if(bricView===k)b.className='on';sg.append(b)}B.append(sg)}
  if(bricView==='chemins')return bricPaths(B,h3,p);
- if(bricView==='vendre'){shopHead(B,'Vendre',`${S.coins} p.`);p('La rareté suit le prix : plus c’est rare, plus ça rapporte.');
+ if(bricView==='vendre'){shopHead(B,'Vendre',`${S.coins} p.`);p('Plus c’est rare, plus ça rapporte.');
+  const sell=(k,n,v,dc)=>{S.coins+=v*n;if(dc)S.dinv[k]-=n;else S.inv[k]-=n;stat('vente',n);sfx.coin();save();const B2=$('sbody'),y=B2.scrollTop;openSheet('bric');B2.scrollTop=y};
+  const card=(g,img,r,nm,n,v,bts)=>{const d=document.createElement('div');d.className='cprod sellc';d.style.setProperty('--rc',COS_RAR[r][1]);const ph=document.createElement('div');ph.className='cph';ph.append(sellIco(img,img.width>20?58:48));const t=document.createElement('i');t.className='ctag';t.textContent='×'+n;ph.append(t);
+   const b=document.createElement('b');b.textContent=nm;const sm=document.createElement('small'),rk=document.createElement('span'),pu=document.createElement('span');rk.className='rk';rk.textContent=COS_RAR[r][0];pu.className='pu';curTxt(pu,`${v} p.`);sm.append(rk,pu);const bx=document.createElement('div');bx.className='sbts';bx.append(...bts);d.append(ph,b,sm,bx);g.append(d)};
   h3('Ressources');const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]);if(!ks.length)p('Rien à vendre pour l’instant. Va récolter !');
-  for(const k of ks){const n=S.inv[k],v=price(k),r=resR(k);const bx=document.createElement('span');bx.className='petb';if(n>1)bx.append(btn(`1 · ${v} p.`,()=>{S.coins+=v;S.inv[k]--;stat('vente',1);sfx.coin();save();openSheet('bric')}));bx.append(btn(`Tout · ${v*n} p.`,()=>{S.coins+=v*n;S.inv[k]=0;stat('vente',n);sfx.coin();save();openSheet('bric')}));
-   rarRow(row(B,ico(k),`${rn(k)} ×${n}`,`${COS_RAR[r][0]} · ${v} p. l’unité`,bx),r)}
+  {const g=document.createElement('div');g.className='cgrid';B.append(g);for(const k of ks){const n=S.inv[k],v=price(k),bt=[];if(n>1)bt.push(btn(`Vendre 1 · ${v} p.`,()=>sell(k,1,v)));const al=btn(`${n>1?'Tout':'Vendre'} · ${v*n} p.`,()=>sell(k,n,v));al.className='all';bt.push(al);card(g,ico(k),resR(k),rn(k),n,v,bt)}}
   const ds=Object.keys(S.dinv||{}).filter(k=>DECO[k]&&k!=='etabli'&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a));if(ds.length){h3('Objets de ton sac');p('Repris à 30 % de leur prix en boutique.');
-   for(const k of ds){const v=decoSell(k),r=decoR(k);rarRow(row(B,decoThumb(k),`${DECO[k][0]} ×${S.dinv[k]}`,`${COS_RAR[r][0]} · +${DECO[k][1]} charme`,btn(`Vendre · ${v} p.`,()=>{S.coins+=v;S.dinv[k]--;stat('vente',1);sfx.coin();save();openSheet('bric')})),r)}}
+   const g=document.createElement('div');g.className='cgrid';B.append(g);for(const k of ds){const v=decoSell(k),al=btn(`Vendre · ${v} p.`,()=>sell(k,1,v,1));al.className='all';card(g,decoThumb(k),decoR(k),DECO[k][0],S.dinv[k],v,[al])}}
   return}
  shopHead(B,'Vedettes','',1);{const g=shopGrid(B,1);D.feat.forEach((k,i)=>itemCard(g,bricItem(k,D),1,i))}
  shopHead(B,'Nouveautés du jour',`${S.coins} p.`);{const g=shopGrid(B);D.day.forEach((k,i)=>itemCard(g,bricItem(k,D),0,i+8))}rfRow(B,'bric');
