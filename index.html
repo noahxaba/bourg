@@ -4526,7 +4526,7 @@ function vilsTick(dt){
   if(v.door){if(!busy||v.door.d>0||v.door.t>.3){lifeDoor(v,dt);continue}v.door=null;v.tgt=null;v.z=v.home[1]}
   /* conversation : il s'arrête, regarde le joueur, puis reprend là où il en était */
   if(busy){v.tgt=null;v.work=0;v.face=Math.atan2(P.x-v.x,P.z-v.z);v.bub=0;v.wait=1.1;v.held=1;continue}
-  if(v.bye>0)continue;
+  if(v.bye>0){v.wait=Math.min(v.wait,.25);continue}
   if(!v.tgt)lifeYield(v,dt);
   if(v.bub>0){v.bub-=dt;if(v.bub<=0){v.occ=null;v.wait=.5}continue}
   if(v.wait>0){v.wait-=dt;continue}
