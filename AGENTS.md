@@ -51,7 +51,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v127`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v131`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -100,7 +100,8 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Chemins** : section du mode Modification (terre, pavés, briques, planches, sable, gomme), sauvegardés dans `S.paths`.
 - **Fruits** visibles sur environ la moitié des arbres (pomme, poire, pêche, cerise, orange), fruits dorés rares, repousse quotidienne, **cueillette automatique** en s'approchant (fruits et bois), bouton « Couper » avec une hache.
 - **Pêche** à la touche : ombre du poisson, « ! » à toucher au bon moment, « Parfait ! », séries d'affilée.
-- Boucle quotidienne (objectifs express, carnet de collection, cadeau du jour), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
+- **Défis et succès** (section `DÉFIS`, page `objectifs`) : onglet Défis avec trois sous-onglets (**Du jour** `S.daily`, **Évènement** `S.fri.q`, **Du mois** `S.mon`, tiré au début du mois et allégé si on arrive en cours de route) et onglet **Succès** (table dans `achInit`, 7 catégories `ACH_CAT`, 5 raretés Commun à Ultra, récompenses `ACH_RW`). **Rien n'est versé tout seul : le joueur réclame** (`claimDo`). Un défi réussi a `done`, puis `got` une fois réclamé ; `S.ach[id]` vaut 2 (à réclamer) puis 1 (réclamé, comme les succès des anciennes parties). Une récompense de défi oubliée est versée au changement de jour ou de mois (`lateGive`). La pastille du bouton Défis compte les récompenses à réclamer (`goalTodo`).
+- Boucle quotidienne (carnet de collection, cadeau du jour), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
 - **Écran titre** avec le bourg qui vit et logo animé ; **tutoriel** ; **Options dans le Profil**.
 - **Installation obligatoire sur iPhone/iPad** (écran bloquant dans Safari ; `?install` pour le prévisualiser).
 - **Mode test caché** : `?test` (niveau 999, ressources infinies, sauvegarde séparée), ou 7 appuis sur « Écran d'accueil » dans Options. `?normal` pour sortir.
