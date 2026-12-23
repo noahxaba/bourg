@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#1c1420">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Tiny5&display=swap" rel="stylesheet">
+<link media="print" onload="this.onload=null;this.media='all'" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Tiny5&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--box:#24182a;--box2:#2f2236;--line:#f4e6d0;--gold:#ffd36b;--ink:#f7ecdc;--mut:#c4ad98;--edge:#120c14}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -1744,8 +1744,9 @@ function storeVillage(raw){
   }
  }
  if(writeIssue){writeIssue='';toast('Sauvegarde rétablie.')}
+ return true
 }
-function save(){if(WIPE||!S||!P||(mode==='title'&&TFRESH))return;try{S.px=P.x;S.pz=P.z;if(inShop()){const q=shDoor(SHI.k);S.px=q[0];S.pz=q[1]+.85}S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id,...(d.f?{f:d.f}:{})}));storeVillage(JSON.stringify(S))}catch{saveWarning('Partie non enregistrée. Vérifie l’espace libre et garde le jeu ouvert.')}}
+function save(){if(WIPE||!S||!P||(mode==='title'&&TFRESH))return;try{S.px=P.x;S.pz=P.z;if(inShop()){const q=shDoor(SHI.k);S.px=q[0];S.pz=q[1]+.85}S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id,...(d.f?{f:d.f}:{})}));return storeVillage(JSON.stringify(S))}catch{saveWarning('Partie non enregistrée. Vérifie l’espace libre et garde le jeu ouvert.')}}
 function freshState(ck){return{ck,seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1}}
 
 /* ================= AUDIO ================= */
@@ -6376,7 +6377,13 @@ try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test
  // (sur iPhone, l'app de l'écran d'accueil reprend souvent sans se recharger). Si un nouveau service worker
  // prend la main, on sauvegarde puis on recharge : la sauvegarde (localStorage) n'est jamais touchée.
  const hadCtl=!!navigator.serviceWorker.controller;let reloading=false;
- let pend=false;const apply=()=>{if(!pend||reloading)return;reloading=true;try{save()}catch(e){}location.reload()};
+ let pend=false;const apply=()=>{
+  if(!pend||reloading||WIPE||readIssue||fading||cine||dmode||phV||sheet||D.on||lvOn||fishing)return;
+  // Conserver la session si elle n’a pas pu être enregistrée ou si le démarrage est en cours.
+  if(mode==='play'){if(!save())return}
+  else if(mode!=='title'||writeIssue)return;
+  reloading=true;location.reload()
+ };
  // Nouvelle version prête : on ne recharge jamais sous les yeux du joueur (sinon le chargement « se répète »).
  // Elle s'applique quand l'app passe en arrière-plan, sinon au prochain lancement.
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)pend=true});
