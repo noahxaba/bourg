@@ -57,9 +57,6 @@ img.px,canvas.px{image-rendering:pixelated}
 #ctx{position:absolute;width:40px;height:40px;margin:-46px 0 0 -20px;display:none;place-items:center;background:var(--box);border:3px solid var(--edge);box-shadow:inset 0 0 0 2px #f4e6d0;border-radius:50%;cursor:pointer;animation:bob 1s ease-in-out infinite}
 #ctx img{width:24px}
 @keyframes bob{50%{transform:translateY(-4px)}}
-#marks{position:absolute;inset:0;pointer-events:none}
-#marks i{position:absolute;margin:-28px 0 0 -10px;width:20px;height:21px;background:var(--gold);color:#3a2408;font:800 14px/18px 'Pixelify Sans';text-align:center;border:2px solid var(--edge);border-radius:5px;font-style:normal}
-#marks i.c{background:#fff;color:#333;width:28px;margin-left:-14px}
 #joy{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:3px solid #ffffff60;background:#ffffff14;pointer-events:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffffffa0;border:3px solid #fff}
 #bar button{pointer-events:auto;padding:4px 2px 5px;font-size:12.5px;display:grid;justify-items:center;gap:1px;position:relative}
@@ -146,7 +143,7 @@ button:active{filter:brightness(1.3)}button:focus-visible{outline:3px solid var(
 #dpan .dcard{position:relative;flex:0 0 76px;min-width:0;height:84px;padding:4px 2px;display:grid;grid-template-rows:46px 1fr;justify-items:center;align-items:center;border-radius:12px;border-width:2px;background:color-mix(in srgb,var(--rc) 30%,#fffaf0);touch-action:inherit}#dpan .dcard canvas{max-width:52px;height:46px;object-fit:contain}#dpan .dcard b{position:absolute;top:2px;right:5px;font-size:13px}#dpan .dcard span{font-size:11px;line-height:1.05;max-height:24px;overflow:hidden;text-align:center}#dpan .dcard .hv{position:absolute;top:4px;left:4px;width:14px;height:12px}
 #dpan .dsw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#dpan .psw{min-width:0;padding:4px 0 2px;font-size:11px;display:grid;justify-items:center;gap:2px}#dpan .psw canvas{width:28px;height:21px;image-rendering:pixelated;border:2px solid #5a3a28;border-radius:4px}#dpan .psw.lk{opacity:.55}#dpan .psw.lk canvas{filter:saturate(.3)}#dpan .wk{min-height:40px;font-size:15px}
 #dq{width:100%;box-sizing:border-box;height:42px;font:inherit;font-size:16px;padding:0 12px;border:3px solid #5a3a28;border-radius:12px;background:#fffdf6;color:#4a2e3a;-webkit-user-select:text;user-select:text}#dpan.kb{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)}
-#app.edm :is(#hud,#clkw,#qp,#zone,#ctx,#marks,#wish){display:none!important}#app.edc :is(#dtop,#dpan,#tuto){visibility:hidden}#app.edm #toast{top:calc(env(safe-area-inset-top) + 66px)}#side #s_mod{width:66px;justify-self:end;font-size:9.5px;letter-spacing:-.4px}
+#app.edm :is(#hud,#clkw,#qp,#zone,#ctx,#wish){display:none!important}#app.edc :is(#dtop,#dpan,#tuto){visibility:hidden}#app.edm #toast{top:calc(env(safe-area-inset-top) + 66px)}#side #s_mod{width:66px;justify-self:end;font-size:9.5px;letter-spacing:-.4px}
 #pth{bottom:calc(env(safe-area-inset-bottom) + 8px);left:8px;right:8px;padding:8px;display:grid;gap:6px;grid-template-columns:1fr 1fr;text-align:center}#pth p{grid-column:1/-1;margin:0;font-size:14px}
 #pst{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 #pst .psw{padding:4px 0 2px;font-size:10.5px;display:grid;justify-items:center;gap:2px;min-height:0}#pst .psw canvas{width:28px;height:21px;image-rendering:pixelated;border:2px solid #5a3a28;border-radius:4px}
@@ -284,7 +281,7 @@ button:active:not(:disabled){filter:brightness(.95);transform:translateY(2px)}
 @media (prefers-reduced-motion:reduce){#sheet,#dlg,#ch,#cur,#cst{animation:none!important}}
 /* ===== Écran titre ===== */
 #ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 26px);text-align:center;cursor:default;touch-action:manipulation;transition:opacity .3s;background:linear-gradient(#1a102033,transparent 32%,transparent 62%,#1a102055)}
-#ttl[hidden]{display:none}#app.tmode :is(#hud,#tuto,#qp,#side,#bar,#mgrid,#lgrid,#zone,#ctx,#marks,#wish,#toast){display:none!important}#ttl.out{opacity:0;pointer-events:none}
+#ttl[hidden]{display:none}#app.tmode :is(#hud,#tuto,#qp,#side,#bar,#mgrid,#lgrid,#zone,#ctx,#wish,#toast){display:none!important}#ttl.out{opacity:0;pointer-events:none}
 #ttl .top{animation:tlin 1.4s .3s cubic-bezier(.2,1.4,.4,1) both}
 #ttl .lgw{--w:min(78vw,360px);--u:calc(var(--w) / 59);position:relative;width:var(--w);aspect-ratio:59/25;filter:drop-shadow(0 4px 0 #1a102066);animation:bob 3.6s 1.7s ease-in-out infinite}
 #ttl .lgw img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
@@ -538,7 +535,6 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 <body>
 <div id="app">
  <canvas id="c"></canvas>
- <div id="marks"></div>
  <div id="ctx"><img class="px" alt="Agir"><b id="ctxl"></b></div>
  <div id="hud" class="ov"><div class="chips"><button class="chip" id="lvl"><i id="xpb"></i><b id="lv">1</b><span id="pname">Moi</span><small id="xpt"></small></button><button class="chip" id="cst"><img class="px" id="istar" alt="Diamants" data-cur="d"><span id="stars">0</span></button><button class="chip" id="cur"><img class="px" id="icoin" alt="Pièces" data-cur="c"><span id="coins">0</span></button></div></div><div id="clkw" class="ov"><i id="wxi">☀</i><b id="clk">08:00</b><small id="dtw" class="wd"></small><small id="dte"></small></div>
  <div id="zone" class="ov"></div><div id="qp" class="ov"></div><div id="side" class="ov"></div><button id="mgrid" class="ov" aria-label="Options"></button><div id="lgrid" class="ov"></div><div id="tuto" class="ov" hidden></div><button id="wish" class="ov" hidden>✨ Faire un vœu</button>
@@ -1069,7 +1065,7 @@ function sprView(key){for(const[d,q]of Object.entries(SPR.seq))for(const ks of O
 /* marges autour de chaque image (11 px en haut, 6 sur les côtés) pour les grands chapeaux, les cornes et les halos */
 function sprMeta(key){if(sprMetaC[key])return sprMetaC[key];const[w0,h0,ax0,s]=SPR.fr[key],PT=11,PX=6,w=w0+2*PX,h=h0+PT,ax=ax0+PX;const G=[];for(let y=0;y<h;y++){const r=[];for(let x=0;x<w;x++){const X=x-PX,Y=y-PT,c=Y>=0&&X>=0&&X<w0?s[Y*w0+X]:'.';r.push(c==='.'?-1:SPR_AL.indexOf(c))}G.push(r)}
  let top=0;while(top<h&&!G[top].some(v=>v>=0))top++;const gr=v=>v<0?-1:SPR.grp[v];
- let neck=G.findIndex(r=>r.filter(v=>gr(v)===2).length>=4);if(neck<0)neck=h;
+ let neck=G.findIndex(r=>r.filter(v=>gr(v)===2).length>=4);if(neck<0)neck=h;if(neck-top>27)neck=top+22;/* pose où le col est caché : hauteur habituelle, sinon la barbe descend jusqu'aux pieds */
  let x0=w,x1=0;for(let y=top+4;y<Math.min(neck,top+15);y++)for(let x=0;x<w;x++)if(G[y][x]>=0){x0=Math.min(x0,x);x1=Math.max(x1,x)}const cx=(x0+x1)/2;
  /* yeux : la ligne où le visage s'ouvre (au moins 4 pixels de peau), centrés sur la peau */
  const view=sprView(key);let ey=-1,sx=0,sn=0;for(let y=top+8;y<neck;y++){const xs=[];for(let x=0;x<w;x++)if(gr(G[y][x])===1)xs.push(x);if(ey<0&&xs.length>=4)ey=y;if(ey>=0&&y<=ey+2){sx+=xs.reduce((a,b)=>a+b,0);sn+=xs.length}}
@@ -1079,13 +1075,27 @@ function sprMeta(key){if(sprMetaC[key])return sprMetaC[key];const[w0,h0,ax0,s]=S
 const sprEyeC={};function sprEyePx(key){if(sprEyeC[key])return sprEyeC[key];const F=sprMeta(key),{G}=F,gr=(x,y)=>G[y]&&G[y][x]>=0?SPR.grp[G[y][x]]:-1,R=[];
  if(F.view!=='back')for(let y=F.top+12;y<F.neck[1];y++)for(let x=1;x<F.w-1;x++){if(gr(x,y)!==0||G[y][x]<5)continue;let n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(gr(x+a,y+b)===1)n++;if(n>=3)R.push([x,y])}
  return sprEyeC[key]=R}
+/* ===== Visages : expressions peintes sur les poses arrêtées, avant les accessoires (les lunettes et les masques restent par-dessus) =====
+   FACE_AT : pour chaque pose, colonne de l'œil gauche, colonne de l'œil droit, première ligne (sourcils), colonne et ligne de la bouche.
+   Yeux : 4 lignes de 3 pixels pour l'œil gauche (en miroir pour le droit) ; d trait, w blanc, s ombre de peau, l peau, r cœur. */
+const FACE_AT={'0_0':[15,24,30,19,35],'0_1':[15,24,30,19,35],'0_2':[15,24,30,19,35],'0_3':[15,24,30,19,35],'0_9':[14,22,29,18,34],'0_11':[14,22,29,18,34],
+ '3_9':[14,22,26,18,31],'3_11':[14,22,26,18,31],'5_9':0,'6_2':0,'6_3':0,'6_4':0};
+const FACE_EYE={ferme:['...','sss','ddd','lll'],joie:['...','sds','dsd','lll'],mi:['...','sss','ddd','wdd'],grand:['ddd','wdw','wdw','sws'],triste:['s..','ssd','ddd','wdd'],bougon:['d..','sdd','wdd','lss'],
+ bas:['...','sss','ddd','sdd'],haut:['sss','wdd','wdd','sww'],coeur:['...','rsr','rrr','srs'],gauche:['...','ddw','ddw','sll'],droite:['...','wdd','wdd','lls'],clin:['...','sds','dsd','lll']};
+const FACE_MOUTH={sourire:['d..d','.dd.'],rire:['dddd','.rr.'],o:['.dd.','.dd.'],parle:['.dd.','.rr.'],plat:['.dd.','....'],moue:['.dd.','d..d'],baille:['.dd.','dddd','drrd','.dd.']};
+function facePaint(out,key,pal,look,late){const A=FACE_AT[key];if(!A)return;const[eye,mouth]=look._f.split('|'),[xl,xr,y0,mx,my]=A,ink=look.eye&&!late?shade(look.eye,-.35):'#2b1d24',C={d:ink,w:'#fffaf0',s:pal[10],l:pal[9],r:'#e8506e'};
+ const at=(x,y,c)=>{if(out[y]&&out[y][x])out[y][x]=c},E=FACE_EYE[eye];
+ if(E&&!late){const same=eye==='gauche'||eye==='droite';for(let j=0;j<4;j++)for(let i=0;i<3;i++){const a=E[j][i],b=E[j][same?i:2-i];if(a!=='.')at(xl+i,y0+j,C[a]);if(eye==='clin')continue;if(b!=='.')at(xr+i,y0+j,C[b])}
+  if(/joie|coeur|clin/.test(eye))for(const x of[xl-1,xl,xr+2,xr+3])if(out[y0+4]&&out[y0+4][x]!==pal[SPR_OUT])at(x,y0+4,mixC(pal[10],'#f2788a',.55))}
+ const M=FACE_MOUTH[mouth];if(M){const y1=mouth==='baille'?my-1:my;C.d=late?'#5a2430':'#7a3034';C.r='#e8786e';M.forEach((r,j)=>{for(let i=0;i<4;i++)if(r[i]!=='.')at(mx+i,y1+j,C[r[i]])})}}
 function sprGrid(key,pal,hat,look){const F=sprMeta(key),{G,w,top,ax}=F;const out=G.map(r=>r.map(v=>v<0?null:pal[v]));
  if(pal._pat){const kind=look.pat[0];for(let y=0;y<F.h;y++)for(let x=0;x<w;x++){const v=G[y][x];if(v<0||SPR.grp[v]!==2||y<F.neck)continue;if(kind==='ray'?(y-F.neck)%3===1:((x+y)%4===0&&y%2===0))out[y][x]=pal._pat[v]}}
  if(look&&(look.hair||look.eye))for(const[x,y]of sprEyePx(key))out[y][x]=look.eye||SPR.pal[G[y][x]];
- // Paupières sur la première pose de face, sous les accessoires de la tenue.
- if(look?._blink&&key===SPR.seq.down.idle[0])for(const x of [ax-5,ax+4])for(let i=0;i<3;i++){out[31][x+i]=pal[10];out[32][x+i]=pal[8];out[33][x+i]=pal[9]}
+ if(look&&look._f)facePaint(out,key,pal,look,0);
  GPH=look&&look._ph||0;
  if(look&&look.fx)skinFx(look.fx,out,F,pal,hat);
+ /* barbes et moustaches : la bouche se dessine par-dessus, sinon on ne les verrait jamais parler */
+ if(look&&look._f&&look.fx&&look.fx.some(f=>/^st:(barbe|moustache|brosse)/.test(f)))facePaint(out,key,pal,look,1);
  /* habitants qui portaient un bonnet : un béret dessiné à sa place */
  if(hat&&!(look&&look.fx&&look.fx.some(f=>f[0]==='g')))gearFx('beret',out,F,pal,hat,null,0);
  if(look&&look.cosmos)cosmosFx(out,F,pal,look._ph||0);
@@ -1332,7 +1342,7 @@ function cosmosFx(out,F,pal,p){const W=out[0].length,H=out.length,ol=pal[SPR_OUT
  const r2=ring(c=>c!==null&&c.length>7&&c.slice(7)===a1);for(const[x,y]of r2)if(y<H-2)out[y][x]='#7a5aff'+a2}
 function sprSprite(key,pal,hat,mir,look){
  /* skins animés (Voyageur cosmique, Robot, Statue d'or, Esprit de la forêt) : des images qui défilent toutes seules */
- if(look&&(look.cosmos||look.anim)&&look._ph===undefined){const n=look.cosmos?COSMOS_N:look.anim,ms=look.cosmos?85:110,F=[];for(let p=0;p<n;p++)F.push(sprSprite(key,pal,hat,mir,{...look,_ph:p}));const sp=Object.assign({},F[0]);Object.defineProperty(sp,'c',{get:()=>F[Math.floor(performance.now()/ms)%n].c});return sp}
+ if(look&&(look.cosmos||look.anim)&&look._ph===undefined){const n=look.cosmos?COSMOS_N:look.anim,ms=look.cosmos?85:110,F=[],fr=p=>F[p]||(F[p]=sprSprite(key,pal,hat,mir,{...look,_ph:p}));const sp=Object.assign({},fr(0));Object.defineProperty(sp,'c',{get:()=>fr(Math.floor(performance.now()/ms)%n).c});return sp}
 const{G,ax,top}=sprGrid(key,pal,hat,look);const g=mir?G.map(r=>r.slice().reverse()):G;const w=g[0].length;
  const sp=gridSprite(g);sp.ax=mir?w-1-ax:ax;sp.ay=g.length-1;const ps=Math.min(26,w);sp.pr=[Math.max(0,Math.min(w-ps,sp.ax-ps/2|0)),Math.max(0,top-1),ps];return sp}
 function sheetSet(look,hat){const pal=sprPal(look),C={};const S=(k,m)=>{const id=k+(m?'m':'');return C[id]||(C[id]=sprSprite(k,pal,hat,m,look))};
@@ -1340,11 +1350,12 @@ function sheetSet(look,hat){const pal=sprPal(look),C={};const S=(k,m)=>{const id
  /* tout est dessiné à la demande : une petite carte du Casier n'a besoin que du personnage de face au repos, pas des 4 côtés en train de marcher (c'était ce qui faisait ramer l'inventaire) */
  const lz=(o,k,f)=>Object.defineProperty(o,k,{configurable:true,enumerable:true,get(){const v=f();Object.defineProperty(o,k,{value:v,enumerable:true});return v}});
  const mk=(src,m)=>{const idle=pad(src.idle,src.idle.length===4?[0,0,1,1,2,2,3,3]:[0,0,0,0,1,1,1,1],m);
-  if(src===Q.down&&!look?.anim&&!look?.cosmos)lz(idle,'closed',()=>sprSprite(src.idle[0],pal,hat,0,{...look,_blink:true}));
   lz(idle,'walk',()=>{if(src.walk.length===2){const I=S(src.idle[0],m);return[0,0,1,1,2,2,3,3].map(i=>i===0||i===1?S(src.walk[0],m):i===4||i===5?S(src.walk[1],m):I)}return pad(src.walk,src.walk.length===4?[0,0,1,1,2,2,3,3]:[0,0,0,0,1,1,1,1],m)});
   lz(idle,'run',()=>pad(src.run,src.run.length===4?[0,0,1,1,2,2,3,3]:[0,0,1,1,2,2,1,1],m));
   lz(idle,'act',()=>src.act?pad(src.act,[0,1,2,3],m):[idle[0],idle[4],idle[0],idle[4]]);lz(idle,'joy',()=>pad(Q.joy.joy,[0,1,2,3],0));return idle};
- const o={};lz(o,'down',()=>mk(Q.down,0));lz(o,'up',()=>mk(Q.up,0));lz(o,'left',()=>mk(Q.left,0));lz(o,'right',()=>mk(Q.left,1));return o}
+ const o={};lz(o,'down',()=>mk(Q.down,0));lz(o,'up',()=>mk(Q.up,0));lz(o,'left',()=>mk(Q.left,0));lz(o,'right',()=>mk(Q.left,1));
+ /* une pose avec une expression : f('0_0', miroir, yeux, bouche) */
+ o.f=(k,m,eye,mouth)=>{const id=k+(m?'m':'')+'|'+eye+'|'+mouth;return C[id]||(C[id]=sprSprite(k,pal,hat,m,{...look,_f:eye+'|'+mouth}))};return o}
 function heroSet(lk,hat){return sheetSet(lk,hat)}
 
 const NPC_LOOK={noisette:{hair:'#f0eef4',jacket:'#5a6aa0',pants:'#e8dcc0',fx:['g:lisse:#f0eef4','st:tricorne2:#3a3046:#e8b830','st:rouleaux:#f4f4f8:#3a3046','foulard:#fff8ee']},lilas:{hair:'#e8e4dc',jacket:'#e8dcc0',pants:'#6a6a7a',fx:['g:paille:#e8c870:#6a8a5a','st:barbe:#f0ece4']},galet:{hair:'#c8c8d0',jacket:'#3a6aa8',pants:'#3a4a7a',fx:['g:beret:#d84040']},basalte:{hair:'#3a2a24',jacket:'#b8b0a8',pants:'#5a4a44',skin:'#e0a878',skinS:'#c88a60',fx:['g:lisse:#3a2a24','st:barbec:#3a2a24']},brume:{hair:'#5a3a2a',jacket:'#3a3a5a',pants:'#3a3a5a',fx:['g:chignon:#5a3a2a','foulard:#fff8ee']}};
@@ -1433,7 +1444,7 @@ function addNpcHouses(){for(const n of NPC){n.home0=n.home0||n.home;n.home=n.hom
   if(foot||(['tree','rock','bush'].includes(o.kind)&&o.pd===undefined)){objs.delete(o.key);occ[i]=null;if(foot&&o.pd!==undefined)S.plant=(S.plant||[]).filter(q=>q.x!==o.x||q.z!==o.z)}}
  const o={kind:'bld',type:'npc_'+id,nid:id,x,z,w:2,d:2,key:'n_'+id};o.s=habHouseS(id);for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);n.home=[x+1,z+2.6]}}
 function npcHouseAct(o){const n=NPC.find(x=>x.id===o.nid);if(!n)return;const v=vils.find(x=>x.id===o.nid),who={name:n.name,voice:n.voice};
- ask({name:`Maison de ${n.name}`,voice:n.voice},`La maison de ${n.name}, ${n.role}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return talk(v);say(who,awakeV(n)?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse plus tard !)')}},{l:'Rien',fn:null}])}
+ ask({name:`Maison de ${n.name}`,voice:n.voice},`La maison de ${n.name}, ${n.role}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return vilKnock(v);say(who,awakeV(n)?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse plus tard !)')}},{l:'Rien',fn:null}])}
 const blocks=new Set(['rock','bush','bld','deco','log']);
 const isQB=(x,z)=>x===28&&(z===STZ||z===STZ+1);
 function solidAt(x,z){if(!inb(x,z))return true;if(S&&S.bridge&&isQB(x,z))return false;const g=gnd[ix(x,z)];if(g===WA||g===CL||g===VO||g===IW||PART.has(ix(x,z)))return true;const o=occ[ix(x,z)];return o&&blocks.has(o.kind)}
@@ -1888,7 +1899,7 @@ function lvShow(q){const el=$('lvup');el.replaceChildren();el.classList.toggle('
  setTimeout(()=>{if(lvOn)bt.focus({preventScroll:true})},50);save()}
 function lvClose(){if(!lvOn)return;lvOn=0;cancelAnimationFrame(lvRaf);$('lvup').hidden=true;$('lvup').replaceChildren();sfx.sel();sync()}
 addEventListener('keydown',e=>{if(!lvOn)return;e.stopImmediatePropagation();e.preventDefault();if(!e.repeat&&['Enter',' ','Escape','e','E'].includes(e.key))lvClose()},true);
-function friend(v,n){const before=flvl(v);v.fp+=n;const after=flvl(v);if(n>0&&v.out&&!RM){delight.set(v,performance.now()+480);fly.push({ic:IC.heart,x:v.x,z:v.z,t:0,heart:true,n})}if(after>before){sfx.up();celebrate(v,['#ff9ab8','#fff4d6','#ffd36b'],0);const rw=after*15;S.coins+=rw;if(after%2===0)S.coins+=100;
+function friend(v,n){const before=flvl(v);v.fp+=n;const after=flvl(v);if(n>0&&v.out&&!RM){fly.push({ic:IC.heart,x:v.x,z:v.z,t:0,heart:true,n})}if(after>before){sfx.up();celebrate(v,['#ff9ab8','#fff4d6','#ffd36b'],0);const rw=after*15;S.coins+=rw;if(after%2===0)S.coins+=100;
  const msgs=[`Amitié avec ${v.name} : niveau ${after} ! +${rw} pièces${after%2===0?' et 100 pièces bonus':''}.`];if(after===3)msgs.push(`${v.name} a une demande personnelle pour toi. Parle-lui !`);if(after===5&&!v.res&&!v.hab)msgs.push(`${v.name} aimerait peut-être vivre au bourg. Fabrique une cabane, pose-la et invite-la !`);if(tierOf(after)>tierOf(before))msgs.push(`${v.name} et toi : ${TIERS[tierOf(after)]} !`);
  setTimeout(()=>{if(!D.on)say(SYS,msgs);else toast(msgs[0],IC.heart)},200);checkAch()}}
 
@@ -2019,9 +2030,9 @@ function chat(v){if(isNoah(v))return noahTopics(v);
  const pool=v.L[tier(v)],idx=m.tier===tier(v)?((m.line||0)+1)%pool.length:0;
  say(v,pool[idx],()=>{m.tier=tier(v);m.line=idx;finishChat(v)})}
 function newReq(v){const r=Math.random;const n=1+(r()<.5);const need={};for(let i=0;i<n;i++){const k=any(v.need);need[k]=(need[k]||0)+(k==='poisson'||k==='luciole'||k==='brique'||k==='fer'?1+(r()*2|0):2+(r()*4|0))}const val=Object.entries(need).reduce((s,[k,q])=>s+price(k)*q,0);v.req={need,coins:Math.round(val*1.6+15),xp:8+n*3};v.reqAt=0}
-function giveReq(v){if(!has(v.req.need)){sfx.no();return say(v,isNoah(v)?`Il manque encore ${needTxt(v.req.need)}. Joseph a compté. Deux fois.`:`Il te manque encore un peu : ${needTxt(v.req.need)}. Pas de souci, je patiente !`)}pay(v.req.need);const q=v.req;S.coins+=q.coins;addXP(q.xp);friend(v,8);stat('help');P.joyT=.9;v.req=null;v.reqAt=gt()+90;sfx.coin();
+function giveReq(v){if(!has(v.req.need)){sfx.no();return say(v,isNoah(v)?`Il manque encore ${needTxt(v.req.need)}. Joseph a compté. Deux fois.`:`Il te manque encore un peu : ${needTxt(v.req.need)}. Pas de souci, je patiente !`)}{const g=Object.keys(v.req.need)[0];anReact(v,'aime',ico(g))}pay(v.req.need);const q=v.req;S.coins+=q.coins;addXP(q.xp);friend(v,8);stat('help');P.joyT=.9;v.req=null;v.reqAt=gt()+90;sfx.coin();
  const bonus=Math.random()<.3?any(['planche','brique','fer']):null;if(bonus)addInv(bonus,1,true);if(isNoah(v)){save();return say(v,'Merci ! Voilà '+q.coins+' pièces'+(bonus?' et 1 '+rn(bonus).toLowerCase():'')+'. Roman voulait les garder.')}say(v,[`Merci, tu me sauves ! Voici ${q.coins} pièces${bonus?` et 1 ${rn(bonus).toLowerCase()}`:''}.`]);save()}
-function quest(v){const q=v.quest;ask(v,q.txt,[{l:has(q.need)?'Donner : '+needTxt(q.need):'Je reviens plus tard',fn:()=>{if(!has(q.need))return say(v,isNoah(v)?'Pas grave. Roman dit qu’on peut s’asseoir par terre. Roman a tort.':'Prends ton temps. Ça me fait déjà plaisir que tu y penses.');pay(q.need);v.qd=1;S.recipes.push(q.rec);S.coins+=300;friend(v,15);addXP(25);sfx.up();if(isNoah(v)){save();return say(v,['Merci ! Un banc pour quatre : Roman, Joseph, Roméo et moi.','Voilà le plan du banc et 300 pièces. Roméo a déjà choisi sa place. La mienne.'])}say(v,['Merci du fond du cœur !',`Tu reçois la recette spéciale « ${REC[q.rec].n} » et 5 diamants.`]);save()}},{l:'Plus tard',fn:null}])}
+function quest(v){const q=v.quest;ask(v,q.txt,[{l:has(q.need)?'Donner : '+needTxt(q.need):'Je reviens plus tard',fn:()=>{if(!has(q.need))return say(v,isNoah(v)?'Pas grave. Roman dit qu’on peut s’asseoir par terre. Roman a tort.':'Prends ton temps. Ça me fait déjà plaisir que tu y penses.');pay(q.need);anReact(v,'adore',ico(Object.keys(q.need)[0]));v.qd=1;S.recipes.push(q.rec);S.coins+=300;friend(v,15);addXP(25);sfx.up();if(isNoah(v)){save();return say(v,['Merci ! Un banc pour quatre : Roman, Joseph, Roméo et moi.','Voilà le plan du banc et 300 pièces. Roméo a déjà choisi sa place. La mienne.'])}say(v,['Merci du fond du cœur !',`Tu reçois la recette spéciale « ${REC[q.rec].n} » et 5 diamants.`]);save()}},{l:'Plus tard',fn:null}])}
 const NOAH_STORIES=[
  ["Roman",[
   ["Roman a fait un gâteau pour mon anniversaire.","Il était bon ?","Il était… courageux.","Il était beau ?","Il ressemblait à un caillou. Un caillou avec des bougies.","On l’a mangé quand même. Il a fallu un marteau."],
@@ -2057,7 +2068,7 @@ function giftMenu(v,page=0){
  const ch=ks.slice(page*size,page*size+size).map(k=>({l:rn(k)+' ×'+S.inv[k],fn:()=>{
  if(!(S.inv[k]>0))return giftMenu(v,page);
  S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k);
- const gain=fav?12:lk?6:2;friend(v,gain);addXP(2);sfx.pick();save();
+ const gain=fav?12:lk?6:2;friend(v,gain);anReact(v,fav?'adore':lk?'aime':'poli',ico(k));addXP(2);sfx.pick();save();
  const msg=n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.';
  if(ks.some(j=>S.inv[j]>0))ask(v,msg,[{l:'Offrir encore',fn:()=>giftMenu(v,page)},{l:'Terminer',fn:null}]);else say(v,msg);giftPortrait()}}));
  if(last)ch.push({l:'Page suivante · '+(page+1)+'/'+(last+1),fn:()=>giftMenu(v,(page+1)%(last+1))});
@@ -2119,7 +2130,7 @@ const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’h
  case'brokenbridge':if(S.bridge)return;if(!S.inv.kitpont)return say(SYS,S.lv<3?'Le pont est cassé. Il faudra un kit de pont (niveau 3).':'Le pont est cassé. Fabrique un kit de pont à ton établi (5 planches, 1 fer).');S.inv.kitpont--;S.bridge=true;occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=null;refreshObj(o);sfx.up();addXP(20);say(SYS,['Tu répares le pont, planche après planche.','La Pinède du Nord est accessible ! On y entend quelqu’un ronchonner.']);save();return;
  case'boule':{const n=Math.max(1,Math.round((o.big?3:1)*(1+snowWave(performance.now()/1000))*(1+perk('neige')/100)));sfx.pick();addInv('neige',n);evDrop(.15);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;return}
  case'bld':return bldAct(o);case'deco':return decoAct(o)}}
-function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.hid)return habHouseAct(o);if(o.nid)return npcHouseAct(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));return n&&n.out?galTalk(n):toast('Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return shEnter('bric');if(o.type==='shop_etoile')return shEnter('etoile');if(o.type==='shop_toit')return shEnter('toit');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;if(o.type==='tente')return ask(SYS,`${HOMES[H().lv][0]} · ${H().pend?'travaux en cours':HOMES[H().lv+1]?`prochain agrandissement : ${HOMES[H().lv+1][1]} p.`:'la plus belle maison du bourg'}`,[{l:'Entrer',fn:homeEnter},{l:'Sauvegarder',fn:()=>{save();say(SYS,'Partie sauvegardée.')}},{l:'Rester dehors',fn:null}]);
+function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.hid)return habHouseAct(o);if(o.nid)return npcHouseAct(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));const w=n&&vils.find(v=>v.hab===n.hid);return n&&n.out?galTalk(n):w&&w.gal&&w.out?talk(w):toast(w?`${w.name} est au Bourg. Son stand ouvre de 10 h à 12 h, puis de 14 h à 18 h.`:'Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return shEnter('bric');if(o.type==='shop_etoile')return shEnter('etoile');if(o.type==='shop_toit')return shEnter('toit');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;if(o.type==='tente')return ask(SYS,`${HOMES[H().lv][0]} · ${H().pend?'travaux en cours':HOMES[H().lv+1]?`prochain agrandissement : ${HOMES[H().lv+1][1]} p.`:'la plus belle maison du bourg'}`,[{l:'Entrer',fn:homeEnter},{l:'Sauvegarder',fn:()=>{save();say(SYS,'Partie sauvegardée.')}},{l:'Rester dehors',fn:null}]);
  if(o.type==='atelier')return openSheet('craft');if(o.type==='etal'){const n=vils.find(v=>v.id==='noisette');return n.out?talk(n):say(SYS,'L’étal est fermé. Parmentier dort.')}}
 function decoAct(d){if(d.k==='etabli')return openSheet('craft');if(d.k==='fontaine'){if(S.wish===S.day)return say(SYS,'Tu as déjà fait un vœu aujourd’hui.');S.wish=S.day;if(Math.random()<.4){S.coins+=60;sfx.coin();return say(SYS,['Tu fais un vœu…','Des pièces scintillent au fond de l’eau. +60 pièces !'])}return say(SYS,'Tu fais un vœu. Il se réalisera peut-être demain.')}
  if(d.k==='balancoire'||d.k==='hamac'||d.k==='banc')return toast('Tu te poses un instant. Ça fait du bien.');if(d.k==='cabane'){const v=vils.find(v=>v.res&&v.res.id===d.id);return say(SYS,v?`La cabane de ${v.name}.`:'Une cabane libre. Invite une amie à y vivre !')}toast(DECO[d.k][0])}
@@ -2637,7 +2648,7 @@ const merchDay=()=>rng(S.seed+S.day*97)()<.3;const merchOn=()=>merchDay()&&S.min
 const MERCH_POOL=[['gramophone',900,'d'],['aquarium',1400,'d'],['horloge',1100,'d'],['globe',800,'d'],['lampe_etoile',1000,'d'],['mobile_etoile',850,'d'],['biscuit',0,'b']];
 function merchStock(){const r=rng(S.seed+S.day*131);const pool=[...MERCH_POOL];const L=[];for(let i=0;i<3;i++)L.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return L}
 let merchObj=null,merchS=null;
-function addMerch(){merchObj=null;if(!merchDay())return;const o=addBld('marchand',80,40,1,1);merchS=heroSet({hair:'#4a3020',jacket:'#a8303a',pat:['pois','#e8b830'],pants:'#5a4a6a',skin:'#e8b890',fx:['g:lisse:#4a3020','g:beret:#6a2a4a','st:barbe:#4a3020']}).down;o.s=merchS[0];merchObj=o}
+function addMerch(){merchObj=null;if(!merchDay())return;const o=addBld('marchand',80,40,1,1);merchS=heroSet({hair:'#4a3020',jacket:'#a8303a',pat:['pois','#e8b830'],pants:'#5a4a6a',skin:'#e8b890',fx:['g:lisse:#4a3020','g:beret:#6a2a4a','st:barbe:#4a3020']});o.s=merchS.down[0];merchObj=o}
 function merchant(){if(!merchOn())return say(SYS,'Marco Polo est reparti sur les routes. Il repassera un autre jour…');S.mb=S.mb&&S.mb.day===S.day?S.mb:{day:S.day,b:[]};const W={name:'Marco Polo, marchand voyageur',voice:300};
  ask(W,'Bonjour ! Marco Polo, de Venise. J’ai rapporté des merveilles de la route de la soie, mais je ne reste qu’aujourd’hui. Regarde mes trésors…',[...merchStock().map(([k,c,t],i)=>{const sold=S.mb.b.includes(i);const nm=t==='d'?DECO[k][0]:t==='b'?'Biscuit surprise':RES[k][0];const pc=t==='b'?`${pr(400)} p.`:`${pr(c)} p.`;
    return{l:sold?`${nm} · vendu`:`${nm} · ${pc}`,fn:()=>{if(sold)return say(W,'Déjà vendu ! Reviens la prochaine fois.');if(t==='b'){if(S.coins<pr(400)){sfx.no();return say(W,'Il te manque quelques pièces.')}S.coins-=pr(400);S.mb.b.push(i);return openCookie()}if(S.coins<pr(c)){sfx.no();return say(W,'Hmm, il te manque quelques pièces.')}S.coins-=pr(c);S.mb.b.push(i);if(t==='d')S.dinv[k]=(S.dinv[k]||0)+1;else addInv(k,1,true);sfx.coin();save();say(W,`${nm}, excellent choix !`)}}}),{l:'Au revoir',fn:null}])}
@@ -2831,7 +2842,7 @@ function galPeople(){
  L.push({id:'gp'+i,...fig(hid),r:role,v,speed,home:p,face:p[2],x:p[0],z:p[1],route,stop:0,night:i<2})}
  for(const n of L)Object.assign(n,{wait:.7+r()*3,ph:0,bub:0,sd:r()*8,S:null,tgt:null,path:[],k:0});
  galN=L;galDay=S.day}
-function galOut(n){const h=hour();if(n.sell)return h>=7&&h<22;if(n.night)return true;return h>=7&&h<(n.id<'gp5'?22:20)}
+function galOut(n){const h=hour();/* installé sur ton île : c'est lui qui vient (v.gal), pas un double */if(vils.some(v=>v.hab===n.hid))return false;if(n.sell)return h>=7&&h<22;if(n.night)return true;return h>=7&&h<(n.id<'gp5'?22:20)}
 /* Une recherche courte à chaque départ, limitée aux allées de la Galerie. */
 function galRoute(n,goal){
  const key=(x,z)=>z*100+x,start=key(Math.floor(n.x),Math.floor(n.z)),end=key(Math.floor(goal[0]),Math.floor(goal[1])),q=[start],from=new Map([[start,null]]);
@@ -2881,8 +2892,7 @@ function galTick(dt){if(!S.city||S.inside||inShop())return;
  else{n.st=0;n.ph+=step/.14}}}
 
 
-function galDraw(L,t){if(!S.city||S.inside||mode!=='play')return;let nb=0;for(const n of galN)if(n.out){if(!n.S){if(nb++)continue;n.S=heroSet(n.look,n.hat)}const A=n.S[dirOf(n.face)];const sp=n.tgt&&!n.st?A.walk[Math.floor(n.ph)%8]:restPose(A,t,n.sd);L.push({key:n.z,s:sp,wx:n.x,wz:n.z,gn:n,ch:1})}}
-function galBubbles(W2S,t){if(!S.city||S.inside)return;cx.font="700 10px 'Pixelify Sans'";cx.textAlign='center';for(const n of galN){if(!n.out||n.bub<=0||D.on)continue;const[sx,sy]=W2S(n.x,2.15,n.z);const y=sy+Math.round(Math.sin(t*4+n.sd)*1.5);cx.fillStyle='rgba(255,250,240,.95)';cx.fillRect(sx-9,y-10,18,13);cx.fillRect(sx-2,y+3,4,2);cx.fillStyle='#6a4a6a';cx.fillText(n.hid==='mozart'?'♪':n.hid==='chaplin'?'!':'…',sx,y)}cx.textAlign='left'}
+function galDraw(L,t){if(!S.city||S.inside||mode!=='play')return;let nb=0;for(const n of galN)if(n.out){if(!n.S){if(nb++)continue;n.S=heroSet(n.look,n.hat)}const a=anim(n,n.S,t,{mv:n.tgt&&!n.st,talk:D.on&&D.who.gn===n,chat:n.bub>0,pers:anPers(n.hid)});L.push({key:n.z,s:a.s,an:a,wx:n.x,wz:n.z,gn:n,ch:1,bob:a.bob})}}
 function galNear(){let b=null,bd=1.35;if(!S.city||S.inside)return null;for(const n of galN)if(n.out){const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<bd){bd=d;b=n}}return b?{gn:b,x:b.x-.5,z:b.z-.5}:null}
 function galTalk(n){
  if(!n.out)return;
@@ -3880,7 +3890,7 @@ function shDraw(t,dt){const R=SHI.R,[tx,ty]=FC.on?fcTarget():shCam();if(FC.on){c
  for(const q of dust){if(q.t<0)continue;const[sx,sy]=W2S(q.x,0,q.z),a=1-q.t/.45;cx.fillStyle=`rgba(255,248,232,${.6*a})`;cx.beginPath();cx.arc(sx+q.dx*q.t*14,sy-q.t*6,1.5+q.t*6,0,7);cx.fill()}
  hits=[];for(const it of R.it)if(it.hr)hits.push({x:ox-SHM+it.hr[0],y:oy-R.wh+it.hr[1],w:it.hr[2],h:it.hr[3],it});
  const act=ctxT&&ctxT.shi&&!ctxT.shi.kp?ctxT.shi:null;
- for(const e of L){const[x,y]=pt(e.x,0,e.z);if(e.pl){const p=e.pl,X=x-p.s.ax,Y=y-p.s.ay-p.bob;if(P.cos)cosAura(X,Y,p.s,t);breeze({s:p.s,sq:p.sq},X,Y,t);continue}
+ for(const e of L){const[x,y]=pt(e.x,0,e.z);if(e.pl){const p=e.pl,X=x-p.s.ax,Y=y-p.s.ay-p.bob;if(P.cos)cosAura(X,Y,p.s,t);breeze({s:p.s,sq:p.sq,an:p.an},X,Y,t);continue}
   if(e.kp){const s=kpFrame(e.kp,t),X=x-s.ax,Y=y-s.ay;cx.drawImage(s.c,X,Y);hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,kp:1});if(R.k==='toit'&&!RM)kpSmoke(x+(s.ax>27?-3:3),y-90,t);continue}
   if(x<-150||x>VW+150||y<-40||y>VH+170)continue;let s=e.s;
   if(e.draw==='man'){const A=e.set(),q=Math.floor(t/3.1+e.x)%7;s=q===5?A.left[0]:q===6?A.right[0]:A.down[0]}else if(e.draw==='pet'){const A=e.set();s=A.down[Math.floor(t*2.4+e.sd)%8]}
@@ -3894,7 +3904,7 @@ function shDraw(t,dt){const R=SHI.R,[tx,ty]=FC.on?fcTarget():shCam();if(FC.on){c
  if(stard.length&&!phoNo())cosDraw(W2S,t);feteDraw(W2S,t,dt);drawGains(W2S);if(phoOn())phoMask(W2S);else kpBubble(R.kp,pt,t);
  /* bouton d'action, avec le nom et le prix de ce qu'on regarde */
  if(ctxT&&!cine&&!fading){const o=ctxT.shi,kp=o&&o.kp,[sx,sy]=kp?pt(R.kp.x,R.k==='toit'?4.1:R.k==='bric'?3.2:3.5,R.kp.z):pt(o.x,o.top||1.5,o.z),[X,Y]=toCss(clamp(sx,60,VW-60),Math.max(sy,150));ctxEl.style.display='grid';ctxEl.style.left=X+'px';ctxEl.style.top=Y+'px';const ik=kp?'talk':'hand';if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}const p=o.pr?o.pr():'',l=kp?KP[R.k].n:o.n+(p?' · '+p:''),e=$('ctxl');if(e.dataset.t!==l||!e.textContent){e.dataset.t=l;curTxt(e,l)}}else ctxEl.style.display='none';
- for(const el of markEls.values())el.style.display='none'}
+ }
 let SHGW=null;function shGlow(){if(SHGW)return SHGW;const[c,g]=mk(160,160),q=g.createRadialGradient(80,80,4,80,80,80);q.addColorStop(0,'rgba(255,206,120,.42)');q.addColorStop(.35,'rgba(255,190,110,.18)');q.addColorStop(1,'rgba(255,180,100,0)');g.fillStyle=q;g.fillRect(0,0,160,160);return SHGW=c}
 const shHal=new WeakMap();function shHalo(s){const src=s.c;let o=shHal.get(src);if(o)return o;const[c,g]=mk(s.w+2,s.h+2);for(const[a,b]of[[0,1],[2,1],[1,0],[1,2],[0,0],[2,2],[0,2],[2,0]])g.drawImage(src,a,b);g.globalCompositeOperation='source-in';g.fillStyle='#fff4b0';g.fillRect(0,0,s.w+2,s.h+2);shHal.set(src,c);return c}
 /* le miroir montre le joueur vu de l'autre côté */
@@ -3934,7 +3944,7 @@ function kpTick(k,dt){if(!k)return;const px=P.x-SHX,pz=P.z-SHZ,d=Math.hypot(px-k
   const nx=k.x+a/q*st,nz=k.z+b/q*st;if(Math.hypot(px-nx,pz-nz)<.75&&Math.hypot(px-nx,pz-nz)<d){k.w=.6;k.path=[];return}k.x=nx;k.z=nz;k.face=Math.atan2(a,b);k.mv=true;k.ph+=st/.15;return}
  k.w-=dt;if(k.w<=0){const n=KP[k.k].st.length;k.i=(k.i+1+Math.floor(Math.random()*(n-1)))%n;const[x,z]=KP[k.k].st[k.i];k.occ=0;k.path=shPath(k.x,k.z,(a,b)=>Math.hypot(a-x,b-z)<.3,k)||[];k.w=k.path.length?0:1.5}}
 function kpFrame(k,t){const dir=dirOf(k.face),v=dir==='down'?'f':dir==='up'?'b':'s',r=dir==='right',talk=kpTalking(k),tx=talk?D.pages[D.i]||'':k.bub,bl=!RM&&(t+k.sd)%4.1<.13,br=!RM&&(t*.75+k.sd)%1<.5;
- if(k.mv)return kpS(k.k,{v,r,w:Math.floor(k.ph)%8,bl});const sp=talk?!RM&&D.shown<tx.length&&Math.floor(D.shown/3)%2===1:k.bt>0&&!RM&&performance.now()-k.b0<tx.length*45&&Math.floor(t*8)%2===1,m=talk||k.bt>0?{joy:'joy',wow:'wow',think:'think',shy:'joy'}[faceMood(tx)]||'':'';
+ if(k.mv)return kpS(k.k,{v,r,w:Math.floor(k.ph)%8,bl});const sp=talk?!RM&&D.shown<tx.length&&Math.floor(D.shown/3)%2===1:k.bt>0&&!RM&&performance.now()-k.b0<tx.length*45&&Math.floor(t*8)%2===1,m=talk||k.bt>0?KP_MOOD[anMood(talk?anLine(tx,D.shown):tx)]||'':'';
  const o=!talk&&k.bt<=0&&k.hi<=0&&k.occ&&k.path.length===0&&Math.hypot(P.x-SHX-k.x,P.z-SHZ-k.z)>=1.5?1+Math.floor(t*2.6)%3:0;return kpS(k.k,{v,r,br,bl,sp,m:sp?'':m,a:k.hi>0&&Math.floor(t*5)%2?1:k.hi>0?2:0,o})}
 function kpSmoke(x,y,t){for(let i=0;i<3;i++){const u=(t*.4+i/3)%1,r=1+Math.round(u*2);cx.globalAlpha=.8*(1-u);cx.fillStyle='#e4e8fa';cx.fillRect(Math.round(x+u*7-r),Math.round(y-u*15-r),r*2,r*2)}cx.globalAlpha=1}
 function kpBubble(k,pt,t){if(!k||k.bt<=0||D.on||sheet||ctxT?.shi?.kp)return;const[x,y]=pt(k.x,k.k==='toit'?4.25:k.k==='bric'?3.4:3.6,k.z);cx.font="600 11px 'Pixelify Sans'";cx.textAlign='center';const words=k.bub.split(' '),L=[''];for(const w of words){const q=L[L.length-1]?L[L.length-1]+' '+w:w;if(cx.measureText(q).width>138)L.push(w);else L[L.length-1]=q}
@@ -4075,7 +4085,7 @@ function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py
  if(tgt&&tgt.pet)return petTap();if(tgt&&tgt.fri)return friGo();
  if(!tgt){const o=inb(tx,tz)&&(occ[ix(tx,tz)]||objs.get(tx+','+tz));if(o&&o.kind)tgt=o}
  if(!tgt&&inb(tx,tz)&&!solidAt(tx,tz)){P.goal={x:wx,z:wz,o:null,t:0};return}
- if(!tgt)return;const c=tcenter(tgt);if(Math.hypot(c[0]-P.x,c[1]-P.z)<=reach(tgt))act(tgt);else if(tgt.gn)galApproach(tgt);else if(tgt.kind2)shGo(tgt.kind2);else P.goal={x:c[0],z:c[1],o:tgt,t:0}}
+ if(!tgt)return;const c=tcenter(tgt);if(Math.hypot(c[0]-P.x,c[1]-P.z)<=reach(tgt))act(tgt);else if(tgt.gn)galApproach(tgt);else if(tgt.npc)vilApproach(tgt);else if(tgt.kind2)shGo(tgt.kind2);else P.goal={x:c[0],z:c[1],o:tgt,t:0}}
 /* ===== Caméra libre : déplacement à un doigt, zoom à deux doigts. Partagée par les modes qui la demandent (décoration, puis photo) =====
    Le mode fournit un « crochet » : tap(x,y), start(x0,y0) et hold(x,y) (renvoient true pour prendre le doigt), move(x,y), end(x,y,annulé), tick(dt), box() ; coordonnées écran. */
 const FC={on:false,x:0,y:0,z:1,zt:0,vx:0,vy:0,hook:null,pts:new Map(),g:null,z0:1};
@@ -4561,12 +4571,12 @@ function noahCode(){const H=HS(),id='noah';sfx.up();if(P)P.joyT=.9;
   room?'Choisis maintenant où sa maison va se construire.':`Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans « Habitants », puis touche « Installer » sur la carte de Noah.`],
   ()=>room?habPlaceStart(id):openSheet('hab'))}
 const HAT_OF={};function mkVil(def,sv){const v={...def,fp:0,talk:0,req:null,reqAt:0,chat:0,gift:0,qd:0,res:null,met:false,...(sv||{}),x:def.home[0],z:def.home[1],out:false,tgt:null,wait:Math.random()*2,face:0,ph:0,bub:0};v.S=heroSet(NPC_LOOK[def.id]||null,HAT_OF[def.id]||null);return v}
-const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;return h>=7&&h<21};
+const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;const L=v.id?lifeOf(v):{};return h>=Math.min(7,L.u||7)&&h<Math.max(21,L.b||21)};
 function vilHome(v){return v.res&&(hour()<12||hour()>=18||v.id==='noisette')?[v.res.x,v.res.z]:v.home}
 function unlockedFor(v){return!v.lock||(v.zone==='carriere'?S.bridge:S.logCut)}
 function free(x,z,e){if(inShop())return shFree(x,z,e);for(const[a,b]of[[x-.2,z-.15],[x+.2,z-.15],[x-.2,z+.15],[x+.2,z+.15]])if(solidAt(Math.floor(a),Math.floor(b)))return false;return true}
 function mv(e,dx,dz){let ok=false;if(dx&&free(e.x+dx,e.z,e)&&!bump(e,e.x+dx,e.z)){e.x+=dx;ok=true}if(dz&&free(e.x,e.z+dz,e)&&!bump(e,e.x,e.z+dz)){e.z+=dz;ok=true}return ok}
-function bump(e,nx,nz){for(const o of[P,...vils.filter(v=>v.out)]){if(o===e)continue;const d=Math.hypot(o.x-nx,(o.z-nz)*1.4);if(d<.5&&d<Math.hypot(o.x-e.x,(o.z-e.z)*1.4))return true}return false}
+function bump(e,nx,nz){for(const o of[P,...vils.filter(v=>v.out)]){if(o===e||e===P&&P.goal?.o?.npc!==o)continue;/* les habitants ne barrent jamais la route : ils s'écartent (lifeYield) */const d=Math.hypot(o.x-nx,(o.z-nz)*1.4);if(d<.5&&d<Math.hypot(o.x-e.x,(o.z-e.z)*1.4))return true}return false}
 const dirOf=a=>{const s=Math.sin(a),c=Math.cos(a);return Math.abs(s)>Math.abs(c)?(s>0?'right':'left'):(c>0?'down':'up')};
 
 /* ================= TEMPS ================= */
@@ -4582,8 +4592,201 @@ function reseason(){save();S.wxb=-1;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));buil
 function twilight(){if(!S||S.inside)return 0;const h=hour(),[a,b]=TH.day;return Math.max(0,1-Math.abs(h-b)/1.3,1-Math.abs(h-a)/1.1)}
 function dark(){if(!S||S.inside)return 0;const h=hour(),[a,b]=TH.day;if(h>=a+1&&h<b-1)return 0;if(h>=a-1&&h<a+1)return 1-(h-(a-1))/2;if(h>=b-1&&h<b+1)return(h-(b-1))/2;return 1}
 
+/* ================= ANIMATIONS ET ÉMOTIONS =================
+   Un seul moteur pour tous les personnages (habitants, passants, visiteurs, marchand, joueur).
+   anim(e, A, t, o) rend l'image à dessiner et ses effets : {s, bob, sq, dx, sit, pr, em, hold}. Rien n'est sauvegardé.
+   Priorités : marche → réaction (cadeau, salut) → conversation → au revoir → papotage entre voisins → occupation → repos et regards.
+   Les emplois du temps disent CE QUE fait un habitant (v.occ, voir OCC) ; ici on décide seulement COMMENT cela se voit. */
+const AN=new WeakMap();
+const anSt=(e,t)=>{let a=AN.get(e);if(!a){const sd=Math.abs(Math.sin(((e.x||0)*12.9+(e.z||0)*78.2+(e.voice||e.v||3)*.37))*43758.5)%8;AN.set(e,a={sd,lt:t,dir:'',tn:0,eye:'',bk:0,nb:t+1+sd*.4,mi:null,nm:t+2+sd,re:null,em:null,gz:0,gc:0,far:1,hc:0,mk:'',mt:t})}return a};
+/* tempérament : e entrain (vitesse des gestes), r repos (petites habitudes quand il ne fait rien) */
+const AN_PERS={doux:{e:.8,r:['soupir','regard','rever','regard']},vif:{e:1.25,r:['regard','fredonner','sautiller','clin']},gai:{e:1.05,r:['sourire','fredonner','regard','regard']},digne:{e:.9,r:['regard','fier','regard','penser']},bougon:{e:.85,r:['bougonner','regard','soupir','regard']}};
+const anPersC={};
+function anPers(id){if(anPersC[id])return anPersC[id];const h=HAB.find(x=>x.id===id)||NPC.find(x=>x.id===id),p=h?h.pers:'';
+ return anPersC[id]=/bougon/.test(p)?'bougon':/joueur|farceur|espiègle|malicieux|blagueur/.test(p)?'vif':/rêveur|paisible|calme|douce|tendre|distrait/.test(p)?'doux':/fier|majestu|méthod|appliqué/.test(p)?'digne':'gai'}
+/* humeur d'une réplique : phrase par phrase, pour que le visage change pendant qu'il parle */
+function anMood(s){
+ if(/hmpf|pff|n’importe quoi|ne touche à rien/i.test(s))return 'bougon';
+ if(/je t’adore|mon ami|meilleur ami|mon préféré|ma préférée|cœur|exactement ce que j’adore|m’a manqué/i.test(s))return 'tendre';
+ if(/haha|blague|rigol|farce|fou rire|éclat/i.test(s))return 'rire';
+ if(/zzz|dodo|sieste|bâill|endorm|fatigué/i.test(s))return 'sommeil';
+ if(/secret|chut|ne le dis|ne dis rien/i.test(s))return 'clin';
+ const m=faceMood(s);return m==='joy'?'joie':m==='wow'?'surpris':m==='think'?'pense':m==='shy'?'gene':m==='sad'?'triste':'calme'}
+const KP_MOOD={joie:'joy',tendre:'joy',rire:'joy',clin:'joy',gene:'joy',surpris:'wow',pense:'think',sommeil:'think'};
+const anLineC={s:'',L:null};
+/* la phrase en train de s'écrire */
+function anLine(p,n){if(anLineC.s!==p){anLineC.s=p;anLineC.L=p.match(/[^.!?…]+[.!?…»)\s]*|[.!?…]+/g)||[p]}let k=0;for(const l of anLineC.L){k+=l.length;if(n<k)return l}return anLineC.L[anLineC.L.length-1]}
+/* visage de chaque humeur : [yeux, bouche au repos, bouche ouverte, bulle, geste] ; les yeux rieurs ne durent qu'un instant puis se rouvrent */
+const MOOD={calme:['','sourire','parle'],joie:['joie','sourire','rire',,'hoche'],tendre:['joie','sourire','rire','coeur','hoche'],rire:['joie','rire','rire',,'rire'],surpris:['grand','o','o','!','saute'],pense:['haut','plat','parle','...'],
+ gene:['bas','plat','parle','goutte'],triste:['triste','moue','parle','goutte'],bougon:['bougon','moue','parle'],sommeil:['mi','plat','baille','z'],clin:['clin','sourire','parle',,'hoche']};
+/* réactions courtes : durée, puis dessin selon l'avancement u (0 à 1) */
+const AN_RX={
+ adore:{d:2.6,em:'coeur',f(R,u){R.k=u<.62?['6_2','6_3'][Math.floor(u*9)%2]:null;R.eye=u<.3?'coeur':'joie';R.mouth='rire';R.bob=u<.62?Math.abs(Math.sin(u*Math.PI*4.85))*6:0}},
+ aime:{d:1.9,em:'coeur',f(R,u){R.eye='joie';R.mouth='rire';R.bob=u<.4?Math.abs(Math.sin(u*Math.PI*5))*3:0}},
+ poli:{d:1.4,em:'note',f(R,u){R.eye=u<.5?'joie':'';R.mouth='sourire';R.sq=u<.45?Math.sin(u/.45*Math.PI)*3:0}},
+ salut:{d:1.25,f(R,u){R.k=['5_9','6_2'][Math.floor(u*6)%2];R.eye='joie';R.mouth='sourire'}},
+ surpris:{d:.9,em:'!',f(R,u){R.eye='grand';R.mouth='o';R.bob=u<.35?Math.sin(u/.35*Math.PI)*5:0}}};
+function anReact(e,k,hold){if(!e)return;const t=performance.now()/1000,a=anSt(e,t);a.re={k,t,hold:hold||null};a.mi=null;if(AN_RX[k].em)a.em={k:AN_RX[k].em,t,e:t+AN_RX[k].d}}
+function anEm(a,k,t,d){a.em={k,t,e:t+(d||1.6)}}
+/* petites habitudes au repos */
+const MICRO={
+ regard:{d:2,f(R,u){R.eye=u<.45?'gauche':u<.55?'':'droite'}},
+ sourire:{d:1.8,f(R){R.mouth='sourire'}},
+ fier:{d:1.8,f(R){R.eye='ferme';R.mouth='sourire'}},
+ clin:{d:1,f(R){R.eye='clin';R.mouth='sourire'}},
+ penser:{d:2.4,em:'...',f(R){R.eye='haut';R.mouth='plat'}},
+ rever:{d:3,f(R,u){R.eye=u<.7?'haut':'mi';R.mouth='sourire'}},
+ soupir:{d:1.8,f(R,u){R.eye='mi';R.mouth=u>.4?'o':'';R.sq=Math.sin(u*Math.PI)*2}},
+ fredonner:{d:2.6,em:'note',f(R,u){R.eye='joie';R.mouth=Math.floor(u*8)%2?'o':'sourire';R.bob=Math.floor(u*8)%2}},
+ sautiller:{d:.9,f(R,u){R.mouth='sourire';R.bob=Math.abs(Math.sin(u*Math.PI*2))*3}},
+ bougonner:{d:2,f(R,u){R.eye='bougon';R.mouth=Math.floor(u*8)%2?'parle':'moue'}},
+ bailler:{d:2.4,f(R,u){R.eye=u<.15||u>.85?'mi':'ferme';R.mouth=u>.18&&u<.75?'baille':'plat';R.sq=u<.3?0:Math.sin((u-.3)/.7*Math.PI)*2}},
+ etirer:{d:2.2,f(R,u){R.k=u>.14&&u<.8?'6_3':null;R.eye='ferme';R.mouth='sourire';R.bob=u>.3&&u<.7?1:0;R.sq=u<.14||u>.8?2:0}},
+ frileux:{d:2.2,f(R,u){R.k=['3_9','3_11'][Math.floor(u*4)%2];R.eye='mi';R.mouth='moue';R.dx=Math.floor(u*36)%2}}};
+/* Occupations (v.occ). u : secondes écoulées. pr : objet tenu ; k : pose précise (de face) ; act : geste de travail (0 à 3). */
+const beat=(u,p,on)=>u%p<on;
+const OCC={
+ contempler:{f(R,u){R.eye=beat(u,7,4)?'haut':'';R.mouth='sourire';R.sq=beat(u,7,1.4)?Math.sin(u%7/1.4*Math.PI)*2:0}},
+ observer:{f(R,u){R.sq=2;R.eye='bas';if(beat(u+1,6,1.2)){R.eye='grand';R.mouth='o'}if(beat(u+1,6,.05))R.em='!'}},
+ vitrine:{f(R,u){R.sq=beat(u,4,2)?2:0;R.eye=beat(u,4,2)?'bas':'joie';R.mouth='sourire'}},
+ cueillir:{pr:'panier',f(R,u){if(beat(u,3,.8))R.act=u%3/.2;else if(beat(u,3,1.8)){R.eye='joie';R.mouth='sourire'}}},
+ jardiner:{pr:'arrosoir',f(R,u){const w=beat(u,4.5,3);R.eye='bas';R.sq=w?1:0;R.tilt=w;if(!w){R.eye='joie';R.mouth='sourire'}}},
+ lire:{pr:'livre',f(R,u){R.k='3_9';R.eye=beat(u,8,6.6)?'bas':'joie';R.mouth=beat(u,8,6.6)?'':'sourire';R.tilt=beat(u,3.4,.3)}},
+ ecrire:{pr:'carnet',f(R,u){R.k='3_9';R.eye=beat(u,6,4.4)?'bas':'haut';R.tilt=R.eye==='bas'&&beat(u,.5,.25)}},
+ peindre:{pr:'pinceau',f(R,u){R.tilt=beat(u,5,3.4)&&beat(u,.7,.35);R.eye=beat(u,5,3.4)?'':'mi';R.sq=beat(u,5,3.4)?0:1;R.mouth=beat(u,5,3.4)?'':'plat'}},
+ pecher:{pr:'canne',f(R,u){R.eye=beat(u,9,7.6)?'mi':'grand';R.mouth=beat(u,9,7.6)?'':'o';R.bob=beat(u,9,7.6)?0:beat(u,.3,.15)?1:0}},
+ bricoler:{pr:'marteau',f(R,u){const w=beat(u,3.6,2.2);R.tilt=w&&beat(u,.55,.2);R.sq=R.tilt?1:0;R.eye=w?'bas':'joie';R.mouth=w?'plat':'sourire';R.spark=R.tilt}},
+ sculpter:{pr:'ciseau',f(R,u){const w=beat(u,4,2.6);R.tilt=w&&beat(u,.65,.2);R.eye=w?'bougon':'mi';R.spark=R.tilt;R.sq=w?0:1}},
+ manger:{pr:'pomme',f(R,u){R.k='3_9';const c=u%3;R.tilt=c<.5;R.mouth=c<.5?'rire':c<2.2?(beat(u,.36,.18)?'plat':'o'):'sourire';R.eye=c<2.2?'':'joie'}},
+ assis:{sit:1,f(R,u){R.mouth='sourire';R.eye=beat(u,9,3)?'haut':''}},
+ dormir:{sit:1,f(R,u){R.eye='ferme';R.mouth=beat(u,3.2,1.6)?'o':'';R.sq=beat(u,3.2,1.6)?1:0;if(beat(u,3.2,.05))R.em='z'}},
+ saluer:{f(R,u){R.k=beat(u,.44,.22)?'5_9':'6_2';R.eye='joie';R.mouth='sourire'}},
+ discuter:{f(R,u){anChat(R,u)}},
+ frileux:{f(R,u){MICRO.frileux.f(R,u%2.2/2.2);if(beat(u,5,.05))R.em='flocon'}},
+ chauffer:{f(R,u){R.k=beat(u,1,.5)?'3_9':'3_11';R.eye=beat(u,6,3)?'joie':'mi';R.mouth='sourire'}},
+ balayer:{pr:'balai',f(R,u){R.tilt=beat(u,.9,.45);R.dx=R.tilt?1:0;R.eye='bas'}},
+ etirer:{f(R,u){MICRO.etirer.f(R,u%3.4/3.4)}},
+ bailler:{f(R,u){MICRO.bailler.f(R,Math.min(1,u%4/2.4))}},
+ etoiles:{f(R,u){R.eye=beat(u,8,1.6)?'grand':'haut';R.mouth=beat(u,8,1.6)?'o':'sourire';if(beat(u,8,.05))R.em='etoile'}},
+ photographier:{pr:'photo',f(R,u){R.k='3_9';const c=u%5;R.eye=c<3?'clin':'joie';R.mouth=c<3?'':'sourire';R.flash=c>2.9&&c<3.05}},
+ musique:{pr:'luth',f(R,u){R.tilt=beat(u,.6,.3);R.bob=R.tilt?1:0;R.eye='joie';R.mouth=beat(u,1.2,.6)?'o':'sourire';if(beat(u,3,.05))R.em='note'}},
+ danser:{f(R,u){const q=Math.floor(u/.42)%8;R.turn=[null,'left',null,'right'][q%4];R.k=R.turn?null:q>3?'6_3':['5_9','6_2'][q>>1&1];R.bob=Math.abs(Math.sin(u/.42*Math.PI))*3;R.eye='joie';R.mouth='rire';if(beat(u,3.4,.05))R.em='note'}},
+ ronde:{pr:'lanterne',f(R,u){R.eye=beat(u,4,1.6)?'gauche':beat(u,4,3.2)?'droite':'';R.mouth='sourire'}},
+ neige:{f(R,u){R.k=beat(u,5,3.4)?'5_9':null;R.eye=beat(u,5,3.4)?'haut':'joie';R.mouth='sourire';if(beat(u,5,.05))R.em='flocon'}}};
+/* papotage entre voisins : chacun parle à son tour, l'autre écoute et rit de temps en temps */
+function anChat(R,u){const me=Math.floor(u/1.7)%2===R.turnOf;R.mouth=me?(beat(u,.24,.12)?'parle':'plat'):'sourire';R.eye=me?'':beat(u,5.1,1.7)?'joie':'';if(me&&u%1.7<.05)R.em=Math.floor(u/1.7)%3?'...':'note'}
+/* tant que les emplois du temps ne donnent pas de nom d'occupation, on le devine d'après l'endroit de la pause */
+const OCC_KIND={tree:'cueillir',flower:'observer',bush:'jardiner',shore:'contempler',rock:'sculpter',shell:'observer',fly:'etoiles',bld:'vitrine',home:'bricoler'},OCC_WHO={lilas:{flower:'peindre',tree:'peindre'},brume:{flower:'ronde',tree:'ronde'},noisette:{home:'ecrire'},h_noah:{home:'ecrire',tree:'contempler'},galet:{shore:'contempler'}};
+const vilOcc=v=>v.occ!==undefined?v.occ:v.work>0&&v.plan&&!v.tgt?(OCC_WHO[v.id]||{})[v.plan.kind]||OCC_KIND[v.plan.kind]:null;
+const vilAnim=(v,t)=>anim(v,v.S,t,{mv:!!v.tgt&&!(D.on&&D.who===v)&&!(v.bye>0),talk:D.on&&D.who===v,chat:v.bub>0,occ:vilOcc(v),pers:anPers(v.hab||v.id),met:v.met});
+const OPP={up:'down',down:'up',left:'right',right:'left'};
+function anim(e,A,t,o){
+ const a=anSt(e,t),near=mode==='play'&&P&&e!==P?Math.hypot(P.x-e.x,P.z-e.z):99,R={s:null,bob:0,sq:0,dx:0,sit:0,k:null,eye:'',mouth:'',em:null,pr:null,turnOf:0};a.lt=t;
+ let dir=o.dir||dirOf(e.face||0);
+ /* hors de l'écran : une seule image, aucun calcul */
+ if(e!==P&&(Math.abs(e.x*TW-cam.x-VW/2)>VW*.5+70||Math.abs(e.z*TD-cam.y-VH/2)>VH*.5+110)){a.dir=dir;R.s=A.down[0];return R}
+ const T=AN_PERS[o.pers]||AN_PERS.gai,ts=t*T.e+a.sd,toP=()=>dirOf(Math.atan2(P.x-e.x,P.z-e.z));
+ if(near>6)a.far=1;
+ if(a.re&&t-a.re.t>AN_RX[a.re.k].d)a.re=null;
+ if(o.mv){a.mi=null;a.oc=null;if(a.re&&a.re.k!=='adore')a.re=null}
+ if(o.mv&&!a.re){a.dir=dir;a.eye='';a.nm=Math.max(a.nm,t+1.5);R.s=A[dir].walk[Math.floor(e.ph)%8];R.em=a.em&&t<a.em.e?a.em:null;return R}
+ if(a.re){const r=AN_RX[a.re.k],u=(t-a.re.t)/r.d;r.f(R,u);if(near<7)dir=R.k?'down':toP();if(a.re.hold&&u<.85)R.hold=[a.re.hold,Math.min(1,u*6)]}
+ else if(o.talk){
+  const p=D.pages[D.i]||'',n=Math.floor(D.shown),line=anLine(p,Math.max(0,n-1)),key=D.i+line;
+  if(!a.tk){a.tk=1;a.mi=null;a.tk0=t}
+  if(a.mk!==key||a.pg!==D.pages){a.mk=key;a.pg=D.pages;a.mt=t;a.mo=anMood(line);const em=MOOD[a.mo][3];if(em)anEm(a,em,t,1.5);else a.em=null}
+  const M=MOOD[a.mo],q=t-a.mt,sp=!RM&&n<p.length&&!/[ .,;:!?…’«»()]/.test(p[n]||' ')&&Math.floor(t*9)%2===0;
+  const flash=M[0]==='joie'||M[0]==='clin'||M[0]==='grand';R.eye=flash&&q>1.5?'':M[0];R.mouth=sp?M[2]:n<p.length&&M[1]==='sourire'?'':M[1];
+  if(M[4]==='saute')R.bob=q<.3?Math.sin(q/.3*Math.PI)*4:0;else if(M[4]==='rire')R.bob=q<1.4?Math.floor(q*9)%2:0;else if(q<.32)R.sq=Math.sin(q/.32*Math.PI)*(M[4]?2:1);
+  if(o.dir===undefined)dir=toP()}
+ else if(e.bye>0){dir=toP();R.mouth='sourire';if(e.bye<.75&&dir==='down')AN_RX.salut.f(R,1-e.bye/.75);else R.eye=e.bye<.75?'joie':''}
+ else if(o.chat){if(!a.ch){a.ch=t}R.turnOf=a.sd*10&1;anChat(R,t-a.ch)}
+ else{
+  a.ch=0;const oc=o.occ&&OCC[o.occ]?o.occ:null;
+  if(a.oc!==oc){a.oc=oc;a.o0=t;a.mi=null}
+  /* salut quand le joueur revient, sinon simples coups d'œil */
+  if(near<2.7&&a.far&&t>a.hc&&!(P.goal&&P.goal.o?.npc===e)&&!D.on&&!sheet){a.far=0;a.hc=t+50;if(o.met!==false&&oc!=='dormir'){anReact(e,'salut');a.nm=t+4}}
+  if(oc){const O=OCC[oc];R.pr=O.pr||null;R.sit=O.sit||0;O.f(R,(t-a.o0)*T.e);if(R.turn)dir=R.turn}
+  else{
+   if(!a.mi&&t>a.nm){const h=hour(),c=['Neige','Pluie','Orage'].includes(S.wx)&&!S.inside&&!inShop(),r=Math.random(),L=T.r;
+    const k=e===P?(P.idleT>16&&(h>=21||h<7)?'bailler':P.idleT>14&&r<.45?'etirer':r<.75?'regard':'sourire'):c&&r<.22?'frileux':(h>=20||h<7)&&r<.3?'bailler':h>=7&&h<10&&r<.25?'etirer':L[Math.floor(Math.random()*L.length)];
+    a.mi={k,t};if(MICRO[k].em&&e!==P)anEm(a,MICRO[k].em,t,MICRO[k].d)}
+   if(a.mi){const m=MICRO[a.mi.k],u=(t-a.mi.t)/m.d;if(u>=1){a.mi=null;a.nm=t+(e===P?5:3.5)+Math.random()*7/T.e}else m.f(R,u)}
+   if(R.sq===0&&!a.mi){const b=(ts*.31)%1;if(b>.62&&b<.86)R.sq=1}}
+  /* regard vers le joueur : les yeux d'abord, le corps ensuite s'il est tout près et inoccupé */
+  if(near<3&&oc!=='dormir'&&!a.mi&&!R.k){if(t>a.gc){a.gz=t+1.5+Math.random();a.gc=a.gz+2.5+Math.random()*3}
+   if(t<a.gz){if(!oc&&near<1.9)dir=toP();if(dir!=='up'){const w=P.x-e.x;R.eye=dir==='down'?(w<-.55?'gauche':w>.55?'droite':''):R.eye;if(!R.mouth)R.mouth='sourire'}}}}
+ if(!o.talk)a.tk=0;
+ /* on se retourne en passant par le profil, jamais d'un coup */
+ if(a.dir!==dir){if(a.dir&&OPP[a.dir]===dir&&!a.mid){a.mid=dir==='up'||dir==='down'?(a.sd*10&1?'left':'right'):'down';a.tn=t+.09}if(a.mid&&t<a.tn)dir=a.mid;else{a.dir=dir;a.mid=null}}
+ /* le visage change toujours derrière un battement de paupières */
+ if(a.eye!==R.eye){if(!RM&&R.eye!=='ferme'&&a.eye!=='ferme'&&R.eye!=='joie'&&R.eye!=='clin')a.bk=t+.08;a.eye=R.eye}
+ if(t>a.nb){a.bk=t+.11;a.nb=t+(Math.random()<.16?.26:2.2+Math.random()*3.6)}
+ if(!RM&&t<a.bk&&R.eye!=='joie'&&R.eye!=='coeur')R.eye='ferme';
+ if(RM){R.bob=R.dx=0;if(!R.sit)R.sq=0}
+ R.bob=Math.round(R.bob);R.sq=Math.round(R.sq);
+ if(typeof R.em==='string'){if(!(a.em&&t<a.em.e))anEm(a,R.em,t,1.6);R.em=null}R.em=a.em&&t<a.em.e?a.em:null;
+ R.dir=dir;anFrame(R,A,dir,ts);return R}
+/* choisit l'image : pose précise de face, geste de travail, dos, ou repos avec le visage du moment */
+function anFrame(R,A,dir,ts){const m=dir==='right',Q=SPR.seq;let eye=R.eye;
+ if(R.k&&dir==='down')R.s=R.eye||R.mouth?A.f(R.k,0,R.eye,R.mouth):A.f(R.k,0,'','');
+ else if(R.act!==undefined)R.s=A[dir].act[Math.min(3,Math.floor(R.act))];
+ else if(dir==='up')R.s=A.up[Math.floor(ts*2.6)%8];
+ else{if(m)eye=eye==='gauche'?'droite':eye==='droite'?'gauche':eye;const K=dir==='down'?Q.down.idle:Q.left.idle,i=Math.floor(ts*1.3)%K.length;R.s=eye||R.mouth?A.f(K[i],m?1:0,eye,R.mouth):A[dir][K.length===4?i*2:i*4]}}
+/* le joueur aussi : il écoute, sourit, bâille et finit par s'asseoir quand on le laisse tranquille */
+function heroAnim(t){const dir=P.dir||dirOf(P.face||0),R=anim(P,P.S,t,{dir,occ:!D.on&&!fsh&&!dmode&&(P.idleT||0)>40&&!sheet&&!cine?(hour()>=21||hour()<6?'dormir':'assis'):null});
+ if(D.on&&D.who!==SYS&&dir!=='up'&&mode==='play'){const p=D.pages[D.i]||'',m=anMood(anLine(p,D.shown)),b=AN.get(P).bk>t&&!RM,eye=b?'ferme':m==='surpris'?'grand':m==='rire'||m==='tendre'?'joie':'',K=dir==='down'?'0_0':'0_9';R.s=P.S.f(K,dir==='right'?1:0,eye,m==='triste'?'moue':m==='surpris'?'o':'sourire');R.sq=0;R.bob=0}
+ R.em=null;return R}
+/* au revoir après la dernière réplique, visiteur de l'Île mystère et marchand ambulant */
+let anWho=null;
+function anTick(dt,t){
+ for(const v of vils)if(v.bye>0)v.bye-=dt;for(const n of galN)if(n.bye>0)n.bye-=dt;
+ const w=D.on?D.who.gn||(D.who.id&&D.who.S?D.who:null):null;if(w)w.bye=0;else if(anWho&&!D.on&&!sheet)anWho.bye=1.3;anWho=w;
+ if(visObj&&visS){if(visObj.pet)visObj.s=visS[Math.floor(t*3)%8];else anObj(visObj,visS,t,'gai')}
+ if(merchObj&&merchS){if(merchOn())anObj(merchObj,merchS,t,'vif');else{merchObj.s=null;merchObj.an=null}}}
+function anObj(o,A,t,pers){const e=o.ae||(o.ae={x:o.x+.5,z:o.z+.7,face:0}),a=anim(e,A,t,{pers,talk:D.on&&!!o.who&&D.who.name===o.who});a.em=null;o.s=a.s;o.an=a}
+/* ---- dessin ---- */
+const PRC={o:'#4a2e3a',b:'#a8744e',B:'#7a4f38',w:'#fff4d6',W:'#e4d2b4',r:'#c8403c',y:'#ffd36b',Y:'#e0a040',g:'#5aa444',m:'#c4cfe8',M:'#8b96b8',p:'#f6a8a4',u:'#5296cf',U:'#3a6aa0'};
+/* objets tenus : [dessin, dessin du second temps, décalage x de face, y de face, x de profil, y de profil] (depuis les pieds) */
+const PROPS={
+ livre:[['.ooo.ooo.','owwwowwwo','owWwowWwo','owwwowwwo','orrrorrro','.ooooooo.'],['.ooo.oo..','owwwowwo.','owWwowwWo','owwwowwwo','orrrorrro','.ooooooo.'],0,-15,-9,-16],
+ carnet:[['.....o.','ooooowo','owwwwwo','owWWowo','owwwwwo','owWWwwo','ooooooo'],['....o..','oooowoo','owwowwo','owWWwwo','owwwwwo','owWWwwo','ooooooo'],0,-16,-9,-17],
+ pinceau:[['......oo','.....orr','....obo.','...obo..','..obo...','.obo....','.oo.....'],['oo......','rro.....','obbo....','.obbo...','..obbo..','...obbo.','....ooo.'],12,-18,-12,-19],
+ arrosoir:[['...ooo...','..o...o..','.ooooooo.','oouuuuuoo','o.ouuUuo.','..ouuUuo.','..ooooo..'],['.....ooo.','..oooo..o','oouuuuo.o','ouuuUuuo.','o.oUuuo..','u..ooo...','.u.......'],10,-14,-13,-14],
+ panier:[['..ooooo..','.o.....o.','oorroggoo','obBbBbBbo','oBbBbBbBo','.obBbBbo.','..ooooo..'],0,11,-12,-11,-12],
+ marteau:[['.ooooo.','ommMMMo','.oobooo','..obo..','..obo..','..obo..','..ooo..'],['..ooo....','.omMo....','.omMooooo','.omMobbbo','.omMooooo','..ooo....'],10,-20,-12,-18],
+ ciseau:[['.oo..','ommo.','.omMo','..obo','...oo'],['oo...','omo..','.omMo','..obo','...oo'],9,-17,-11,-18],
+ pomme:[['...o..','.oogo.','orwrro','orrrro','orrrro','.oooo.'],0,0,-15,-9,-17],
+ canne:[['..............oo','............oobo','..........oobbo.','........oobbo...','......oobbo.....','....oobbo.......','..oobbo.........','.obbo...........','.oo.............'].map(r=>[...r].reverse().join('')),0,-15,-25,-17,-26],
+ balai:[['.....ob','.....bo','....ob.','....bo.','...ob..','...bo..','..ob...','..oo...','.oYyo..','oYyYyo.','oyYyYo.'],['ob.....','ob.....','.ob....','.ob....','..ob...','..ob...','...ob..','...oo..','..oYyo.','.oYyYyo','.oyYyYo'],12,-15,-11,-14],
+ photo:[['..ooo....','ooomooooo','oMMoooMyo','oMouUuoMo','oMouuuoMo','ooooooooo'],0,0,-17,-9,-19],
+ luth:[['.........oo','........obo','.......obo.','.oooo.obo..','oYyyyobo...','oyyoybo....','oyyyyyo....','oYyyYo.....','.oooo......'],0,2,-15,-6,-15],
+ lanterne:[['..ooo..','.o...o.','.ooooo.','.oywyo.','.oywyo.','.oyYyo.','.ooooo.'],0,11,-15,-12,-16]};
+/* bulles d'humeur : 7 × 7 au centre d'une petite bulle crème. Seulement pour les habitants (Noah a fait retirer les émoticônes des autres personnages) */
+const EMO={coeur:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],note:['...ooo.','...o..o','...o...','.ooo...','oooo...','.oo....'],'!':['..rr..','..rr..','..rr..','..rr..','......','..rr..'],'...':['.......','.......','oo.oo.oo','oo.oo.oo','.......','.......'],
+ goutte:['...u...','..uuu..','..uuu..','.uwuuu.','.uuuuu.','..uuu..'],z:['oooo...','..oo...','.oo.ooo','oooo.o.','....ooo','.......'],etoile:['...Y...','..YyY..','YyyyyyY','.YyyyY.','.YyYyY.','.Y...Y.'],flocon:['..u.u..','u..u..u','.uuuuu.','u..u..u','..u.u..','.......']};
+const anC={};const anSpr=(k,rows,m)=>anC[k+(m?'m':'')]||(anC[k+(m?'m':'')]=spr(m?rows.map(r=>[...r.padEnd(Math.max(...rows.map(q=>q.length)),'.')].reverse().join('')):rows,PRC));
+function anProp(k,tilt,dir,x,y){const p=PROPS[k],m=dir==='right',c=anSpr('p'+k+(tilt&&p[1]?1:0),tilt&&p[1]?p[1]:p[0],m),dx=dir==='down'?p[2]:dir==='up'?(p[2]?-p[2]:0):m?-p[4]-3:p[4]+3,dy=dir==='left'||m?p[5]:p[3];
+ cx.drawImage(c,Math.round(x+dx-c.width/2),Math.round(y+dy-(p[1]?0:tilt?1:0)))}
+function anEmote(em,x,y,t){const u=t-em.t,l=em.e-t,g=Math.min(1,u*8,l*7);if(g<=0)return;const c=anSpr('e'+em.k,EMO[em.k]),bob=RM?0:Math.round(Math.sin(u*3.4)),W=15,H=12,X=Math.round(x-W/2),Y=Math.round(y-H-4+(1-g)*5)+bob;
+ cx.globalAlpha=g;cx.fillStyle='#5a3a28';cx.fillRect(X+1,Y-1,W-2,H+2);cx.fillRect(X-1,Y+1,W+2,H-2);cx.fillRect(X,Y,W,H);cx.fillRect(X+W/2-2|0,Y+H,5,2);cx.fillRect(X+W/2-1|0,Y+H+2,3,1);
+ cx.fillStyle='#fff6e2';cx.fillRect(X+1,Y,W-2,H);cx.fillRect(X,Y+1,W,H-2);cx.fillRect(X+W/2-1|0,Y+H-1,3,3);cx.drawImage(c,Math.round(X+(W-c.width)/2),Y+3);cx.globalAlpha=1}
+function anDraw(s,a,X,Y,t,sq0){X+=a.dx;const fx=X+s.ax,fy=Y+s.ay+1,d=a.dir||'down',sq=sq0||a.sq||0;if(a.pr&&d==='up')anProp(a.pr,a.tilt,d,fx,fy);
+ if(a.sit){const c=s.ay-7;cx.drawImage(s.c,0,0,s.w,c,X,Y+5+sq,s.w,c);cx.drawImage(s.c,0,s.h-4,s.w,4,X,Y+s.h-4,s.w,4)}
+ else if(sq){const h=Math.floor(s.ay*.7);cx.drawImage(s.c,0,h,s.w,s.h-h,X,Y+h,s.w,s.h-h);cx.drawImage(s.c,0,0,s.w,h,X,Y+sq,s.w,h)}
+ else cx.drawImage(s.c,X,Y);
+ if(a.pr&&d!=='up'){anProp(a.pr,a.tilt,d,fx,fy+(sq>1?1:0));
+  if(a.spark&&!RM){cx.fillStyle='#ffe48a';const x=Math.round(fx+(d==='left'?-17:d==='right'?17:4)),y=Math.round(fy-16);cx.fillRect(x,y-3,1,2);cx.fillRect(x-3,y,2,1);cx.fillRect(x+2,y-1,2,1)}
+  if(a.flash&&!RM){cx.fillStyle='rgba(255,252,236,.85)';cx.fillRect(Math.round(fx)-6,Math.round(fy)-21,13,9);cx.fillRect(Math.round(fx)-9,Math.round(fy)-18,19,3)}}
+ if(a.hold){const c=a.hold[0],k=a.hold[1];cx.globalAlpha=k;const w=Math.min(18,c.width),h=Math.round(c.height*w/c.width);cx.drawImage(c,Math.round(fx-w/2),Math.round(Y+4-h-3*k),w,h);cx.globalAlpha=1}
+ if(a.em&&!a.hold)anEmote(a.em,fx+7,Y+8+(a.sit?5:0),t)}
+/* pose choisie à la main (mode photo) : occ = occupation, mood = humeur, dir = direction. Même résultat que anim() */
+function anPose(A,o,t){const R={s:null,bob:0,sq:0,dx:0,sit:0,k:null,eye:'',mouth:'',em:null,pr:null,turnOf:0},O=OCC[o.occ],M=MOOD[o.mood];let dir=o.dir||'down';
+ if(O){R.pr=O.pr||null;R.sit=O.sit||0;O.f(R,RM?.6:t%60);if(R.turn)dir=R.turn}if(M){R.eye=M[0];R.mouth=M[1]}R.em=null;R.dir=dir;R.bob=Math.round(R.bob);R.sq=Math.round(R.sq);R.flash=0;
+ anFrame(R,A,dir,t);return R}
+
 /* ================= BOUCLE ================= */
-let ctxT=null,clkT=0;const ctxEl=$('ctx'),ctxImg=ctxEl.firstChild,marks=$('marks');const markEls=new Map();
+let ctxT=null,clkT=0;const ctxEl=$('ctx'),ctxImg=ctxEl.firstChild;
 const toCss=(px,py)=>{const r=cv.getBoundingClientRect(),a=app.getBoundingClientRect();return[px/VW*r.width+r.left-a.left,py/VH*r.height+r.top-a.top]};
 function update(dt,t){if(mode!=='play')return;fcTick(dt);
  if(!fading){clkT-=dt;if(clkT<=0){clkT=1;syncClock()}}
@@ -4591,12 +4794,12 @@ function update(dt,t){if(mode!=='play')return;fcTick(dt);
  const locked=D.on||sheet||lvOn||fading||cine||(dmode&&(dmode.ed||!joy.moved));let approach=1;
  if(locked){dx=dz=m=0;P.vx=P.vz=0}else if(m>.15)P.goal=null;
  if(!locked&&P.goal?.o?.gn)galAdvance()
- if(m<=.15&&P.goal&&!locked){const gx=P.goal.x-P.x,gz=P.goal.z-P.z,gd=Math.hypot(gx,gz);P.goal.t+=dt;const rr=P.goal.path?.length?0:P.goal.o?reach(P.goal.o)-.15:.15;if(gd<=rr&&P.goal.way?.length){[P.goal.x,P.goal.z]=P.goal.way.shift();P.goal.t=0}else if(gd<=rr){const{o,fin}=P.goal;P.goal=null;P.vx=P.vz=0;if(o)act(o);if(fin)fin()}else if(P.goal.t>4){P.goal=null;toast('Je n’arrive pas à passer par là.')}else{dx=gx/gd;dz=gz/gd;m=1;if(!P.goal.path?.length&&!P.goal.way?.length)approach=clamp((gd-rr)*2,.28,1)}}
+ if(m<=.15&&P.goal&&!locked){const gx=P.goal.x-P.x,gz=P.goal.z-P.z,gd=Math.hypot(gx,gz);P.goal.t+=dt;const rr=P.goal.path?.length?0:P.goal.way?.length?.15:P.goal.o?reach(P.goal.o)-.15:.15;if(gd<=rr&&P.goal.way?.length){[P.goal.x,P.goal.z]=P.goal.way.shift();P.goal.t=0}else if(gd<=rr){const{o,fin}=P.goal;P.goal=null;P.vx=P.vz=0;if(o)act(o);if(fin)fin()}else if(P.goal.t>4){P.goal=null;toast('Je n’arrive pas à passer par là.')}else{dx=gx/gd;dz=gz/gd;m=1;if(!P.goal.path?.length&&!P.goal.way?.length)approach=clamp((gd-rr)*2,.28,1)}}
  let tvx=0,tvz=0;if(m>.15){const s=Math.min(1,m);dx/=m;dz/=m;const u=clamp((s-.72)/.28,0,1),sp=P.goal?3.6*approach:2.4*Math.min(1,s/.85)+2.2*u*u*(3-2*u);tvx=dx*sp;tvz=dz*sp;const nf=Math.atan2(dx,dz);if(!RM&&dirOf(nf)!==dirOf(P.face||0)&&Math.hypot(P.vx||0,P.vz||0)>2.5)for(let i=0;i<3;i++)dust.push({x:P.x,z:P.z,t:i*.05,dx:(Math.random()-.5)});P.face=nf;{const sa=Math.abs(Math.sin(nf)),ca=Math.abs(Math.cos(nf));if(!P.dir||Math.abs(sa-ca)>.28)P.dir=dirOf(nf)}P.brk=0}
  if(!RM&&m<=.15&&!P.brk&&Math.hypot(P.vx||0,P.vz||0)>3.4){P.brk=1;for(let i=0;i<4;i++)dust.push({x:P.x+(P.vx||0)*.04,z:P.z+(P.vz||0)*.04,t:i*.04,dx:(Math.random()-.5)*1.4})}
  const turn=tvx*P.vx+tvz*P.vz<0,ac=1-Math.exp(-dt*(m<=.15||turn||approach<1?24:13));P.vx=(P.vx||0)+(tvx-(P.vx||0))*ac;P.vz=(P.vz||0)+(tvz-(P.vz||0))*ac;const spd=Math.hypot(P.vx,P.vz);
  if(spd>.08){const ox=P.x,oz=P.z;if(!mv(P,P.vx*dt,P.vz*dt)&&P.goal)mv(P,P.vz*dt,-P.vx*dt);const d=Math.hypot(P.x-ox,P.z-oz);P.mv=d>.0004;P.run=spd>(P.run?3.65:3.85);if(P.mv){P.ph+=d/(P.run?.2:.14);{const st=Math.floor(P.ph/4);if(st!==P.stp){P.stp=st;stepSnd()}}P.idleT=0;P.dustT=(P.dustT||0)-dt;if(!RM&&P.run&&P.dustT<=0){P.dustT=.14;dust.push({x:P.x-P.vx*.05,z:P.z-P.vz*.05,t:0,dx:(Math.random()-.5)})}}else{P.vx*=.5;P.vz*=.5}}else{P.mv=false;P.run=false;P.ph=0;P.vx=P.vz=0;P.idleT=(P.idleT||0)+dt}
- {const lk=1-Math.exp(-dt*3.4);P.lx=(P.lx||0)+(((P.vx||0)*.32)-(P.lx||0))*lk;P.lz=(P.lz||0)+(((P.vz||0)*.26)-(P.lz||0))*lk}showerUpd(dt);habNag(dt);if(pmode&&P.mv)pathWalk();if(!pmode)autoHarvest(dt);fishTick(dt);petTick(dt);friTick(dt);cineTick(dt);lvTick(dt);snowTick(dt);if(visObj&&visS)visObj.s=visS[Math.floor(t*3)%8];if(merchObj&&merchS)merchObj.s=merchOn()?merchS[Math.floor(t*3)%8]:null;if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}cosTick(dt);
+ {const lk=1-Math.exp(-dt*3.4);P.lx=(P.lx||0)+(((P.vx||0)*.32)-(P.lx||0))*lk;P.lz=(P.lz||0)+(((P.vz||0)*.26)-(P.lz||0))*lk}showerUpd(dt);habNag(dt);if(pmode&&P.mv)pathWalk();if(!pmode)autoHarvest(dt);fishTick(dt);petTick(dt);friTick(dt);cineTick(dt);lvTick(dt);snowTick(dt);anTick(dt,t);if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}cosTick(dt);
  if(S.city&&!fading&&(P.vz||0)>.5&&P.z>GZ1-.45&&Math.abs(P.x-(GDX+1))<1.3)galExit();stairTick();if(S.inside&&!fading&&!H().fl&&(P.vz||0)>.5){const[rw,rd]=roomWD();if(P.z>RZ+rd-.4&&Math.abs(P.x-(RX+(rw>>1)+.5))<.8)homeExit()}const zn=inShop()?lastZone:zoneAt(Math.floor(P.x),Math.floor(P.z));if(zn!==lastZone){lastZone=zn;zoneBanner(zn)}if(zt>0){zt-=dt;if(zt<=0)$('zone').style.opacity=0}
  vilsTick(dt);galTick(dt);shTick(dt,t);
  for(const o of objs.values())if(o.sh>0)o.sh-=dt;
@@ -4606,92 +4809,230 @@ function update(dt,t){if(mode!=='play')return;fcTick(dt);
  if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
  dlgTick(dt);
  for(const j of S.craft)if(!j.told){j.end=0;j.told=1;toast(`${REC[j.k].n} t’attend à l’établi !`,IC.ham);badge()}}
-/* Promenades du bourg. Les trajets et les pauses restent temporaires. */
-const WALKS={
- noisette:[1.18,5,['tree','Je choisis les fruits du matin. Le premier qui sent bon, je le garde pour ma pause.'],['bld','Je fais le tour du quartier. Je propose des pommes de terre à tout le monde. Même aux arbres.'],['home','Je recompte ma caisse. Si tu me fais rire, je vais encore devoir repartir de zéro.']],
- lilas:[.85,7,['flower','Tu vois la rosée ? On dirait que les fleurs ont passé la nuit à enfiler des perles.'],['tree','Je regarde les ombres des branches. Elles sont bleues, pas noires. Personne ne me croit.'],['bush','À cette heure-ci les feuilles se replient un peu. Je crois qu’elles bâillent.']],
- galet:[1.65,4,['shore','J’observe la mer. Elle a l’air calme, mais dessous, c’est une ville entière.'],['shore','Je guette les petits ronds dans l’eau. Les poissons déjeunent aussi !'],['shell','Je cherche un coquillage pour écouter la mer en rentrant. Oui, même quand j’habite à côté.']],
- basalte:[1.02,6,['rock','J’écoute la pierre. Si elle sonne creux, je la laisse dormir.'],['rock','Je cherche la statue qui dort dans ce rocher. Elle fait semblant de ne pas m’entendre.'],['home','J’enlève les cailloux de mes chaussures. Y en a presque assez pour faire un mur.']],
- brume:[.78,8,['fly','La première luciole vient de donner le signal. Ma ronde peut commencer.'],['tree','Quand les branches se croisent, elles dessinent des constellations.'],['flower','Avant le jour, les fleurs sont encore pleines de rêves.']],
- h_noah:[1.26,6,['home','À Jouy-en-Josas, Roman me chronomètre quand je fais du calcul mental. Il compte plus lentement que moi.'],['tree','Joseph me demande combien il y a de branches. Je lui ai proposé une estimation. Il exige une démonstration.'],['home','Roméo a tracé un triangle sur mon cahier de maths. À quatre, avec Roman et Joseph, il nous manque un sommet.']]
+/* ===== Vie quotidienne des habitants : un emploi du temps par personnage =====
+   LIFE[id] : u = lever, b = coucher, s = pas (cases par seconde), g = heures de sa visite à la Galerie, gp = chances d'y aller ce jour-là (1 = tous les jours), st = tient son stand de la Galerie,
+   d = journée : [heure de début, lieu, occupations, phrase]. Lieu = nom de LIEU, « a/b » = b si a n'existe pas (exemple : serie:musique = un de tes meubles de cette série).
+   Chaque habitant a son coin à lui pour chaque lieu (lifeAnchor), toujours le même : on apprend où le trouver. Rien n'est sauvegardé.
+   Ce que voit le dessin (vilAnim) : v.occ = occupation en cours (null quand il marche), v.occT = secondes depuis son début, v.tgt = il marche, v.gal = il est à la Galerie.
+   Pour ajouter un habitant : une ligne dans LIFE suffit ; sans elle, lifeOf lui donne une journée simple. */
+const LIFE={
+ noisette:{u:6.5,b:21,s:1.18,d:[[7,'fruit/arbre','cueillir observer','Je choisis les fruits du matin. Le premier qui sent bon, je le garde pour ma pause.'],[10,'place','saluer balayer','Je fais le tour du quartier. Je propose des pommes de terre à tout le monde. Même aux arbres.'],[12.5,'porte','manger','Gratin de pommes de terre. Hier aussi. Demain aussi. Je ne m’en lasse pas.'],[14,'jardin','jardiner observer','Je surveille mes plants. Un garde bâille, un voleur passe… et tout le monde goûte !'],[17.5,'porte','ecrire balayer','Je recompte ma caisse. Si tu me fais rire, je vais encore devoir repartir de zéro.']]},
+ lilas:{u:6.5,b:21,s:.85,g:[15,16.25],gp:.3,d:[[7,'etang','contempler peindre','La lumière du matin sur l’étang dure dix minutes. J’en ai déjà raté trois.'],[9.5,'fleur','peindre observer','Tu vois la rosée ? On dirait que les fleurs ont passé la nuit à enfiler des perles.'],[12.5,'porte','manger','Je mange vite. Le soleil, lui, ne s’arrête pas pour déjeuner.'],[14,'foret','peindre contempler','Je regarde les ombres des branches. Elles sont bleues, pas noires. Personne ne me croit.'],[17,'etang','peindre contempler','Même étang que ce matin, et pourtant ce n’est plus le même tableau.']]},
+ galet:{s:1.65,d:[[7,'mer','contempler pecher','J’observe la mer. Elle a l’air calme, mais dessous, c’est une ville entière.'],[11,'mer','contempler observer','Je guette les petits ronds dans l’eau. Les poissons déjeunent aussi !'],[17,'mer','cueillir contempler','Je cherche un coquillage pour écouter la mer en rentrant. Oui, même quand j’habite à côté.']]},
+ basalte:{s:1.02,d:[[7,'rocher','observer sculpter','J’écoute la pierre. Si elle sonne creux, je la laisse dormir.'],[11,'rocher','sculpter observer','Je cherche la statue qui dort dans ce rocher. Elle fait semblant de ne pas m’entendre.'],[17,'jardin','balayer contempler','J’enlève les cailloux de mes chaussures. Y en a presque assez pour faire un mur.']]},
+ brume:{s:.78,d:[[19,'luciole/fleur','ronde observer','La première luciole vient de donner le signal. Ma ronde peut commencer.'],[21,'ronde','ronde contempler','Je passe devant chaque maison. Si tout le monde ronfle, c’est que tout va bien.'],[25,'arbre','etoiles contempler','Quand les branches se croisent, elles dessinent des constellations.'],[27,'fleur','ecrire observer','Avant le jour, les fleurs sont encore pleines de rêves. Je note tout dans mon carnet.']]},
+ h_pepin:{u:6,b:21,s:.96,g:[16,17.25],gp:.35,d:[[6,'fruit/arbre','observer cueillir','Je compte les fruits de chaque arbre. Celui-ci en cache un. Je le vois bien.'],[9.5,'jardin','jardiner','Je bine. Le roi disait que c’était sale. Le roi mangeait pourtant les petits pois.'],[12,'porte','manger','Une poire, un morceau de fromage. Le reste, c’est de la décoration.'],[14,'arbre','jardiner observer','Cet arbre a besoin d’une coupe. Pas aujourd’hui : il n’est pas d’humeur.'],[18,'banc/jardin','lire contempler','Mes genoux ont fini leur journée. Ils ne m’ont pas demandé mon avis.']]},
+ h_mirabelle:{u:6,b:21.5,s:.9,g:[10,11],gp:1,pl:1,d:[[6,'etang','contempler','Je dis bonjour à l’étang. Il ne répond pas, mais il écoute très bien.'],[8.5,'foret','observer ecrire','Je suis les traces d’un écureuil. Il tourne en rond. Moi aussi, du coup.'],[12.5,'porte','manger lire','Du pain, une pomme et le bruit du vent. C’est un repas complet.'],[14,'foret','contempler observer','Ne rien faire demande beaucoup de pratique. Je m’entraîne tous les jours.'],[18.5,'feu/etang','ecrire contempler','J’écris ce que j’ai vu aujourd’hui : trois oiseaux, deux nuages et toi.']]},
+ h_praline:{u:6,b:21,s:1.05,st:1,d:[[6,'porte','bricoler manger','La première fournée est partie. Dans mon ventre. Il fallait bien vérifier.'],[12.25,'serie:cafe/fruit/jardin','cueillir observer','Je cherche le fruit parfait pour ma tarte. Il doit briller sans se vanter.'],[18,'porte','ecrire bricoler','Je dessine le gâteau de demain. Il a déjà trois étages et un pont-levis.']]},
+ h_cabestan:{u:6.5,b:21,s:1.45,g:[15,16],gp:.35,pl:1,d:[[6.5,'mer','contempler','Je prends la température de l’air avec ma moustache. Très fiable.'],[9,'route','contempler saluer','Je fais le tour de l’île d’un bon pas. J’ai pris des biscuits, au cas où ce serait long.'],[12,'porte','manger','Une soupe bien chaude. Au pôle, on aurait échangé un traîneau contre ça.'],[14,'mer','observer contempler','Je cherche un endroit pour planter un drapeau. Ils sont tous très bien.'],[18,'feu/porte','lire','Le soir, je raconte mes voyages aux bûches. Elles crépitent aux bons moments.']]},
+ h_griotte:{u:7.5,b:22,s:.92,g:[14.5,15.75],gp:.4,d:[[7.5,'fleur','contempler observer','Je cherche une idée. Ce matin, elle se cachait derrière cette fleur.'],[10,'foret','ecrire contempler','Les loups des contes habitent toujours en forêt. Je viens vérifier qu’ils ne sont pas là.'],[12.5,'porte','manger','Une galette et un petit pot de beurre. Oui, je sais. C’est pour mes recherches.'],[16,'banc/place','ecrire lire','Je relis la fin de mon conte. Elle est heureuse, mais il manque un carrosse.'],[19.5,'feu/porte','lire contempler','C’est l’heure des histoires. Il était une fois… attends, je retrouve ma page.']]},
+ h_boussole:{u:7,b:21,s:1.25,g:[10.5,11.75],gp:.4,d:[[7,'mer','observer ecrire','Je redessine la côte. Elle a bougé d’un petit pas depuis hier. Ou c’est moi.'],[12,'porte','manger','Je coupe mon pain en degrés. Quatre-vingt-dix, c’est une bonne tartine.'],[13.5,'route','ecrire observer','Je mesure cette route avec mes pieds. Ne me parle pas, je suis à deux cent douze.'],[16.5,'riviere','observer ecrire','Une rivière, sur une carte, c’est un trait bleu. En vrai, ça fait plus de bruit.'],[19,'porte','ecrire etoiles','Je mets ma carte au propre. Ta maison a droit à sa petite cheminée.']]},
+ h_cerfeuil:{u:6.5,b:21,s:.85,st:1,d:[[6.5,'fleur','observer ecrire','J’ouvre mon horloge de fleurs. D’après celle-ci, il est l’heure du thé.'],[12.25,'foret','cueillir observer','Ce champignon s’appelle Boletus. Il fait semblant de ne pas m’avoir entendu.'],[18,'jardin','jardiner ecrire','Je colle mes étiquettes du jour. Attention, j’ai failli t’en mettre une.']]},
+ h_sesame:{u:8,b:22.5,s:1.35,g:[17,18.25],gp:.45,d:[[8,'jardin','etirer contempler','Je m’échauffe les doigts. Un magicien qui a froid aux mains perd ses cartes.'],[10.5,'riviere/arbre','contempler observer','Je calcule comment sortir de cette rivière, attaché dans une malle. Par simple curiosité.'],[13,'porte','manger','Mon sandwich a disparu. Ce n’était même pas un tour.'],[14.5,'place','saluer bricoler','Choisis une carte. N’importe laquelle. Parfait. Maintenant, aide-moi à la retrouver.'],[19.5,'feu/porte','saluer contempler','Le soir, les ombres font la moitié du travail. Un vrai plaisir pour un magicien.']]},
+ h_aurore:{u:9,b:24,s:.88,g:[16,17],gp:.3,d:[[9,'jardin','contempler bailler','Je me lève tard : les étoiles m’ont encore gardé jusqu’à minuit.'],[11,'place','contempler observer','Je lâche deux cailloux en même temps. Ils arrivent ensemble. Je ne m’en lasse pas.'],[13,'porte','manger','Regarde ma soupe : les vermicelles tournent autour de la carotte. J’avais raison !'],[14.5,'mer','observer ecrire','J’observe l’horizon. Avec un peu de patience, on le voit s’arrondir.'],[19,'serie:cosmos/etang','etoiles ecrire','La nuit est à moi ! Regarde ce petit point, là-haut. Il a quatre lunes.']]},
+ h_majolique:{u:7,b:21,s:.98,g:[14,15.25],gp:.4,d:[[7,'riviere','cueillir observer','Je cherche de la bonne argile. Celle-ci est timide, elle colle à peine.'],[9.5,'porte','bricoler','Mon four chauffe. Non, je ne brûle pas mes meubles. Pas aujourd’hui.'],[12.5,'porte','manger','Je mange dans mon plat au lézard. Il a l’air d’en vouloir un peu.'],[15.5,'mer','cueillir observer','Ce coquillage serait parfait au fond d’un plat. Je lui demande son avis.'],[18,'jardin','bricoler contempler','Je tourne un dernier vase. Il tourne aussi dans ma tête, maintenant.']]},
+ h_givre:{u:7,b:21,s:1.2,g:[11,12],gp:1,pl:1,d:[[7,'foret','photographier observer','La lumière rase du matin, c’est la plus belle. Ne marche pas dedans !'],[12.5,'porte','manger','J’ai photographié mon assiette avant de manger. Drôle d’idée, non ? Ça ne prendra jamais.'],[14,'fleur','photographier observer','Une goutte sur un pétale. Ne respire pas… Trop tard. Ce n’est pas grave.'],[17,'etang','photographier contempler','Je photographie les reflets. On a deux paysages pour le prix d’un.']]},
+ h_lafontaine:{u:8,b:21.5,s:.87,g:[16.5,17.5],gp:.35,d:[[8,'foret','contempler observer','Un corbeau m’observe depuis ce matin. Je n’ai pourtant pas de fromage.'],[11,'etang','ecrire contempler','Je cherche la grenouille qui voulait devenir un bœuf. Je crois qu’elle boude.'],[13,'porte','manger','Je déjeune avant la cigale. Elle finit toujours par passer.'],[14.5,'banc/arbre','dormir ecrire','Je faisais une petite sieste. Le lièvre aussi, et regarde où ça l’a mené.'],[18,'fleur','ecrire observer','Les fourmis sont déjà couchées. Elles ne m’ont même pas dit bonsoir. Quel sérieux !']]},
+ h_eiffel:{u:6.5,b:21,s:1.13,g:[15,16.25],gp:1,d:[[6.5,'riviere','observer ecrire','J’inspecte le pont. Il est en pleine forme. Il m’a presque remercié.'],[9.5,'place','ecrire observer','Ici, une petite tour irait très bien. Trois mètres. Bon, quatre.'],[12.5,'porte','manger','Je déjeune à midi trente pile. Le retard, c’est mauvais pour les boulons.'],[13.5,'jardin','bricoler','Je resserre les boulons de ma mini-tour. Un quart de tour, jamais plus.'],[18,'deco/route','observer contempler','Je regarde comment tout ça tient debout. C’est mon spectacle préféré.']]},
+ h_curie:{u:7,b:22,s:1.05,g:[17,18],gp:.3,d:[[7,'route','contempler saluer','Je marche avant de travailler. Les idées aussi ont besoin de prendre l’air.'],[9,'porte','bricoler ecrire','Expérience numéro quarante-deux. Les quarante et une premières étaient très instructives.'],[12.5,'jardin','manger lire','J’ai encore oublié de déjeuner. Heureusement, mon sandwich, lui, n’a pas oublié.'],[14,'rocher','observer ecrire','Ce caillou a quelque chose à dire. Je cherche la bonne question.'],[18.5,'porte','ecrire lire','Je relis mes notes de la journée. Une ligne dit seulement « joli ». C’est noté.']]},
+ h_verne:{u:7,b:21.5,s:1.1,st:1,d:[[7,'mer','contempler ecrire','J’ai vu un aileron au large. Ou une vague. Dans le livre, ce sera un aileron.'],[12.25,'banc/place','ecrire','Chapitre douze : le héros déjeune. Il faut bien qu’il reprenne des forces.'],[18,'mer','etoiles contempler','La lune se lève. On ira un jour, tu sais. J’ai déjà choisi mon chapeau.']]},
+ h_vinci:{u:6.5,b:22,s:.88,g:[17,18.5],gp:1,d:[[6.5,'arbre','ecrire observer','J’étudie les oiseaux. Leur secret, c’est les ailes. Il m’en manque deux.'],[9.5,'porte','bricoler','Ma machine volante a fait un bond ce matin. Vers le bas, mais avec élégance.'],[12.5,'porte','manger','Je mange de la main gauche et je dessine de la droite. Ou l’inverse, je ne sais plus.'],[13.5,'riviere','ecrire contempler','L’eau fait des boucles, comme les cheveux. Je dessine les deux sur la même page.'],[15.5,'fleur','peindre observer','Je cherche le bon vert. La nature en a mille. Moi, j’en ai deux.'],[19,'feu/porte','peindre etoiles','Je retouche un sourire. Il était un peu trop content.']]},
+ h_cleopatre:{u:8.5,b:21.5,s:.8,g:[14.5,16],gp:.5,d:[[8.5,'jardin','contempler saluer','Une reine ne se lève pas : elle apparaît.'],[10.5,'deco/fleur','contempler observer','J’inspecte mon royaume. Ce coin-là est très réussi. Mes félicitations royales.'],[13,'porte','manger','On m’a servi des dattes. Enfin, je me les suis servies. Avec beaucoup de respect.'],[16.5,'mer','contempler cueillir','La mer me rappelle Alexandrie. Il manque juste le phare et trente degrés.'],[19,'feu/porte','contempler lire','Le soir, je lis. J’ai connu une très grande bibliothèque, tu sais.']]},
+ h_einstein:{u:8,b:21.5,s:.79,g:[10.5,11.75],gp:1,d:[[8,'route','contempler','Je me promène pour réfléchir. Je réfléchis pour savoir où je vais.'],[12,'porte','manger','Je ne sais plus si j’ai déjeuné. Dans le doute, je recommence.'],[13.5,'banc/arbre','dormir ecrire','Je faisais une expérience sur le temps. Avec les yeux fermés, il passe plus vite.'],[16,'etang','contempler ecrire','Je regarde les reflets. La lumière va très vite, mais elle prend le temps de s’arrêter ici.'],[19,'serie:musique/porte','musique etoiles','Le violon m’aide à penser. Il aide aussi mes voisins à aller se promener.']]},
+ h_hugo:{u:6,b:21,s:.82,g:[15.5,16.5],gp:.35,d:[[6,'mer','ecrire contempler','J’écris debout, face à la mer. Elle corrige mes fautes en soupirant.'],[10,'place','saluer contempler','Je salue tout le monde. Un village, c’est un roman où l’on peut dire bonjour.'],[12.5,'porte','manger','J’ai mis de l’encre dans mon café. Ou du café dans mon encre. Les deux ont du goût.'],[14,'arbre','ecrire contempler','Cet arbre a l’âge d’un grand-père. On se comprend très bien, lui et moi.'],[17.5,'mer','contempler ecrire','Le soleil se couche. Il fait ça tous les soirs, et j’applaudis toujours.']]},
+ h_chaplin:{u:8,b:22,s:1.49,g:[16,17.5],gp:1,d:[[8,'route','saluer contempler','(Il époussette le chemin devant toi avec son chapeau, puis te fait signe de passer.)'],[11,'jardin','balayer jardiner','(Il balaie. Le balai le balaie. Il salue le balai.)'],[12.5,'porte','manger','(Il sale sa soupe avec une délicatesse infinie. La salière est vide.)'],[13.5,'place','danser saluer','(Il marche en canard, regarde derrière lui et attend que tu le suives.)'],[18.5,'fleur','observer contempler','(Il respire une fleur, éternue, puis lui présente ses excuses.)']]},
+ h_baker:{u:8,b:22.5,s:1.21,g:[11,12.25],gp:1,d:[[8,'jardin','etirer danser','Je m’échauffe ! Une jambe, l’autre jambe, et un sourire au milieu.'],[12.5,'porte','manger saluer','J’ai cuisiné pour douze. L’habitude ! Tu as faim, j’espère ?'],[14,'place','danser saluer','La place du village, c’est une scène sans rideau. J’adore.'],[17,'mer','musique contempler','Je chante pour les vagues. Elles font les chœurs, un peu en retard.'],[19.5,'serie:musique/feu/porte','musique danser','Le spectacle du soir commence ! L’entrée est gratuite, les bravos aussi.']]},
+ h_noah:{u:8,b:22.5,s:1.26,g:[16,17],gp:.4,d:[[8,'jardin','etirer contempler','À Jouy-en-Josas, Roman me chronomètre quand je fais du calcul mental. Il compte plus lentement que moi.'],[10.5,'arbre','observer ecrire','Joseph me demande combien il y a de branches. Je lui ai proposé une estimation. Il exige une démonstration.'],[12.5,'porte','manger','Un repas sans mes frères : j’ai encore mes frites à la fin. C’est très étrange.'],[14,'place','ecrire contempler','Roméo a tracé un triangle sur mon cahier de maths. À quatre, avec Roman et Joseph, il nous manque un sommet.'],[19,'serie:cosmos/porte','etoiles contempler','Je compte les étoiles. Joseph dit qu’il y en a « beaucoup ». Pour une fois, il a raison.']]},
+ h_mozart:{u:8.5,b:23,s:1.04,g:[17.5,19],gp:1,d:[[8.5,'arbre','musique contempler','Un oiseau m’a volé trois notes. Je lui en ai laissé une quatrième, par politesse.'],[11,'riviere','musique ecrire','La rivière est en ré majeur aujourd’hui. Hier, elle boudait en mineur.'],[13,'porte','manger','Tartines à la confiture, en trois mouvements : vite, plus vite, encore !'],[14.5,'fleur','ecrire danser','Je compose un menuet pour les fleurs. Elles hochent la tête en mesure.'],[19.5,'serie:musique/porte','musique','Une petite musique de nuit ? J’en ai justement une sur moi.']]}
 };
-function strollPlan(v){
- const h=hour(),slot=v.night?(h>=19&&h<22?0:h>=2&&h<5?2:1):h<11?0:h<17?1:2;
- const a=WALKS[v.id];if(a)return {speed:a[0],pause:a[1],kind:a[2+slot][0],line:a[2+slot][1]};
- const seed=v.id.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
- return {speed:.92+seed%6*.1,pause:4+seed%4,kind:['flower','tree','bld','bush','home'][(seed+slot+S.day)%5]}
-}
-function clearStroll(v){v.tgt=null;v.route=null;v.st=0;v.work=0;v.lookAt=null}
+/* phrases communes : pluie, neige qui tombe, soir au coin du feu, Galerie */
+const LIFE_WET=['Je me mets à l’abri. La pluie, elle, n’a pas l’air pressée.','Quel temps ! Heureusement, le pas de ma porte est très confortable.','J’attends que ça passe. J’en profite pour ne rien faire, et je le fais bien.','J’ai une goutte dans le cou. Elle se croit chez elle.'];
+const LIFE_SNOW=['Il neige ! J’en ai attrapé un sur le bout du nez.','Regarde ces flocons. Ils tombent tous sans se bousculer.','J’attends d’avoir assez de neige pour un bonhomme. Il en faut encore un peu.'];
+const LIFE_FIRE=['Viens te réchauffer ! Il reste une place de ce côté du feu.','On est bien, au coin du feu. Merci de l’avoir installé ici.','Je me chauffe les mains. Les pieds attendent leur tour.'];
+const LIFE_GAL=['Toi aussi, tu fais un tour à la Galerie ? Je regarde les vitrines. Mes yeux achètent tout.','Je suis juste venu regarder. C’est ce que je dis chaque fois.','J’aime bien l’ambiance d’ici. Après, je rentre au Bourg.'];
+/* Charlie Chaplin ne parle pas : il mime */
+const LIFE_MIME=[[LIFE_WET,'(Il ouvre un parapluie imaginaire et t’invite dessous.)'],[LIFE_SNOW,'(Il attrape un flocon, le regarde fondre et retire son chapeau, très ému.)'],[LIFE_FIRE,'(Il fait griller une vieille chaussure au-dessus du feu et t’en propose un bout.)'],[LIFE_GAL,'(Il salue son reflet dans la vitrine. Le reflet salue en retard.)']];
+const lifeSay=(v,T,k)=>v.id==='h_chaplin'?LIFE_MIME.find(m=>m[0]===T)[1]:T[lifeH(v,k)*T.length|0];
+const LIFE_STAND={h_cerfeuil:'Je tiens mon stand de fleurs. Elles se vendent bien quand je me tais.',h_verne:'Mes ballons tirent tous vers le ciel. J’en tiens douze, ils ont presque gagné.',h_praline:'Tout est chaud, tout est frais ! Enfin, pas en même temps.'};
+/* où est-il ? (mot sur la porte) */
+const LIFE_WH={porte:'devant chez moi',abri:'devant chez moi',jardin:'dans mon jardin',etang:'au bord de l’étang',mer:'au bord de la mer',riviere:'près de la rivière',arbre:'près des arbres',foret:'dans la forêt',fruit:'près des arbres fruitiers',fleur:'du côté des fleurs',rocher:'près des rochers',luciole:'avec les lucioles',route:'en balade sur le chemin',place:'au centre du village',ronde:'en ronde autour des maisons',banc:'sur un banc',feu:'près du feu de camp',deco:'près de tes décorations',serie:'près de tes meubles',galerie:'à la Galerie de Bourg',stand:'à mon stand de la Galerie'};
+const lifeC={};function lifeOf(v){if(LIFE[v.id])return LIFE[v.id];if(lifeC[v.id])return lifeC[v.id];const k=lifeH(v,1)*4|0;return lifeC[v.id]={s:.92+lifeH(v,2)*.5,d:[[7,['fleur','arbre','etang','route'][k],'contempler observer'],[12,'porte','manger'],[13.5,['arbre','mer','place','fleur'][k],'observer contempler'],[18,'jardin','lire contempler']]}}
+/* nombre fixe entre 0 et 1, propre à chaque habitant (et au jour si on l'ajoute dans k) */
+const lifeSd={};function lifeH(v,k){const s=lifeSd[v.id]||(lifeSd[v.id]=[...v.id].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,7));return rng((s^Math.imul(k+1,0x9E3779B1))|0)()}
+const lifeWet=()=>/Pluie|Orage|Sable/.test(S.wx||'');
+/* ce que l'habitant fait maintenant : {k: clé, p: lieu, o: occupations, l: phrase, e: heure de fin} */
+function lifeSlot(v){
+ const L=lifeOf(v),day=S.day||0;let h=hour();const late=(lifeH(v,day*7+3)-.5)*.4;
+ const mk=(p,o,l,e)=>({k:p+'|'+o+'|'+(e||0),p,o:o.split(' '),l,e});
+ if(v.call>0)return mk('porte','saluer',null,0);
+ if(v.night){if(h<12)h+=24}else{
+  const up=Math.min(7,L.u||7),bed=Math.max(21,L.b||21);
+  if(h<up+.35)return mk('porte','etirer contempler',null,up+.35);
+  if(h>bed-.35)return mk('porte','bailler contempler',null,bed);
+  if(L.st)for(const[a,b]of[[10,12.25],[14,18]])if(h>=a&&h<b)return mk('stand','saluer observer',LIFE_STAND[v.id],b);
+  if(L.g&&v.home&&(v.hab||S.npcH&&S.npcH[v.id])&&!lifeWet()&&lifeH(v,day*7+5)<L.gp&&h>=L.g[0]+late&&h<L.g[1]+late)return mk('galerie','vitrine contempler',lifeSay(v,LIFE_GAL,day),L.g[1]+late)}
+ if(lifeWet()&&!L.pl)return mk('abri','frileux contempler',lifeSay(v,LIFE_WET,day+90),0);
+ let i=0;while(i+1<L.d.length&&h>=L.d[i+1][0]+late)i++;const d=L.d[i],e=i+1<L.d.length?L.d[i+1][0]+late:v.night?29:Math.max(21,L.b||21)-.35;
+ if(!v.night&&h>=17.5&&(TH.snow||h>=19)&&!lifeWet()&&lifeH(v,day*7+6)<.45&&lifeFire())return mk('feu','chauffer contempler',lifeSay(v,LIFE_FIRE,day+40),e);
+ return mk(d[1],d[2],d[3],e)}
+const lifeFire=()=>decos.some(d=>d.k==='feu'&&d.x<OW);
+
+/* ---- lieux : LIEU[nom](case, x, z, habitant) → null (ne convient pas), true, ou la direction à regarder ---- */
+const N4=[[0,-1],[-1,0],[1,0],[0,1]];
+const lifeObj=(x,z)=>inb(x,z)?occ[ix(x,z)]||objs.get(x+','+z):null;
+function lifeAdj(x,z,f){for(const[a,b]of N4)if(inb(x+a,z+b)&&f(x+a,z+b))return Math.atan2(a,b);return null}
+const lifeKind=(...K)=>(p,x,z)=>lifeAdj(x,z,(a,b)=>{const o=lifeObj(a,b);return!!o&&K.includes(o.kind)});
+const isWet=(x,z)=>{const g=gnd[ix(x,z)];return g===WA||g===ICE};
+const lifeDeco=f=>(p,x,z)=>lifeAdj(x,z,(a,b)=>{const o=occ[ix(a,b)];return!!o&&o.kind==='deco'&&f(o.k)});
+const LIEU={
+ porte:(p,x,z,v)=>{const[a,b]=vilHome(v);return Math.hypot(x+.5-a,z+.5-b)<1.7&&z+.5>=b-.7?0:null},
+ jardin:(p,x,z,v)=>{const[a,b]=vilHome(v);if(Math.hypot(x+.5-a,z+.5-b)>4.4)return null;return LIEU.fleur(p,x,z)??LIEU.arbre(p,x,z)??true},
+ etang:(p,x,z)=>Math.abs(x-PDX)>7||Math.abs(z-PDZ)>6||isWet(x,z)?null:lifeAdj(x,z,(a,b)=>isWet(a,b)&&Math.abs(a-PDX)<=4&&Math.abs(b-PDZ)<=3),
+ mer:(p,x,z)=>gnd[p]!==SA?null:lifeAdj(x,z,(a,b)=>isWet(a,b)&&Math.abs(a-riverX(b)-1)>3),
+ riviere:(p,x,z)=>z<=STZ+3||z>WSZ||isWet(x,z)||gnd[p]===BR?null:lifeAdj(x,z,(a,b)=>gnd[ix(a,b)]===WA&&Math.abs(a-riverX(b)-1)<=1.5),
+ arbre:lifeKind('tree'),foret:(p,x,z)=>x<17?LIEU.arbre(p,x,z):null,
+ fruit:(p,x,z)=>lifeAdj(x,z,(a,b)=>{const o=occ[ix(a,b)];return!!o&&o.kind==='tree'&&!!o.fr}),
+ fleur:lifeKind('flower','bush'),rocher:lifeKind('rock'),luciole:lifeKind('fly'),
+ route:(p,x,z)=>gnd[p]===PA?true:null,
+ place:(p,x,z)=>Math.hypot(x+.5-VX,z+.5-34)<5.5?true:null,
+ banc:(p,x,z)=>{const o=z>0&&occ[ix(x,z-1)];return o&&o.kind==='deco'&&/^(banc|sp_banc)/.test(o.k)?0:null},
+ feu:lifeDeco(k=>k==='feu'),deco:lifeDeco(k=>DECO[k]&&DECO[k][1]>14)};
+const lifeTest=q=>q.startsWith('serie:')?lifeDeco(k=>SER_OF[k]===q.slice(6)):LIEU[q];
+
+/* ---- trajets : on cherche une fois toutes les cases accessibles, en préférant les chemins ---- */
+const FD=new Int32Array(MW*MH),FP=new Int32Array(MW*MH),FB=Array.from({length:32},()=>[]);
+const galTile=(x,z)=>x>GX0&&x<GX1&&z>=GZ0&&z<GZ1&&!solidAt(x,z);
+const lifeTile=(x,z,g)=>g?galTile(x,z):walkTile(x,z);
+function lifeFlood(x0,z0,g){FD.fill(1e9);for(const b of FB)b.length=0;const s=ix(x0,z0);FD[s]=0;FP[s]=-1;FB[0].push(s);
+ for(let d=0,n=1;n>0;d++){const b=FB[d&31];while(b.length){const p=b.pop();n--;if(FD[p]!==d)continue;const x=p%MW,z=(p/MW)|0;
+  for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const u=x+a,w=z+c;if(!lifeTile(u,w,g))continue;if(a&&c&&(!lifeTile(u,z,g)||!lifeTile(x,w,g)))continue;
+   const k=ix(u,w),t=gnd[k],q=g?6:t===PA||t===BR?5:t===ICE?17:8,e=d+(a&&c?Math.round(q*1.42):q);if(e<FD[k]){FD[k]=e;FP[k]=p;FB[e&31].push(k);n++}}}}}
+/* passer tout droit d'un point à l'autre sans frôler d'obstacle */
+function lifeSee(a,b,g){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*5);for(let i=1;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n;for(const[u,w]of[[-.26,-.2],[.26,-.2],[-.26,.2],[.26,.2]])if(!lifeTile(Math.floor(x+u),Math.floor(z+w),g))return false}return true}
+/* trajet jusqu'à la case `end` après lifeFlood : liste de points, le prochain à la fin */
+function lifePath(end,x0,z0,g,ox=0,oz=0){const T=[];for(let p=end;p>=0&&FP[p]>=0;p=FP[p])T.push(p);T.reverse();const C=T.map(p=>[p%MW+.5+ox,((p/MW)|0)+.5+oz]),O=[];let cur=[x0,z0],k=0;
+ while(k<C.length){let m=k;for(let j=k+1;j<C.length&&j<k+9;j++){if(gnd[T[j]]===PA||!lifeSee(cur,C[j],g))break;m=j}O.push(C[m]);cur=C[m];k=m+1}return O.reverse()}
+/* le joueur touche un habitant éloigné : il le rejoint en contournant les obstacles */
+function vilApproach(o){const v=o.npc,g=!!v.gal,s=[Math.floor(P.x),Math.floor(P.z)],e=ix(Math.floor(v.x),Math.floor(v.z));P.goal={x:v.x,z:v.z,o,t:0};if(!lifeTile(...s,g))return;lifeFlood(...s,g);if(FD[e]>=1e9)return;
+ const way=lifePath(e,P.x,P.z,g).reverse();way.pop();if(!way.length)return;way.push([v.x,v.z]);const[x,z]=way.shift();P.goal={x,z,o,t:0,way}}
+
+/* ---- choisir où aller ---- */
+const vilBusy=v=>D.on&&D.who===v||P.goal?.o?.npc===v;
+const lifeTaken=(v,x,z)=>vils.some(o=>o!==v&&o.out&&!!o.gal===!!v.gal&&Math.hypot((o.dest?o.dest[0]:o.x)-x,((o.dest?o.dest[1]:o.z)-z)*1.2)<1.15);
+/* pas devant une porte qui n'est pas la sienne, ni sur le pont */
+function lifeStop(v,p,x,z){if(gnd[p]===BR||gnd[p]===ICE||isQB(x,z))return false;for(const[a,b]of N4){const o=inb(x+a,z+b)&&occ[ix(x+a,z+b)];if(o&&o.kind==='bld'&&b===-1&&o.hid!==(v.hab||0)&&o.nid!==v.id)return false}return true}
+/* le coin préféré d'un habitant pour un lieu : toujours le même tant que le lieu existe, et loin du coin des autres */
+function lifeAnchor(v,q){const A=v.anc||={},f=lifeTest(q);if(!f)return-1;const old=A[q];if(old!==undefined&&FD[old]<1e9&&f(old,old%MW,(old/MW)|0,v)!==null)return old;
+ const[hx,hz]=vilHome(v);let best=1e9,at=-1;for(let p=0;p<MW*MH;p++){if(FD[p]>340)continue;const x=p%MW,z=(p/MW)|0;if(!lifeStop(v,p,x,z)||f(p,x,z,v)===null)continue;
+  let s=rng(Math.imul(p+11,0x45D9F3B)^(lifeH(v,9)*1e9|0))()*11+Math.hypot(x+.5-hx,z+.5-hz)*.4+(gnd[p]===PA&&q!=='route'?3:0);if(!['porte','jardin'].includes(q))for(const o of vils)if(o!==v&&o.anc)for(const j in o.anc){const w=o.anc[j];if(Math.hypot(w%MW-x,((w/MW)|0)-z)<4)s+=5}
+  if(s<best){best=s;at=p}}
+ if(at>=0)A[q]=at;return at}
+/* prochaine étape : {p: case, f: direction, q: lieu} près du coin préféré, ou une petite balade */
+function lifeNext(v,sl){
+ let q=null,a=-1;for(const c of(sl.p==='abri'?'porte':sl.p).split('/')){if(c==='ronde'){a=lifeRound(v);q=c;break}a=lifeAnchor(v,c);if(a>=0){q=c;break}}
+ if(a<0){a=lifeAnchor(v,'porte');q='porte'}
+ if(a<0){a=ix(Math.floor(v.x),Math.floor(v.z));q='route'}
+ const home=q==='porte',walk=!home&&!v.spawn&&v.turn>1&&Math.random()<.22,f=q==='ronde'||walk||!lifeTest(q)?()=>true:lifeTest(q),R=walk?7:q==='place'||q==='route'?5:q==='ronde'?1.6:home?2:3.2;
+ const ax=a%MW,az=(a/MW)|0;let best=-1e9,at=-1,face=true;
+ /* coin déjà pris ou encombré : au deuxième essai, on se contente d'une place à côté */
+ for(let w=0;w<2&&at<0;w++)for(let z=az-7;z<=az+7;z++)for(let x=ax-7;x<=ax+7;x++){if(!inb(x,z)||Math.hypot(x-ax,z-az)>R+w*3)continue;const p=ix(x,z);if(FD[p]>=1e9||!lifeStop(v,p,x,z)||lifeTaken(v,x+.5,z+.5)||Math.hypot(P.x-x-.5,P.z-z-.5)<.8)continue;
+  const r=w?true:f(p,x,z,v);if(r===null)continue;const s=Math.random()*4+(r===true?0:2)-(gnd[p]===PA&&q!=='route'?2:0)-(p===v.last?3:0)-Math.hypot(x-ax,z-az)*(walk?-.3:.5);if(s>best){best=s;at=p;face=r}}
+ v.turn=walk?0:(v.turn||0)+1;return at<0?null:{p:at,f:face,q:walk?'balade':q}}
+/* la ronde de nuit : une maison après l'autre */
+function lifeRound(v){const H=vils.filter(o=>o!==v&&(o.hab||S.npcH&&S.npcH[o.id])).map(o=>o.home);if(S.ha){const[x,z,w,d]=homeFoot();H.push([x+w/2+1,z+d+1.2])}for(let i=0;i<H.length;i++){v.rd=((v.rd??-1)+1)%H.length;const[x,z]=H[v.rd],p=ix(Math.floor(x)+1,Math.floor(z));if(inb(Math.floor(x)+1,Math.floor(z))&&FD[p]<1e9)return p}return ix(Math.floor(v.x),Math.floor(v.z))}
+
+/* ---- marcher, s'arrêter, reprendre ---- */
+/* appelé aussi par les dialogues et la décoration : l'habitant s'arrête net, mais garde sa route et son occupation pour les reprendre */
+function clearStroll(v){v.tgt=null;v.st=0;v.work=0}
+function lifeDrop(v){v.tgt=null;v.nx=null;v.route=null;v.st=0;v.work=0;v.occ=null;v.occT=0;v.dest=null;v.mid=0}
+const vilHouse=v=>v.hab||S.npcH&&S.npcH[v.id];
+function lifeOcc(v,name,d,f){v.occ=name;v.occT=0;v.occD=d;v.occF=f;v.face=f;v.pauseStart=d;v.work=d}
+/* arrivé : il s'installe et s'occupe */
+function lifeArrive(v){const sl=v.sl,g=v.go;v.dest=[v.x,v.z];if(!sl||!g)return;let f=g.f;if(f===true||f==null)f=[0,0,Math.PI/2,-Math.PI/2][Math.random()*4|0];
+ let o=g.q==='balade'?'contempler':g.q==='banc'&&!sl.o.includes('dormir')?'assis':sl.o[(v.oi=(v.oi??(lifeH(v,S.day)*2|0))+1)%sl.o.length];
+ if(g.q==='feu')o='chauffer';if(S.wx==='Neige'&&!v.gal&&g.q!=='abri'&&!['manger','dormir','chauffer','etirer','bailler'].includes(o)&&Math.random()<.22)o='neige';
+ if(S.wx==='Neige'&&v.id==='h_givre'&&Math.random()<.5)o='photographier';
+ lifeOcc(v,o,g.q==='balade'?5+Math.random()*4:13+Math.random()*15,f);const l=o==='neige'?lifeSay(v,LIFE_SNOW,S.day+8):sl.l;if(g.q!=='balade'&&l&&l!==v.toldWalk)v.walkLine=l}
+function lifeGo(v,go){const g=!!v.gal,path=lifePath(go.p,v.x,v.z,g,g?0:(lifeH(v,21)-.5)*.3,g?0:(lifeH(v,22)-.5)*.2);v.go=go;v.last=go.p;v.plan={kind:go.q};v.occ=null;v.walkLine=null;v.st=0;
+ if(!path.length)return lifeArrive(v);v.dest=path[0];v.route=path;v.mid=path.length>7&&Math.random()<.6?2+(Math.random()*(path.length-5)|0):0;lifePop(v)}
+function lifePop(v){v.nx=v.tgt=v.nx||(v.route&&v.route.length?v.route.pop():null);if(!v.tgt)return;const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z;if(Math.hypot(dx,dz)>.05)v.dirF=v.face=Math.atan2(dx,dz*(Math.abs(Math.abs(dx)-Math.abs(dz))<.2?.8:1))}
+/* se croiser sans se bloquer : on contourne, sinon on attend un peu puis on cherche une autre route */
+function lifeHit(v,x,z){const c=(o,r)=>{const d=Math.hypot(o.x-x,(o.z-z)*1.4);return d<r&&d<Math.hypot(o.x-v.x,(o.z-v.z)*1.4)};if(!v.gal===!S.city&&!S.inside&&!inShop()&&c(P,.5))return true;for(const o of vils)if(o!==v&&o.out&&!!o.gal===!!v.gal&&c(o,.46))return true;if(v.gal&&S.city)for(const n of galN)if(n.out&&c(n,.5))return true;return false}
+function lifeStep(v,dt){const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z,d=Math.hypot(dx,dz);
+ if(d<.05){v.nx=null;if(v.route&&v.route.length){if(v.mid&&v.route.length===v.mid){v.mid=0;v.tgt=null;v.wait=1.5+Math.random()*2;return}return lifePop(v)}v.tgt=v.route=null;return lifeArrive(v)}
+ const sp=Math.min(d,lifeOf(v).s*(v.call>0?2.1:lifeWet()&&!v.gal?1.35:1)*dt),ux=dx/d,uz=dz/d,g=!!v.gal;let nx=v.x+ux*sp,nz=v.z+uz*sp;v.face=v.dirF??Math.atan2(dx,dz);
+ if(!lifeTile(Math.floor(nx),Math.floor(nz),g)&&lifeTile(Math.floor(v.x),Math.floor(v.z),g)){lifeDrop(v);v.wait=.6;return}
+ if(lifeHit(v,nx,nz)){const sx=v.x-uz*sp,sz=v.z+ux*sp;v.st+=dt;if(lifeTile(Math.floor(sx-uz*.25),Math.floor(sz+ux*.25),g)&&!lifeHit(v,sx,sz)){nx=sx;nz=sz}else{nx=v.x;nz=v.z}if(v.st>2.4){lifeDrop(v);v.wait=.8+Math.random();return}}else v.st=Math.max(0,v.st-dt);
+ v.ph+=Math.hypot(nx-v.x,nz-v.z)/.14;v.x=nx;v.z=nz}
+/* passer le seuil de sa maison : dir 1 = il sort, -1 = il rentre (la façade le cache) */
+function lifeDoor(v,dt){const k=v.door,s=dt*1.1;k.t+=s;v.x+=(v.home[0]-v.x)*Math.min(1,dt*8);v.face=k.d>0?0:Math.PI;v.ph+=s/.14;v.tgt=[v.x,v.z];v.z=v.home[1]-(k.d>0?Math.max(0,.95-k.t):Math.min(.95,k.t));if(k.t>=.95){v.door=null;v.tgt=null;if(k.d<0){v.out=false;if(k.fn)k.fn()}}}
+
+/* ---- se lever, aller à la Galerie, rentrer ---- */
+const lifeSeen=v=>mode==='play'&&!S.inside&&!inShop()&&!!v.gal===!!S.city&&Math.abs(v.x-P.x)<VW/TW/2+2&&Math.abs(v.z-P.z)<VH/TD/2+3;
+const galVis=v=>!v.night&&['galerie','stand'].includes(lifeSlot(v).p);
+function lifeSpawn(v){lifeDrop(v);v.door=null;v.bub=0;v.wait=Math.random();const sl=lifeSlot(v);v.sl=sl;
+ if(sl.p==='galerie'||sl.p==='stand'){const was=v.seen;v.gal=true;v.out=true;v.seen=1;const st=sl.p==='stand'&&GAL_SELL.find(d=>'h_'+d.h===v.id);if(st){v.x=st.x;v.z=st.z}else{const q=S.city&&was?[GDX+1.5,GZ1-.6]:GAL_POI[lifeH(v,S.day+3)*GAL_POI.length|0];v.x=q[0];v.z=q[1]}return true}
+ v.gal=false;const spot=walkStart(v);if(!spot)return false;[v.x,v.z]=spot;v.out=true;
+ if(!v.seen){/* début de partie : il est déjà à son occupation */v.seen=1;lifeFlood(Math.floor(v.x),Math.floor(v.z));v.spawn=1;const go=lifeNext(v,sl);v.spawn=0;if(go){v.x=go.p%MW+.5;v.z=((go.p/MW)|0)+.5;v.go=go;v.last=go.p;v.plan={kind:go.q};lifeArrive(v);v.occT=Math.random()*v.occD*.6}return true}
+ if(vilHouse(v)&&Math.hypot(v.x-v.home[0],v.z-v.home[1])<.6){v.door={d:1,t:0};v.x=v.home[0];v.z=v.home[1]-.95}return true}
+function lifeHome(v,fn){/* rentre chez lui puis disparaît */const at=Math.hypot(v.x-v.home[0],v.z-v.home[1])<.75;
+ if(vilHouse(v)&&at){lifeDrop(v);v.door={d:-1,t:0,fn};return}
+ if(!vilHouse(v)&&!lifeSeen(v)||v.late>90&&!lifeSeen(v)){v.out=false;lifeDrop(v);if(fn)fn();return}
+ if(v.route||v.tgt)return;const x=Math.floor(v.x),z=Math.floor(v.z);lifeFlood(x,z);const[hx,hz]=vilHome(v),p=ix(Math.floor(hx),Math.floor(hz));if(FD[p]<1e9&&p!==ix(x,z)){lifeGo(v,{p,f:0,q:'porte'});if(v.route){v.dest=[hx,hz];if(v.route.length)v.route[0]=v.dest;else{v.nx=v.dest;lifePop(v)}}}else if(!lifeSeen(v)||v.late>25){v.out=false;lifeDrop(v);if(fn)fn()}else if(p===ix(x,z)&&vilHouse(v)){v.route=[];v.nx=v.dest=[hx,hz];v.go=null;lifePop(v)}}
+/* le mot sur la porte : on sait où il est, et une cloche le fait revenir tout de suite */
+const lifeHr=h=>{h=Math.round(h*4)/4%24;const m=Math.round(h%1*60);return Math.floor(h)+' h'+(m?' '+p2(m):'')};
+function lifeWhere(v){const sl=v.sl||lifeSlot(v),q=v.gal?sl.p:v.go&&v.go.q!=='balade'?v.go.q:sl.p.split('/')[0];return{t:LIFE_WH[q.split(':')[0]]||'dans le coin',e:sl.e}}
+function vilKnock(v){if(!v.gal&&Math.hypot(v.x-P.x,v.z-P.z)<4.5)return talk(v);const w=lifeWhere(v);
+ ask({name:'Un mot sur la porte',voice:v.voice},`« ${w.t==='devant chez moi'?'Je suis sur le chemin du retour':`Je suis ${w.t}${w.e?` jusqu’à ${lifeHr(w.e)} environ`:''}`}. Si c’est pressé, sonne la cloche, j’arrive ! »`,[{l:'Sonner la cloche',fn:()=>vilCall(v)},{l:'Je repasserai',fn:null}])}
+function vilCall(v){sfx.pick();tone(1568,.22,'sine',.035);tone(1568,.3,'sine',.03,.22);v.call=50;v.door=null;v.bub=0;lifeDrop(v);v.gal=false;v.out=true;v.seen=1;const[hx,hz]=vilHome(v);lifeFlood(Math.floor(hx),Math.floor(hz));
+ let best=1e9,at=-1;for(let p=0;p<MW*MH;p++){if(FD[p]>=best)continue;const x=p%MW,z=(p/MW)|0;if(Math.abs(x+.5-P.x)<VW/TW/2+1.2&&Math.abs(z+.5-P.z)<VH/TD/2+2.5||gnd[p]===BR)continue;best=FD[p];at=p}
+ if(at>=0&&Math.hypot(v.x-hx,v.z-hz)>Math.hypot(at%MW-hx,((at/MW)|0)-hz)||!lifeTile(Math.floor(v.x),Math.floor(v.z))){if(at>=0){v.x=at%MW+.5;v.z=((at/MW)|0)+.5}else{v.x=hx;v.z=hz}}v.sl=lifeSlot(v);v.wait=0;v.turn=0;v.leave=0;toast(`${v.name} arrive !`)}
 function walkTile(x,z){return x>=0&&x<OW&&z>=0&&z<MH&&!solidAt(x,z)&&occ[ix(x,z)]?.kind!=='tree'}
 function walkStart(v){
- const [x,z]=vilHome(v),open=(a,b)=>walkTile(Math.floor(a),Math.floor(b))&&free(a,b)&&Math.hypot(P.x-a,P.z-b)>.55&&!vils.some(o=>o!==v&&o.out&&Math.hypot(o.x-a,o.z-b)<.55);
+ const [x,z]=vilHome(v),open=(a,b)=>walkTile(Math.floor(a),Math.floor(b))&&Math.hypot(P.x-a,P.z-b)>.55&&!vils.some(o=>o!==v&&o.out&&!o.gal&&Math.hypot(o.x-a,o.z-b)<.55);
  if(open(x,z))return [x,z];
  for(let r=1;r<=5;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
   if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;
   const a=Math.floor(x)+i+.5,b=Math.floor(z)+j+.5;if(open(a,b))return [a,b]
  }
 }
-function strollRoute(v){
- const plan=strollPlan(v),[hx,hz]=vilHome(v),sx=Math.floor(v.x),sz=Math.floor(v.z),start=ix(sx,sz);
- const far=Math.abs(sx-hx)+Math.abs(sz-hz)>9,queue=[start],prev=new Map([[start,-1]]),step=[1,-1,MW,-MW];
- let best=-Infinity,end=start,look=null,matched=false;
- // Chercher près du domicile habituel, ou rejoindre le quartier après un changement d’horaire.
- for(let j=0;j<queue.length;j++){
-  const p=queue[j],x=p%MW,z=Math.floor(p/MW),dist=Math.hypot(x+.5-hx,z+.5-hz);
-  if(p!==start&&dist<=5&&gnd[p]!==BR&&!isQB(x,z)&&!vils.some(o=>o!==v&&o.out&&Math.abs(o.x-x-.5)<.65&&Math.abs(o.z-z-.5)<.65)){
-   let facing=null;
-   for(const d of step){const k=p+d,o=occ[k];
-    if(plan.kind==='shore'?gnd[k]===WA:o?.kind===plan.kind){facing=Math.atan2(k%MW-x,Math.floor(k/MW)-z);break}}
-   const match=facing!==null||plan.kind==='home'&&dist<2.2;
-   const score=(match?8:0)+Math.random()*3-dist*.32-(p===v.lastStop?5:0)-(Math.abs(x-sx)+Math.abs(z-sz)<2?1:0);
-   if(score>best){best=score;end=p;look=facing;matched=match}
-  }
-  if(far&&best>-Infinity)break;
-  for(const d of step){const k=p+d,nx=k%MW,nz=Math.floor(k/MW);
-   if(prev.has(k)||!walkTile(nx,nz)||(!far&&Math.abs(nx-sx)+Math.abs(nz-sz)>11))continue;
-   if(Math.abs(P.x-nx-.5)<.6&&Math.abs(P.z-nz-.5)<.6)continue;
-   prev.set(k,p);queue.push(k)}
- }
- if(end===start)return;
- const path=[];for(let p=end;p!==start;p=prev.get(p))path.push([p%MW+.5,Math.floor(p/MW)+.5]);
- if(Math.hypot(sx+.5-v.x,sz+.5-v.z)>.1&&walkTile(sx,sz))path.push([sx+.5,sz+.5]);
- v.route=path;v.tgt=path.pop();v.lookAt=look;v.plan=plan;v.matched=matched;v.lastStop=end;v.st=0
-}
-function strollStep(v,dt){
- const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z,d=Math.hypot(dx,dz);
- if(d<.045){v.tgt=v.route.pop();if(v.tgt)return;
-  if(v.lookAt!=null)v.face=v.lookAt;else v.face=0;
-  v.wait=v.plan.pause+Math.random()*2;v.work=v.wait;v.pauseStart=v.wait;
-  if(v.matched&&v.plan.line&&v.plan.line!==v.toldWalk)v.walkLine=v.plan.line;
-  return}
- if(!walkTile(Math.floor(v.tgt[0]),Math.floor(v.tgt[1]))){clearStroll(v);v.wait=.6;return}
- const speed=Math.min(d,v.plan.speed*dt),x=v.x,z=v.z;v.face=Math.atan2(dx,dz);mv(v,dx/d*speed,dz/d*speed);
- const moved=Math.hypot(v.x-x,v.z-z);v.ph+=moved/.14;
- v.st=moved<speed*.2?v.st+dt:0;if(v.st>.65){clearStroll(v);v.wait=.8+Math.random()}
-}
+/* à la Galerie : d'une vitrine à l'autre, ou derrière son stand */
+function lifeGal(v){if(v.sl.p==='stand'){const st=GAL_SELL.find(d=>'h_'+d.h===v.id);v.go={p:0,f:0,q:'stand'};v.x=st.x;v.z=st.z;return lifeArrive(v)}
+ const x=Math.floor(v.x),z=Math.floor(v.z);if(!galTile(x,z)){[v.x,v.z]=GAL_POI[0];v.wait=.5;return}lifeFlood(x,z,1);const L=GAL_POI.filter(([a,b])=>FD[ix(Math.floor(a),Math.floor(b))]<1e9&&Math.hypot(a-v.x,b-v.z)>1&&!lifeTaken(v,a,b)&&!galN.some(n=>n.out&&Math.hypot(n.x-a,n.z-b)<1.1));if(!L.length){v.wait=2;return}
+ const g=any(L);lifeGo(v,{p:ix(Math.floor(g[0]),Math.floor(g[1])),f:g[2],q:'galerie'})}
+/* le joueur passe : l'habitant fait un petit pas de côté */
+function lifeYield(v,dt){if(!P.mv||!v.gal!==!S.city||S.inside||inShop())return;const dx=v.x-P.x,dz=(v.z-P.z)*1.4,d=Math.hypot(dx,dz);if(d>.46)return;const s=P.vx*dz-P.vz*dx<0?-1:1,m=Math.hypot(P.vx,P.vz)||1,q=dt*2.4,nx=v.x-P.vz/m*s*q,nz=v.z+P.vx/m*s*q;for(const k of[1,-1]){const a=v.x+(nx-v.x)*k,b=v.z+(nz-v.z)*k;if(lifeTile(Math.floor(a+(a-v.x)*4),Math.floor(b+(b-v.z)*4),!!v.gal)){v.x=a;v.z=b;return}}}
 function vilsTick(dt){
  for(const v of vils){
-  const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,aw=awakeV(v)&&unlockedFor(v);
-  if(aw&&!v.out){if(v.retry>0){v.retry-=dt;continue}const spot=walkStart(v);if(!spot){v.retry=3;continue}const [x,z]=spot;v.x=x;v.z=z;v.out=true;v.bub=0;v.wait=Math.random()*2;clearStroll(v)}
-  else if(!aw&&v.out&&!talking&&!approach){v.out=false;clearStroll(v);v.walkLine=null}
-  if(!v.out)continue;if(!v.req&&gt()>=v.reqAt&&v.met)newReq(v);
-  if(talking||approach){v.face=Math.atan2(P.x-v.x,P.z-v.z);clearStroll(v);v.bub=0;v.wait=1.6;continue}
-  if(v.bub>0){v.bub-=dt;continue}
-  if(v.tgt){strollStep(v,dt);continue}
-  v.wait-=dt;v.work=Math.max(0,(v.work||0)-dt);
-  if(v.wait>0)continue;
-  clearStroll(v);v.walkLine=null;v.wait=2+Math.random();
-  const o=vils.find(o=>o!==v&&o.out&&o.bub<=0&&P.goal?.o?.npc!==o&&!(D.on&&D.who===o)&&Math.hypot(o.x-v.x,o.z-v.z)<2.2);
-  if(o&&Math.random()<.35){
-   if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}
-   clearStroll(o);o.walkLine=null;v.bub=o.bub=3.2;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)
-  }else strollRoute(v)
+  const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,busy=talking||approach,aw=(awakeV(v)||v.call>0)&&unlockedFor(v);
+  if(v.call>0&&!busy)v.call-=dt;
+  if(!v.out){if(!aw)continue;if(v.retry>0){v.retry-=dt;continue}if(!lifeSpawn(v)){v.retry=3;continue}}
+  if(!v.req&&gt()>=v.reqAt&&v.met)newReq(v);
+  if(v.door){if(!busy||v.door.d>0||v.door.t>.3){lifeDoor(v,dt);continue}v.door=null;v.tgt=null;v.z=v.home[1]}
+  /* conversation : il s'arrête, regarde le joueur, puis reprend là où il en était */
+  if(busy){v.tgt=null;v.work=0;v.face=Math.atan2(P.x-v.x,P.z-v.z);v.bub=0;v.wait=1.1;v.held=1;continue}
+  if(v.bye>0){v.wait=Math.min(v.wait,.25);continue}
+  if(!v.tgt)lifeYield(v,dt);
+  if(v.bub>0){v.bub-=dt;if(v.bub<=0){v.occ=null;v.wait=.5}continue}
+  if(v.wait>0){v.wait-=dt;continue}
+  if(v.held){v.held=0;if(v.occ&&v.occF!=null){v.face=v.occF;v.pauseStart=Math.max(3,v.occD-v.occT)}}
+  if((v.ck=(v.ck||0)-dt)<=0){v.ck=1;const sl=lifeSlot(v),gal=!v.night&&(sl.p==='galerie'||sl.p==='stand');
+   if(!aw||gal!==!!v.gal){/* coucher, départ pour la Galerie ou retour */
+    v.late=(v.late||0)+1;v.occ=null;v.walkLine=null;
+    if(v.gal){if(!lifeSeen(v)||v.late>40){v.out=false;v.gal=false;lifeDrop(v);v.late=0;continue}if(!v.route&&!v.tgt){lifeFlood(Math.floor(v.x),Math.floor(v.z),1);const p=ix(GDX+1,GZ1-1);if(FD[p]<1e9&&FD[p]>0)lifeGo(v,{p,f:0,q:'sortie'});else{v.out=false;v.gal=false;lifeDrop(v);continue}}}
+    else{if(!v.leave){lifeDrop(v);v.leave=1}lifeHome(v);if(v.door||!v.out){v.leave=0;v.late=0;continue}}
+   }else{v.late=0;v.leave=0;if(!v.sl||v.sl.k!==sl.k){v.sl=sl;v.turn=0;lifeDrop(v);v.wait=.4+Math.random()*1.4;continue}}}
+  if(v.tgt){lifeStep(v,dt);continue}
+  if(v.nx||v.route&&v.route.length){lifePop(v);continue}
+  if(v.occ){v.occT+=dt;v.work=Math.max(.01,v.occD-v.occT);if(v.occT<v.occD)continue;v.occ=null;v.work=0;v.walkLine=null;v.wait=.8+Math.random()*1.6;
+   const o=vils.find(o=>o!==v&&o.out&&!!o.gal===!!v.gal&&!o.tgt&&!o.door&&o.bub<=0&&!vilBusy(o)&&Math.hypot(o.x-v.x,o.z-v.z)<2.2);
+   if(o&&Math.random()<.35){if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}
+    v.bub=o.bub=3.2;v.occ=o.occ='discuter';v.occT=o.occT=0;v.work=o.work=0;v.walkLine=o.walkLine=null;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)}
+   continue}
+  if(v.leave||!v.sl)continue;
+  if(v.gal){lifeGal(v);continue}
+  const x=Math.floor(v.x),z=Math.floor(v.z);lifeFlood(x,z);const go=lifeNext(v,v.sl);if(go)lifeGo(v,go);else v.wait=3+Math.random()*2
  }
-}
-function neighborPose(v,A,t){
- if(v.tgt)return A.walk[Math.floor(v.ph)%8];
- if(!RM&&v.work>0&&!(D.on&&D.who===v)&&P.goal?.o?.npc!==v){const u=(v.pauseStart-v.work)%3.2;if(u<.72)return A.act[Math.min(3,Math.floor(u/.18))]}
- return restPose(A,t,v.home[0])
 }
 function dlgTick(dt){
  if(D.on){const cur=D.pages[D.i];if(D.shown<cur.length){D.shown=Math.min(cur.length,D.shown+dt*31);const n=Math.floor(D.shown);if(n-D.last>=2){D.last=n;if(cur[n-1]&&cur[n-1]!==' ')tone((D.who.voice||420)+Math.random()*60,.03,'square',.016)}}
@@ -4699,7 +5040,7 @@ function dlgTick(dt){
 }
 // Écran titre : le bourg continue de vivre, sans le joueur aux commandes.
 function titleUpdate(dt,t){if(mode!=='title')return;clkT-=dt;if(clkT<=0){clkT=1;const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;titleInfo()}
- vilsTick(dt);friTick(dt);snowTick(dt);if(visObj&&visS)visObj.s=visS[Math.floor(t*3)%8];if(merchObj&&merchS)merchObj.s=merchOn()?merchS[Math.floor(t*3)%8]:null;P.mv=false;P.idleT=(P.idleT||0)+dt;dlgTick(dt)}
+ vilsTick(dt);friTick(dt);snowTick(dt);anTick(dt,t);P.mv=false;P.idleT=(P.idleT||0)+dt;dlgTick(dt)}
 function titleCam(t){if(RM)t=0;const[hx,hz,hw,hd]=S.ha?homeFoot():[29.5,31,0,0];const c0=hx+hw/2,z0=hz+hd/2;const x=c0*TW-VW/2+Math.sin(t*Math.PI*2/80)*5.5*TW,y=z0*TD-VH*.5+Math.sin(t*Math.PI*2/55+1)*2.2*TD;return[clamp(x,0,Math.max(0,OW*TW-VW)),clamp(y,0,Math.max(0,MH*TD-VH))]}
 /* Voyageur cosmique : poussière d'étoiles qui suit le joueur quand il marche, gerbe d'étoiles quand il saute de joie, halo qui respire */
 const stard=[];const STC=['#ffffff','#5ad8ff','#a070ff','#ff6ad8','#ffd84a'];
@@ -4723,9 +5064,6 @@ function noahGalaxy(W2S,o,t){const[gx,gy]=W2S(o.x+1,3.4,o.z+1),k=.82+.18*Math.si
  for(let i=0;i<7;i++){const h=Math.imul(i+1,2654435761)>>>0,x=gx-30+h%60,y=gy-14+(h>>8)%28,ph=(t*1.3+i*.53)%2;if(ph>1)continue;const s=ph<.5?ph*2:2-ph*2;cx.globalAlpha=s;cx.fillStyle=i%2?'#fff4b0':'#bfe8ff';cx.fillRect(x,y,1,1);if(s>.6){cx.fillRect(x-1,y,3,1);cx.fillRect(x,y-1,1,3)}}
  cx.restore()}
 function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;if(inShop()){shDraw(t,dt);return hudDraw()}drawW(t,dt)}
-function restPose(A,t,seed){if(!RM&&(t+seed*.73)%4.7<.12&&A.closed)return A.closed;return A[Math.floor(t*2.6+seed)%8]}
-const delight=new WeakMap();
-function happyHop(v){if(RM)return 0;const end=delight.get(v);if(!end)return 0;const u=(end-performance.now())/480;return u>0?Math.round(4*Math.sin(u*Math.PI)):0}
 /* fumée douce qui monte des cheminées : quelques bouffées lavande qui grossissent, dérivent avec le vent et s'effacent */
 function drawSmoke(L,t){for(const[ch,X,Y,wx]of L)for(let j=0;j<ch.length;j++){const[cx0,cy0]=ch[j];for(let i=0;i<4;i++){const u=(t*.32+i/4+wx*.137+j*.31)%1,r=Math.round(1.5+u*3.5),a=.9*Math.pow(1-u,.7)*Math.min(1,u*6);if(a<=.02)continue;const x=Math.round(X+cx0+u*10+Math.sin(t*1.3+i*2+wx)*1.5),y=Math.round(Y+cy0-4-u*26);cx.globalAlpha=a;cx.fillStyle=u<.25?'#9f90b8':'#a99bc4';cx.fillRect(x-r,y-r+1,r*2,r*2-2);cx.fillRect(x-r+1,y-r,r*2-2,r*2);cx.fillStyle='#ece4f6';cx.fillRect(x-r+1,y-r+1,Math.max(1,r-1),Math.max(1,r-1))}}cx.globalAlpha=1}
 /* fête des grands moments : gerbe d'étincelles et cercle de lumière autour du personnage (attend que les fenêtres soient fermées) */
@@ -4735,6 +5073,7 @@ function feteDraw(W2S,t,dt){dt=Math.min(dt||0,.05);if(feteQ.length&&!sheet&&!fad
  for(let i=feteP.length-1;i>=0;i--)if(feteP[i].t>=feteP[i].l)feteP.splice(i,1);
  for(const f of feteP){if(f.t<0)continue;const k=f.t/f.l;if(f.ring){const[sx,sy]=W2S(f.x,0,f.z),r=6+k*36;cx.globalAlpha=.8*(1-k);cx.strokeStyle=f.c;cx.lineWidth=3;cx.beginPath();cx.ellipse(sx,sy,r,r*.45,0,0,7);cx.stroke();cx.lineWidth=1;continue}const[sx,sy]=W2S(f.x,f.y,f.z);if(f.st)twinkle(cx,Math.round(sx),Math.round(sy),f.st,1-k*k,f.c);else{cx.globalAlpha=1-k;cx.fillStyle=f.c;cx.fillRect(Math.round(sx)-1,Math.round(sy)-1,2,2)}}cx.globalAlpha=1}
 function breeze(e,X,Y,t){
+ if(e.an)return anDraw(e.s,e.an,X,Y,t,e.sq);
  const s=e.s,k=e.o?.kind;
  if(e.sq){const h=Math.floor(s.ay*.7);cx.drawImage(s.c,0,h,s.w,s.h-h,X,Y+h,s.w,s.h-h);cx.drawImage(s.c,0,0,s.w,h,X,Y+e.sq,s.w,h);return}
  if(!RM&&!S.inside&&!S.city&&!e.sh&&(k==='tree'||k==='flower'||k==='bush')){
@@ -4830,10 +5169,10 @@ function treeShade(g,sh,x,y,sky){
  g.globalAlpha=.22
 }
 /* image du joueur à cet instant (dehors comme dans les boutiques) */
-function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';const A=P.S[P.dir||dirOf(P.face||0)];const sp=P.joyT>0?A.joy[Math.floor((1-P.joyT/.9)*8)%4]:P.actT>0?A.act[Math.min(3,Math.floor((1-P.actT/.42)*4))]:P.mv?(P.run?A.run:A.walk)[Math.floor(P.ph)%8]:restPose(A,P.idleT||0,1);const bob=P.joyT>0?Math.round(Math.sin((1-P.joyT/.9)*Math.PI)*5):P.mv?Math.round(Math.abs(Math.sin(P.ph*Math.PI/4))*(P.run?2:1)):0;
+function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';const A=P.S[P.dir||dirOf(P.face||0)];const sp=P.joyT>0?A.joy[Math.floor((1-P.joyT/.9)*8)%4]:P.actT>0?A.act[Math.min(3,Math.floor((1-P.actT/.42)*4))]:P.mv?(P.run?A.run:A.walk)[Math.floor(P.ph)%8]:null,an=sp?null:heroAnim(t);const bob=an?an.bob:P.joyT>0?Math.round(Math.sin((1-P.joyT/.9)*Math.PI)*5):P.mv?Math.round(Math.abs(Math.sin(P.ph*Math.PI/4))*(P.run?2:1)):0;
  /* petit tassement quand il démarre ou s'arrête, et quand il retombe d'un bond de joie */
  if(P.mv!==P._mv){if(t-(P._mvT||0)>.15)P._sq=t;P._mv=P.mv;P._mvT=t}if(P._j>0&&!(P.joyT>0))P._sq=t;P._j=P.joyT||0;
- const sq=!RM&&!TT&&P._sq&&t-P._sq<.2?Math.round(Math.sin((t-P._sq)/.2*Math.PI)*2):0;return{key:P.z,s:sp,wx:P.x,wz:P.z,pl:1,ch:1,bob,sq}}
+ const sq=!RM&&!TT&&P._sq&&t-P._sq<.2?Math.round(Math.sin((t-P._sq)/.2*Math.PI)*2):0;return{key:P.z,s:sp||an.s,an,wx:P.x,wz:P.z,pl:1,ch:1,bob,sq}}
 function drawW(t,dt){const TT=mode==='title';
  const[tx,ty]=TT?titleCam(t):FC.on?fcTarget():camTarget();if(TT||FC.on){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const k=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;shk=Math.max(0,shk-dt);const sj=shk>0?shk*16:0,CXr=Math.round(cam.x+(Math.random()-.5)*sj),CYr=Math.round(cam.y+(Math.random()-.5)*sj);
  const dk=dark(),sky=S.inside||S.city?null:bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
@@ -4850,10 +5189,10 @@ function drawW(t,dt){const TT=mode==='title';
    const[sx,sy]=W2S(fx,-.3,fz),L2=[4,6,9][sz],H2=[2,2.5,3.5][sz];cx.fillStyle='rgba(28,34,70,.42)';cx.beginPath();cx.ellipse(sx,sy,L2,H2,0,0,7);cx.fill();cx.fillRect(sx-a*(L2+2)-1,sy-H2*.6,2,H2*1.2);
    if(!F&&(t*1.3+o.x*.37)%3<.6){const r=3+((t*1.3+o.x*.37)%3)*8;cx.strokeStyle=`rgba(255,255,255,${.55-r*.04})`;cx.beginPath();cx.ellipse(sx,sy,r,r*.5,0,0,7);cx.stroke()}}continue}
   if(!o.s||o.lift)continue;let wx,wz,key;if(o.kind==='bld'){wx=o.x+o.w/2;wz=o.z+o.d/2;key=o.z+o.d-(o.kind2?1:0)}else if(o.kind==='deco'){const[sw,sd]=decoFootOf(o.k,o.r||0);wx=o.x+sw/2;wz=o.z+sd/2;key=o.z+sd}else if(o.kind==='log'){wx=16;wz=9;key=10}else if(o.kind==='brokenbridge'){wx=28.5;wz=18.5;key=18.2}else{wx=o.x+.5;wz=o.z+.5;key=o.z+.62}
-  L.push({key,s:o.s,wx,wz,o,sh:o.sh})}
+  L.push({key,s:o.s,wx,wz,o,sh:o.sh,an:o.an})}
  for(const d of decos)if(d.k==='dalles'&&!d.lift&&onFl(d)&&d.x>=x0-1&&d.x<=x1&&d.z>=z0-1&&d.z<=z1){const[sx,sy]=W2S(d.x+.5,0,d.z+.5);cx.drawImage(d.s.c,sx-d.s.ax,sy-d.s.ay)}
  if(!GBk)for(const c of cliffs)if(c.x>=x0-1&&c.x<=x1&&c.z>=z0-1&&c.z<=z1+3)L.push({key:c.z+.98,s:c.s,wx:c.x+.5,wz:c.z+.5,cl:1});
- galDraw(L,t);if(!GBk)for(const v of vils)if(v.out){const A=v.S[dirOf(v.face)];const sp=neighborPose(v,A,t);L.push({key:v.z,s:sp,wx:v.x,wz:v.z,npc:v,ch:1,bob:happyHop(v)})}
+ galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob})}
  if(!phoNo())L.push(playerEnt(t));
  petDraw(L,t);friDraw(L,t);cineDraw(L,t);
  L.sort((a,b)=>a.key-b.key);
@@ -4895,13 +5234,10 @@ function drawW(t,dt){const TT=mode==='title';
   cx.globalCompositeOperation='source-over'}
  /* après la nuit, pour que la pose reste lisible à toute heure */if(edOn())edDraw(W2S,x0,x1,z0,z1);
  if(zoneAt(Math.floor(P.x),Math.floor(P.z))==='clairiere'&&dk>.4){cx.fillStyle='#d8ff6a';for(let i=0;i<14;i++){const p=parts[i];cx.globalAlpha=.5+.5*Math.sin(t*3+i);cx.fillRect(Math.abs(p.x+Math.sin(t+i)*10)%VW|0,Math.abs(p.y*.5+Math.cos(t*.7+i)*8)%VH|0,1,1)}cx.globalAlpha=1}
- if(ISO&&S.isle===2)mystMist(t);showerDraw();if(!phoOn()){drawGauge(W2S);galBubbles(W2S,t)}if(GBk){cx.font="700 10px 'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="600 8px 'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="700 10px 'Pixelify Sans'"}}cx.textAlign='left'}
+ if(ISO&&S.isle===2)mystMist(t);showerDraw();if(!phoOn())drawGauge(W2S);if(GBk){cx.font="700 10px 'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="600 8px 'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="700 10px 'Pixelify Sans'"}}cx.textAlign='left'}
  if(phoOn())phoMask(W2S);
  // icône contextuelle
  if(ctxT&&!cine){const c=tcenter(ctxT);const top=ctxT.fri?3.1:ctxT.npc||ctxT.gn?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y]=toCss(sx,sy);ctxEl.style.display='grid';ctxEl.style.left=X+'px';ctxEl.style.top=Y+'px';const ik=ctxT.npc||ctxT.gn||ctxT.fri?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.kind==='tree'?'Couper':'';const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
- const seen=new Set();for(const v of vils){if(!v.out||TT)continue;let txt=null,cls='';if(v.bub>0){txt='…♪';cls='c'}if(!txt||(D.on&&D.who===v))continue;seen.add(v.id);let el=markEls.get(v.id);if(!el){el=document.createElement('i');marks.append(el);markEls.set(v.id,el)}el.textContent=txt;el.className=cls;const[sx,sy]=W2S(v.x,2.25,v.z);const[X,Y]=toCss(sx,sy);el.style.left=X+'px';el.style.top=Y+'px';el.style.display='block'}
-
- for(const[id,el]of markEls)if(!seen.has(id))el.style.display='none';
  hudDraw()}
 function hudDraw(){const h=hour(),hh=Math.floor(h),mm=Math.floor(S.min%60);const kk=`${S.name}|${S.lv}|${S.xp}|${S.coins}|${S.stars}|${hh}${mm}|${S.wx}`;if(kk!==hudKey){hudKey=kk;$('lv').textContent=S.lv;$('xpb').style.width=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%';$('xpt').textContent=`${S.xp} / ${xpNeed(S.lv)} XP`;if(hudC!==null&&S.coins>hudC)pulseHud('cur');if(hudS!==null&&S.stars>hudS)pulseHud('cst');hudC=S.coins;hudS=S.stars;showCount('coins',S.coins);showCount('stars',S.stars);$('lvl').setAttribute('aria-label',(S.name||'Moi')+', niveau '+S.lv+', '+S.xp+' sur '+xpNeed(S.lv)+' XP');$('clk').textContent=`${p2(hh)}:${p2(mm)}`;{const d=nowD();$('dtw').textContent=d.toLocaleDateString('fr-FR',{weekday:'long'});$('dte').textContent=d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}$('wxi').textContent=dark()>.5&&S.wx==='Soleil'?'🌙':WXI[S.wx]||'☀';$('pname').textContent=S.name||'Moi'}}
 
@@ -5063,7 +5399,7 @@ function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmo
  refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false}if(o)o.sh=.5;sfx.up();save();
  say({name:h.n,voice:h.voice||600},h.id==='noah'?(move?'Encore un déménagement ? Roman va dire qu’il a mal au dos. Il n’a rien porté.':h.home):move?['C’est fait, ma maison a déménagé ! J’aime bien ce nouveau coin.']:[h.home||`Merci ! Je m’installe ici, ma maison est déjà prête.`,`Tu me trouveras souvent dans les parages. Mon talent est actif : ${pkTxt(h).toLowerCase()}.`])}
 function habHouseAct(o){const h=HAB.find(x=>x.id===o.hid);if(!h)return;const v=vils.find(x=>x.hab===o.hid);
- ask({name:`Maison de ${h.n}`,voice:h.voice||600},`La maison de ${h.n}, ${h.role}. Talent actif : ${pkTxt(h).toLowerCase()}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return talk(v);say({name:h.n,voice:h.voice||600},h.id==='noah'?(awakeV({})?'Je révise mes maths juste à côté de la maison !':'Zzz… encore cinq minutes, Joseph…'):awakeV({})?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse demain matin !)')}},{l:'Déménager la maison',fn:()=>habPlaceStart(o.hid)},{l:'Rien',fn:null}])}
+ ask({name:`Maison de ${h.n}`,voice:h.voice||600},`La maison de ${h.n}, ${h.role}. Talent actif : ${pkTxt(h).toLowerCase()}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return vilKnock(v);say({name:h.n,voice:h.voice||600},h.id==='noah'?(awakeV(v||{})?'Je révise mes maths juste à côté de la maison !':'Zzz… encore cinq minutes, Joseph…'):awakeV(v||{})?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse demain matin !)')}},{l:'Déménager la maison',fn:()=>habPlaceStart(o.hid)},{l:'Rien',fn:null}])}
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
 let habAskT=8;function habNag(dt){habAskT-=dt;if(habAskT>0)return;habAskT=6;if(mode!=='play'||!S||!S.intro||D.on||sheet||dmode||pmode||fsh||cine||fading||!pathsHere())return;const H=HS(),id=H.on.find(x=>!H.plot[x]);if(!id)return;const h=HAB.find(x=>x.id===id);if(!h)return;habAskT=240;
  ask({name:h.n,voice:h.voice||600},h.id==='noah'?'Salut ! Tu m’aides à choisir où mettre ma maison ? Roman voulait la mettre dans un arbre.':`Bonjour ! Je viens d’arriver. Tu me montres où construire ma maison ?`,[{l:'Oui, choisir l’endroit',fn:()=>habPlaceStart(id)},{l:'Plus tard',fn:null}])}
@@ -5137,7 +5473,7 @@ function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){c
 function mystAsk(m){closeSheet();ask(SYS,`Êtes-vous sûr de vouloir payer ${m==='c'?'800 pièces':'3 diamants'} pour visiter une île mystère ?`,[{l:`Oui, je paie ${m==='c'?'800 pièces':'3 diamants'}`,fn:()=>mystGo(m)},{l:'Non, retour à la carte',fn:()=>openSheet('carte')}])}
 function mystGo(m){if(m==='c'){if(S.coins<800)return;S.coins-=800}else{if(S.stars<3)return;S.stars-=3}sfx.coin();stat('ticket');closeSheet();const h=mystRoll();
  fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];refreshObj(o)}
-  if(h&&h.sp){const o=addBld('visiteur',VIX,VIZ,1,1);visS=petSet(h).down;o.s=visS[0];o.pet=h.id;visObj=o}else if(h){const o=addBld('visiteur',VIX,VIZ,1,1);visS=habSet(h).down;o.s=visS[0];o.hab=h.id;visObj=o}},()=>{save();say(SYS,h?['Le bateau accoste sur l’Île mystère…',h.sp?`Un petit animal gambade au milieu de l’île. Va le voir !`:`Quelqu’un se promène au milieu de l’île. Va lui parler !`]:['Le bateau accoste sur l’Île mystère…','Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !'])})}
+  if(h&&h.sp){const o=addBld('visiteur',VIX,VIZ,1,1);visS=petSet(h).down;o.s=visS[0];o.pet=h.id;visObj=o}else if(h){const o=addBld('visiteur',VIX,VIZ,1,1);visS=habSet(h);o.s=visS.down[0];o.hab=h.id;visObj=o}},()=>{save();say(SYS,h?['Le bateau accoste sur l’Île mystère…',h.sp?`Un petit animal gambade au milieu de l’île. Va le voir !`:`Quelqu’un se promène au milieu de l’île. Va lui parler !`]:['Le bateau accoste sur l’Île mystère…','Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !'])})}
 function visTalk(o){if(o.pet){const d=petDef(o.pet);if(!d)return;return ask({name:d.n,voice:d.sp==='chat'?1150:880},`Un ${d.desc} te renifle les chaussures et ${d.sp==='chat'?'miaule':'jappe'} doucement. Tu l’adoptes ?`,[{l:`Oui ! (${RAR[d.r][0]})`,fn:()=>{visClear();petAdopt(d.id)}},{l:'Pas maintenant',fn:null}])}const h=HAB.find(x=>x.id===o.hab);if(!h)return;const R=RAR[h.r];ask({name:h.n,voice:h.voice||600},`Bonjour ! Je suis ${h.n}, ${h.role}. ${h.r>=3?'On me connaît un peu partout, paraît-il.':'Je me promène.'} Tu m’invites à vivre dans ton bourg ?`,[{l:`Oui ! (${R[0]})`,fn:()=>{const H=HS();H.got[h.id]=1;let inst='';if(H.on.length<habSlots()){H.on.push(h.id);inst=' Rentre au Bourg : tu choisiras où sa maison se construit.'}else inst=` Ton île compte déjà ${HAB_MAX} habitants : fais-lui de la place dans « Habitants ».`;visClear();refreshVils();sfx.up();save();say(SYS,[`✦ ${R[0].toUpperCase()} ✦ ${h.n} rejoint ${S.town||'Bourg'} !`,`Son talent : ${pkTxt(h)}.${inst}`])}},{l:'Pas maintenant',fn:()=>say({name:h.n,voice:h.voice||600},'Dommage ! Je ne resterai pas longtemps sur cette île…')}])}
 /* visiteur de l'Île mystère : halo de sa rareté au sol et bulle « ! » qui flotte au-dessus, par-dessus les arbres */
 function visR(o){const d=o.pet?petDef(o.pet):HAB.find(x=>x.id===o.hab);return RAR[d&&d.r]||RAR[1]}
@@ -5788,7 +6124,7 @@ try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')apply()});addEventListener('pagehide',()=>{try{save()}catch(e){}});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>{reg.update().catch(()=>{})};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});addEventListener('focus',chk);setInterval(chk,10*60*1000)}).catch(()=>{})}}catch(e){}
-window.__B={FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,friGive,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
+window.__B={FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,friGive,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
 }
 </script>
 </body>
