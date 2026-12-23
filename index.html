@@ -1414,7 +1414,7 @@ function addNpcHouses(){for(const n of NPC){n.home0=n.home0||n.home;n.home=n.hom
   if(foot||(['tree','rock','bush'].includes(o.kind)&&o.pd===undefined)){objs.delete(o.key);occ[i]=null;if(foot&&o.pd!==undefined)S.plant=(S.plant||[]).filter(q=>q.x!==o.x||q.z!==o.z)}}
  const o={kind:'bld',type:'npc_'+id,nid:id,x,z,w:2,d:2,key:'n_'+id};o.s=habHouseS(id);for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);n.home=[x+1,z+2.6]}}
 function npcHouseAct(o){const n=NPC.find(x=>x.id===o.nid);if(!n)return;const v=vils.find(x=>x.id===o.nid),who={name:n.name,voice:n.voice};
- ask({name:`Maison de ${n.name}`,voice:n.voice},`La maison de ${n.name}, ${n.role}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return talk(v);say(who,awakeV(n)?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse plus tard !)')}},{l:'Rien',fn:null}])}
+ ask({name:`Maison de ${n.name}`,voice:n.voice},`La maison de ${n.name}, ${n.role}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return vilKnock(v);say(who,awakeV(n)?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse plus tard !)')}},{l:'Rien',fn:null}])}
 const blocks=new Set(['rock','bush','bld','deco','log']);
 const isQB=(x,z)=>x===28&&(z===STZ||z===STZ+1);
 function solidAt(x,z){if(!inb(x,z))return true;if(S&&S.bridge&&isQB(x,z))return false;const g=gnd[ix(x,z)];if(g===WA||g===CL||g===VO||g===IW||PART.has(ix(x,z)))return true;const o=occ[ix(x,z)];return o&&blocks.has(o.kind)}
@@ -2100,7 +2100,7 @@ const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’h
  case'brokenbridge':if(S.bridge)return;if(!S.inv.kitpont)return say(SYS,S.lv<3?'Le pont est cassé. Il faudra un kit de pont (niveau 3).':'Le pont est cassé. Fabrique un kit de pont à ton établi (5 planches, 1 fer).');S.inv.kitpont--;S.bridge=true;occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=null;refreshObj(o);sfx.up();addXP(20);say(SYS,['Tu répares le pont, planche après planche.','La Pinède du Nord est accessible ! On y entend quelqu’un ronchonner.']);save();return;
  case'boule':{const n=Math.max(1,Math.round((o.big?3:1)*(1+snowWave(performance.now()/1000))*(1+perk('neige')/100)));sfx.pick();addInv('neige',n);evDrop(.15);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;return}
  case'bld':return bldAct(o);case'deco':return decoAct(o)}}
-function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.hid)return habHouseAct(o);if(o.nid)return npcHouseAct(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));return n&&n.out?galTalk(n):toast('Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return shEnter('bric');if(o.type==='shop_etoile')return shEnter('etoile');if(o.type==='shop_toit')return shEnter('toit');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;if(o.type==='tente')return ask(SYS,`${HOMES[H().lv][0]} · ${H().pend?'travaux en cours':HOMES[H().lv+1]?`prochain agrandissement : ${HOMES[H().lv+1][1]} p.`:'la plus belle maison du bourg'}`,[{l:'Entrer',fn:homeEnter},{l:'Sauvegarder',fn:()=>{save();say(SYS,'Partie sauvegardée.')}},{l:'Rester dehors',fn:null}]);
+function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.hid)return habHouseAct(o);if(o.nid)return npcHouseAct(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));const w=n&&vils.find(v=>v.hab===n.hid);return n&&n.out?galTalk(n):w&&w.gal&&w.out?talk(w):toast(w?`${w.name} est au Bourg. Son stand ouvre de 10 h à 12 h, puis de 14 h à 18 h.`:'Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return shEnter('bric');if(o.type==='shop_etoile')return shEnter('etoile');if(o.type==='shop_toit')return shEnter('toit');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;if(o.type==='tente')return ask(SYS,`${HOMES[H().lv][0]} · ${H().pend?'travaux en cours':HOMES[H().lv+1]?`prochain agrandissement : ${HOMES[H().lv+1][1]} p.`:'la plus belle maison du bourg'}`,[{l:'Entrer',fn:homeEnter},{l:'Sauvegarder',fn:()=>{save();say(SYS,'Partie sauvegardée.')}},{l:'Rester dehors',fn:null}]);
  if(o.type==='atelier')return openSheet('craft');if(o.type==='etal'){const n=vils.find(v=>v.id==='noisette');return n.out?talk(n):say(SYS,'L’étal est fermé. Parmentier dort.')}}
 function decoAct(d){if(d.k==='etabli')return openSheet('craft');if(d.k==='fontaine'){if(S.wish===S.day)return say(SYS,'Tu as déjà fait un vœu aujourd’hui.');S.wish=S.day;if(Math.random()<.4){S.coins+=60;sfx.coin();return say(SYS,['Tu fais un vœu…','Des pièces scintillent au fond de l’eau. +60 pièces !'])}return say(SYS,'Tu fais un vœu. Il se réalisera peut-être demain.')}
  if(d.k==='balancoire'||d.k==='hamac'||d.k==='banc')return toast('Tu te poses un instant. Ça fait du bien.');if(d.k==='cabane'){const v=vils.find(v=>v.res&&v.res.id===d.id);return say(SYS,v?`La cabane de ${v.name}.`:'Une cabane libre. Invite une amie à y vivre !')}toast(DECO[d.k][0])}
@@ -2812,7 +2812,7 @@ function galPeople(){
  L.push({id:'gp'+i,...fig(hid),r:role,v,speed,home:p,face:p[2],x:p[0],z:p[1],route,stop:0,night:i<2})}
  for(const n of L)Object.assign(n,{wait:.7+r()*3,ph:0,bub:0,sd:r()*8,S:null,tgt:null,path:[],k:0});
  galN=L;galDay=S.day}
-function galOut(n){const h=hour();if(n.sell)return h>=7&&h<22;if(n.night)return true;return h>=7&&h<(n.id<'gp5'?22:20)}
+function galOut(n){const h=hour();/* installé sur ton île : c'est lui qui vient (v.gal), pas un double */if(vils.some(v=>v.hab===n.hid))return false;if(n.sell)return h>=7&&h<22;if(n.night)return true;return h>=7&&h<(n.id<'gp5'?22:20)}
 /* Une recherche courte à chaque départ, limitée aux allées de la Galerie. */
 function galRoute(n,goal){
  const key=(x,z)=>z*100+x,start=key(Math.floor(n.x),Math.floor(n.z)),end=key(Math.floor(goal[0]),Math.floor(goal[1])),q=[start],from=new Map([[start,null]]);
@@ -4055,7 +4055,7 @@ function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py
  if(tgt&&tgt.pet)return petTap();if(tgt&&tgt.fri)return friGo();
  if(!tgt){const o=inb(tx,tz)&&(occ[ix(tx,tz)]||objs.get(tx+','+tz));if(o&&o.kind)tgt=o}
  if(!tgt&&inb(tx,tz)&&!solidAt(tx,tz)){P.goal={x:wx,z:wz,o:null,t:0};return}
- if(!tgt)return;const c=tcenter(tgt);if(Math.hypot(c[0]-P.x,c[1]-P.z)<=reach(tgt))act(tgt);else if(tgt.gn)galApproach(tgt);else if(tgt.kind2)shGo(tgt.kind2);else P.goal={x:c[0],z:c[1],o:tgt,t:0}}
+ if(!tgt)return;const c=tcenter(tgt);if(Math.hypot(c[0]-P.x,c[1]-P.z)<=reach(tgt))act(tgt);else if(tgt.gn)galApproach(tgt);else if(tgt.npc)vilApproach(tgt);else if(tgt.kind2)shGo(tgt.kind2);else P.goal={x:c[0],z:c[1],o:tgt,t:0}}
 /* ===== Caméra libre : déplacement à un doigt, zoom à deux doigts. Partagée par les modes qui la demandent (décoration, puis photo) =====
    Le mode fournit un « crochet » : tap(x,y), start(x0,y0) et hold(x,y) (renvoient true pour prendre le doigt), move(x,y), end(x,y,annulé), tick(dt), box() ; coordonnées écran. */
 const FC={on:false,x:0,y:0,z:1,zt:0,vx:0,vy:0,hook:null,pts:new Map(),g:null,z0:1};
@@ -4289,12 +4289,12 @@ function noahCode(){const H=HS(),id='noah';sfx.up();if(P)P.joyT=.9;
   room?'Choisis maintenant où sa maison va se construire.':`Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans « Habitants », puis touche « Installer » sur la carte de Noah.`],
   ()=>room?habPlaceStart(id):openSheet('hab'))}
 const HAT_OF={};function mkVil(def,sv){const v={...def,fp:0,talk:0,req:null,reqAt:0,chat:0,gift:0,qd:0,res:null,met:false,...(sv||{}),x:def.home[0],z:def.home[1],out:false,tgt:null,wait:Math.random()*2,face:0,ph:0,bub:0};v.S=heroSet(NPC_LOOK[def.id]||null,HAT_OF[def.id]||null);return v}
-const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;return h>=7&&h<21};
+const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;const L=v.id?lifeOf(v):{};return h>=Math.min(7,L.u||7)&&h<Math.max(21,L.b||21)};
 function vilHome(v){return v.res&&(hour()<12||hour()>=18||v.id==='noisette')?[v.res.x,v.res.z]:v.home}
 function unlockedFor(v){return!v.lock||(v.zone==='carriere'?S.bridge:S.logCut)}
 function free(x,z,e){if(inShop())return shFree(x,z,e);for(const[a,b]of[[x-.2,z-.15],[x+.2,z-.15],[x-.2,z+.15],[x+.2,z+.15]])if(solidAt(Math.floor(a),Math.floor(b)))return false;return true}
 function mv(e,dx,dz){let ok=false;if(dx&&free(e.x+dx,e.z,e)&&!bump(e,e.x+dx,e.z)){e.x+=dx;ok=true}if(dz&&free(e.x,e.z+dz,e)&&!bump(e,e.x,e.z+dz)){e.z+=dz;ok=true}return ok}
-function bump(e,nx,nz){for(const o of[P,...vils.filter(v=>v.out)]){if(o===e)continue;const d=Math.hypot(o.x-nx,(o.z-nz)*1.4);if(d<.5&&d<Math.hypot(o.x-e.x,(o.z-e.z)*1.4))return true}return false}
+function bump(e,nx,nz){for(const o of[P,...vils.filter(v=>v.out)]){if(o===e||e===P&&P.goal?.o?.npc!==o)continue;/* les habitants ne barrent jamais la route : ils s'écartent (lifeYield) */const d=Math.hypot(o.x-nx,(o.z-nz)*1.4);if(d<.5&&d<Math.hypot(o.x-e.x,(o.z-e.z)*1.4))return true}return false}
 const dirOf=a=>{const s=Math.sin(a),c=Math.cos(a);return Math.abs(s)>Math.abs(c)?(s>0?'right':'left'):(c>0?'down':'up')};
 
 /* ================= TEMPS ================= */
@@ -4512,7 +4512,7 @@ function update(dt,t){if(mode!=='play')return;fcTick(dt);
  const locked=D.on||sheet||lvOn||fading||cine||(dmode&&(dmode.ed||!joy.moved));let approach=1;
  if(locked){dx=dz=m=0;P.vx=P.vz=0}else if(m>.15)P.goal=null;
  if(!locked&&P.goal?.o?.gn)galAdvance()
- if(m<=.15&&P.goal&&!locked){const gx=P.goal.x-P.x,gz=P.goal.z-P.z,gd=Math.hypot(gx,gz);P.goal.t+=dt;const rr=P.goal.path?.length?0:P.goal.o?reach(P.goal.o)-.15:.15;if(gd<=rr&&P.goal.way?.length){[P.goal.x,P.goal.z]=P.goal.way.shift();P.goal.t=0}else if(gd<=rr){const{o,fin}=P.goal;P.goal=null;P.vx=P.vz=0;if(o)act(o);if(fin)fin()}else if(P.goal.t>4){P.goal=null;toast('Je n’arrive pas à passer par là.')}else{dx=gx/gd;dz=gz/gd;m=1;if(!P.goal.path?.length&&!P.goal.way?.length)approach=clamp((gd-rr)*2,.28,1)}}
+ if(m<=.15&&P.goal&&!locked){const gx=P.goal.x-P.x,gz=P.goal.z-P.z,gd=Math.hypot(gx,gz);P.goal.t+=dt;const rr=P.goal.path?.length?0:P.goal.way?.length?.15:P.goal.o?reach(P.goal.o)-.15:.15;if(gd<=rr&&P.goal.way?.length){[P.goal.x,P.goal.z]=P.goal.way.shift();P.goal.t=0}else if(gd<=rr){const{o,fin}=P.goal;P.goal=null;P.vx=P.vz=0;if(o)act(o);if(fin)fin()}else if(P.goal.t>4){P.goal=null;toast('Je n’arrive pas à passer par là.')}else{dx=gx/gd;dz=gz/gd;m=1;if(!P.goal.path?.length&&!P.goal.way?.length)approach=clamp((gd-rr)*2,.28,1)}}
  let tvx=0,tvz=0;if(m>.15){const s=Math.min(1,m);dx/=m;dz/=m;const u=clamp((s-.72)/.28,0,1),sp=P.goal?3.6*approach:2.4*Math.min(1,s/.85)+2.2*u*u*(3-2*u);tvx=dx*sp;tvz=dz*sp;const nf=Math.atan2(dx,dz);if(!RM&&dirOf(nf)!==dirOf(P.face||0)&&Math.hypot(P.vx||0,P.vz||0)>2.5)for(let i=0;i<3;i++)dust.push({x:P.x,z:P.z,t:i*.05,dx:(Math.random()-.5)});P.face=nf;{const sa=Math.abs(Math.sin(nf)),ca=Math.abs(Math.cos(nf));if(!P.dir||Math.abs(sa-ca)>.28)P.dir=dirOf(nf)}P.brk=0}
  if(!RM&&m<=.15&&!P.brk&&Math.hypot(P.vx||0,P.vz||0)>3.4){P.brk=1;for(let i=0;i<4;i++)dust.push({x:P.x+(P.vx||0)*.04,z:P.z+(P.vz||0)*.04,t:i*.04,dx:(Math.random()-.5)*1.4})}
  const turn=tvx*P.vx+tvz*P.vz<0,ac=1-Math.exp(-dt*(m<=.15||turn||approach<1?24:13));P.vx=(P.vx||0)+(tvx-(P.vx||0))*ac;P.vz=(P.vz||0)+(tvz-(P.vz||0))*ac;const spd=Math.hypot(P.vx,P.vz);
@@ -4527,86 +4527,229 @@ function update(dt,t){if(mode!=='play')return;fcTick(dt);
  if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
  dlgTick(dt);
  for(const j of S.craft)if(!j.told){j.end=0;j.told=1;toast(`${REC[j.k].n} t’attend à l’établi !`,IC.ham);badge()}}
-/* Promenades du bourg. Les trajets et les pauses restent temporaires. */
-const WALKS={
- noisette:[1.18,5,['tree','Je choisis les fruits du matin. Le premier qui sent bon, je le garde pour ma pause.'],['bld','Je fais le tour du quartier. Je propose des pommes de terre à tout le monde. Même aux arbres.'],['home','Je recompte ma caisse. Si tu me fais rire, je vais encore devoir repartir de zéro.']],
- lilas:[.85,7,['flower','Tu vois la rosée ? On dirait que les fleurs ont passé la nuit à enfiler des perles.'],['tree','Je regarde les ombres des branches. Elles sont bleues, pas noires. Personne ne me croit.'],['bush','À cette heure-ci les feuilles se replient un peu. Je crois qu’elles bâillent.']],
- galet:[1.65,4,['shore','J’observe la mer. Elle a l’air calme, mais dessous, c’est une ville entière.'],['shore','Je guette les petits ronds dans l’eau. Les poissons déjeunent aussi !'],['shell','Je cherche un coquillage pour écouter la mer en rentrant. Oui, même quand j’habite à côté.']],
- basalte:[1.02,6,['rock','J’écoute la pierre. Si elle sonne creux, je la laisse dormir.'],['rock','Je cherche la statue qui dort dans ce rocher. Elle fait semblant de ne pas m’entendre.'],['home','J’enlève les cailloux de mes chaussures. Y en a presque assez pour faire un mur.']],
- brume:[.78,8,['fly','La première luciole vient de donner le signal. Ma ronde peut commencer.'],['tree','Quand les branches se croisent, elles dessinent des constellations.'],['flower','Avant le jour, les fleurs sont encore pleines de rêves.']],
- h_noah:[1.26,6,['home','À Jouy-en-Josas, Roman me chronomètre quand je fais du calcul mental. Il compte plus lentement que moi.'],['tree','Joseph me demande combien il y a de branches. Je lui ai proposé une estimation. Il exige une démonstration.'],['home','Roméo a tracé un triangle sur mon cahier de maths. À quatre, avec Roman et Joseph, il nous manque un sommet.']]
+/* ===== Vie quotidienne des habitants : un emploi du temps par personnage =====
+   LIFE[id] : u = lever, b = coucher, s = pas (cases par seconde), g = heures de sa visite à la Galerie, gp = chances d'y aller ce jour-là (1 = tous les jours), st = tient son stand de la Galerie,
+   d = journée : [heure de début, lieu, occupations, phrase]. Lieu = nom de LIEU, « a/b » = b si a n'existe pas (exemple : serie:musique = un de tes meubles de cette série).
+   Chaque habitant a son coin à lui pour chaque lieu (lifeAnchor), toujours le même : on apprend où le trouver. Rien n'est sauvegardé.
+   Ce que voit le dessin (vilAnim) : v.occ = occupation en cours (null quand il marche), v.occT = secondes depuis son début, v.tgt = il marche, v.gal = il est à la Galerie.
+   Pour ajouter un habitant : une ligne dans LIFE suffit ; sans elle, lifeOf lui donne une journée simple. */
+const LIFE={
+ noisette:{u:6.5,b:21,s:1.18,d:[[7,'fruit/arbre','cueillir observer','Je choisis les fruits du matin. Le premier qui sent bon, je le garde pour ma pause.'],[10,'place','saluer balayer','Je fais le tour du quartier. Je propose des pommes de terre à tout le monde. Même aux arbres.'],[12.5,'porte','manger','Gratin de pommes de terre. Hier aussi. Demain aussi. Je ne m’en lasse pas.'],[14,'jardin','jardiner observer','Je surveille mes plants. Un garde bâille, un voleur passe… et tout le monde goûte !'],[17.5,'porte','ecrire balayer','Je recompte ma caisse. Si tu me fais rire, je vais encore devoir repartir de zéro.']]},
+ lilas:{u:6.5,b:21,s:.85,g:[15,16.25],gp:.3,d:[[7,'etang','contempler peindre','La lumière du matin sur l’étang dure dix minutes. J’en ai déjà raté trois.'],[9.5,'fleur','peindre observer','Tu vois la rosée ? On dirait que les fleurs ont passé la nuit à enfiler des perles.'],[12.5,'porte','manger','Je mange vite. Le soleil, lui, ne s’arrête pas pour déjeuner.'],[14,'foret','peindre contempler','Je regarde les ombres des branches. Elles sont bleues, pas noires. Personne ne me croit.'],[17,'etang','peindre contempler','Même étang que ce matin, et pourtant ce n’est plus le même tableau.']]},
+ galet:{s:1.65,d:[[7,'mer','contempler pecher','J’observe la mer. Elle a l’air calme, mais dessous, c’est une ville entière.'],[11,'mer','contempler observer','Je guette les petits ronds dans l’eau. Les poissons déjeunent aussi !'],[17,'mer','cueillir contempler','Je cherche un coquillage pour écouter la mer en rentrant. Oui, même quand j’habite à côté.']]},
+ basalte:{s:1.02,d:[[7,'rocher','observer sculpter','J’écoute la pierre. Si elle sonne creux, je la laisse dormir.'],[11,'rocher','sculpter observer','Je cherche la statue qui dort dans ce rocher. Elle fait semblant de ne pas m’entendre.'],[17,'jardin','balayer contempler','J’enlève les cailloux de mes chaussures. Y en a presque assez pour faire un mur.']]},
+ brume:{s:.78,d:[[19,'luciole/fleur','ronde observer','La première luciole vient de donner le signal. Ma ronde peut commencer.'],[21,'ronde','ronde contempler','Je passe devant chaque maison. Si tout le monde ronfle, c’est que tout va bien.'],[25,'arbre','etoiles contempler','Quand les branches se croisent, elles dessinent des constellations.'],[27,'fleur','ecrire observer','Avant le jour, les fleurs sont encore pleines de rêves. Je note tout dans mon carnet.']]},
+ h_pepin:{u:6,b:21,s:.96,g:[16,17.25],gp:.35,d:[[6,'fruit/arbre','observer cueillir','Je compte les fruits de chaque arbre. Celui-ci en cache un. Je le vois bien.'],[9.5,'jardin','jardiner','Je bine. Le roi disait que c’était sale. Le roi mangeait pourtant les petits pois.'],[12,'porte','manger','Une poire, un morceau de fromage. Le reste, c’est de la décoration.'],[14,'arbre','jardiner observer','Cet arbre a besoin d’une coupe. Pas aujourd’hui : il n’est pas d’humeur.'],[18,'banc/jardin','lire contempler','Mes genoux ont fini leur journée. Ils ne m’ont pas demandé mon avis.']]},
+ h_mirabelle:{u:6,b:21.5,s:.9,g:[10,11],gp:1,pl:1,d:[[6,'etang','contempler','Je dis bonjour à l’étang. Il ne répond pas, mais il écoute très bien.'],[8.5,'foret','observer ecrire','Je suis les traces d’un écureuil. Il tourne en rond. Moi aussi, du coup.'],[12.5,'porte','manger lire','Du pain, une pomme et le bruit du vent. C’est un repas complet.'],[14,'foret','contempler observer','Ne rien faire demande beaucoup de pratique. Je m’entraîne tous les jours.'],[18.5,'feu/etang','ecrire contempler','J’écris ce que j’ai vu aujourd’hui : trois oiseaux, deux nuages et toi.']]},
+ h_praline:{u:6,b:21,s:1.05,st:1,d:[[6,'porte','bricoler manger','La première fournée est partie. Dans mon ventre. Il fallait bien vérifier.'],[12.25,'serie:cafe/fruit/jardin','cueillir observer','Je cherche le fruit parfait pour ma tarte. Il doit briller sans se vanter.'],[18,'porte','ecrire bricoler','Je dessine le gâteau de demain. Il a déjà trois étages et un pont-levis.']]},
+ h_cabestan:{u:6.5,b:21,s:1.45,g:[15,16],gp:.35,pl:1,d:[[6.5,'mer','contempler','Je prends la température de l’air avec ma moustache. Très fiable.'],[9,'route','contempler saluer','Je fais le tour de l’île d’un bon pas. J’ai pris des biscuits, au cas où ce serait long.'],[12,'porte','manger','Une soupe bien chaude. Au pôle, on aurait échangé un traîneau contre ça.'],[14,'mer','observer contempler','Je cherche un endroit pour planter un drapeau. Ils sont tous très bien.'],[18,'feu/porte','lire','Le soir, je raconte mes voyages aux bûches. Elles crépitent aux bons moments.']]},
+ h_griotte:{u:7.5,b:22,s:.92,g:[14.5,15.75],gp:.4,d:[[7.5,'fleur','contempler observer','Je cherche une idée. Ce matin, elle se cachait derrière cette fleur.'],[10,'foret','ecrire contempler','Les loups des contes habitent toujours en forêt. Je viens vérifier qu’ils ne sont pas là.'],[12.5,'porte','manger','Une galette et un petit pot de beurre. Oui, je sais. C’est pour mes recherches.'],[16,'banc/place','ecrire lire','Je relis la fin de mon conte. Elle est heureuse, mais il manque un carrosse.'],[19.5,'feu/porte','lire contempler','C’est l’heure des histoires. Il était une fois… attends, je retrouve ma page.']]},
+ h_boussole:{u:7,b:21,s:1.25,g:[10.5,11.75],gp:.4,d:[[7,'mer','observer ecrire','Je redessine la côte. Elle a bougé d’un petit pas depuis hier. Ou c’est moi.'],[12,'porte','manger','Je coupe mon pain en degrés. Quatre-vingt-dix, c’est une bonne tartine.'],[13.5,'route','ecrire observer','Je mesure cette route avec mes pieds. Ne me parle pas, je suis à deux cent douze.'],[16.5,'riviere','observer ecrire','Une rivière, sur une carte, c’est un trait bleu. En vrai, ça fait plus de bruit.'],[19,'porte','ecrire etoiles','Je mets ma carte au propre. Ta maison a droit à sa petite cheminée.']]},
+ h_cerfeuil:{u:6.5,b:21,s:.85,st:1,d:[[6.5,'fleur','observer ecrire','J’ouvre mon horloge de fleurs. D’après celle-ci, il est l’heure du thé.'],[12.25,'foret','cueillir observer','Ce champignon s’appelle Boletus. Il fait semblant de ne pas m’avoir entendu.'],[18,'jardin','jardiner ecrire','Je colle mes étiquettes du jour. Attention, j’ai failli t’en mettre une.']]},
+ h_sesame:{u:8,b:22.5,s:1.35,g:[17,18.25],gp:.45,d:[[8,'jardin','etirer contempler','Je m’échauffe les doigts. Un magicien qui a froid aux mains perd ses cartes.'],[10.5,'riviere/arbre','contempler observer','Je calcule comment sortir de cette rivière, attaché dans une malle. Par simple curiosité.'],[13,'porte','manger','Mon sandwich a disparu. Ce n’était même pas un tour.'],[14.5,'place','saluer bricoler','Choisis une carte. N’importe laquelle. Parfait. Maintenant, aide-moi à la retrouver.'],[19.5,'feu/porte','saluer contempler','Le soir, les ombres font la moitié du travail. Un vrai plaisir pour un magicien.']]},
+ h_aurore:{u:9,b:24,s:.88,g:[16,17],gp:.3,d:[[9,'jardin','contempler bailler','Je me lève tard : les étoiles m’ont encore gardé jusqu’à minuit.'],[11,'place','contempler observer','Je lâche deux cailloux en même temps. Ils arrivent ensemble. Je ne m’en lasse pas.'],[13,'porte','manger','Regarde ma soupe : les vermicelles tournent autour de la carotte. J’avais raison !'],[14.5,'mer','observer ecrire','J’observe l’horizon. Avec un peu de patience, on le voit s’arrondir.'],[19,'serie:cosmos/etang','etoiles ecrire','La nuit est à moi ! Regarde ce petit point, là-haut. Il a quatre lunes.']]},
+ h_majolique:{u:7,b:21,s:.98,g:[14,15.25],gp:.4,d:[[7,'riviere','cueillir observer','Je cherche de la bonne argile. Celle-ci est timide, elle colle à peine.'],[9.5,'porte','bricoler','Mon four chauffe. Non, je ne brûle pas mes meubles. Pas aujourd’hui.'],[12.5,'porte','manger','Je mange dans mon plat au lézard. Il a l’air d’en vouloir un peu.'],[15.5,'mer','cueillir observer','Ce coquillage serait parfait au fond d’un plat. Je lui demande son avis.'],[18,'jardin','bricoler contempler','Je tourne un dernier vase. Il tourne aussi dans ma tête, maintenant.']]},
+ h_givre:{u:7,b:21,s:1.2,g:[11,12],gp:1,pl:1,d:[[7,'foret','photographier observer','La lumière rase du matin, c’est la plus belle. Ne marche pas dedans !'],[12.5,'porte','manger','J’ai photographié mon assiette avant de manger. Drôle d’idée, non ? Ça ne prendra jamais.'],[14,'fleur','photographier observer','Une goutte sur un pétale. Ne respire pas… Trop tard. Ce n’est pas grave.'],[17,'etang','photographier contempler','Je photographie les reflets. On a deux paysages pour le prix d’un.']]},
+ h_lafontaine:{u:8,b:21.5,s:.87,g:[16.5,17.5],gp:.35,d:[[8,'foret','contempler observer','Un corbeau m’observe depuis ce matin. Je n’ai pourtant pas de fromage.'],[11,'etang','ecrire contempler','Je cherche la grenouille qui voulait devenir un bœuf. Je crois qu’elle boude.'],[13,'porte','manger','Je déjeune avant la cigale. Elle finit toujours par passer.'],[14.5,'banc/arbre','dormir ecrire','Je faisais une petite sieste. Le lièvre aussi, et regarde où ça l’a mené.'],[18,'fleur','ecrire observer','Les fourmis sont déjà couchées. Elles ne m’ont même pas dit bonsoir. Quel sérieux !']]},
+ h_eiffel:{u:6.5,b:21,s:1.13,g:[15,16.25],gp:1,d:[[6.5,'riviere','observer ecrire','J’inspecte le pont. Il est en pleine forme. Il m’a presque remercié.'],[9.5,'place','ecrire observer','Ici, une petite tour irait très bien. Trois mètres. Bon, quatre.'],[12.5,'porte','manger','Je déjeune à midi trente pile. Le retard, c’est mauvais pour les boulons.'],[13.5,'jardin','bricoler','Je resserre les boulons de ma mini-tour. Un quart de tour, jamais plus.'],[18,'deco/route','observer contempler','Je regarde comment tout ça tient debout. C’est mon spectacle préféré.']]},
+ h_curie:{u:7,b:22,s:1.05,g:[17,18],gp:.3,d:[[7,'route','contempler saluer','Je marche avant de travailler. Les idées aussi ont besoin de prendre l’air.'],[9,'porte','bricoler ecrire','Expérience numéro quarante-deux. Les quarante et une premières étaient très instructives.'],[12.5,'jardin','manger lire','J’ai encore oublié de déjeuner. Heureusement, mon sandwich, lui, n’a pas oublié.'],[14,'rocher','observer ecrire','Ce caillou a quelque chose à dire. Je cherche la bonne question.'],[18.5,'porte','ecrire lire','Je relis mes notes de la journée. Une ligne dit seulement « joli ». C’est noté.']]},
+ h_verne:{u:7,b:21.5,s:1.1,st:1,d:[[7,'mer','contempler ecrire','J’ai vu un aileron au large. Ou une vague. Dans le livre, ce sera un aileron.'],[12.25,'banc/place','ecrire','Chapitre douze : le héros déjeune. Il faut bien qu’il reprenne des forces.'],[18,'mer','etoiles contempler','La lune se lève. On ira un jour, tu sais. J’ai déjà choisi mon chapeau.']]},
+ h_vinci:{u:6.5,b:22,s:.88,g:[17,18.5],gp:1,d:[[6.5,'arbre','ecrire observer','J’étudie les oiseaux. Leur secret, c’est les ailes. Il m’en manque deux.'],[9.5,'porte','bricoler','Ma machine volante a fait un bond ce matin. Vers le bas, mais avec élégance.'],[12.5,'porte','manger','Je mange de la main gauche et je dessine de la droite. Ou l’inverse, je ne sais plus.'],[13.5,'riviere','ecrire contempler','L’eau fait des boucles, comme les cheveux. Je dessine les deux sur la même page.'],[15.5,'fleur','peindre observer','Je cherche le bon vert. La nature en a mille. Moi, j’en ai deux.'],[19,'feu/porte','peindre etoiles','Je retouche un sourire. Il était un peu trop content.']]},
+ h_cleopatre:{u:8.5,b:21.5,s:.8,g:[14.5,16],gp:.5,d:[[8.5,'jardin','contempler saluer','Une reine ne se lève pas : elle apparaît.'],[10.5,'deco/fleur','contempler observer','J’inspecte mon royaume. Ce coin-là est très réussi. Mes félicitations royales.'],[13,'porte','manger','On m’a servi des dattes. Enfin, je me les suis servies. Avec beaucoup de respect.'],[16.5,'mer','contempler cueillir','La mer me rappelle Alexandrie. Il manque juste le phare et trente degrés.'],[19,'feu/porte','contempler lire','Le soir, je lis. J’ai connu une très grande bibliothèque, tu sais.']]},
+ h_einstein:{u:8,b:21.5,s:.79,g:[10.5,11.75],gp:1,d:[[8,'route','contempler','Je me promène pour réfléchir. Je réfléchis pour savoir où je vais.'],[12,'porte','manger','Je ne sais plus si j’ai déjeuné. Dans le doute, je recommence.'],[13.5,'banc/arbre','dormir ecrire','Je faisais une expérience sur le temps. Avec les yeux fermés, il passe plus vite.'],[16,'etang','contempler ecrire','Je regarde les reflets. La lumière va très vite, mais elle prend le temps de s’arrêter ici.'],[19,'serie:musique/porte','musique etoiles','Le violon m’aide à penser. Il aide aussi mes voisins à aller se promener.']]},
+ h_hugo:{u:6,b:21,s:.82,g:[15.5,16.5],gp:.35,d:[[6,'mer','ecrire contempler','J’écris debout, face à la mer. Elle corrige mes fautes en soupirant.'],[10,'place','saluer contempler','Je salue tout le monde. Un village, c’est un roman où l’on peut dire bonjour.'],[12.5,'porte','manger','J’ai mis de l’encre dans mon café. Ou du café dans mon encre. Les deux ont du goût.'],[14,'arbre','ecrire contempler','Cet arbre a l’âge d’un grand-père. On se comprend très bien, lui et moi.'],[17.5,'mer','contempler ecrire','Le soleil se couche. Il fait ça tous les soirs, et j’applaudis toujours.']]},
+ h_chaplin:{u:8,b:22,s:1.49,g:[16,17.5],gp:1,d:[[8,'route','saluer contempler','(Il époussette le chemin devant toi avec son chapeau, puis te fait signe de passer.)'],[11,'jardin','balayer jardiner','(Il balaie. Le balai le balaie. Il salue le balai.)'],[12.5,'porte','manger','(Il sale sa soupe avec une délicatesse infinie. La salière est vide.)'],[13.5,'place','danser saluer','(Il marche en canard, regarde derrière lui et attend que tu le suives.)'],[18.5,'fleur','observer contempler','(Il respire une fleur, éternue, puis lui présente ses excuses.)']]},
+ h_baker:{u:8,b:22.5,s:1.21,g:[11,12.25],gp:1,d:[[8,'jardin','etirer danser','Je m’échauffe ! Une jambe, l’autre jambe, et un sourire au milieu.'],[12.5,'porte','manger saluer','J’ai cuisiné pour douze. L’habitude ! Tu as faim, j’espère ?'],[14,'place','danser saluer','La place du village, c’est une scène sans rideau. J’adore.'],[17,'mer','musique contempler','Je chante pour les vagues. Elles font les chœurs, un peu en retard.'],[19.5,'serie:musique/feu/porte','musique danser','Le spectacle du soir commence ! L’entrée est gratuite, les bravos aussi.']]},
+ h_noah:{u:8,b:22.5,s:1.26,g:[16,17],gp:.4,d:[[8,'jardin','etirer contempler','À Jouy-en-Josas, Roman me chronomètre quand je fais du calcul mental. Il compte plus lentement que moi.'],[10.5,'arbre','observer ecrire','Joseph me demande combien il y a de branches. Je lui ai proposé une estimation. Il exige une démonstration.'],[12.5,'porte','manger','Un repas sans mes frères : j’ai encore mes frites à la fin. C’est très étrange.'],[14,'place','ecrire contempler','Roméo a tracé un triangle sur mon cahier de maths. À quatre, avec Roman et Joseph, il nous manque un sommet.'],[19,'serie:cosmos/porte','etoiles contempler','Je compte les étoiles. Joseph dit qu’il y en a « beaucoup ». Pour une fois, il a raison.']]},
+ h_mozart:{u:8.5,b:23,s:1.04,g:[17.5,19],gp:1,d:[[8.5,'arbre','musique contempler','Un oiseau m’a volé trois notes. Je lui en ai laissé une quatrième, par politesse.'],[11,'riviere','musique ecrire','La rivière est en ré majeur aujourd’hui. Hier, elle boudait en mineur.'],[13,'porte','manger','Tartines à la confiture, en trois mouvements : vite, plus vite, encore !'],[14.5,'fleur','ecrire danser','Je compose un menuet pour les fleurs. Elles hochent la tête en mesure.'],[19.5,'serie:musique/porte','musique','Une petite musique de nuit ? J’en ai justement une sur moi.']]}
 };
-function strollPlan(v){
- const h=hour(),slot=v.night?(h>=19&&h<22?0:h>=2&&h<5?2:1):h<11?0:h<17?1:2;
- const a=WALKS[v.id];if(a)return {speed:a[0],pause:a[1],kind:a[2+slot][0],line:a[2+slot][1]};
- const seed=v.id.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
- return {speed:.92+seed%6*.1,pause:4+seed%4,kind:['flower','tree','bld','bush','home'][(seed+slot+S.day)%5]}
-}
-function clearStroll(v){v.tgt=null;v.route=null;v.st=0;v.work=0;v.lookAt=null}
+/* phrases communes : pluie, neige qui tombe, soir au coin du feu, Galerie */
+const LIFE_WET=['Je me mets à l’abri. La pluie, elle, n’a pas l’air pressée.','Quel temps ! Heureusement, le pas de ma porte est très confortable.','J’attends que ça passe. J’en profite pour ne rien faire, et je le fais bien.','J’ai une goutte dans le cou. Elle se croit chez elle.'];
+const LIFE_SNOW=['Il neige ! J’en ai attrapé un sur le bout du nez.','Regarde ces flocons. Ils tombent tous sans se bousculer.','J’attends d’avoir assez de neige pour un bonhomme. Il en faut encore un peu.'];
+const LIFE_FIRE=['Viens te réchauffer ! Il reste une place de ce côté du feu.','On est bien, au coin du feu. Merci de l’avoir installé ici.','Je me chauffe les mains. Les pieds attendent leur tour.'];
+const LIFE_GAL=['Toi aussi, tu fais un tour à la Galerie ? Je regarde les vitrines. Mes yeux achètent tout.','Je suis juste venu regarder. C’est ce que je dis chaque fois.','J’aime bien l’ambiance d’ici. Après, je rentre au Bourg.'];
+/* Charlie Chaplin ne parle pas : il mime */
+const LIFE_MIME=[[LIFE_WET,'(Il ouvre un parapluie imaginaire et t’invite dessous.)'],[LIFE_SNOW,'(Il attrape un flocon, le regarde fondre et retire son chapeau, très ému.)'],[LIFE_FIRE,'(Il fait griller une vieille chaussure au-dessus du feu et t’en propose un bout.)'],[LIFE_GAL,'(Il salue son reflet dans la vitrine. Le reflet salue en retard.)']];
+const lifeSay=(v,T,k)=>v.id==='h_chaplin'?LIFE_MIME.find(m=>m[0]===T)[1]:T[lifeH(v,k)*T.length|0];
+const LIFE_STAND={h_cerfeuil:'Je tiens mon stand de fleurs. Elles se vendent bien quand je me tais.',h_verne:'Mes ballons tirent tous vers le ciel. J’en tiens douze, ils ont presque gagné.',h_praline:'Tout est chaud, tout est frais ! Enfin, pas en même temps.'};
+/* où est-il ? (mot sur la porte) */
+const LIFE_WH={porte:'devant chez moi',abri:'devant chez moi',jardin:'dans mon jardin',etang:'au bord de l’étang',mer:'au bord de la mer',riviere:'près de la rivière',arbre:'près des arbres',foret:'dans la forêt',fruit:'près des arbres fruitiers',fleur:'du côté des fleurs',rocher:'près des rochers',luciole:'avec les lucioles',route:'en balade sur le chemin',place:'au centre du village',ronde:'en ronde autour des maisons',banc:'sur un banc',feu:'près du feu de camp',deco:'près de tes décorations',serie:'près de tes meubles',galerie:'à la Galerie de Bourg',stand:'à mon stand de la Galerie'};
+const lifeC={};function lifeOf(v){if(LIFE[v.id])return LIFE[v.id];if(lifeC[v.id])return lifeC[v.id];const k=lifeH(v,1)*4|0;return lifeC[v.id]={s:.92+lifeH(v,2)*.5,d:[[7,['fleur','arbre','etang','route'][k],'contempler observer'],[12,'porte','manger'],[13.5,['arbre','mer','place','fleur'][k],'observer contempler'],[18,'jardin','lire contempler']]}}
+/* nombre fixe entre 0 et 1, propre à chaque habitant (et au jour si on l'ajoute dans k) */
+const lifeSd={};function lifeH(v,k){const s=lifeSd[v.id]||(lifeSd[v.id]=[...v.id].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,7));return rng((s^Math.imul(k+1,0x9E3779B1))|0)()}
+const lifeWet=()=>/Pluie|Orage|Sable/.test(S.wx||'');
+/* ce que l'habitant fait maintenant : {k: clé, p: lieu, o: occupations, l: phrase, e: heure de fin} */
+function lifeSlot(v){
+ const L=lifeOf(v),day=S.day||0;let h=hour();const late=(lifeH(v,day*7+3)-.5)*.4;
+ const mk=(p,o,l,e)=>({k:p+'|'+o+'|'+(e||0),p,o:o.split(' '),l,e});
+ if(v.call>0)return mk('porte','saluer',null,0);
+ if(v.night){if(h<12)h+=24}else{
+  const up=Math.min(7,L.u||7),bed=Math.max(21,L.b||21);
+  if(h<up+.35)return mk('porte','etirer contempler',null,up+.35);
+  if(h>bed-.35)return mk('porte','bailler contempler',null,bed);
+  if(L.st)for(const[a,b]of[[10,12.25],[14,18]])if(h>=a&&h<b)return mk('stand','saluer observer',LIFE_STAND[v.id],b);
+  if(L.g&&v.home&&(v.hab||S.npcH&&S.npcH[v.id])&&!lifeWet()&&lifeH(v,day*7+5)<L.gp&&h>=L.g[0]+late&&h<L.g[1]+late)return mk('galerie','vitrine contempler',lifeSay(v,LIFE_GAL,day),L.g[1]+late)}
+ if(lifeWet()&&!L.pl)return mk('abri','frileux contempler',lifeSay(v,LIFE_WET,day+90),0);
+ let i=0;while(i+1<L.d.length&&h>=L.d[i+1][0]+late)i++;const d=L.d[i],e=i+1<L.d.length?L.d[i+1][0]+late:v.night?29:Math.max(21,L.b||21)-.35;
+ if(!v.night&&h>=17.5&&(TH.snow||h>=19)&&!lifeWet()&&lifeH(v,day*7+6)<.45&&lifeFire())return mk('feu','chauffer contempler',lifeSay(v,LIFE_FIRE,day+40),e);
+ return mk(d[1],d[2],d[3],e)}
+const lifeFire=()=>decos.some(d=>d.k==='feu'&&d.x<OW);
+
+/* ---- lieux : LIEU[nom](case, x, z, habitant) → null (ne convient pas), true, ou la direction à regarder ---- */
+const N4=[[0,-1],[-1,0],[1,0],[0,1]];
+const lifeObj=(x,z)=>inb(x,z)?occ[ix(x,z)]||objs.get(x+','+z):null;
+function lifeAdj(x,z,f){for(const[a,b]of N4)if(inb(x+a,z+b)&&f(x+a,z+b))return Math.atan2(a,b);return null}
+const lifeKind=(...K)=>(p,x,z)=>lifeAdj(x,z,(a,b)=>{const o=lifeObj(a,b);return!!o&&K.includes(o.kind)});
+const isWet=(x,z)=>{const g=gnd[ix(x,z)];return g===WA||g===ICE};
+const lifeDeco=f=>(p,x,z)=>lifeAdj(x,z,(a,b)=>{const o=occ[ix(a,b)];return!!o&&o.kind==='deco'&&f(o.k)});
+const LIEU={
+ porte:(p,x,z,v)=>{const[a,b]=vilHome(v);return Math.hypot(x+.5-a,z+.5-b)<1.7&&z+.5>=b-.7?0:null},
+ jardin:(p,x,z,v)=>{const[a,b]=vilHome(v);if(Math.hypot(x+.5-a,z+.5-b)>4.4)return null;return LIEU.fleur(p,x,z)??LIEU.arbre(p,x,z)??true},
+ etang:(p,x,z)=>Math.abs(x-PDX)>7||Math.abs(z-PDZ)>6||isWet(x,z)?null:lifeAdj(x,z,(a,b)=>isWet(a,b)&&Math.abs(a-PDX)<=4&&Math.abs(b-PDZ)<=3),
+ mer:(p,x,z)=>gnd[p]!==SA?null:lifeAdj(x,z,(a,b)=>isWet(a,b)&&Math.abs(a-riverX(b)-1)>3),
+ riviere:(p,x,z)=>z<=STZ+3||z>WSZ||isWet(x,z)||gnd[p]===BR?null:lifeAdj(x,z,(a,b)=>gnd[ix(a,b)]===WA&&Math.abs(a-riverX(b)-1)<=1.5),
+ arbre:lifeKind('tree'),foret:(p,x,z)=>x<17?LIEU.arbre(p,x,z):null,
+ fruit:(p,x,z)=>lifeAdj(x,z,(a,b)=>{const o=occ[ix(a,b)];return!!o&&o.kind==='tree'&&!!o.fr}),
+ fleur:lifeKind('flower','bush'),rocher:lifeKind('rock'),luciole:lifeKind('fly'),
+ route:(p,x,z)=>gnd[p]===PA?true:null,
+ place:(p,x,z)=>Math.hypot(x+.5-VX,z+.5-34)<5.5?true:null,
+ banc:(p,x,z)=>{const o=z>0&&occ[ix(x,z-1)];return o&&o.kind==='deco'&&/^(banc|sp_banc)/.test(o.k)?0:null},
+ feu:lifeDeco(k=>k==='feu'),deco:lifeDeco(k=>DECO[k]&&DECO[k][1]>14)};
+const lifeTest=q=>q.startsWith('serie:')?lifeDeco(k=>SER_OF[k]===q.slice(6)):LIEU[q];
+
+/* ---- trajets : on cherche une fois toutes les cases accessibles, en préférant les chemins ---- */
+const FD=new Int32Array(MW*MH),FP=new Int32Array(MW*MH),FB=Array.from({length:32},()=>[]);
+const galTile=(x,z)=>x>GX0&&x<GX1&&z>=GZ0&&z<GZ1&&!solidAt(x,z);
+const lifeTile=(x,z,g)=>g?galTile(x,z):walkTile(x,z);
+function lifeFlood(x0,z0,g){FD.fill(1e9);for(const b of FB)b.length=0;const s=ix(x0,z0);FD[s]=0;FP[s]=-1;FB[0].push(s);
+ for(let d=0,n=1;n>0;d++){const b=FB[d&31];while(b.length){const p=b.pop();n--;if(FD[p]!==d)continue;const x=p%MW,z=(p/MW)|0;
+  for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const u=x+a,w=z+c;if(!lifeTile(u,w,g))continue;if(a&&c&&(!lifeTile(u,z,g)||!lifeTile(x,w,g)))continue;
+   const k=ix(u,w),t=gnd[k],q=g?6:t===PA||t===BR?5:t===ICE?17:8,e=d+(a&&c?Math.round(q*1.42):q);if(e<FD[k]){FD[k]=e;FP[k]=p;FB[e&31].push(k);n++}}}}}
+/* passer tout droit d'un point à l'autre sans frôler d'obstacle */
+function lifeSee(a,b,g){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*5);for(let i=1;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n;for(const[u,w]of[[-.26,-.2],[.26,-.2],[-.26,.2],[.26,.2]])if(!lifeTile(Math.floor(x+u),Math.floor(z+w),g))return false}return true}
+/* trajet jusqu'à la case `end` après lifeFlood : liste de points, le prochain à la fin */
+function lifePath(end,x0,z0,g,ox=0,oz=0){const T=[];for(let p=end;p>=0&&FP[p]>=0;p=FP[p])T.push(p);T.reverse();const C=T.map(p=>[p%MW+.5+ox,((p/MW)|0)+.5+oz]),O=[];let cur=[x0,z0],k=0;
+ while(k<C.length){let m=k;for(let j=k+1;j<C.length&&j<k+9;j++){if(gnd[T[j]]===PA||!lifeSee(cur,C[j],g))break;m=j}O.push(C[m]);cur=C[m];k=m+1}return O.reverse()}
+/* le joueur touche un habitant éloigné : il le rejoint en contournant les obstacles */
+function vilApproach(o){const v=o.npc,g=!!v.gal,s=[Math.floor(P.x),Math.floor(P.z)],e=ix(Math.floor(v.x),Math.floor(v.z));P.goal={x:v.x,z:v.z,o,t:0};if(!lifeTile(...s,g))return;lifeFlood(...s,g);if(FD[e]>=1e9)return;
+ const way=lifePath(e,P.x,P.z,g).reverse();way.pop();if(!way.length)return;way.push([v.x,v.z]);const[x,z]=way.shift();P.goal={x,z,o,t:0,way}}
+
+/* ---- choisir où aller ---- */
+const vilBusy=v=>D.on&&D.who===v||P.goal?.o?.npc===v;
+const lifeTaken=(v,x,z)=>vils.some(o=>o!==v&&o.out&&!!o.gal===!!v.gal&&Math.hypot((o.dest?o.dest[0]:o.x)-x,((o.dest?o.dest[1]:o.z)-z)*1.2)<1.15);
+/* pas devant une porte qui n'est pas la sienne, ni sur le pont */
+function lifeStop(v,p,x,z){if(gnd[p]===BR||gnd[p]===ICE||isQB(x,z))return false;for(const[a,b]of N4){const o=inb(x+a,z+b)&&occ[ix(x+a,z+b)];if(o&&o.kind==='bld'&&b===-1&&o.hid!==(v.hab||0)&&o.nid!==v.id)return false}return true}
+/* le coin préféré d'un habitant pour un lieu : toujours le même tant que le lieu existe, et loin du coin des autres */
+function lifeAnchor(v,q){const A=v.anc||={},f=lifeTest(q);if(!f)return-1;const old=A[q];if(old!==undefined&&FD[old]<1e9&&f(old,old%MW,(old/MW)|0,v)!==null)return old;
+ const[hx,hz]=vilHome(v);let best=1e9,at=-1;for(let p=0;p<MW*MH;p++){if(FD[p]>340)continue;const x=p%MW,z=(p/MW)|0;if(!lifeStop(v,p,x,z)||f(p,x,z,v)===null)continue;
+  let s=rng(Math.imul(p+11,0x45D9F3B)^(lifeH(v,9)*1e9|0))()*11+Math.hypot(x+.5-hx,z+.5-hz)*.4+(gnd[p]===PA&&q!=='route'?3:0);if(!['porte','jardin'].includes(q))for(const o of vils)if(o!==v&&o.anc)for(const j in o.anc){const w=o.anc[j];if(Math.hypot(w%MW-x,((w/MW)|0)-z)<4)s+=5}
+  if(s<best){best=s;at=p}}
+ if(at>=0)A[q]=at;return at}
+/* prochaine étape : {p: case, f: direction, q: lieu} près du coin préféré, ou une petite balade */
+function lifeNext(v,sl){
+ let q=null,a=-1;for(const c of(sl.p==='abri'?'porte':sl.p).split('/')){if(c==='ronde'){a=lifeRound(v);q=c;break}a=lifeAnchor(v,c);if(a>=0){q=c;break}}
+ if(a<0){a=lifeAnchor(v,'porte');q='porte'}
+ if(a<0){a=ix(Math.floor(v.x),Math.floor(v.z));q='route'}
+ const home=q==='porte',walk=!home&&!v.spawn&&v.turn>1&&Math.random()<.22,f=q==='ronde'||walk||!lifeTest(q)?()=>true:lifeTest(q),R=walk?7:q==='place'||q==='route'?5:q==='ronde'?1.6:home?2:3.2;
+ const ax=a%MW,az=(a/MW)|0;let best=-1e9,at=-1,face=true;
+ /* coin déjà pris ou encombré : au deuxième essai, on se contente d'une place à côté */
+ for(let w=0;w<2&&at<0;w++)for(let z=az-7;z<=az+7;z++)for(let x=ax-7;x<=ax+7;x++){if(!inb(x,z)||Math.hypot(x-ax,z-az)>R+w*3)continue;const p=ix(x,z);if(FD[p]>=1e9||!lifeStop(v,p,x,z)||lifeTaken(v,x+.5,z+.5)||Math.hypot(P.x-x-.5,P.z-z-.5)<.8)continue;
+  const r=w?true:f(p,x,z,v);if(r===null)continue;const s=Math.random()*4+(r===true?0:2)-(gnd[p]===PA&&q!=='route'?2:0)-(p===v.last?3:0)-Math.hypot(x-ax,z-az)*(walk?-.3:.5);if(s>best){best=s;at=p;face=r}}
+ v.turn=walk?0:(v.turn||0)+1;return at<0?null:{p:at,f:face,q:walk?'balade':q}}
+/* la ronde de nuit : une maison après l'autre */
+function lifeRound(v){const H=vils.filter(o=>o!==v&&(o.hab||S.npcH&&S.npcH[o.id])).map(o=>o.home);if(S.ha){const[x,z,w,d]=homeFoot();H.push([x+w/2+1,z+d+1.2])}for(let i=0;i<H.length;i++){v.rd=((v.rd??-1)+1)%H.length;const[x,z]=H[v.rd],p=ix(Math.floor(x)+1,Math.floor(z));if(inb(Math.floor(x)+1,Math.floor(z))&&FD[p]<1e9)return p}return ix(Math.floor(v.x),Math.floor(v.z))}
+
+/* ---- marcher, s'arrêter, reprendre ---- */
+/* appelé aussi par les dialogues et la décoration : l'habitant s'arrête net, mais garde sa route et son occupation pour les reprendre */
+function clearStroll(v){v.tgt=null;v.st=0;v.work=0}
+function lifeDrop(v){v.tgt=null;v.nx=null;v.route=null;v.st=0;v.work=0;v.occ=null;v.occT=0;v.dest=null;v.mid=0}
+const vilHouse=v=>v.hab||S.npcH&&S.npcH[v.id];
+function lifeOcc(v,name,d,f){v.occ=name;v.occT=0;v.occD=d;v.occF=f;v.face=f;v.pauseStart=d;v.work=d}
+/* arrivé : il s'installe et s'occupe */
+function lifeArrive(v){const sl=v.sl,g=v.go;v.dest=[v.x,v.z];if(!sl||!g)return;let f=g.f;if(f===true||f==null)f=[0,0,Math.PI/2,-Math.PI/2][Math.random()*4|0];
+ let o=g.q==='balade'?'contempler':g.q==='banc'&&!sl.o.includes('dormir')?'assis':sl.o[(v.oi=(v.oi??(lifeH(v,S.day)*2|0))+1)%sl.o.length];
+ if(g.q==='feu')o='chauffer';if(S.wx==='Neige'&&!v.gal&&g.q!=='abri'&&!['manger','dormir','chauffer','etirer','bailler'].includes(o)&&Math.random()<.22)o='neige';
+ if(S.wx==='Neige'&&v.id==='h_givre'&&Math.random()<.5)o='photographier';
+ lifeOcc(v,o,g.q==='balade'?5+Math.random()*4:13+Math.random()*15,f);const l=o==='neige'?lifeSay(v,LIFE_SNOW,S.day+8):sl.l;if(g.q!=='balade'&&l&&l!==v.toldWalk)v.walkLine=l}
+function lifeGo(v,go){const g=!!v.gal,path=lifePath(go.p,v.x,v.z,g,g?0:(lifeH(v,21)-.5)*.3,g?0:(lifeH(v,22)-.5)*.2);v.go=go;v.last=go.p;v.plan={kind:go.q};v.occ=null;v.walkLine=null;v.st=0;
+ if(!path.length)return lifeArrive(v);v.dest=path[0];v.route=path;v.mid=path.length>7&&Math.random()<.6?2+(Math.random()*(path.length-5)|0):0;lifePop(v)}
+function lifePop(v){v.nx=v.tgt=v.nx||(v.route&&v.route.length?v.route.pop():null);if(!v.tgt)return;const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z;if(Math.hypot(dx,dz)>.05)v.dirF=v.face=Math.atan2(dx,dz*(Math.abs(Math.abs(dx)-Math.abs(dz))<.2?.8:1))}
+/* se croiser sans se bloquer : on contourne, sinon on attend un peu puis on cherche une autre route */
+function lifeHit(v,x,z){const c=(o,r)=>{const d=Math.hypot(o.x-x,(o.z-z)*1.4);return d<r&&d<Math.hypot(o.x-v.x,(o.z-v.z)*1.4)};if(!v.gal===!S.city&&!S.inside&&!inShop()&&c(P,.5))return true;for(const o of vils)if(o!==v&&o.out&&!!o.gal===!!v.gal&&c(o,.46))return true;if(v.gal&&S.city)for(const n of galN)if(n.out&&c(n,.5))return true;return false}
+function lifeStep(v,dt){const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z,d=Math.hypot(dx,dz);
+ if(d<.05){v.nx=null;if(v.route&&v.route.length){if(v.mid&&v.route.length===v.mid){v.mid=0;v.tgt=null;v.wait=1.5+Math.random()*2;return}return lifePop(v)}v.tgt=v.route=null;return lifeArrive(v)}
+ const sp=Math.min(d,lifeOf(v).s*(v.call>0?2.1:lifeWet()&&!v.gal?1.35:1)*dt),ux=dx/d,uz=dz/d,g=!!v.gal;let nx=v.x+ux*sp,nz=v.z+uz*sp;v.face=v.dirF??Math.atan2(dx,dz);
+ if(!lifeTile(Math.floor(nx),Math.floor(nz),g)&&lifeTile(Math.floor(v.x),Math.floor(v.z),g)){lifeDrop(v);v.wait=.6;return}
+ if(lifeHit(v,nx,nz)){const sx=v.x-uz*sp,sz=v.z+ux*sp;v.st+=dt;if(lifeTile(Math.floor(sx-uz*.25),Math.floor(sz+ux*.25),g)&&!lifeHit(v,sx,sz)){nx=sx;nz=sz}else{nx=v.x;nz=v.z}if(v.st>2.4){lifeDrop(v);v.wait=.8+Math.random();return}}else v.st=Math.max(0,v.st-dt);
+ v.ph+=Math.hypot(nx-v.x,nz-v.z)/.14;v.x=nx;v.z=nz}
+/* passer le seuil de sa maison : dir 1 = il sort, -1 = il rentre (la façade le cache) */
+function lifeDoor(v,dt){const k=v.door,s=dt*1.1;k.t+=s;v.x+=(v.home[0]-v.x)*Math.min(1,dt*8);v.face=k.d>0?0:Math.PI;v.ph+=s/.14;v.tgt=[v.x,v.z];v.z=v.home[1]-(k.d>0?Math.max(0,.95-k.t):Math.min(.95,k.t));if(k.t>=.95){v.door=null;v.tgt=null;if(k.d<0){v.out=false;if(k.fn)k.fn()}}}
+
+/* ---- se lever, aller à la Galerie, rentrer ---- */
+const lifeSeen=v=>mode==='play'&&!S.inside&&!inShop()&&!!v.gal===!!S.city&&Math.abs(v.x-P.x)<VW/TW/2+2&&Math.abs(v.z-P.z)<VH/TD/2+3;
+const galVis=v=>!v.night&&['galerie','stand'].includes(lifeSlot(v).p);
+function lifeSpawn(v){lifeDrop(v);v.door=null;v.bub=0;v.wait=Math.random();const sl=lifeSlot(v);v.sl=sl;
+ if(sl.p==='galerie'||sl.p==='stand'){const was=v.seen;v.gal=true;v.out=true;v.seen=1;const st=sl.p==='stand'&&GAL_SELL.find(d=>'h_'+d.h===v.id);if(st){v.x=st.x;v.z=st.z}else{const q=S.city&&was?[GDX+1.5,GZ1-.6]:GAL_POI[lifeH(v,S.day+3)*GAL_POI.length|0];v.x=q[0];v.z=q[1]}return true}
+ v.gal=false;const spot=walkStart(v);if(!spot)return false;[v.x,v.z]=spot;v.out=true;
+ if(!v.seen){/* début de partie : il est déjà à son occupation */v.seen=1;lifeFlood(Math.floor(v.x),Math.floor(v.z));v.spawn=1;const go=lifeNext(v,sl);v.spawn=0;if(go){v.x=go.p%MW+.5;v.z=((go.p/MW)|0)+.5;v.go=go;v.last=go.p;v.plan={kind:go.q};lifeArrive(v);v.occT=Math.random()*v.occD*.6}return true}
+ if(vilHouse(v)&&Math.hypot(v.x-v.home[0],v.z-v.home[1])<.6){v.door={d:1,t:0};v.x=v.home[0];v.z=v.home[1]-.95}return true}
+function lifeHome(v,fn){/* rentre chez lui puis disparaît */const at=Math.hypot(v.x-v.home[0],v.z-v.home[1])<.75;
+ if(vilHouse(v)&&at){lifeDrop(v);v.door={d:-1,t:0,fn};return}
+ if(!vilHouse(v)&&!lifeSeen(v)||v.late>90&&!lifeSeen(v)){v.out=false;lifeDrop(v);if(fn)fn();return}
+ if(v.route||v.tgt)return;const x=Math.floor(v.x),z=Math.floor(v.z);lifeFlood(x,z);const[hx,hz]=vilHome(v),p=ix(Math.floor(hx),Math.floor(hz));if(FD[p]<1e9&&p!==ix(x,z)){lifeGo(v,{p,f:0,q:'porte'});if(v.route){v.dest=[hx,hz];if(v.route.length)v.route[0]=v.dest;else{v.nx=v.dest;lifePop(v)}}}else if(!lifeSeen(v)||v.late>25){v.out=false;lifeDrop(v);if(fn)fn()}else if(p===ix(x,z)&&vilHouse(v)){v.route=[];v.nx=v.dest=[hx,hz];v.go=null;lifePop(v)}}
+/* le mot sur la porte : on sait où il est, et une cloche le fait revenir tout de suite */
+const lifeHr=h=>{h=Math.round(h*4)/4%24;const m=Math.round(h%1*60);return Math.floor(h)+' h'+(m?' '+p2(m):'')};
+function lifeWhere(v){const sl=v.sl||lifeSlot(v),q=v.gal?sl.p:v.go&&v.go.q!=='balade'?v.go.q:sl.p.split('/')[0];return{t:LIFE_WH[q.split(':')[0]]||'dans le coin',e:sl.e}}
+function vilKnock(v){if(!v.gal&&Math.hypot(v.x-P.x,v.z-P.z)<4.5)return talk(v);const w=lifeWhere(v);
+ ask({name:'Un mot sur la porte',voice:v.voice},`« ${w.t==='devant chez moi'?'Je suis sur le chemin du retour':`Je suis ${w.t}${w.e?` jusqu’à ${lifeHr(w.e)} environ`:''}`}. Si c’est pressé, sonne la cloche, j’arrive ! »`,[{l:'Sonner la cloche',fn:()=>vilCall(v)},{l:'Je repasserai',fn:null}])}
+function vilCall(v){sfx.pick();tone(1568,.22,'sine',.035);tone(1568,.3,'sine',.03,.22);v.call=50;v.door=null;v.bub=0;lifeDrop(v);v.gal=false;v.out=true;v.seen=1;const[hx,hz]=vilHome(v);lifeFlood(Math.floor(hx),Math.floor(hz));
+ let best=1e9,at=-1;for(let p=0;p<MW*MH;p++){if(FD[p]>=best)continue;const x=p%MW,z=(p/MW)|0;if(Math.abs(x+.5-P.x)<VW/TW/2+1.2&&Math.abs(z+.5-P.z)<VH/TD/2+2.5||gnd[p]===BR)continue;best=FD[p];at=p}
+ if(at>=0&&Math.hypot(v.x-hx,v.z-hz)>Math.hypot(at%MW-hx,((at/MW)|0)-hz)||!lifeTile(Math.floor(v.x),Math.floor(v.z))){if(at>=0){v.x=at%MW+.5;v.z=((at/MW)|0)+.5}else{v.x=hx;v.z=hz}}v.sl=lifeSlot(v);v.wait=0;v.turn=0;v.leave=0;toast(`${v.name} arrive !`)}
 function walkTile(x,z){return x>=0&&x<OW&&z>=0&&z<MH&&!solidAt(x,z)&&occ[ix(x,z)]?.kind!=='tree'}
 function walkStart(v){
- const [x,z]=vilHome(v),open=(a,b)=>walkTile(Math.floor(a),Math.floor(b))&&free(a,b)&&Math.hypot(P.x-a,P.z-b)>.55&&!vils.some(o=>o!==v&&o.out&&Math.hypot(o.x-a,o.z-b)<.55);
+ const [x,z]=vilHome(v),open=(a,b)=>walkTile(Math.floor(a),Math.floor(b))&&Math.hypot(P.x-a,P.z-b)>.55&&!vils.some(o=>o!==v&&o.out&&!o.gal&&Math.hypot(o.x-a,o.z-b)<.55);
  if(open(x,z))return [x,z];
  for(let r=1;r<=5;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
   if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;
   const a=Math.floor(x)+i+.5,b=Math.floor(z)+j+.5;if(open(a,b))return [a,b]
  }
 }
-function strollRoute(v){
- const plan=strollPlan(v),[hx,hz]=vilHome(v),sx=Math.floor(v.x),sz=Math.floor(v.z),start=ix(sx,sz);
- const far=Math.abs(sx-hx)+Math.abs(sz-hz)>9,queue=[start],prev=new Map([[start,-1]]),step=[1,-1,MW,-MW];
- let best=-Infinity,end=start,look=null,matched=false;
- // Chercher près du domicile habituel, ou rejoindre le quartier après un changement d’horaire.
- for(let j=0;j<queue.length;j++){
-  const p=queue[j],x=p%MW,z=Math.floor(p/MW),dist=Math.hypot(x+.5-hx,z+.5-hz);
-  if(p!==start&&dist<=5&&gnd[p]!==BR&&!isQB(x,z)&&!vils.some(o=>o!==v&&o.out&&Math.abs(o.x-x-.5)<.65&&Math.abs(o.z-z-.5)<.65)){
-   let facing=null;
-   for(const d of step){const k=p+d,o=occ[k];
-    if(plan.kind==='shore'?gnd[k]===WA:o?.kind===plan.kind){facing=Math.atan2(k%MW-x,Math.floor(k/MW)-z);break}}
-   const match=facing!==null||plan.kind==='home'&&dist<2.2;
-   const score=(match?8:0)+Math.random()*3-dist*.32-(p===v.lastStop?5:0)-(Math.abs(x-sx)+Math.abs(z-sz)<2?1:0);
-   if(score>best){best=score;end=p;look=facing;matched=match}
-  }
-  if(far&&best>-Infinity)break;
-  for(const d of step){const k=p+d,nx=k%MW,nz=Math.floor(k/MW);
-   if(prev.has(k)||!walkTile(nx,nz)||(!far&&Math.abs(nx-sx)+Math.abs(nz-sz)>11))continue;
-   if(Math.abs(P.x-nx-.5)<.6&&Math.abs(P.z-nz-.5)<.6)continue;
-   prev.set(k,p);queue.push(k)}
- }
- if(end===start)return;
- const path=[];for(let p=end;p!==start;p=prev.get(p))path.push([p%MW+.5,Math.floor(p/MW)+.5]);
- if(Math.hypot(sx+.5-v.x,sz+.5-v.z)>.1&&walkTile(sx,sz))path.push([sx+.5,sz+.5]);
- v.route=path;v.tgt=path.pop();v.lookAt=look;v.plan=plan;v.matched=matched;v.lastStop=end;v.st=0
-}
-function strollStep(v,dt){
- const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z,d=Math.hypot(dx,dz);
- if(d<.045){v.tgt=v.route.pop();if(v.tgt)return;
-  if(v.lookAt!=null)v.face=v.lookAt;else v.face=0;
-  v.wait=v.plan.pause+Math.random()*2;v.work=v.wait;v.pauseStart=v.wait;
-  if(v.matched&&v.plan.line&&v.plan.line!==v.toldWalk)v.walkLine=v.plan.line;
-  return}
- if(!walkTile(Math.floor(v.tgt[0]),Math.floor(v.tgt[1]))){clearStroll(v);v.wait=.6;return}
- const speed=Math.min(d,v.plan.speed*dt),x=v.x,z=v.z;v.face=Math.atan2(dx,dz);mv(v,dx/d*speed,dz/d*speed);
- const moved=Math.hypot(v.x-x,v.z-z);v.ph+=moved/.14;
- v.st=moved<speed*.2?v.st+dt:0;if(v.st>.65){clearStroll(v);v.wait=.8+Math.random()}
-}
+/* à la Galerie : d'une vitrine à l'autre, ou derrière son stand */
+function lifeGal(v){if(v.sl.p==='stand'){const st=GAL_SELL.find(d=>'h_'+d.h===v.id);v.go={p:0,f:0,q:'stand'};v.x=st.x;v.z=st.z;return lifeArrive(v)}
+ const x=Math.floor(v.x),z=Math.floor(v.z);if(!galTile(x,z)){[v.x,v.z]=GAL_POI[0];v.wait=.5;return}lifeFlood(x,z,1);const L=GAL_POI.filter(([a,b])=>FD[ix(Math.floor(a),Math.floor(b))]<1e9&&Math.hypot(a-v.x,b-v.z)>1&&!lifeTaken(v,a,b)&&!galN.some(n=>n.out&&Math.hypot(n.x-a,n.z-b)<1.1));if(!L.length){v.wait=2;return}
+ const g=any(L);lifeGo(v,{p:ix(Math.floor(g[0]),Math.floor(g[1])),f:g[2],q:'galerie'})}
+/* le joueur passe : l'habitant fait un petit pas de côté */
+function lifeYield(v,dt){if(!P.mv||!v.gal!==!S.city||S.inside||inShop())return;const dx=v.x-P.x,dz=(v.z-P.z)*1.4,d=Math.hypot(dx,dz);if(d>.46)return;const s=P.vx*dz-P.vz*dx<0?-1:1,m=Math.hypot(P.vx,P.vz)||1,q=dt*2.4,nx=v.x-P.vz/m*s*q,nz=v.z+P.vx/m*s*q;for(const k of[1,-1]){const a=v.x+(nx-v.x)*k,b=v.z+(nz-v.z)*k;if(lifeTile(Math.floor(a+(a-v.x)*4),Math.floor(b+(b-v.z)*4),!!v.gal)){v.x=a;v.z=b;return}}}
 function vilsTick(dt){
  for(const v of vils){
-  const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,aw=awakeV(v)&&unlockedFor(v);
-  if(aw&&!v.out){if(v.retry>0){v.retry-=dt;continue}const spot=walkStart(v);if(!spot){v.retry=3;continue}const [x,z]=spot;v.x=x;v.z=z;v.out=true;v.bub=0;v.wait=Math.random()*2;clearStroll(v)}
-  else if(!aw&&v.out&&!talking&&!approach){v.out=false;clearStroll(v);v.walkLine=null}
-  if(!v.out)continue;if(!v.req&&gt()>=v.reqAt&&v.met)newReq(v);
-  if(talking||approach){v.face=Math.atan2(P.x-v.x,P.z-v.z);clearStroll(v);v.bub=0;v.wait=1.6;continue}
-  if(v.bub>0){v.bub-=dt;continue}
-  if(v.tgt){strollStep(v,dt);continue}
-  v.wait-=dt;v.work=Math.max(0,(v.work||0)-dt);
-  if(v.wait>0)continue;
-  clearStroll(v);v.walkLine=null;v.wait=2+Math.random();
-  const o=vils.find(o=>o!==v&&o.out&&o.bub<=0&&P.goal?.o?.npc!==o&&!(D.on&&D.who===o)&&Math.hypot(o.x-v.x,o.z-v.z)<2.2);
-  if(o&&Math.random()<.35){
-   if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}
-   clearStroll(o);o.walkLine=null;v.bub=o.bub=3.2;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)
-  }else strollRoute(v)
+  const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,busy=talking||approach,aw=(awakeV(v)||v.call>0)&&unlockedFor(v);
+  if(v.call>0&&!busy)v.call-=dt;
+  if(!v.out){if(!aw)continue;if(v.retry>0){v.retry-=dt;continue}if(!lifeSpawn(v)){v.retry=3;continue}}
+  if(!v.req&&gt()>=v.reqAt&&v.met)newReq(v);
+  if(v.door){if(!busy||v.door.d>0||v.door.t>.3){lifeDoor(v,dt);continue}v.door=null;v.tgt=null;v.z=v.home[1]}
+  /* conversation : il s'arrête, regarde le joueur, puis reprend là où il en était */
+  if(busy){v.tgt=null;v.work=0;v.face=Math.atan2(P.x-v.x,P.z-v.z);v.bub=0;v.wait=1.1;v.held=1;continue}
+  if(v.bye>0){v.wait=Math.min(v.wait,.25);continue}
+  if(!v.tgt)lifeYield(v,dt);
+  if(v.bub>0){v.bub-=dt;if(v.bub<=0){v.occ=null;v.wait=.5}continue}
+  if(v.wait>0){v.wait-=dt;continue}
+  if(v.held){v.held=0;if(v.occ&&v.occF!=null){v.face=v.occF;v.pauseStart=Math.max(3,v.occD-v.occT)}}
+  if((v.ck=(v.ck||0)-dt)<=0){v.ck=1;const sl=lifeSlot(v),gal=!v.night&&(sl.p==='galerie'||sl.p==='stand');
+   if(!aw||gal!==!!v.gal){/* coucher, départ pour la Galerie ou retour */
+    v.late=(v.late||0)+1;v.occ=null;v.walkLine=null;
+    if(v.gal){if(!lifeSeen(v)||v.late>40){v.out=false;v.gal=false;lifeDrop(v);v.late=0;continue}if(!v.route&&!v.tgt){lifeFlood(Math.floor(v.x),Math.floor(v.z),1);const p=ix(GDX+1,GZ1-1);if(FD[p]<1e9&&FD[p]>0)lifeGo(v,{p,f:0,q:'sortie'});else{v.out=false;v.gal=false;lifeDrop(v);continue}}}
+    else{if(!v.leave){lifeDrop(v);v.leave=1}lifeHome(v);if(v.door||!v.out){v.leave=0;v.late=0;continue}}
+   }else{v.late=0;v.leave=0;if(!v.sl||v.sl.k!==sl.k){v.sl=sl;v.turn=0;lifeDrop(v);v.wait=.4+Math.random()*1.4;continue}}}
+  if(v.tgt){lifeStep(v,dt);continue}
+  if(v.nx||v.route&&v.route.length){lifePop(v);continue}
+  if(v.occ){v.occT+=dt;v.work=Math.max(.01,v.occD-v.occT);if(v.occT<v.occD)continue;v.occ=null;v.work=0;v.walkLine=null;v.wait=.8+Math.random()*1.6;
+   const o=vils.find(o=>o!==v&&o.out&&!!o.gal===!!v.gal&&!o.tgt&&!o.door&&o.bub<=0&&!vilBusy(o)&&Math.hypot(o.x-v.x,o.z-v.z)<2.2);
+   if(o&&Math.random()<.35){if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}
+    v.bub=o.bub=3.2;v.occ=o.occ='discuter';v.occT=o.occT=0;v.work=o.work=0;v.walkLine=o.walkLine=null;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)}
+   continue}
+  if(v.leave||!v.sl)continue;
+  if(v.gal){lifeGal(v);continue}
+  const x=Math.floor(v.x),z=Math.floor(v.z);lifeFlood(x,z);const go=lifeNext(v,v.sl);if(go)lifeGo(v,go);else v.wait=3+Math.random()*2
  }
 }
 function dlgTick(dt){
@@ -4767,7 +4910,7 @@ function drawW(t,dt){const TT=mode==='title';
   L.push({key,s:o.s,wx,wz,o,sh:o.sh,an:o.an})}
  for(const d of decos)if(d.k==='dalles'&&!d.lift&&onFl(d)&&d.x>=x0-1&&d.x<=x1&&d.z>=z0-1&&d.z<=z1){const[sx,sy]=W2S(d.x+.5,0,d.z+.5);cx.drawImage(d.s.c,sx-d.s.ax,sy-d.s.ay)}
  if(!GBk)for(const c of cliffs)if(c.x>=x0-1&&c.x<=x1&&c.z>=z0-1&&c.z<=z1+3)L.push({key:c.z+.98,s:c.s,wx:c.x+.5,wz:c.z+.5,cl:1});
- galDraw(L,t);if(!GBk)for(const v of vils)if(v.out){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob})}
+ galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob})}
  L.push(playerEnt(t));
  petDraw(L,t);friDraw(L,t);cineDraw(L,t);
  L.sort((a,b)=>a.key-b.key);
@@ -4973,7 +5116,7 @@ function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmo
  refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false}if(o)o.sh=.5;sfx.up();save();
  say({name:h.n,voice:h.voice||600},h.id==='noah'?(move?'Encore un déménagement ? Roman va dire qu’il a mal au dos. Il n’a rien porté.':h.home):move?['C’est fait, ma maison a déménagé ! J’aime bien ce nouveau coin.']:[h.home||`Merci ! Je m’installe ici, ma maison est déjà prête.`,`Tu me trouveras souvent dans les parages. Mon talent est actif : ${pkTxt(h).toLowerCase()}.`])}
 function habHouseAct(o){const h=HAB.find(x=>x.id===o.hid);if(!h)return;const v=vils.find(x=>x.hab===o.hid);
- ask({name:`Maison de ${h.n}`,voice:h.voice||600},`La maison de ${h.n}, ${h.role}. Talent actif : ${pkTxt(h).toLowerCase()}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return talk(v);say({name:h.n,voice:h.voice||600},h.id==='noah'?(awakeV({})?'Je révise mes maths juste à côté de la maison !':'Zzz… encore cinq minutes, Joseph…'):awakeV({})?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse demain matin !)')}},{l:'Déménager la maison',fn:()=>habPlaceStart(o.hid)},{l:'Rien',fn:null}])}
+ ask({name:`Maison de ${h.n}`,voice:h.voice||600},`La maison de ${h.n}, ${h.role}. Talent actif : ${pkTxt(h).toLowerCase()}.`,[{l:'Frapper à la porte',fn:()=>{if(v&&v.out)return vilKnock(v);say({name:h.n,voice:h.voice||600},h.id==='noah'?(awakeV(v||{})?'Je révise mes maths juste à côté de la maison !':'Zzz… encore cinq minutes, Joseph…'):awakeV(v||{})?'Je suis dans le coin, cherche-moi autour de la maison !':'Zzz… (on dort ici. Repasse demain matin !)')}},{l:'Déménager la maison',fn:()=>habPlaceStart(o.hid)},{l:'Rien',fn:null}])}
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
 let habAskT=8;function habNag(dt){habAskT-=dt;if(habAskT>0)return;habAskT=6;if(mode!=='play'||!S||!S.intro||D.on||sheet||dmode||pmode||fsh||cine||fading||!pathsHere())return;const H=HS(),id=H.on.find(x=>!H.plot[x]);if(!id)return;const h=HAB.find(x=>x.id===id);if(!h)return;habAskT=240;
  ask({name:h.n,voice:h.voice||600},h.id==='noah'?'Salut ! Tu m’aides à choisir où mettre ma maison ? Roman voulait la mettre dans un arbre.':`Bonjour ! Je viens d’arriver. Tu me montres où construire ma maison ?`,[{l:'Oui, choisir l’endroit',fn:()=>habPlaceStart(id)},{l:'Plus tard',fn:null}])}
@@ -5698,7 +5841,7 @@ try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')apply()});addEventListener('pagehide',()=>{try{save()}catch(e){}});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>{reg.update().catch(()=>{})};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});addEventListener('focus',chk);setInterval(chk,10*60*1000)}).catch(()=>{})}}catch(e){}
-window.__B={FC,edUndo,get FRI(){return FRI},friTalk,friGo,friGive,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
+window.__B={FC,edUndo,get FRI(){return FRI},friTalk,friGo,friGive,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
 }
 </script>
 </body>
