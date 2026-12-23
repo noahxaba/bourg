@@ -3861,7 +3861,7 @@ function shDraw(t,dt){const R=SHI.R,[tx,ty]=shCam();if(Math.abs(cam.x-tx)>VW*1.5
  hits=[];for(const it of R.it)if(it.hr)hits.push({x:ox-SHM+it.hr[0],y:oy-R.wh+it.hr[1],w:it.hr[2],h:it.hr[3],it});
  const act=ctxT&&ctxT.shi&&!ctxT.shi.kp?ctxT.shi:null;
  for(const e of L){const[x,y]=pt(e.x,0,e.z);if(e.pl){const p=e.pl,X=x-p.s.ax,Y=y-p.s.ay-p.bob;if(P.cos)cosAura(X,Y,p.s,t);breeze({s:p.s,sq:p.sq,an:p.an},X,Y,t);continue}
-  if(e.kp){const s=kpFrame(e.kp,t),X=x-s.ax,Y=y-s.ay;cx.drawImage(s.c,X,Y);anKp(e.kp,x,Y,t);hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,kp:1});if(R.k==='toit'&&!RM)kpSmoke(x+(s.ax>27?-3:3),y-90,t);continue}
+  if(e.kp){const s=kpFrame(e.kp,t),X=x-s.ax,Y=y-s.ay;cx.drawImage(s.c,X,Y);hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,kp:1});if(R.k==='toit'&&!RM)kpSmoke(x+(s.ax>27?-3:3),y-90,t);continue}
   if(x<-150||x>VW+150||y<-40||y>VH+170)continue;let s=e.s;
   if(e.draw==='man'){const A=e.set(),q=Math.floor(t/3.1+e.x)%7;s=q===5?A.left[0]:q===6?A.right[0]:A.down[0]}else if(e.draw==='pet'){const A=e.set();s=A.down[Math.floor(t*2.4+e.sd)%8]}
   let up=e.up;if(e.draw==='pet'&&!RM){const q=(t+e.sd*2)%5.2;if(q<.42)up+=Math.round(Math.sin(q/.42*Math.PI)*5)}
@@ -4454,7 +4454,7 @@ function anFrame(R,A,dir,ts){const m=dir==='right',Q=SPR.seq;let eye=R.eye;
 /* le joueur aussi : il écoute, sourit, bâille et finit par s'asseoir quand on le laisse tranquille */
 function heroAnim(t){const dir=P.dir||dirOf(P.face||0),R=anim(P,P.S,t,{dir,occ:!D.on&&!fsh&&!dmode&&(P.idleT||0)>40&&!sheet&&!cine?(hour()>=21||hour()<6?'dormir':'assis'):null});
  if(D.on&&D.who!==SYS&&dir!=='up'&&mode==='play'){const p=D.pages[D.i]||'',m=anMood(anLine(p,D.shown)),b=AN.get(P).bk>t&&!RM,eye=b?'ferme':m==='surpris'?'grand':m==='rire'||m==='tendre'?'joie':'',K=dir==='down'?'0_0':'0_9';R.s=P.S.f(K,dir==='right'?1:0,eye,m==='triste'?'moue':m==='surpris'?'o':'sourire');R.sq=0;R.bob=0}
- return R}
+ R.em=null;return R}
 /* au revoir après la dernière réplique, visiteur de l'Île mystère et marchand ambulant */
 let anWho=null;
 function anTick(dt,t){
@@ -4462,7 +4462,7 @@ function anTick(dt,t){
  const w=D.on?D.who.gn||(D.who.id&&D.who.S?D.who:null):null;if(w)w.bye=0;else if(anWho&&!D.on&&!sheet)anWho.bye=1.3;anWho=w;
  if(visObj&&visS){if(visObj.pet)visObj.s=visS[Math.floor(t*3)%8];else anObj(visObj,visS,t,'gai')}
  if(merchObj&&merchS){if(merchOn())anObj(merchObj,merchS,t,'vif');else{merchObj.s=null;merchObj.an=null}}}
-function anObj(o,A,t,pers){const e=o.ae||(o.ae={x:o.x+.5,z:o.z+.7,face:0}),a=anim(e,A,t,{pers,talk:D.on&&!!o.who&&D.who.name===o.who});o.s=a.s;o.an=a}
+function anObj(o,A,t,pers){const e=o.ae||(o.ae={x:o.x+.5,z:o.z+.7,face:0}),a=anim(e,A,t,{pers,talk:D.on&&!!o.who&&D.who.name===o.who});a.em=null;o.s=a.s;o.an=a}
 /* ---- dessin ---- */
 const PRC={o:'#4a2e3a',b:'#a8744e',B:'#7a4f38',w:'#fff4d6',W:'#e4d2b4',r:'#c8403c',y:'#ffd36b',Y:'#e0a040',g:'#5aa444',m:'#c4cfe8',M:'#8b96b8',p:'#f6a8a4',u:'#5296cf',U:'#3a6aa0'};
 /* objets tenus : [dessin, dessin du second temps, décalage x de face, y de face, x de profil, y de profil] (depuis les pieds) */
@@ -4480,7 +4480,7 @@ const PROPS={
  photo:[['..ooo....','ooomooooo','oMMoooMyo','oMouUuoMo','oMouuuoMo','ooooooooo'],0,0,-17,-9,-19],
  luth:[['.........oo','........obo','.......obo.','.oooo.obo..','oYyyyobo...','oyyoybo....','oyyyyyo....','oYyyYo.....','.oooo......'],0,2,-15,-6,-15],
  lanterne:[['..ooo..','.o...o.','.ooooo.','.oywyo.','.oywyo.','.oyYyo.','.ooooo.'],0,11,-15,-12,-16]};
-/* bulles d'humeur : 7 × 7 au centre d'une petite bulle crème */
+/* bulles d'humeur : 7 × 7 au centre d'une petite bulle crème. Seulement pour les habitants (Noah a fait retirer les émoticônes des autres personnages) */
 const EMO={coeur:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],note:['...ooo.','...o..o','...o...','.ooo...','oooo...','.oo....'],'!':['..rr..','..rr..','..rr..','..rr..','......','..rr..'],'...':['.......','.......','oo.oo.oo','oo.oo.oo','.......','.......'],
  goutte:['...u...','..uuu..','..uuu..','.uwuuu.','.uuuuu.','..uuu..'],z:['oooo...','..oo...','.oo.ooo','oooo.o.','....ooo','.......'],etoile:['...Y...','..YyY..','YyyyyyY','.YyyyY.','.YyYyY.','.Y...Y.'],flocon:['..u.u..','u..u..u','.uuuuu.','u..u..u','..u.u..','.......']};
 const anC={};const anSpr=(k,rows,m)=>anC[k+(m?'m':'')]||(anC[k+(m?'m':'')]=spr(m?rows.map(r=>[...r.padEnd(Math.max(...rows.map(q=>q.length)),'.')].reverse().join('')):rows,PRC));
@@ -4498,8 +4498,6 @@ function anDraw(s,a,X,Y,t,sq0){X+=a.dx;const fx=X+s.ax,fy=Y+s.ay+1,d=a.dir||'dow
   if(a.flash&&!RM){cx.fillStyle='rgba(255,252,236,.85)';cx.fillRect(Math.round(fx)-6,Math.round(fy)-21,13,9);cx.fillRect(Math.round(fx)-9,Math.round(fy)-18,19,3)}}
  if(a.hold){const c=a.hold[0],k=a.hold[1];cx.globalAlpha=k;const w=Math.min(18,c.width),h=Math.round(c.height*w/c.width);cx.drawImage(c,Math.round(fx-w/2),Math.round(Y+4-h-3*k),w,h);cx.globalAlpha=1}
  if(a.em&&!a.hold)anEmote(a.em,fx+7,Y+8+(a.sit?5:0),t)}
-/* bulles d'humeur des commerçants pendant une conversation (leur dessin et leurs gestes restent dans kpFrame) */
-function anKp(k,x,y,t){if(!kpTalking(k))return;const a=anSt(k,t),l=anLine(D.pages[D.i]||'',Math.max(0,D.shown-1));if(a.mk!==D.i+l||a.pg!==D.pages){a.mk=D.i+l;a.pg=D.pages;const em=MOOD[anMood(l)][3];if(em)anEm(a,em,t,1.6)}if(a.em&&t<a.em.e)anEmote(a.em,x+12,y+6,t)}
 /* pose choisie à la main (mode photo) : occ = occupation, mood = humeur, dir = direction. Même résultat que anim() */
 function anPose(A,o,t){const R={s:null,bob:0,sq:0,dx:0,sit:0,k:null,eye:'',mouth:'',em:null,pr:null,turnOf:0},O=OCC[o.occ],M=MOOD[o.mood];let dir=o.dir||'down';
  if(O){R.pr=O.pr||null;R.sit=O.sit||0;O.f(R,RM?.6:t%60);if(R.turn)dir=R.turn}if(M){R.eye=M[0];R.mouth=M[1]}R.em=null;R.dir=dir;R.bob=Math.round(R.bob);R.sq=Math.round(R.sq);R.flash=0;
