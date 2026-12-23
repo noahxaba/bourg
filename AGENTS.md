@@ -91,7 +91,8 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Skins** complets avec vrais couvre-chefs, légendaires animés ; **mascottes** animées qui vivent autour de la tente.
 - **Inventaire** : onglet **Casier** (skins et mascottes sur fond de rareté, aperçu, Équiper) et **Sac** (décorations, matériaux, outils ; une case par fruit).
 - **Évènement de Noël, jusqu'au 31 janvier** : Monsieur Frimas et ses échanges contre des boules de neige, Comète le renne Ultra, onglet Évènement animé, calendrier de l'Avent en décembre. Il s'éteint tout seul après le 31 janvier (`EVENTS`, `evEnd`, `noelOn`).
-- **Chemins** tracés à la main (terre, pavés, briques, planches, sable, gomme), sauvegardés dans `S.paths`.
+- **Mode Modification** (bouton « Modification » à droite, `dmode.ed`, fonctions `ed…`) au Bourg et dans la maison : déplacer au doigt, tourner, dupliquer, ranger, grouper, annuler/rétablir, grille, recherche, filtres et favoris (`S.dpref`), vue sans interface. Un meuble déplacé reste dans `decos` tant qu'il n'est pas reposé (jamais perdu en cas de fermeture). La **caméra libre** `FC` (zoom et déplacement tactiles) est réutilisable par d'autres modes grâce à un « crochet ».
+- **Chemins** : section du mode Modification (terre, pavés, briques, planches, sable, gomme), sauvegardés dans `S.paths`.
 - **Fruits** visibles sur environ la moitié des arbres (pomme, poire, pêche, cerise, orange), fruits dorés rares, repousse quotidienne, **cueillette automatique** en s'approchant (fruits et bois), bouton « Couper » avec une hache.
 - **Pêche** à la touche : ombre du poisson, « ! » à toucher au bon moment, « Parfait ! », séries d'affilée.
 - Boucle quotidienne (objectifs express, carnet de collection, cadeau du jour), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
