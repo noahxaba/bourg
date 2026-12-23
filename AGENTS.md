@@ -100,7 +100,8 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Chemins** : section du mode Modification (terre, pavés, briques, planches, sable, gomme), sauvegardés dans `S.paths`.
 - **Fruits** visibles sur environ la moitié des arbres (pomme, poire, pêche, cerise, orange), fruits dorés rares, repousse quotidienne, **cueillette automatique** en s'approchant (fruits et bois), bouton « Couper » avec une hache.
 - **Pêche** à la touche : ombre du poisson, « ! » à toucher au bon moment, « Parfait ! », séries d'affilée.
-- Boucle quotidienne (objectifs express, carnet de collection, cadeau du jour), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
+- **Rendez-vous du jour** (section du même nom, élément `#day`) : à la première connexion de la journée, un cadeau à ouvrir d'un seul appui (`giftShow`, série de 7 jours `LOGIN`, `S.login`), puis l'annonce de l'évènement en cours (`adShow`, une fois par jour, `S.evAd`). L'annonce lit `curEvent()` : elle suit toute seule l'évènement du moment, et rien ne s'affiche hors évènement. Le premier jour, les deux attendent la fin du petit guide.
+- Boucle quotidienne (objectifs express, carnet de collection), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
 - **Écran titre** avec le bourg qui vit et logo animé ; **tutoriel** ; **Options dans le Profil**.
 - **Installation obligatoire sur iPhone/iPad** (écran bloquant dans Safari ; `?install` pour le prévisualiser).
 - **Mode test caché** : `?test` (niveau 999, ressources infinies, sauvegarde séparée), ou 7 appuis sur « Écran d'accueil » dans Options. `?normal` pour sortir.
