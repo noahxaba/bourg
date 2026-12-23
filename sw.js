@@ -1,4 +1,4 @@
-const V='bourg-v128';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
+const V='bourg-v129';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
 const files=new Set(F.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(V);
