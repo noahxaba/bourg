@@ -2075,7 +2075,7 @@ let curK='';function curTick(){if(!IC.coin||!IC.star)return;const F=curFrames(),
 setInterval(curTick,60);
 const btn=(t,fn,dis)=>{const b=document.createElement('button');curTxt(b,t);b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
 function portraitCanvas(v){const[c,g]=mk(30,30);if(FACES[v.id]){faceArt(g,v.id,'calm',false,false);return c}const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
-function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],visite:[['visite','Cadeau de visite']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&(S.tuto===0||S.tuto===1))sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],visite:[['visite','Cadeau de visite']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='visite'||tab==='carnet';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft')craftCat=S&&S.tuto===3?'mat':null;
   $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(pocket?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(pocket){b.textContent=tab==='hab'?'Vie du bourg':l}else b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
@@ -2110,7 +2110,7 @@ function closeSheet(){if(sheet)sfx.close();sheet=null;wmSel=null;shopSel=bricSel
 const known=()=>{const L=[];for(let l=1;l<=S.lv;l++)(LVL_UNLOCK[l]||[]).forEach(k=>{if(REC[k])L.push(k)});return L.concat(S.recipes,TH.snow?['ev_bonhomme','lanterne_glace','igloo']:[])};
 const craftMax=k=>Math.min(99,...Object.entries(REC[k].need).map(([x,n])=>Math.floor(haveK(x)/n)));
 function craftGive(k,n){const r=REC[k];if(r.out){if(r.out[0]==='hache'||r.out[0]==='kitpont'||r.out[0]==='hachette')S.inv[r.out[0]]=(S.inv[r.out[0]]||0)+r.out[1]*n;else addInv(r.out[0],r.out[1]*n,true)}else S.dinv[k]=(S.dinv[k]||0)+(r.deco||1)*n}
-function startCraft(k,n=1){const r=REC[k];if(!benchNear()){sfx.no();return}n=Math.min(n,craftMax(k));if(n<1){sfx.no();return toast('Il te manque des ingrédients')}tuto(4);for(let i=0;i<n;i++)pay(r.need);craftGive(k,n);addXP(5*n);stat('craft',n);sfx.craft();const q=(r.out?r.out[1]:(r.deco||1))*n;toast(`${r.out?rn(r.out[0]):DECO[k][0]} ×${q} fabriqué${q>1?'s':''} ! Rangé dans ton sac.`,ico(r.out?r.out[0]:k));craftRedraw(k,q);save()}
+function startCraft(k,n=1){const r=REC[k];if(!benchNear()){sfx.no();return}n=Math.min(n,craftMax(k));if(n<1){sfx.no();return toast('Il te manque des ingrédients')}for(let i=0;i<n;i++)pay(r.need);craftGive(k,n);tuto(4);addXP(5*n);stat('craft',n);sfx.craft();const q=(r.out?r.out[1]:(r.deco||1))*n;toast(`${r.out?rn(r.out[0]):DECO[k][0]} ×${q} fabriqué${q>1?'s':''} ! Rangé dans ton sac.`,ico(r.out?r.out[0]:k));craftRedraw(k,q);save()}
 function collect(j){const r=REC[j.k];S.craft.splice(S.craft.indexOf(j),1);craftGive(j.k,1);
  addXP(5);stat('craft');sfx.coin();toast(`${r.n} récupéré !`,ico(r.out?r.out[0]:j.k));if(sheet==='craft')craftRedraw();badge();save()}
 
@@ -3388,13 +3388,27 @@ function craftTab(B,h3,p){const nb=benchNear(),el=(t,c,x)=>{const e=document.cre
 function benchNear(){return decos.find(d=>d.k==='etabli'&&onFl(d)&&Math.hypot(d.x+1-P.x,d.z+.5-P.z)<2.6)}
 function ensureBench(){if(!(S.dinv.etabli>0)&&!decos.some(d=>d.k==='etabli'))S.dinv.etabli=1}
 /* Tutoriel */
-const TUTO=['Ouvre l’Inventaire en bas, onglet Sac, et touche ton établi.','Glisse l’établi du doigt où tu veux, tourne-le si besoin, puis touche « Poser ».','Récolte 3 bois : marche vers un arbre, tu le secoues tout seul.','Tape ton établi, puis fabrique des planches.','Bravo ! Tes planches sont déjà dans ton sac. +100 pièces'];
-function tuto(n){if(S.tuto===undefined||S.tuto>=9)return;if(n<=S.tuto)return;S.tuto=n;if(n===2)S.tutoB=S.stats.bois||0;if(n===4){S.coins+=100;sfx.up();setTimeout(()=>{S.tuto=9;tutoShow();buildHud2();save();say(SYS,['Ton bourg prend vie ! Les Défis et l’événement de Noël sont sur la droite de l’écran, le Carnet sur la gauche. Tes options sont dans ton Profil (en haut à gauche).','Le bouton Carte, au milieu en bas, t’emmène à la Galerie de Bourg pour faire tes achats.'])},7000)}tutoShow();save()}
+const TUTO=['Ouvre l’Inventaire en bas, onglet Sac, et touche ton établi.','Glisse l’établi du doigt où tu veux, tourne-le si besoin, puis touche « Poser ».','Récolte 3 bois : marche vers un arbre, tu le secoues tout seul.','Touche ton établi. Fabrique des planches ou un autre objet.','Première fabrication réussie ! +100 pièces'];
+function tuto(n){
+ if(S.tuto===undefined||S.tuto>=9||n<=S.tuto)return;
+ S.tuto=n;if(n===2)S.tutoB=S.stats.bois||0;
+ if(n===4){S.coins+=100;sfx.up()}
+ tutoShow();save()
+}
+// L’étape enregistrée suffit à reprendre la conclusion après une fermeture du jeu.
+let guideOwner=null,guideTime=0;
+function finishGuide(dt){
+ if(guideOwner!==S){guideOwner=S;guideTime=0}
+ if(document.hidden||sheet||D.on||lvOn||fading||cine||dmode||phV||fishing||S.city||S.isle||S.inside)return;
+ guideTime+=dt;if(guideTime<4)return;
+ S.tuto=9;guideOwner=null;tutoShow();buildHud2();save();
+ say(SYS,['Ton bourg prend vie ! Retrouve tes objectifs dans Défis et tes collections dans le Carnet. Pour les réglages, ouvre ton Profil.','Pour faire tes achats, touche Carte en bas de l’écran et choisis la Galerie de Bourg.'])
+}
 function tutoDone(){return !S||S.tuto===undefined||S.tuto>=9}
 const UNLOCK={carnet:[2,'le Carnet (en bas à gauche) : collectionne poissons et insectes selon l’heure et la saison'],pet:[2,'']};
 function unl(k){return true}
-function tutoShow(){const el=$('tuto');tutoHint(false);if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||S.city||S.isle||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;el.classList.toggle('top',!!sheet);const t=`${Math.min(S.tuto+1,4)}/4 · ${TUTO[S.tuto]}`;if(el.textContent!==t){el.textContent=t;el.style.animation='none';void el.offsetWidth;el.style.animation=''}tutoHint(true)}
-function tutoHint(on){app.classList.toggle('tuh',on);$('b_sac').classList.toggle('hint',on&&S.tuto===0&&!sheet)}
+function tutoShow(){const el=$('tuto');tutoHint(false);if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||S.city||S.isle||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;el.classList.toggle('top',!!sheet);const t=`${Math.min(S.tuto===1&&!dmode?1:S.tuto+1,4)}/4 · ${TUTO[S.tuto===1&&!dmode?0:S.tuto]}`;if(el.textContent!==t){el.textContent=t;el.style.animation='none';void el.offsetWidth;el.style.animation=''}tutoHint(true)}
+function tutoHint(on){app.classList.toggle('tuh',on);$('b_sac').classList.toggle('hint',on&&(S.tuto===0||S.tuto===1&&!dmode)&&!sheet)}
 function tutoTick(){if(S&&S.tuto===2&&(S.stats.bois||0)-(S.tutoB||0)>=3)tuto(3);tutoShow()}
 /* Récompenses de niveau */
 const LVR={};for(let l=2;l<=40;l++)LVR[l]={c:80*l+(l%5?0:200*l/5),s:1+(l%5===0?2:0)+(l%10===0?3:0)};
@@ -5017,7 +5031,7 @@ function anPose(A,o,t){const R={s:null,bob:0,sq:0,dx:0,sit:0,k:null,eye:'',mouth
 /* ================= BOUCLE ================= */
 let ctxT=null,clkT=0;const ctxEl=$('ctx'),ctxImg=ctxEl.firstChild;
 const toCss=(px,py)=>{const r=cv.getBoundingClientRect(),a=app.getBoundingClientRect();return[px/VW*r.width+r.left-a.left,py/VH*r.height+r.top-a.top]};
-function update(dt,t){if(mode!=='play')return;fcTick(dt);
+function update(dt,t){if(mode!=='play')return;fcTick(dt);if(S.tuto===4)finishGuide(dt);
  if(!fading){clkT-=dt;if(clkT<=0){clkT=1;syncClock()}}
  let dx=(keys.r?1:0)-(keys.l?1:0)+joy.dx,dz=(keys.d?1:0)-(keys.u?1:0)+joy.dy;let m=Math.hypot(dx,dz);
  const locked=D.on||sheet||lvOn||fading||cine||(dmode&&(dmode.ed||!joy.moved));let approach=1;
