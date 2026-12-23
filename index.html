@@ -3613,7 +3613,7 @@ const edP=()=>S.dpref||(S.dpref={g:1,fav:[]});
 const edOn=()=>!!(dmode&&dmode.ed);
 const edIn=(x,z)=>S.inside?x>=OW&&inRoom(x,z):x<OW;
 const edHere=()=>!S.city&&!S.isle&&edIn(Math.floor(P.x),Math.floor(P.z));
-const edSel=()=>[...dmode.sel];
+const edSel=()=>[...dmode.sel].filter(d=>decos.includes(d));
 const edName=L=>L.length>1?`${L.length} objets`:DECO[L[0].k][0];
 let edRot=0;
 function startDeco(k,tab){if(!edHere()){sfx.no();return toast('Le mode Modification s’ouvre au Bourg ou dans ta maison.')}
@@ -3628,7 +3628,7 @@ function edDoor(x,z){if(S.inside){if(H().fl)return false;const[w,d]=roomWD();ret
 function edCell(k,x,z,vr){if(!inb(x,z))return'Hors de la carte';if(!edIn(x,z))return'Pas ici';const i=ix(x,z);
  if(!S.inside&&k!=='etabli'&&Math.hypot(x+.5-VX,z+.5-VZ)>vr)return`Hors du bourg (rayon ${vr}). Gagne du charme pour l’agrandir !`;
  const g=gnd[i];if(g===WA||g===CL||g===BR||g===VO||g===IW||PART.has(i))return'Impossible ici';if(STAIR.has(i))return'Laisse l’escalier libre';
- if(occ[i])return'La place est prise';if(k==='dalles')return decos.some(o=>o.k==='dalles'&&!o.lift&&onFl(o)&&o.x===x&&o.z===z)?'Déjà une dalle':null;
+ if(occ[i]&&occ[i].kind!=='boule')return'La place est prise';if(k==='dalles')return decos.some(o=>o.k==='dalles'&&!o.lift&&onFl(o)&&o.x===x&&o.z===z)?'Déjà une dalle':null;
  if(Math.floor(P.x)===x&&Math.floor(P.z)===z)return'Ton personnage est ici';if(edDoor(x,z))return'Laisse la porte libre';return null}
 function edCheck(h=dmode.hand){h.bad=new Set();h.err=null;const vr=vRad();for(const o of h.it){const[w,d]=decoFootOf(o.k,o.r);for(let z=0;z<d;z++)for(let x=0;x<w;x++){const X=h.x+o.x+x,Z=h.z+o.z+z,e=edCell(o.k,X,Z,vr);if(e){h.err=h.err||e;h.bad.add(o.k+X+','+Z)}}}return!h.err}
 /* cases interdites autour de l'objet tenu (dessinées avec la grille) */
@@ -3637,7 +3637,8 @@ function edMap(){const h=dmode.hand;if(!h)return;const k=h.it.every(o=>o.k==='da
 function edFind(h,x0,z0,R=9){for(let r=0;r<=R;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;h.x=x0+i;h.z=z0+j;if(edCheck(h))return true}h.x=x0;h.z=z0;edCheck(h);return false}
 
 /* --- prendre, reposer, poser --- */
-function edOcc(d,v){if(d.k==='dalles')return;const[w,e]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+e;z++)for(let x=d.x;x<d.x+w;x++){const i=ix(x,z);if(v)occ[i]=d;else if(occ[i]===d)occ[i]=null}}
+/* une boule de neige tombée là fond sous le meuble */
+function edOcc(d,v){if(d.k==='dalles')return;const[w,e]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+e;z++)for(let x=d.x;x<d.x+w;x++){const i=ix(x,z),o=occ[i];if(v){if(o&&o.kind==='boule')objs.delete(o.key);occ[i]=d}else if(occ[i]===d)occ[i]=null}}
 function edLift(L){const x=Math.min(...L.map(d=>d.x)),z=Math.min(...L.map(d=>d.z));for(const d of L){d.lift=1;edOcc(d,0)}dmode.hand={x,z,it:L.map(d=>({d,k:d.k,r:d.r||0,x:d.x-x,z:d.z-z}))};edCheck();edMap()}
 function edBack(){const h=dmode.hand;if(!h)return;dmode.hand=null;for(const o of h.it)if(o.d){o.d.lift=0;edOcc(o.d,1)}}
 function edPush(ops){if(!ops.length)return;dmode.un.push(ops);if(dmode.un.length>80)dmode.un.shift();dmode.re=[]}
@@ -3647,9 +3648,9 @@ function edPut(k,x,z,r){const d={k,x,z,r,id:edId()};if(S.inside&&H().fl)d.f=H().
 function edVils(L){if(S.inside)return;for(const v of vils)if(v.out&&L.some(d=>{if(d.k==='dalles')return false;const[w,e]=decoFootOf(d.k,d.r||0);return v.x>d.x-.2&&v.x<d.x+w+.2&&v.z>d.z-.2&&v.z<d.z+e+.2})){v.out=false;clearStroll(v)}}
 function edRank(){const rb=rankI();checkAch();if(rb!==S.lastRank){if(rb>(S.lastRank||0))say(SYS,[`Ton bourg devient : ${RANKS[rb][0]} !`,`Il s'étend maintenant sur ${vRad()} cases.`]);S.lastRank=rb}}
 function edCommit(){const h=dmode.hand;if(!h||!edCheck())return false;const ops=[],L=[];
- if(h.neu){for(const o of h.it){if(!(S.dinv[o.k]>0))continue;const d=edPut(o.k,h.x+o.x,h.z+o.z,o.r);S.dinv[o.k]--;decos.push(d);placeDeco(d);L.push(d);ops.push({t:'add',d});
+ if(h.neu){for(const o of h.it){if(!(S.dinv[o.k]>0))continue;const d=edPut(o.k,h.x+o.x,h.z+o.z,o.r);S.dinv[o.k]--;decos.push(d);edOcc(d,1);placeDeco(d);L.push(d);ops.push({t:'add',d});
    /* reposer ce qu'on vient de ranger ne rapporte rien de plus */if(dmode.back>0)dmode.back--;else{stat('deco');addXP(2)}}sfx.coin()}
- else{for(const o of h.it){const d=o.d,a=[d.x,d.z,d.r||0],b=[h.x+o.x,h.z+o.z,o.r];d.lift=0;d.x=b[0];d.z=b[1];d.r=b[2];placeDeco(d);L.push(d);if(a.join()!==b.join())ops.push({t:'mv',d,a,b})}if(ops.length)sfx.pick()}
+ else{for(const o of h.it){const d=o.d,a=[d.x,d.z,d.r||0],b=[h.x+o.x,h.z+o.z,o.r];d.lift=0;d.x=b[0];d.z=b[1];d.r=b[2];edOcc(d,1);placeDeco(d);L.push(d);if(a.join()!==b.join())ops.push({t:'mv',d,a,b})}if(ops.length)sfx.pick()}
  dmode.hand=null;edPush(ops);edVils(L);edRank();save();return L}
 function edOk(){const h=dmode.hand;if(!h)return;if(h.err){sfx.no();return toast(h.err)}
  const L=edCommit();if(!L)return;if(!h.neu){edUi();return}
@@ -3660,7 +3661,7 @@ function edOk(){const h=dmode.hand;if(!h)return;if(h.err){sfx.no();return toast(
  else dmode.sel=new Set(L);edUi()}
 function edNew(k,p){if(!(S.dinv[k]>0)){sfx.no();return}edBack();dmode.sel.clear();const h=dmode.hand={neu:1,it:[{k,r:edRot,x:0,z:0}]};const[w,d]=decoFootOf(k,edRot);
  if(p){h.x=Math.floor(p[0]-w/2+.5);h.z=Math.floor(p[1]-d/2+.5);edCheck()}else{const r=fcR(),[x,z]=S.tuto<2?[P.x,P.z+1]:edW(r.left+r.width/2,r.top+r.height*.4);if(!edFind(h,Math.floor(x-w/2+.5),Math.floor(z),14))edCheck()}edMap()}
-function edStore(L){L=L.filter(d=>{if(d.k==='cabane'&&vils.some(v=>v.res&&v.res.id===d.id)){toast('Quelqu’un habite dans cette cabane : déplace-la plutôt.');return false}return true});edBack();if(!L.length){sfx.no();return edUi()}
+function edStore(L){L=L.filter(d=>{if(!decos.includes(d))return false;if(d.k==='cabane'&&vils.some(v=>v.res&&v.res.id===d.id)){toast('Quelqu’un habite dans cette cabane : déplace-la plutôt.');return false}return true});edBack();if(!L.length){sfx.no();return edUi()}
  for(const d of L){removeDeco(d);S.dinv[d.k]=(S.dinv[d.k]||0)+1}dmode.back+=L.length;edPush(L.map(d=>({t:'rm',d})));dmode.sel.clear();sfx.sel();toast(`${edName(L)} : rangé${L.length>1?'s':''} dans ton sac`);S.lastRank=Math.min(S.lastRank||0,rankI());save();edUi()}
 /* combien de copies de la sélection le sac permet-il ? */
 function edDupN(L){const c={};for(const d of L)c[d.k]=(c[d.k]||0)+1;return Math.min(...Object.entries(c).map(([k,n])=>Math.floor((S.dinv[k]||0)/n)))}
@@ -3680,10 +3681,10 @@ function edRun(ops,undo){const on=o=>o.t==='mv'||(o.t==='add')!==undo,obj=ops.fi
  for(const o of obj)if(o.t!=='mv'){if(on(o))need[o.d.k]=(need[o.d.k]||0)+1;else if(o.d.k==='cabane'&&vils.some(v=>v.res&&v.res.id===o.d.id))return'Quelqu’un habite dans cette cabane.'}
  for(const k in need)if((S.dinv[k]||0)<need[k])return'Cet objet n’est plus dans ton sac.';
  const L=obj.map(o=>({o,on:on(o),to:o.t==='mv'?(undo?o.a:o.b):[o.d.x,o.d.z,o.d.r||0]}));for(const e of L)if(decos.includes(e.o.d))edOcc(e.o.d,0);
- const bad=L.some(e=>{if(!e.on)return false;const[w,d]=decoFootOf(e.o.d.k,e.to[2]);for(let z=e.to[1];z<e.to[1]+d;z++)for(let x=e.to[0];x<e.to[0]+w;x++)if(occ[ix(x,z)]||e.o.d.k!=='dalles'&&!S.inside===(P.x<OW)&&Math.floor(P.x)===x&&Math.floor(P.z)===z)return true;return false});
+ const bad=L.some(e=>{if(!e.on)return false;const[w,d]=decoFootOf(e.o.d.k,e.to[2]);for(let z=e.to[1];z<e.to[1]+d;z++)for(let x=e.to[0];x<e.to[0]+w;x++){const q=occ[ix(x,z)];if(q&&q.kind!=='boule'||e.o.d.k!=='dalles'&&!S.inside===(P.x<OW)&&Math.floor(P.x)===x&&Math.floor(P.z)===z)return true}return false});
  if(bad){for(const e of L)if(decos.includes(e.o.d))edOcc(e.o.d,1);return'La place n’est plus libre.'}
  for(const e of L){const d=e.o.d;if(!e.on){decos.splice(decos.indexOf(d),1);S.dinv[d.k]=(S.dinv[d.k]||0)+1;dmode.back++;continue}
-  if(e.o.t!=='mv'){S.dinv[d.k]--;if(dmode.back>0)dmode.back--;decos.push(d)}d.x=e.to[0];d.z=e.to[1];d.r=e.to[2];placeDeco(d)}
+  if(e.o.t!=='mv'){S.dinv[d.k]--;if(dmode.back>0)dmode.back--;decos.push(d)}d.x=e.to[0];d.z=e.to[1];d.r=e.to[2];edOcc(d,1);placeDeco(d)}
  edVils(L.filter(e=>e.on).map(e=>e.o.d));
  const PL=ops.filter(o=>o.t==='path');for(const o of undo?PL.slice().reverse():PL){edPathPut(o,undo?o.a:o.b);if(o.o){if(undo){objs.set(o.o.key,o.o);occ[ix(o.x,o.z)]=o.o}else{objs.delete(o.o.key);occ[ix(o.x,o.z)]=null}}}
  return null}
@@ -3697,7 +3698,7 @@ function edStroke(p){const s=dmode.str,x=Math.floor(p[0]),z=Math.floor(p[1]);if(
 
 /* --- gestes --- */
 const edW=(x,y)=>{const[px,py]=toCanvas(x,y);return[(px+cam.x)/TW,(py+cam.y)/TD]};
-function edHit(x,y){const[px,py]=toCanvas(x,y);for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(!h.t||h.t.kind!=='deco')continue;const u=Math.floor(px-h.x),v=Math.floor(py-h.y);if(u>=0&&v>=0&&u<h.s.w&&v<h.s.h&&h.s.mask[v*h.s.w+u])return h.t}
+function edHit(x,y){const[px,py]=toCanvas(x,y);for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(!h.t||h.t.kind!=='deco'||h.t.lift||!decos.includes(h.t))continue;const u=Math.floor(px-h.x),v=Math.floor(py-h.y);if(u>=0&&v>=0&&u<h.s.w&&v<h.s.h&&h.s.mask[v*h.s.w+u])return h.t}
  const[wx,wz]=edW(x,y),X=Math.floor(wx),Z=Math.floor(wz);if(!inb(X,Z))return null;const o=occ[ix(X,Z)];if(o&&o.kind==='deco')return o;return decos.find(d=>d.k==='dalles'&&!d.lift&&onFl(d)&&d.x===X&&d.z===Z)||null}
 function edOver(x,y){const h=dmode.hand,[wx,wz]=edW(x,y);return h.it.some(o=>{const[w,d]=decoFootOf(o.k,o.r),X=h.x+o.x,Z=h.z+o.z;return wx>=X-.6&&wx<=X+w+.6&&wz>=Z-1.1&&wz<=Z+d+.5})}
 function edGrab(x,y){const[wx,wz]=edW(x,y);dmode.drag={ox:wx-dmode.hand.x,oz:wz-dmode.hand.z,x,y};edGhost(true)}
