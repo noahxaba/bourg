@@ -1735,8 +1735,51 @@ sfx.open=()=>{tone(520,.05,'sine',.025);tone(780,.08,'sine',.02,.045)};sfx.close
 function chirp(){const b=2300+Math.random()*900,n=2+(Math.random()*3|0);for(let i=0;i<n;i++){if(!ac||muted||ac.state!=='running')return;const t=ac.currentTime+i*.13,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*1.35,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(mixer()[1]);o.start(t);o.stop(t+.12)}}
 setInterval(()=>{if(!S||mode!=='play'||S.inside||S.city||dark()>.25||S.wx==='Neige'||S.wx==='Pluie'||S.wx==='Orage')return;if(!document.hidden&&Math.random()<(hour()<11?.095:TH.snow?.03:.06))chirp()},1000);
 const SCALES={france:[0,2,4,5,7,9,11],japon:[0,1,5,7,8],islande:[0,2,3,5,7,8,10],maroc:[0,1,4,5,7,8,10],bresil:[0,2,4,7,9]};
+/* Thème du bourg : huit mesures en degrés de la gamme locale. */
 let MEL=[],step=0,nextT=0;
-function compose(){const r=rng(S.seed);const sc=SCALES[S.ck];MEL=[];for(let i=0;i<32;i++)MEL.push(r()<.3||i%8===7?null:72+sc[Math.floor(r()*sc.length)]+(r()<.12?12:0))}
+function compose(){
+ const sc=SCALES[S.ck],pitch=(d,base)=>base+sc[d%sc.length]+12*Math.floor(d/sc.length);
+ const line=[
+  [2,null,4,3,null,1,2,null],[0,null,null,1,2,null,null,null],
+  [2,null,4,3,null,1,2,null],[5,null,4,null,2,null,null,null],
+  [4,null,5,4,null,2,1,null],[3,null,2,null,1,null,null,null],
+  [2,null,4,3,null,1,2,null],[1,null,null,0,null,null,null,null]
+ ];
+ const roots=[0,3,0,3,2,3,1,0];
+ MEL=line.flatMap((bar,i)=>bar.map((d,j)=>{
+  const root=roots[i];
+  return {lead:d===null?0:pitch(d,72),bass:j===0?pitch(root,48):0,
+   keys:j===0||j===5?[pitch(root+2,60),pitch(root+sc.length-1,60)]:null}
+ }))
+}
+/* Attaque douce et extinction complète, toujours sur le bus Musique. */
+function softKey(bus,n,at,len,vol,shape='sine'){
+ const o=ac.createOscillator(),g=ac.createGain();o.type=shape;o.frequency.value=440*2**((n-69)/12);
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.018);
+ g.gain.exponentialRampToValueAtTime(.0001,at+len);g.gain.linearRampToValueAtTime(0,at+len+.02);
+ o.connect(g).connect(bus);o.start(at);o.stop(at+len+.03)
+}
+function bourgMusic(bus,t){
+ if(!MEL.length)return;
+ if(nextT<t)nextT=t+.05;
+ while(nextT<t+.3){
+  const i=step%64,j=i%8,m=MEL[i],night=dark()>.35,rain=S.wx==='Pluie'||S.wx==='Orage',late=hour()>=16;
+  const beat=30/(night?66:rain?72:late?76:82),at=nextT+(j%2?beat*.09:0);
+  const hush=night?.70:rain?.82:1,low=night?-12:0;
+  if(m.bass)softKey(bus,m.bass,at,beat*5,.015*hush);
+  if(m.keys&&(!j||(!night&&!rain))){
+   softKey(bus,m.keys[0],at,beat*3,.006*hush);
+   softKey(bus,m.keys[1],at+.032,beat*2.7,.005*hush)
+  }
+  if(m.lead&&!(night&&j===3&&i<56)){
+   const note=m.lead+low;
+   softKey(bus,note,at,beat*(j===0?3.5:2.1),.012*hush);
+   if(!rain&&!night&&note<80)softKey(bus,note+12,at,.16,.002,'triangle');
+   if(late&&!night&&i===58)softKey(bus,note-12,at+beat*2,beat*2,.004)
+  }
+  step++;nextT+=beat
+ }
+}
 /* Partitions MIDI type 0, canaux 1 à 4 et batterie GM. */
 function readBourgMidi(buf){
  const a=new Uint8Array(buf),dv=new DataView(buf),events=[],pending=new Map();let i=22,tick=0,tempo=500000,prev;
@@ -1815,8 +1858,7 @@ function musicTick(){
  while(scoreStart+score.events[scoreIndex][0]*score.dt<t+.22){const e=score.events[scoreIndex++];playMidi(bus,e,Math.max(t,scoreStart+e[0]*score.dt),score.dt,key==='Galerie');
  if(scoreIndex===score.events.length){scoreIndex=0;scoreStart+=score.ticks*score.dt}}
  return}
- const night=dark()>.35,tr=night?-5:0,tp=night?.42:.32;if(nextT<t)nextT=t+.05;
- while(nextT<t+.3){const m=MEL[step%32];if(m)tone(440*2**((m+tr-69)/12),.5,'triangle',.018,nextT-t,bus);if(step%8===0)tone(440*2**((48+tr-69)/12),1.2,'sine',.026,nextT-t,bus);step++;nextT+=tp}}
+ bourgMusic(bus,t)}
 for(const name of ['Snowfall','Galerie'])fetch('./'+name+'.mid').then(r=>r.arrayBuffer()).then(b=>{musicBook[name]=readBourgMidi(b);if(scoreVoice?.key===name){scoreStart=ac.currentTime+.05;scoreIndex=0}}).catch(()=>console.warn('Musique de secours : '+name));
 setInterval(musicTick,75);
 
