@@ -1,12 +1,35 @@
-const V='bourg-v127';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
-// À chaque mise en ligne : incrémenter V. Le jeu détecte le nouveau service worker et se recharge tout seul.
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-// Réseau d'abord, sans passer par le cache HTTP (GitHub Pages met 10 min de cache).
-// Si le réseau traîne plus de 2,5 s (ou est coupé) et qu'on a une copie locale, on la sert pour lancer le jeu vite.
-self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const same=new URL(q.url).origin===location.origin;
- const net=fetch(same?(q.mode==='navigate'?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):new Request(q,{cache:'no-cache'})):q).then(r=>{if(r.ok&&same){const c=r.clone();caches.open(V).then(x=>x.put(q,c))}return r});
- const local=()=>caches.match(q,{ignoreSearch:q.mode==='navigate'});
- e.respondWith(new Promise(res=>{let done=false;const give=r=>{if(!done&&r){done=true;res(r)}};
-  const t=setTimeout(()=>local().then(give),2500);
-  net.then(r=>{clearTimeout(t);give(r)},()=>{clearTimeout(t);local().then(r=>r?give(r):give(Response.error()))})}))});
+const V='bourg-v131';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png'];
+const files=new Set(F.map(path=>new URL(path,self.registration.scope).href));
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(V);
+ await cache.addAll(F.map(path=>new Request(path,{cache:'reload'})));
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ // Le stockage peut être partagé avec d’autres applications du même domaine.
+ const index=new URL('index.html',self.registration.scope).href;
+ for(const name of await caches.keys()){
+  if(name===V||!/^bourg-v\d+$/.test(name))continue;
+  try{const old=await caches.open(name);if(await old.match(index))await caches.delete(name)}catch{}
+ }
+ await self.clients.claim()
+})()));
+// La copie installée reste cohérente. Aucune réponse d’erreur ne peut la remplacer.
+self.addEventListener('fetch',e=>{
+ const q=e.request;if(q.method!=='GET')return;
+ const url=new URL(q.url);url.search='';url.hash='';
+ if(!files.has(url.href))return;
+ const local=()=>caches.open(V).then(c=>c.match(url.href)).catch(()=>null);
+ const net=fetch(q.mode==='navigate'?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):new Request(q,{cache:'no-cache'})).catch(()=>null);
+ e.respondWith(new Promise(resolve=>{
+  let done=false;
+  const give=r=>{if(!done&&r){done=true;resolve(r)}};
+  const timer=setTimeout(()=>local().then(give),2500);
+  net.then(async r=>{
+   clearTimeout(timer);
+   if(done)return;
+   if(r&&r.ok)return give(r);
+   give(await local()||r||Response.error())
+  })
+ }))
+});
