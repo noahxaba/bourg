@@ -1379,12 +1379,40 @@ function gpPix(X0,Y0,X1,Y1){const{W,H,PAD,nT,nD,cls}=GP,t=TH;
  const P3=c=>[hex(shade(c,-.07)),hex(c),hex(mix(c,'#ffffff',.14))];
  const PAL={[GR]:[hex(t.grass2),hex(t.grass),hex(mix(t.grass,'#ffffff',.13))],[SA]:P3(t.sand),[PA]:P3(t.path),[WA]:P3(t.water),[QU]:P3(mix(t.rock,'#ffffff',.25)),[BR]:P3(t.water),[CL]:P3(t.cliff),[ICE]:[hex('#8fc0e4'),hex('#a8d2ee'),hex('#c8e6f8')]};
  const lipG=hex(shade(t.grass,-.28)),lipS=hex(shade(t.sand,-.2)),deep=hex(shade(t.water,-.12)),foam=hex(mix(t.water,'#ffffff',.55));
+ // Lisières calculées à la peinture du sol, sans travail par image.
+ const rim=hex(mix(t.grass,'#fff4d6',t.snow?.62:.35)),bank=hex(mix(t.grass2,'#3a2c5c',t.snow?.22:.14));
+ const lagoon=mix(t.water,'#91e0ce',.36),shallows=[.09,.24,.42].map(k=>hex(mix(lagoon,t.sand,k))),offshore=hex(mix(t.water,'#3a2c5c',.16));
+ const wet=[.14,.28,.43].map(k=>hex(mix(t.sand,mix(t.water,'#3a2c5c',.32),k)));
+ const grit=hex(mix(t.path,t.grass2,.32)),rut=hex(mix(t.path,'#3a2c5c',.23)),dust=hex(mix(t.path,'#fff4d6',.4));
+ const near=(i,x,y,d,g)=>(x>=d&&cls[i-d]===g)||(x+d<W&&cls[i+d]===g)||(y>=d&&cls[i-W*d]===g)||(y+d<H&&cls[i+W*d]===g);
  const high=g=>g===FL||g===PV||g===ICE||g>=G_BRI?1:g>=VO?0:g===GR?3:g===QU?2:g===SA||g===PA?1:g===WA||g===BR?0:2;
  const w=X1-X0,h=Y1-Y0,im=gcx.createImageData(w,h),D=im.data;
  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const i=y*W+x,g=cls[i];const p=PAL[g]||PAL[GR];let v=nT(x,y)*.75+nD(x,y)*.25+BAYER[(y&3)*4+(x&3)]*.16;let c=v<.4?p[0]:v<.64?p[1]:p[2];if(g===FL)c=floorPx(x,y,v);else if(g===VO||g===IW)c=EDGE;else if(g===PV)c=pavePx(x,y,v);else if(g>=G_BRI)c=pathPx(g,x,y,v);
+  if(g===SA){
+   // La bande humide suit la rive dans les quatre directions.
+   const d=5+Math.floor(nD(x,y)*5);
+   if(near(i,x,y,2,WA))c=wet[2];
+   else if(near(i,x,y,d-3,WA))c=wet[1];
+   else if(near(i,x,y,d,WA))c=wet[0]
+  }else if(g===GR){
+   const below=y+3<H?cls[i+3*W]:GR;
+   if(below===PA||below===SA||below>=G_BRI)c=rim;
+   else if((x+1<W&&cls[i+1]===PA)||(y+1<H&&cls[i+W]===PA))c=bank
+  }else if(g===PA){
+   if((y>0&&cls[i-W]===GR)||(x>0&&cls[i-1]===GR))c=rut;
+   else if(near(i,x,y,3,GR)&&v<.57)c=grit;
+   else if(near(i,x,y,5,GR)&&v>.65)c=dust
+  }
   const hg=high(g);
   if(hg>0){for(let k=1;k<=3;k++){const yy=y+k;if(yy>=H)break;const g2=cls[yy*W+x];if(high(g2)<hg){c=k<=2?(g===GR?lipG:g>=G_BRI?hex(shade(pathBase(g),-.35)):lipS):c;break}}}
-  if(g===WA){let up=0;for(let k=1;k<=4;k++){if(y-k<0)break;if(cls[(y-k)*W+x]!==WA){up=k;break}}if(up===1||up===2)c=deep;else if(up===3&&(x&3)!==0)c=foam}
+  if(g===WA){
+   // Le fond s’éclaircit vers le sable. Conserver les ombres et l’écume du talus.
+   const d=9+Math.floor(nD(x,y)*4);
+   if(near(i,x,y,3,SA))c=shallows[2];
+   else if(near(i,x,y,d-5,SA))c=shallows[1];
+   else if(near(i,x,y,d,SA))c=shallows[0];
+   else if(v<.26)c=offshore;
+   let up=0;for(let k=1;k<=4;k++){if(y-k<0)break;if(cls[(y-k)*W+x]!==WA){up=k;break}}if(up===1||up===2)c=deep;else if(up===3&&(x&3)!==0)c=foam}
   const k=((y-Y0)*w+(x-X0))*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=255}
  gcx.putImageData(im,X0,Y0+PAD)}
 /* touffes, fleurettes et petits cailloux */
@@ -1400,6 +1428,13 @@ function gpDetails(X0,Y0,X1,Y1){
   for(let u=Math.max(0,x+dx);u<Math.min(W,x+dx+n);u++)if(cls[v*W+u]!==g)return;
   gcx.fillStyle=c;gcx.fillRect(a,v+PAD,b-a,1)
  }
+ // Petites colonies espacées par le bruit du terrain, sans changer les objets récoltables.
+ const stem=mix(t.grass2,'#3a2c5c',.28),blade=mix(t.grass,'#fff4d6',.33);
+ function sprig(u,v,h,dir){
+  run(u-1,v+1,4,t.snow?snowLo:root);
+  for(let k=0;k<h;k++)run(u+dir*(k>>1),v-k,1,stem);
+  run(u-1,v-1,3,blade);run(u+dir*((h-1)>>1),v-h,2,t.snow?snowHi:tip)
+ }
  function tuft(u,v,h){
   run(u-2,v,5,root);run(u-2,v-1,1,root);run(u+2,v-1,1,root);
   for(let j=1;j<h;j++)run(u,v-j,1,root);
@@ -1411,7 +1446,17 @@ function gpDetails(X0,Y0,X1,Y1){
   const q=hash3(i,j,s+43),p=hash3(i,j,s+44);
   if(g===GR){
    if(q>.35+.43*hash3(i>>1,j>>1,s+45))continue;
-   if(t.snow){
+   if(p>.78&&GP.nT(x,y)>.51){
+    if(t.snow){
+     sprig(-2,0,4,-1);sprig(1,0,3,1);run(-4,0,8,snowHi);run(-2,-1,4,snowHi);run(5,1,2,snowLo)
+    }else if(aut){
+     run(-5,1,6,root);run(-5,0,4,'#c57342');run(-4,-1,4,'#eda44b');run(-3,0,2,'#ffda82');
+     run(2,-2,4,root);run(3,-3,3,'#c96039');run(4,-4,3,'#f49b4c');run(6,1,2,'#e9ae51')
+    }else{
+     sprig(-3,0,3,-1);sprig(0,0,5,1);sprig(4,2,3,1);
+     if(spring){run(1,-5,3,'#fff4d6');run(2,-6,1,'#fff4d6');run(2,-5,1,'#e8ab57')}
+    }
+   }else if(t.snow){
     if(p<.44){run(-4,1,9,snowLo);run(-2,2,5,snowLo);run(-4,0,8,snowHi);run(-2,-1,5,snowHi);run(6,0,2,snowHi)}
     else if(p<.74){run(-3,0,6,snowLo);run(-2,-1,1,root);run(0,-2,1,root);run(2,-1,1,root);run(-1,-1,3,snowHi);run(-3,1,5,snowHi)}
     else{run(-1,0,3,snowHi);run(0,-1,1,snowHi);run(0,1,1,snowHi);run(4,2,2,snowLo)}
@@ -1425,6 +1470,9 @@ function gpDetails(X0,Y0,X1,Y1){
     if(spring){run(-5,2,2,root);run(-5,1,2,'#fffce7');run(-4,0,1,c);run(2,-5,2,c);run(3,-6,1,'#fffce7')}
    }else{tuft(0,0,2+Math.floor(p*3));if(p>.77)tuft(6,3,2)}
   }else if(g===SA&&q<.48){
+   if(p>.72&&y>8&&y+8<H&&x>8&&x+8<W&&cls[y*W+x-8]===SA&&cls[y*W+x+8]===SA&&cls[(y-8)*W+x]===SA&&cls[(y+8)*W+x]===SA){
+    run(-6,1,7,sandLo);run(1,0,5,sandLo);run(-5,0,6,sandHi);run(1,-1,4,sandHi);run(6,-2,2,sandHi);continue
+   }
    run(-3,0,5,sandLo);run(-2,-1,5,sandHi);run(3,-1,2,sandLo);run(4,-2,2,sandHi);if(p<.45)run(-5,2,2,sandHi)
   }else if((g===PA||g===QU)&&q<.4){
    const lo=g===QU?shade(t.rock,-.12):soil,hi=g===QU?mix(t.rock,'#ffffff',.5):stone;
