@@ -92,7 +92,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Plume**, mascotte Ultra **secrète** (chat sibérien) : débloquée uniquement par le code `PLUME`, jamais en boutique ni sur l'Île mystère (`secret:1` dans `PETS`).
 - **Skins** complets avec vrais couvre-chefs, légendaires animés ; **mascottes** animées qui vivent autour de la tente.
 - **Inventaire** : onglet **Casier** (skins et mascottes sur fond de rareté, aperçu, Équiper) et **Sac** (décorations, matériaux, outils ; une case par fruit).
-- **Évènement de Noël, jusqu'au 31 janvier** : Monsieur Frimas et ses échanges contre des boules de neige, Comète le renne Ultra, onglet Évènement animé, calendrier de l'Avent en décembre. Il s'éteint tout seul après le 31 janvier (`EVENTS`, `evEnd`, `noelOn`).
+- **Évènement de Noël, jusqu'au 31 janvier** : Monsieur Frimas et ses échanges contre des boules de neige, skin légendaire « Père Noël » (500, jamais en Boutique Diamant), Comète le renne légendaire, trois quêtes par jour (`FRI_Q`, dans Défis et chez Frimas), onglet Évènement animé, calendrier de l'Avent en décembre. Il s'éteint tout seul après le 31 janvier (`EVENTS`, `evEnd`, `noelOn`).
 - **Chemins** tracés à la main (terre, pavés, briques, planches, sable, gomme), sauvegardés dans `S.paths`.
 - **Fruits** visibles sur environ la moitié des arbres (pomme, poire, pêche, cerise, orange), fruits dorés rares, repousse quotidienne, **cueillette automatique** en s'approchant (fruits et bois), bouton « Couper » avec une hache.
 - **Pêche** à la touche : ombre du poisson, « ! » à toucher au bon moment, « Parfait ! », séries d'affilée.
