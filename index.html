@@ -2075,7 +2075,7 @@ let curK='';function curTick(){if(!IC.coin||!IC.star)return;const F=curFrames(),
 setInterval(curTick,60);
 const btn=(t,fn,dis)=>{const b=document.createElement('button');curTxt(b,t);b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
 function portraitCanvas(v){const[c,g]=mk(30,30);if(FACES[v.id]){faceArt(g,v.id,'calm',false,false);return c}const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
-function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],visite:[['visite','Cadeau de visite']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){stopCards();const was=sheet;if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&S.tuto===0)sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Infos']],objectifs:[['objectifs','Défis']],visite:[['visite','Cadeau de visite']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='visite'||tab==='carnet';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft')craftCat=S&&S.tuto===3?'mat':null;
   $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(pocket?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(pocket){b.textContent=tab==='hab'?'Vie du bourg':l}else b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
@@ -2106,7 +2106,7 @@ function openSheet(tab){const was=sheet;if(!was&&mode==='play')sfx.open();sheet=
   {const z=document.createElement('div');z.className='danger';const t=document.createElement('b');t.textContent='⚠ Nouvelle partie';const q=document.createElement('p');q.textContent=TEST?'Efface la partie du mode test et la recommence depuis le tout début, avec le tutoriel. Ta vraie partie n’est pas touchée.':'Attention : ta partie actuelle sera effacée pour toujours (maison, habitants, objets, pièces, diamants, skins…). Le jeu recommence depuis le tout début, avec le tutoriel. Impossible de revenir en arrière.';
    z.append(t,q,btn('Effacer et recommencer',()=>{closeSheet();ask(SYS,TEST?'Effacer la partie du mode test et tout recommencer ?':'Dernière vérification : ta partie va être effacée pour toujours. On recommence à zéro ?',[{l:'Oui, tout effacer',fn:wipeGame},{l:'Non, garder ma partie',fn:null}])}));B.append(z)}}
  sync()}
-function closeSheet(){if(sheet)sfx.close();sheet=null;wmSel=null;shopSel=bricSel=toitSel=null;$('sheet').hidden=true;sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
+function closeSheet(){stopCards();if(sheet)sfx.close();sheet=null;wmSel=null;shopSel=bricSel=toitSel=null;$('sheet').hidden=true;sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
 const known=()=>{const L=[];for(let l=1;l<=S.lv;l++)(LVL_UNLOCK[l]||[]).forEach(k=>{if(REC[k])L.push(k)});return L.concat(S.recipes,TH.snow?['ev_bonhomme','lanterne_glace','igloo']:[])};
 const craftMax=k=>Math.min(99,...Object.entries(REC[k].need).map(([x,n])=>Math.floor(haveK(x)/n)));
 function craftGive(k,n){const r=REC[k];if(r.out){if(r.out[0]==='hache'||r.out[0]==='kitpont'||r.out[0]==='hachette')S.inv[r.out[0]]=(S.inv[r.out[0]]||0)+r.out[1]*n;else addInv(r.out[0],r.out[1]*n,true)}else S.dinv[k]=(S.dinv[k]||0)+(r.deco||1)*n}
@@ -3164,9 +3164,27 @@ function shopDraw(cv,set,t,c,big){const g=cv.getContext('2d'),W=cv.width,H=cv.he
  const sc=Math.max(1,Math.floor(Math.min(W/38,(H-6)/44))),bx=W/2,by=H-4;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9*sc,2.5*sc,0,0,7);g.fill();
  g.drawImage(sp.c,Math.round(bx-sp.ax*sc),Math.round(by-sp.ay*sc),sp.c.width*sc,sp.c.height*sc)}
 let shopSel=null,shopRaf=0;const SHOPX=['etoile','bric','maison'];
+/* Un observateur par catalogue ouvert. Les cartes entrent un peu avant le bord. */
+const cardWatch=new Map();
+function stopCards(){
+ cancelAnimationFrame(shopRaf);cancelAnimationFrame(lockRaf);cancelAnimationFrame(evRaf);
+ for(const io of cardWatch.values())io.disconnect();
+ cardWatch.clear()
+}
+function watchCards(kind,cards){
+ const prev=cardWatch.get(kind);
+ if(prev){prev.disconnect();cardWatch.delete(kind)}
+ if(!cards.length||typeof IntersectionObserver!=='function')return ()=>visibleCards(cards);
+ const near=new Set(),io=new IntersectionObserver(entries=>{
+  if(cardWatch.get(kind)!==io)return;
+  for(const e of entries)if(e.isIntersecting)near.add(e.target);else near.delete(e.target)
+ },{root:$('sbody'),rootMargin:'48px 0px'});
+ cardWatch.set(kind,io);for(const c of cards)io.observe(c);
+ return ()=>near
+}
 function visibleCards(cards){const box=$('sbody').getBoundingClientRect();return Array.from(cards).filter(c=>{const b=c.getBoundingClientRect();return b.bottom>=box.top-48&&b.top<=box.bottom+48})}
-function shopLoop(){cancelAnimationFrame(shopRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.shopc');if(!cards.length)return;let last=-Infinity;const step=now=>{if(!SHOPX.includes(sheet)||!cards[0].isConnected)return;if(now-last<32){shopRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;
- let lz=performance.now();for(const cv of cvs){if(!cv._set&&cv._setF&&performance.now()-lz<5)cv._set=cv._setF();if(!cv._img&&cv._imgF&&performance.now()-lz<5)cv._img=cv._imgF();if(cv._set)shopDraw(cv,cv._set,t+cv._off,cv._c,cv._big);else if(cv._draw)cv._draw(cv,t+cv._off)}const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function shopLoop(){cancelAnimationFrame(shopRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.shopc');const near=watchCards('shop',cards);if(!cards.length)return;let last=-Infinity;const step=now=>{if(!SHOPX.includes(sheet)||!cards[0].isConnected)return;if(now-last<32){shopRaf=requestAnimationFrame(step);return}last=now;const cvs=near();const t=(performance.now()-t0)/1000;
+ let lz=performance.now();for(const cv of cvs){if(!cv._set&&cv._setF&&performance.now()-lz<5)cv._set=cv._setF();if(!cv._img&&cv._imgF&&performance.now()-lz<5)cv._img=cv._imgF();if(cv._set)shopDraw(cv,cv._set,t+cv._off,cv._c,cv._big);else if(cv._draw)cv._draw(cv,t+cv._off)}const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));if(cd._seconds!==s){cd._seconds=s;cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}}
  shopRaf=requestAnimationFrame(step)};shopRaf=requestAnimationFrame(step)}
 function shopCard(B,c,D,big,i){const has=cosHas(c),price=shopPrice(c,D);const d=document.createElement('div');d.className='scard r'+c.r+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[c.r][1]);
  const cv=document.createElement('canvas');cv.className='shopc px';cv.width=big?72:56;cv.height=big?84:62;cv._setF=()=>shopSet(c);cv._c=c;cv._off=i*1.3;d.append(cv);
@@ -3743,7 +3761,7 @@ function lockDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv.
  g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
  if(c.r>=3)for(let i=0;i<4;i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
  const sp=cv._set.down[Math.floor(t*3)%8],bx=W/2,by=H-3;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9,2.5,0,0,7);g.fill();g.drawImage(sp.c,Math.round(bx-sp.ax),Math.round(by-sp.ay))}
-function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.lockc');if(!cards.length)return;let last=-Infinity;const step=now=>{if((sheet!=='sac'&&sheet!=='hab'&&sheet!=='carnet')||!cards[0].isConnected)return;if(now-last<32){lockRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;
+function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.lockc');const near=watchCards('lock',cards);if(!cards.length)return;let last=-Infinity;const step=now=>{if((sheet!=='sac'&&sheet!=='hab'&&sheet!=='carnet')||!cards[0].isConnected)return;if(now-last<32){lockRaf=requestAnimationFrame(step);return}last=now;const cvs=near();const t=(performance.now()-t0)/1000;
  const start=performance.now();for(const cv of cvs){if(cv._mini&&!cv._set){if(performance.now()-start>5)continue;const st=lockSet(cv._c);st.down;cv._set=st}if(cv._draw)cv._draw(cv,t+cv._off);else if(cv._mini)lockDraw(cv,t+cv._off);else shopDraw(cv,cv._set,t,cv._c,1)}lockRaf=requestAnimationFrame(step)};lockRaf=requestAnimationFrame(step)}
 /* préparation en douce, quelques millisecondes à la fois pendant qu'on joue : les cartes du Casier sont prêtes avant qu'on ouvre l'inventaire (les skins animés, plus lourds, restent dessinés à l'ouverture) */
 let invWarmT=0;function invWarm(){clearTimeout(invWarmT);if(!S)return;const Q=COS_CAT.flatMap(([k])=>lockItems(k)).filter(c=>{const{L}=myLook(c);return!(L&&(L.cosmos||L.anim))}).map(c=>()=>lockSet(c).down);
@@ -5704,6 +5722,7 @@ function cosDraw(W2S,t){for(const d of stard){const[sx,sy]=W2S(d.x,d.y,d.z),a=Ma
 function cosAura(X,Y,s,t){const c0=X+s.ax,c1=Y+s.h*.55,r=s.h*.62*(1+.06*Math.sin(t*2.6));const g=cx.createRadialGradient(c0,c1,1,c0,c1,r);const h=(t*40)%360;g.addColorStop(0,`hsla(${265+Math.sin(t)*25},90%,66%,.34)`);g.addColorStop(.6,`hsla(${300+Math.sin(t*.7)*30},90%,62%,.13)`);g.addColorStop(1,'hsla(260,90%,60%,0)');
  cx.fillStyle=g;cx.fillRect(c0-r,c1-r,r*2,r*2)}
 const parts=Array.from({length:260},()=>({x:Math.random()*500,y:Math.random()*900,v:Math.random(),w:Math.random()*6}));const dust=[];
+const litDecor=new Set(['lanterne','feu','lampion','bocal','rocaille','fontaine']);
 let LC,lg,hudKey='';
 function wrap(p){const W2=VW+20,H2=VH+20;p.x=((p.x+10)%W2+W2)%W2-10;p.y=((p.y+10)%H2+H2)%H2-10}
 /* galaxie animée au-dessus de la maison de Noah : deux bras en spirale qui tournent, cœur lumineux, étoiles qui scintillent autour */
@@ -5888,14 +5907,27 @@ function drawW(t,dt){const TT=mode==='title';
  else if(w==='Nuages'){cx.fillStyle='rgba(40,40,80,.08)';cx.fillRect(0,0,VW,VH)}
  // crépuscule et nuit : teinte douce (multiplication) et halos chauds
  if(roomSky)roomLamps(W2S,roomSky,t);
- const tw=twilight();if(dk>0||tw>0){if(!LC||LC.width!==Math.ceil(VW/2)||LC.height!==Math.ceil(VH/2))[LC,lg]=mk(Math.ceil(VW/2),Math.ceil(VH/2));const lights=phoNo()?[]:[[P.x,1.2,P.z,S.lantern?3:1.8]];
-  for(const d of decos)if(['lanterne','feu','lampion','bocal','rocaille','fontaine'].includes(d.k))lights.push([d.x+.5,1,d.z+.5,d.k==='lanterne'||d.k==='feu'?3:2]);
-  for(const o of objs.values()){if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'){lights.push(o.type==='lampe_g'?[o.x+.5,1.3,o.z+.5,3]:[o.x+o.w/2,.6,o.z+o.d+.2,2.6]);if(o.type==='shop_etoile'&&S.city)lights.push([o.x+o.w/2,3.62,o.z+o.d/2-.4,2.2])}else if(o.kind==='fly'&&o.s)lights.push([o.x+.5,.5,o.z+.5,1.4])}
-  for(const d of decos)if(d.k==='cabane')lights.push([d.x+1,.6,d.z+2.2,2.2]);
+ const tw=twilight();if(dk>0||tw>0){if(!LC||LC.width!==Math.ceil(VW/2)||LC.height!==Math.ceil(VH/2))[LC,lg]=mk(Math.ceil(VW/2),Math.ceil(VH/2));const lights=[];
+  if(dk>.05){
+   // Inclure tout le masque à demi-résolution, y compris le pixel des tailles impaires.
+   const add=(x,y,z,r)=>{
+    const sx=Math.round(x*TW-CXr),sy=Math.round(z*TD-y*TY-CYr),pad=r*TW;
+    if(sx>=-pad&&sx<=LC.width*2+pad&&sy>=-pad&&sy<=LC.height*2+pad)lights.push([sx,sy,r])
+   };
+   if(!phoNo())add(P.x,1.2,P.z,S.lantern?3:1.8);
+   for(const d of decos)if(litDecor.has(d.k))add(d.x+.5,1,d.z+.5,d.k==='lanterne'||d.k==='feu'?3:2);
+   for(const o of objs.values()){
+    if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'){
+     if(o.type==='lampe_g')add(o.x+.5,1.3,o.z+.5,3);else add(o.x+o.w/2,.6,o.z+o.d+.2,2.6);
+     if(o.type==='shop_etoile'&&S.city)add(o.x+o.w/2,3.62,o.z+o.d/2-.4,2.2)
+    }else if(o.kind==='fly'&&o.s)add(o.x+.5,.5,o.z+.5,1.4)
+   }
+   for(const d of decos)if(d.k==='cabane')add(d.x+1,.6,d.z+2.2,2.2)
+  }
   const tint=sky?skyWash(lg,LC.width,LC.height,sky):mix(mix('#ffffff',hour()<12?'#ffd1de':'#ffc787',Math.min(1,tw)*.75),TH.aurora?'#56649e':'#62558c',dk);lg.globalCompositeOperation='source-over';lg.fillStyle=tint;lg.fillRect(0,0,LC.width,LC.height);
-  if(dk>.05)for(const[lx,ly,lz,r]of lights){const[sx,sy]=W2S(lx,ly,lz);const x=sx/2,y=sy/2,rr=r*TW/2;if(x<-rr||y<-rr||x>LC.width+rr||y>LC.height+rr)continue;const gr=lg.createRadialGradient(x,y,0,x,y,rr);const power=sky?clamp((dk-.05)*2.5,0,1):1;gr.addColorStop(0,'rgba(255,236,214,'+.95*power+')');gr.addColorStop(.55,'rgba(255,236,214,'+.5*power+')');gr.addColorStop(1,'rgba(255,236,214,0)');lg.fillStyle=gr;lg.fillRect(x-rr,y-rr,rr*2,rr*2)}
+  if(dk>.05)for(const[sx,sy,r]of lights){const x=sx/2,y=sy/2,rr=r*TW/2;if(x<-rr||y<-rr||x>LC.width+rr||y>LC.height+rr)continue;const gr=lg.createRadialGradient(x,y,0,x,y,rr);const power=sky?clamp((dk-.05)*2.5,0,1):1;gr.addColorStop(0,'rgba(255,236,214,'+.95*power+')');gr.addColorStop(.55,'rgba(255,236,214,'+.5*power+')');gr.addColorStop(1,'rgba(255,236,214,0)');lg.fillStyle=gr;lg.fillRect(x-rr,y-rr,rr*2,rr*2)}
   cx.globalCompositeOperation='multiply';cx.drawImage(LC,0,0,LC.width*2,LC.height*2);cx.globalCompositeOperation='lighter';
-  if(dk>.05)for(const[lx,ly,lz,r]of lights){const[x,y]=W2S(lx,ly,lz);const rr=r*TW*.6;if(x<-rr||y<-rr||x>VW+rr||y>VH+rr)continue;const gr=cx.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(255,170,110,${.16*dk*(sky?sky.heat:1)})`);gr.addColorStop(1,'rgba(255,170,110,0)');cx.fillStyle=gr;cx.fillRect(x-rr,y-rr,rr*2,rr*2)}
+  if(dk>.05)for(const[x,y,r]of lights){const rr=r*TW*.6;if(x<-rr||y<-rr||x>VW+rr||y>VH+rr)continue;const gr=cx.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(255,170,110,${.16*dk*(sky?sky.heat:1)})`);gr.addColorStop(1,'rgba(255,170,110,0)');cx.fillStyle=gr;cx.fillRect(x-rr,y-rr,rr*2,rr*2)}
   if(dk>.25&&glows.length){cx.globalAlpha=Math.min(1,dk*1.5);cx.drawImage(glowLayer(glows),0,0);cx.globalAlpha=1}
   if(TH.aurora&&dk>.6){for(let b=0;b<3;b++){const yb=20+b*30+Math.sin(t*.5+b)*8;for(let x=0;x<VW;x+=3){cx.fillStyle=b===1?`rgba(190,140,255,${.08*dk})`:`rgba(120,255,200,${.09*dk})`;cx.fillRect(x,yb+Math.sin(x*.02+t+b)*10,3,14+Math.sin(x*.04+t*.8+b*2)*9)}}}
   cx.globalCompositeOperation='source-over'}
@@ -6731,7 +6763,7 @@ RAR[5]=['Ultra','#ff5ad8',0];
 function petNose(g,sp,X,Y,d,t,k){if(sp.back)return;const nx=sp.mir?10.5:17.5,ny=16.5;const a=.3+.25*Math.sin(t*4);g.globalAlpha=a;g.fillStyle=d.nose;g.beginPath();g.arc(X+nx*k,Y+ny*k,2.6*k,0,7);g.fill();g.globalAlpha=a*.45;g.beginPath();g.arc(X+nx*k,Y+ny*k,4.6*k,0,7);g.fill();g.globalAlpha=1}
 /* ---- onglet « Évènement » : tout l'évènement, animé ---- */
 let evRaf=0;
-function evLoop(){cancelAnimationFrame(evRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.evc');if(!cards.length)return;let last=-Infinity;const step=now=>{if(!['noel','frimas','objectifs'].includes(sheet)||!cards[0].isConnected)return;if(now-last<32){evRaf=requestAnimationFrame(step);return}last=now;const cvs=visibleCards(cards);const t=(performance.now()-t0)/1000;for(const cv of cvs)cv._draw(cv,t+(cv._off||0));evRaf=requestAnimationFrame(step)};evRaf=requestAnimationFrame(step)}
+function evLoop(){cancelAnimationFrame(evRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.evc');const near=watchCards('ev',cards);if(!cards.length)return;let last=-Infinity;const step=now=>{if(!['noel','frimas','objectifs'].includes(sheet)||!cards[0].isConnected)return;if(now-last<32){evRaf=requestAnimationFrame(step);return}last=now;const cvs=near();const t=(performance.now()-t0)/1000;for(const cv of cvs)cv._draw(cv,t+(cv._off||0));evRaf=requestAnimationFrame(step)};evRaf=requestAnimationFrame(step)}
 function evCanvas(w,h,draw,cls,off){const c=document.createElement('canvas');c.width=w;c.height=h;c.className='evc px'+(cls?' '+cls:'');c._draw=draw;c._off=off||0;return c}
 const EVSNOW=Array.from({length:46},(_,i)=>[(i*53.7)%1,(i*31.3)%1,.4+((i*17)%10)/10]);
 /* bannière : nuit étoilée, guirlande qui clignote, Frimas et Comète qui gambadent dans la neige */
