@@ -1681,9 +1681,53 @@ const KEY=TEST?'bourg2d-test':'bourg2d-v1';
 let tapN=0,tapT=0;function testTap(){const t=Date.now();tapN=t-tapT<900?tapN+1:1;tapT=t;if(tapN<7)return;tapN=0;closeSheet();ask(SYS,TEST?'Quitter le mode test et revenir à ta vraie partie ?':'Activer le mode test ? Ressources infinies, avec une partie séparée de ta vraie sauvegarde.',[{l:TEST?'Quitter le mode test':'Activer le mode test',fn:()=>{save();try{TEST?localStorage.removeItem('bourg-test'):localStorage.setItem('bourg-test','1')}catch(e){}location.href=location.pathname}},{l:'Annuler',fn:null}])}
 function testFill(){if(!TEST||!S)return;if(S.coins<1e6)S.coins=999999;if(S.stars<100)S.stars=999;if(S.lv<999){for(let l=(S.lvrc||1)+1;l<=40;l++)grantLvr(l);S.lv=999;S.lvrc=999;S.xp=0;S.stars=999;S.slots=Math.max(S.slots||2,3)}}
 if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='MODE TEST ∞';b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:30;pointer-events:none;font:10px 'Pixelify Sans',monospace;color:#fff;background:#c0392bcc;padding:2px 6px;border-radius:6px";document.body.append(b)});
-let WIPE=false;function wipeGame(){WIPE=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
-function save(){if(WIPE||!S||!P||(mode==='title'&&TFRESH))return;try{S.px=P.x;S.pz=P.z;if(inShop()){const q=shDoor(SHI.k);S.px=q[0];S.pz=q[1]+.85}S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id,...(d.f?{f:d.f}:{})}));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function loadSave(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+/* Une copie locale distincte pour chaque mode, sans données supplémentaires dans S. */
+const RESCUE=KEY+'-secours';
+let WIPE=false,lastRaw=null,lastCopy=0,readIssue='',recovered=false,writeIssue='';
+function wipeGame(){
+ WIPE=true;
+ try{localStorage.removeItem(RESCUE);localStorage.removeItem(KEY)}
+ catch{WIPE=false;toast('Effacement impossible. Vérifie le stockage de cet appareil.');return}
+ location.reload()
+}
+function readVillage(raw){
+ if(!raw)return null;
+ try{
+  const v=JSON.parse(raw),dict=o=>o&&typeof o==='object'&&!Array.isArray(o);
+  if(!dict(v)||!Object.prototype.hasOwnProperty.call(C,v.ck)||!Number.isFinite(v.seed)||!dict(v.inv)||!dict(v.dinv)||!dict(v.stats)||!dict(v.cd))return null;
+  if(!Array.isArray(v.dc)||!v.dc.every(dict)||(v.vs!=null&&(!Array.isArray(v.vs)||!v.vs.every(dict))))return null;
+  return v
+ }catch{return null}
+}
+function loadSave(){
+ readIssue='';recovered=false;lastCopy=0;
+ try{
+  lastRaw=localStorage.getItem(KEY);
+  const v=readVillage(lastRaw);if(v)return v;
+  const raw=localStorage.getItem(RESCUE),copy=readVillage(raw);
+  if(copy){recovered=true;return copy}
+  if(lastRaw!==null||raw!==null)readIssue='Partie illisible. Données conservées. Réessaie après rechargement.';
+ }catch{readIssue='Stockage inaccessible. Vérifie les réglages et recharge le jeu.'}
+ return null
+}
+function saveWarning(msg){
+ if(mode==='play'&&writeIssue!==msg){writeIssue=msg;toast(msg)}
+}
+function storeVillage(raw){
+ if(readIssue)return;
+ if(localStorage.getItem(KEY)!==lastRaw){saveWarning('Partie modifiée ailleurs. Recharge avant de continuer.');return}
+ if(raw!==lastRaw){
+  const prev=lastRaw;localStorage.setItem(KEY,raw);lastRaw=raw;
+  const now=Date.now();
+  if(!lastCopy||now-lastCopy>=60000){
+   lastCopy=now;
+   // Priorité à la partie actuelle, même si le quota ne permet pas une seconde copie.
+   try{localStorage.setItem(RESCUE,readVillage(prev)?prev:raw)}catch{}
+  }
+ }
+ if(writeIssue){writeIssue='';toast('Sauvegarde rétablie.')}
+}
+function save(){if(WIPE||!S||!P||(mode==='title'&&TFRESH))return;try{S.px=P.x;S.pz=P.z;if(inShop()){const q=shDoor(SHI.k);S.px=q[0];S.pz=q[1]+.85}S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id,...(d.f?{f:d.f}:{})}));storeVillage(JSON.stringify(S))}catch{saveWarning('Partie non enregistrée. Vérifie l’espace libre et garde le jeu ouvert.')}}
 function freshState(ck){return{ck,seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1}}
 
 /* ================= AUDIO ================= */
@@ -5403,13 +5447,13 @@ function enter(){mode='play';app.classList.remove('tmode');TFRESH=false;$('load'
  if(!S.intro){openSheet('date')}else toast(`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`);save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
 let TFRESH=false;
-function titleInfo(){const el=$('ttlw');if(!el||!S)return;const d=nowD();const wd=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});const ic=dark()>.5&&S.wx==='Soleil'?'🌙':(WXI[S.wx]||'');el.textContent=`${wd} · ${hmS(d)} ${ic}`}
+function titleInfo(){const el=$('ttlw');if(!el||!S)return;if(readIssue||recovered){el.textContent=readIssue||'Reprise depuis la copie de secours.';return}const d=nowD();const wd=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});const ic=dark()>.5&&S.wx==='Soleil'?'🌙':(WXI[S.wx]||'');el.textContent=`${wd} · ${hmS(d)} ${ic}`}
 function titleShow(){const el=$('ttl');el.hidden=false;el.classList.remove('out');el.classList.toggle('noel',noelOn());titleInfo();
- const sv=!TFRESH;$('tplay').textContent=sv?(S.intro?'Continuer':'Reprendre ma partie'):'Nouvelle partie';$('ttown').textContent=sv&&S.town?S.town:'';
+ const sv=!TFRESH;$('tplay').textContent=readIssue?'Réessayer':sv?(S.intro?'Continuer':'Reprendre ma partie'):'Nouvelle partie';$('ttown').textContent=sv&&S.town?S.town:'';
  const card=$('welcome');card.hidden=!sv||!S.intro;
  if(!card.hidden){$('tplayer').textContent=(S.name||'Moi')+' · Niv. '+S.lv}
  let opening=false;
- $('tplay').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;opening=true;au();sfx.up();el.classList.add('out');setTimeout(()=>{el.hidden=true;enter()},RM?0:300)};
+ $('tplay').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;if(readIssue){location.reload();return}opening=true;au();sfx.up();el.classList.add('out');setTimeout(()=>{el.hidden=true;enter()},RM?0:300)};
  $('topt').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;au();sfx.sel();openSheet('opt')}}
 resize();mkIcons();
 let lt=performance.now(),saveT=0;
