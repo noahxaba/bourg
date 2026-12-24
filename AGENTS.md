@@ -51,7 +51,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v157`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v158`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -84,6 +84,9 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - Les sprites ont une marge autour (pour les chapeaux et les halos). Un nouveau sprite doit exister sous les 4 angles (face, côté, dos) et suivre les mêmes animations que le personnage de base.
 - **Moteur d'animations commun** (`anim()`) : habitants, passants, visiteur, marchand et joueur. Une occupation = un nom dans `v.occ`, son dessin dans `OCC` et son objet dans `PROPS` ; une humeur = une ligne de `MOOD` (déduite de la phrase par `anMood`) ; une réaction = `anReact(v,'adore'|'aime'|'poli'|'salut'|'surpris', image)`. Visages dans `FACE_EYE` / `FACE_MOUTH`. Ne crée pas de second système. Rien de tout cela n'est sauvegardé.
 - Les skins ont leurs propres couvre-chefs dessinés : **il n'existe plus de bonnet séparé**.
+- **Son** (section `AUDIO`) : une seule partition à la fois (`musicTick` : Galerie, Snowfall à Noël, Bourg ailleurs), qui reprend où elle en était (`musicPos`) et ne revient jamais au début après un ralentissement. `auWake` relance le son au retour dans le jeu ou au premier geste. Un bruitage s'ajoute dans `sfx` avant `sfxOnce()` (deux appels au même instant = un seul son). Porte d'une maison : `sfx.door`.
+- **Joueur caché** derrière un arbre, une maison ou un grand meuble : `veil()` le laisse deviner, dehors comme dans les intérieurs (jamais en mode Photo). Toutes les ombres dehors suivent la force donnée par `bourgSky(…).alpha`.
+- **Réduction des animations** : `RM` suit le réglage en direct ; ni éclair, ni flash, ni rafale quand il est actif.
 - Zones de l'écran : en haut identité et monnaies ; à droite ce qui se passe en ce moment (Défis, Évènement) ; à gauche, sous l'horloge, Carnet, Modification et Photo (`sideBtn`) ; en bas la barre de navigation (Inventaire, Carte, Habitants). Toutes les pastilles de notification passent par `badgeSet()` (classe `.ntf`).
 - Bas de la carte du Bourg : la caméra descend sous la dernière ligne (`SEA_S`, hauteur de la barre `barPx`), la mer y est prolongée par `seaSouth`, et `southFish` garantit des coins de pêche sur la plage du sud.
 - Toute page se ferme avec la croix **ou en la glissant vers le bas** (`swipeDown(el, fermer, peut)`) : `#sheet`, album photo, annonce du jour, niveau gagné. Une nouvelle page plein écran doit y être branchée ; une zone qui a son propre glissement doit en être exclue.
