@@ -51,7 +51,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v147`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v148`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -74,7 +74,9 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - Il n'y a quasiment pas d'images : sprites, décors, icônes et maisons sont **générés en JavaScript** (pixels sur canvas, volumes « cuits » par `bake()`), puis mis en cache.
 - Respecte `docs/charte.md` : vue trois-quarts plongeante, lumière en haut à gauche, **ombres teintées violet froid** (`#3a2c5c`) et reflets crème (`#fff4d6`), jamais de noir pur ni de gris, contours plus sombres que la couleur voisine, teintes pastel, 4 nuances max par matière.
 - Interface : panneaux crème (fond `#fff6e2`, texte prune `#4a2e3a`, titres ambre `#c0761a`, contour `#5a3a28`), coins arrondis, contour 3 px, ombre plate 3 px. **Une seule chose qui clignote à la fois.**
-- Police réellement chargée : **Pixelify Sans** (Google Fonts). La charte mentionne Tiny5, mais c'est le code qui fait foi.
+- Police : **Tiny5** pour tout le texte et tous les chiffres (dans l'interface comme sur les canvas : `Tiny5,'Pixelify Sans'`), **Pixelify Sans** seulement pour le logo. Jamais sous 13 px dans une page, 12 px sur les petits boutons de l'écran de jeu.
+- **Règles communes des pages** (bloc CSS « V0.32 ») : zones à toucher de 44 px au moins, un titre simple quand la page n'a qu'une vue et des onglets sinon, noms en entier (jamais de « … »), transitions de 140 à 220 ms, tout s'arrête avec la réduction des animations.
+- **Achats et ventes** : passer par `coinBtn` ou `tx(clé, fn)` (un double appui ne paie qu'une fois) et afficher `lack(…)` quand il manque de l'argent. `openSheet` garde la place dans chaque liste (`viewKey`) ; une fiche s'ouvre toujours en haut. Un bouton de retour porte la classe `sback` : Échap revient à la liste, la croix ferme tout.
 - Les sprites ont une marge autour (pour les chapeaux et les halos). Un nouveau sprite doit exister sous les 4 angles (face, côté, dos) et suivre les mêmes animations que le personnage de base.
 - **Moteur d'animations commun** (`anim()`) : habitants, passants, visiteur, marchand et joueur. Une occupation = un nom dans `v.occ`, son dessin dans `OCC` et son objet dans `PROPS` ; une humeur = une ligne de `MOOD` (déduite de la phrase par `anMood`) ; une réaction = `anReact(v,'adore'|'aime'|'poli'|'salut'|'surpris', image)`. Visages dans `FACE_EYE` / `FACE_MOUTH`. Ne crée pas de second système. Rien de tout cela n'est sauvegardé.
 - Les skins ont leurs propres couvre-chefs dessinés : **il n'existe plus de bonnet séparé**.
