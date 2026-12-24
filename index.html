@@ -575,6 +575,14 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #day .daw canvas{display:block;width:100%;height:auto;image-rendering:pixelated}#day .daw b{margin:5px 3px 3px;font-size:14.5px;line-height:1.1;flex:1;display:grid;place-items:center}#day .daw small{font-size:14.5px;font-weight:800;color:#2f5a9a}#day .daw small.ok{color:#305d3e}
 #day .dan{margin:12px 2px 0;font-size:15px;line-height:1.3;color:#8a5a6a}
 #day .daf{position:sticky;bottom:-12px;z-index:2;background:#fff6e2;padding:8px 0 10px;margin-bottom:-10px;display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:6px}#day .daf button{min-height:50px;font-size:17px;border-radius:14px}#day .daf .go{background:#ffd36b;font-weight:800;box-shadow:inset 0 -4px 0 #e0a030}
+/* bienvenue : le skin à gagner en grand, puis les cadeaux ; à l'ouverture, le paquet prend toute la place */
+#day.wel .dgc,#day.wel.open .dgh,#day.wel.open .dgk{display:none}#day.wel.open .dgc{display:block}#day.wel .dgr{min-height:0;margin-top:14px}#day.wel.open .dgr{min-height:150px}
+#day .dgh{display:grid;grid-template-columns:128px 1fr;align-items:center;width:100%;margin-top:10px;border:3px solid #5a3a28;border-radius:16px;overflow:hidden;box-shadow:3px 3px 0 #3a2c5c;text-align:left}
+#day .dgh canvas{display:block;width:128px;height:150px;image-rendering:pixelated}#day .dgh.big canvas{height:177px}#day .dgh>div{padding:8px 10px}#day .dgh b{display:block;margin-top:6px;font-size:23px;line-height:1.05;text-shadow:0 2px 0 #3a2c5c}#day .dgh p{margin:6px 0 0;font-size:16px;line-height:1.2;text-shadow:0 2px 0 #3a2c5c}#day .dgh .rar{display:inline-block;margin:0;padding:2px 9px;border-radius:9px;font-size:15px;color:#3a2438;background:var(--rc)}
+#day .dgk.dg6{grid-template-columns:repeat(3,1fr);gap:6px}#day .dg6 .dgd{min-height:74px;padding:6px 2px;font-size:15px}#day .dgi{display:flex;justify-content:center;gap:7px}#day .dgi>span{display:grid;justify-items:center;gap:2px}
+#day .dg6 .dgi canvas{width:28px;height:28px}#day .dg28 .dgd{min-height:54px;padding:4px 0}#day .dgd.top{background:color-mix(in srgb,var(--rc) 32%,#fff6e2);box-shadow:0 0 0 2px var(--rc)}#day .dgd.top.now{background:#ffd36b;box-shadow:0 0 0 2px #c0761a}
+@media (max-height:700px){#day.wel h2{font-size:27px}#day .dgh{grid-template-columns:92px 1fr;margin-top:7px}#day .dgh canvas{width:92px;height:108px}#day .dgh.big canvas{width:84px;height:116px}#day .dgh b{font-size:20px;margin-top:4px}#day .dgh p{font-size:15px;margin-top:3px}#day.wel .dgk{margin-top:8px;padding:6px}#day .dg6 .dgd{min-height:62px;padding:4px 2px}#day .dg28 .dgd{min-height:46px;padding:2px 0;gap:1px}#day.wel .dgd canvas{width:20px;height:20px}#day.wel .dgr{margin-top:10px}#day.wel .dgo{min-height:50px}}
+@media (max-height:600px){#day.wel h2{font-size:23px}#day.wel .dgs{font-size:14px;margin-top:2px}#day .dgh b{font-size:17px}#day .dgh p{font-size:14px;line-height:1.1}#day .dgh.big canvas{width:66px;height:91px}#day .dgh.big{grid-template-columns:66px 1fr}#day .dgh>div{padding:4px 8px}#day .dg28 .dgd{min-height:42px;padding:1px 0}#day.wel .dgr{margin-top:8px}#day.wel .dgo{min-height:46px}}
 @media (max-height:700px){#day .dgc{width:min(200px,32vh)}#day .dgr{min-height:62px}}
 #day .lvr0{top:46%;-webkit-mask:radial-gradient(circle,#0000 5%,#000 12%,#0000 46%);mask:radial-gradient(circle,#0000 5%,#000 12%,#0000 46%)}
 #day.rm,#day.rm *{animation:none!important}
@@ -933,6 +941,7 @@ function houseParts(w,d,h,wall,opts={}){const t=TH,L=[];L.push([0,0,0,w,h,d,wall
  if(opts.chimney&&!t.flat)L.push([w*.28,h+.08,-.12,.2,.52,.2,'#8a4b3d'],[w*.28,h+.6,-.12,.24,.06,.24,'#6a372c',{chim:1}]);return L}
 function decoParts(k){{const ep=evParts(k)||l3Parts(k)||friParts(k)||serParts(k)||ser2Parts(k);if(ep)return ep}const t=TH,wd='#b8865a',L=[];
  switch(k){
+ case'aurores':return aurParts();
  case'tabouret':L.push([0,.28,0,.4,.08,.4,shade(wd,.15)]);for(const[x,z]of[[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])L.push([x,0,z,.07,.28,.07,wd]);break;
  case'cloture':for(const x of[-.42,.42])L.push([x,0,0,.12,.55,.12,wd],[x,.55,0,.14,.05,.14,shade(wd,.2)]);L.push([0,.34,0,.95,.08,.06,shade(wd,.15)],[0,.15,0,.95,.08,.06,shade(wd,.15)]);break;
  case'feu':for(let i=0;i<7;i++){const a=i*Math.PI*2/7;L.push([Math.cos(a)*.32,0,Math.sin(a)*.32,.16,.12,.16,t.rock])}L.push([0,0,0,.44,.09,.13,t.trunk,{ry:.6}],[0,.06,0,.44,.09,.13,t.trunk,{ry:-.6}],[0,.1,0,.2,.24,.2,'#ff8a2a',GL],[0,.3,0,.11,.16,.11,'#ffe06a',GL]);break;
@@ -2574,9 +2583,17 @@ function expLeft(){const m=180-(S.min%180);return m>=60?`${Math.floor(m/60)} h $
 const LOGIN=[[['coin',50]],[['bois',5],['pierre',5]],[['coin',100]],[['coin',120]],[['coin',80]],[['fer',3]],[['coin',500],['?',1]]];
 function grantVisitItems(items){for(const [k,n] of Object.entries(items))addInv(k,n,true)}
 /* rd = vrai jour du dernier cadeau : si la date du jeu a été avancée puis remise, le cadeau revient dès le lendemain */
-function loginDue(){const l=S.login;return!l||S.day>l.day||S.day<l.day&&(l.rd||0)<dayIdx(new Date())}
+/* Bienvenue : les 7 premiers cadeaux, puis les 28 du premier mois, une seule fois par partie (S.wel = nombre déjà reçu, les anciennes parties commencent à 0).
+   Un cadeau par vrai jour de visite, sans rien perdre en cas d'absence ; ensuite la série LOGIN reprend. 'd1' à 'd3' = décoration surprise rare, épique ou légendaire ; 'aurores' = le grand final, jamais vendu ailleurs. */
+const WEL=(()=>{const c=n=>['coin',n],m=[['bois',5],['pierre',5]],W=[[c(300)],[c(400),...m],[c(500),['star',2]],[c(600),['fer',3]],[c(700),['d1',1]],[c(500),['star',3]],[c(1000),['k_polaire',1]]];
+ for(const fin of[[c(1000),['d1',1]],[c(1500),['d2',1]],[c(1500),['star',3],['d3',1]],[c(2000),['aurores',1],['star',8]]])W.push([c(200)],m,[c(250)],[['star',1]],[c(300)],[['fer',3]],fin);return W})();
+const welOn=()=>(S.wel||0)<WEL.length;
+function welDeco(r){const L=BRIC_ALL().filter(k=>decoR(k)===r),N=L.filter(k=>!S.dinv[k]&&!(S.decos||[]).some(d=>d.k===k));return any(N.length?N:L)}
+function welGive(){const i=S.wel||0;S.wel=i+1;S.login={...(S.login||{streak:0}),day:S.day,rd:dayIdx(new Date())};
+ const got=WEL[i].map(([k,n])=>{if(k==='coin')S.coins+=n;else if(k==='star')S.stars+=n;else if(COSI[k])cosGive(k);else if(/^d\d$/.test(k)){k=welDeco(+k[1]);S.dinv[k]=(S.dinv[k]||0)+n}else addInv(k,n,true);return[k,n]});save();return got}
+function loginDue(){const l=S.login;if(l&&welOn()){const d=dayIdx(new Date()),v=l.rd||0;return v<d||v>d+1}return!l||S.day>l.day||S.day<l.day&&(l.rd||0)<dayIdx(new Date())}
 function loginGive(st){S.login={day:S.day,streak:st,rd:dayIdx(new Date())};const got=LOGIN[st-1].map(([k,n])=>{if(k==='coin')S.coins+=n;else if(k==='?'){k=any(COOKIE);S.dinv[k]=(S.dinv[k]||0)+1;S.login.item=k}else addInv(k,n,true);return[k,n]});save();return got}
-const loginTxt=([k,n])=>k==='coin'?`+${n} pièces`:DECO[k]?DECO[k][0]:`+${n} ${rn(k).toLowerCase()}${k==='pierre'?'s':''}`;
+const loginTxt=([k,n])=>k==='aurores'?DECO[k][0]+' !':k==='coin'?`+${nFr(n)} pièces`:k==='star'?`+${n} diamant${n>1?'s':''}`:COSI[k]?COSI[k].n:DECO[k]?DECO[k][0]:`+${n} ${rn(k).toLowerCase()}${k==='pierre'?'s':''}`;
 /* dayTap = ce que fait une touche du clavier pendant le rendez-vous ; lvOn bloque le jeu derrière, comme pour un niveau gagné */
 let dayTap=null,dayRaf=0,dayTm=0;
 const dayFree=()=>!!(S&&P&&S.intro)&&mode==='play'&&!(D.on||sheet||fading||dmode||pmode||fishing||cine||lvOn);
@@ -2601,16 +2618,63 @@ function giftDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,cx0=W
  if(u<1){const lx=x+u*u*46,ly=y-29-Math.sin(u*Math.PI*.62)*62;g.save();g.globalAlpha=1-u*u;g.translate(Math.round(lx),Math.round(ly));g.rotate(u*1.5);R(-26,-11,52,12,K1);R(-24,-9,48,8,c);R(-24,-9,48,2,hi);R(-24,-3,48,2,lo);R(-6,-11,12,12,K1);R(-4,-9,8,8,rib);
   for(const m of[-1,1]){const X=(a,w)=>m<0?-a-w:a;R(X(1,14),-23,14,13,K1);R(X(3,10),-21,10,9,rib);R(X(6,4),-18,4,4,'#c0761a');R(X(3,10),-21,10,2,'#fff4d6')}R(-4,-17,8,8,K1);R(-2,-15,4,4,'#fff4d6');g.restore()}
  /* récompenses qui sortent de la boîte */
- if(op&&cv._got){const n=cv._got.length,a=RM?1:clamp((o-.4)/.5,0,1),e=1+2.7*Math.pow(a-1,3)+1.7*Math.pow(a-1,2);cv._got.forEach(([k],i)=>{const im=ico(k),z=Math.min(40/im.width,40/im.height),s=(z>=1?Math.floor(z):z)*Math.max(.05,e),w=im.width*s,h=im.height*s,ix2=cx0+(i-(n-1)/2)*46*e,iy=by-24-52*e+(RM?0:Math.sin(t*2.6+i)*2);g.globalAlpha=Math.min(1,a*3);g.drawImage(im,Math.round(ix2-w/2),Math.round(iy-h/2),Math.round(w),Math.round(h));g.globalAlpha=1})}
+ if(op&&cv._got){const n=cv._got.length,a=RM?1:clamp((o-.4)/.5,0,1),e=1+2.7*Math.pow(a-1,3)+1.7*Math.pow(a-1,2);cv._got.forEach(([k],i)=>{const sk=COSI[k],im=sk?heroIcon(sk.lk).c:ico(k),m=sk?64:k==='aurores'?76:40,z=Math.min(m/im.width,m/im.height),s=(z>=1?Math.floor(z):z)*Math.max(.05,e),w=im.width*s,h=im.height*s,ix2=cx0+(i-(n-1)/2)*46*e,iy=by-24-52*e+(RM?0:Math.sin(t*2.6+i)*2);g.globalAlpha=Math.min(1,a*3);g.drawImage(im,Math.round(ix2-w/2),Math.round(iy-h/2),Math.round(w),Math.round(h));g.globalAlpha=1})}
  /* confettis à l'ouverture, petites étoiles avant */
  if(op&&!RM){const v=o-.3,C=['#ffd36b','#fff4d6','#7ac8ff','#ff8fa3','#9ae08a'];if(v<2.2)for(let i=0;i<34;i++){const an=-Math.PI*(.12+.76*((i*37%34)/34)),sp=70+(i*53%60),px=cx0+Math.cos(an)*sp*v*.75,py=by-30+Math.sin(an)*sp*v*1.35+95*v*v;g.globalAlpha=clamp(2.2-v,0,1);R(px,py,i%3?2:3,Math.sin(v*9+i)>0?3:1,C[i%5])}g.globalAlpha=1}
  for(let i=0;i<7;i++){const a=(t*.55+i/7)%1,px=cx0+Math.cos(i*2.4)*(34+i%3*9),py=by-10-a*60-(i%2)*12;twinkle(g,Math.round(px),Math.round(py),1,Math.sin(a*Math.PI),i%2?'#ffd36b':'#fff8dc')}}
-function giftShow(){const st=(S.login?.streak||0)%7+1,el=rdvOpen('gift','Cadeau du jour'),w=del('div','dgw'),cv=evCanvas(130,124,giftDraw,'dgc'),rw=del('div','dgr'),go=del('button','dgo','Ouvrir !'),wk=del('div','dgk');cv._c=noelOn()?'#d8404e':GIFT_COL[TH.season]||GIFT_COL.hiver;let opened=0;const t0=performance.now();
- LOGIN.forEach((L,i)=>{const d=del('div','dgd'+(i<st-1?' done':i===st-1?' now':'')),k=L[L.length-1][0];d.append(del('small',null,i<st-1?'✓':'J'+(i+1)),pick(k==='?'?IC.chest:ico(k)),del('span',null,k==='?'?'500 +':L.map(a=>a[1]).join('+')));wk.append(d)});
- rw.append(go);w.append(del('h2',null,'Cadeau du jour'),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}Jour ${st} sur 7`),...(renteN?[del('p','dgs',`Tes habitants t’ont aussi offert ${renteN} pièces.`)]:[]),cv,rw,wk);renteN=0;el.append(del('i','lvr0'),w);sfx.open();dayLoop();
+/* ----- Sanctuaire des aurores : décoration légendaire exclusive, offerte au 28e cadeau du mois de bienvenue ----- */
+Object.assign(DECO,{aurores:['Sanctuaire des aurores',60]});Object.assign(DSIZE,{aurores:[2,2]});
+function aurParts(){const L=[],st='#a49cc0',s2='#bcb4d4',s3='#8c84ac',ne='#f4f6fc',ic='#cfe6fa',B={b:1},fo='#eef0fc',f2='#c8ccec',go='#f0c040',AU=['#58e0b8','#58e0b8','#5ad4d8','#6ab8f0','#8a98f4','#a884f4','#c87cf0','#a884f4','#8a98f4','#6ab8f0','#5ad4d8','#58e0b8','#58e0b8'];
+ /* socle à deux marches, coins coupés, neige sur les bords */
+ L.push([0,0,0,1.96,.12,1.5,s3],[0,0,0,1.5,.12,1.96,s3],[0,.1,0,1.86,.04,1.42,ne],[0,.1,0,1.42,.04,1.86,ne],[0,.12,-.04,1.66,.12,1.24,st],[0,.12,-.04,1.24,.12,1.62,st],[0,.23,-.04,1.6,.02,1.18,s2],[0,.23,-.04,1.18,.02,1.56,s2]);
+ /* bassin gelé, avec ses reflets */
+ L.push([0,.24,.42,.98,.05,.5,s3],[0,.26,.42,.88,.04,.4,'#7ad8e8'],[-.16,.295,.38,.36,.01,.05,'#d8fbff'],[.2,.295,.48,.26,.01,.04,'#c0a8f8'],[.02,.295,.54,.16,.01,.03,'#d8fbff']);
+ /* sapins enneigés derrière */
+ for(const x of[-.72,.72]){L.push([x,.12,-.62,.1,.2,.1,'#6a4a3a']);[[.5,.28],[.38,.52],[.24,.74]].forEach(([w,y],i)=>L.push([x,y,-.62,w,.28,w,i%2?'#4a9a8a':'#3a8478',B],[x,y+.17,-.62,w*.7,.12,w*.7,ne,B]))}
+ /* grande arche de glace : couleurs de l'aurore, du vert au violet */
+ for(const x of[-.7,.7])L.push([x,.2,-.3,.3,.14,.3,s2],[x,.34,-.3,.2,.62,.2,ic],[x,.4,-.19,.08,.52,.02,'#58e0b8',GL],[x,.92,-.3,.26,.08,.26,go]);
+ for(let i=0;i<13;i++){const a=Math.PI*i/12,x=Math.cos(a)*.7,y=1+Math.sin(a)*.86;L.push([x,y-.1,-.3,.24,.22,.2,i%2?ic:'#e4f2ff',{rz:a+Math.PI/2}],[x,y-.05,-.185,.22,.09,.03,AU[i],{rz:a+Math.PI/2,m:'glow'}])}
+ for(const[a,h]of[[.9,.2],[1.22,.28],[1.92,.28],[2.24,.2]])L.push([Math.cos(a)*.86,.96+Math.sin(a)*1.02,-.3,.09,h,.09,a<1.57?'#c8a8f8':'#9af0e0',{rz:a-Math.PI/2}]);
+ /* étoile dorée au sommet */
+ L.push([0,1.96,-.28,.2,.2,.1,go,{rz:.785}],[0,2.0,-.225,.1,.1,.02,'#fff4c0',GL],[0,2.16,-.28,.05,.16,.05,go],[-.2,2.04,-.28,.14,.05,.05,go],[.2,2.04,-.28,.14,.05,.05,go]);
+ /* piédestal et sa plaque */
+ L.push([0,.24,-.22,.74,.1,.6,s3],[0,.34,-.22,.6,.24,.48,s2],[0,.58,-.22,.7,.07,.56,'#d4cce8'],[0,.4,.025,.26,.12,.02,go],[0,.44,.04,.14,.03,.01,'#fff4c0']);
+ /* le renard polaire assis : formes franches, pour que la fourrure reste nette */
+ L.push([.27,.65,-.3,.2,.3,.22,f2],[.31,.78,-.3,.2,.32,.2,fo],[.31,1.06,-.3,.16,.12,.16,'#b8a8f0'],[0,.65,-.27,.38,.2,.34,fo],[0,.85,-.24,.32,.16,.28,fo],[0,.69,-.085,.18,.28,.05,'#ffffff'],[-.13,.65,-.07,.1,.1,.12,fo],[.13,.65,-.07,.1,.1,.12,fo],[-.06,.65,-.03,.08,.05,.08,f2],[.06,.65,-.03,.08,.05,.08,f2]);
+ L.push([0,.97,-.18,.34,.08,.28,'#7a5ad0'],[.09,.85,-.055,.08,.14,.03,'#7a5ad0'],[0,1.04,-.17,.46,.27,.3,fo],[0,1.31,-.17,.36,.04,.24,fo],[0,1.05,-.015,.22,.12,.05,'#ffffff'],[0,1.12,.015,.07,.04,.03,'#4a3a68'],[-.135,1.15,-.012,.06,.09,.02,'#2a5aa8'],[.135,1.15,-.012,.06,.09,.02,'#2a5aa8'],[-.15,1.2,0,.03,.04,.01,'#ffffff'],[.12,1.2,0,.03,.04,.01,'#ffffff']);
+ for(const q of[-1,1])L.push([q*.15,1.33,-.17,.15,.1,.1,fo],[q*.165,1.43,-.17,.1,.08,.1,fo],[q*.175,1.51,-.17,.05,.06,.08,'#6a5a90'],[q*.155,1.34,-.115,.07,.1,.02,'#b8a8f0']);
+ /* cristaux qui poussent autour, lanternes d'or à l'avant */
+ for(const[x,z,h,c,rz]of[[-.8,.1,.42,'#6ae8d0',.18],[-.68,.2,.28,'#9af0e0',-.12],[-.88,.24,.22,'#8ad0f8',.3],[.8,.1,.42,'#b088f8',-.18],[.68,.2,.28,'#d0b0ff',.12],[.88,.24,.22,'#8ab0f8',-.3]])L.push([x,.12,z,.13,h,.13,c,{rz,m:'glow'}],[x-.03,.14,z+.066,.03,h*.7,.01,'#f4fffc',{rz}]);
+ for(const x of[-.56,.56])L.push([x,.12,.76,.2,.06,.2,s3],[x,.18,.76,.06,.34,.06,'#4a3f70'],[x,.52,.76,.24,.04,.24,go],[x,.56,.76,.17,.18,.17,'#ffe08a',GL],[x,.74,.76,.26,.05,.26,go],[x,.79,.76,.18,.05,.18,ne],[x,.84,.76,.06,.06,.06,go]);
+ return L}
+/* voiles d'aurore au-dessus de l'arche, poussière d'étoiles : discrets le jour, lumineux la nuit */
+/* fr = 0 : les voiles, derrière l'objet ; 1 : les étoiles, devant */
+function aurDraw(g,X,Y,s,t,fr){const k=RM?0:t,n=.3+.5*dark(),cx0=X+s.ax,top=Y+30,C=['#6affc8','#6ad8ff','#a890ff','#e08aff'];if(!fr){g.save();
+ for(let b=0;b<2;b++)for(let i=0;i<30;i++){const u=i/29,x=Math.round(cx0-29+i*2),y=Math.round(top-3-Math.sin(u*Math.PI)*22+Math.sin(u*7+k*.9+b*2)*3-b*5),h=15+Math.round(6*Math.sin(u*11-k*1.3+b)),e=Math.sin(u*Math.PI);g.fillStyle=C[Math.floor(u*3.99+k*.35+b)%4];
+  for(let q=0;q<3;q++){g.globalAlpha=n*e*(b?.35:.55)*(1-q*.3);g.fillRect(x,y-Math.round(h*(q+1)/3),2,Math.ceil(h/3))}}
+ g.restore();return}
+ for(let i=0;i<6;i++){const a=(k*.22+i/6)%1;twinkle(g,Math.round(cx0+Math.cos(i*2.6)*28),Math.round(Y+s.h-16-a*62),1,RM?.5:Math.sin(a*Math.PI)*.9,i%2?'#b8ffe8':'#e0c8ff')}}
+/* cases de la bienvenue : une ligne par cadeau de la semaine en cours, ou les 28 du mois */
+const welRar=k=>/^d\d$/.test(k)?+k[1]:COSI[k]?COSI[k].r:DECO[k]?decoR(k):null,welIco=k=>pick(/^d\d$/.test(k)?IC.chest:COSI[k]||DECO[k]?IC.gift:ico(k));
+function welGrid(i){const wk=i<7,from=wk?0:7,g=del('div','dgk '+(wk?'dg6':'dg28'));WEL.slice(from,wk?6:35).forEach((L,j)=>{const n=from+j,top=L.find(a=>welRar(a[0])!=null),d=del('div','dgd'+(n<i?' done':n===i?' now':'')+(top?' top':''));
+  if(top)d.style.setProperty('--rc',COS_RAR[welRar(top[0])][1]);
+  const r=del('div','dgi');for(const a of wk?L:[top||L[0]]){const x=del('span');x.append(welIco(a[0]),del('span',null,wk?a[0][0]==='d'?'déco':nFr(a[1]):top?'Déco':L.map(b=>b[1]).join('+')));r.append(x)}
+  d.append(del('small',null,n<i?'✓':wk?'Jour '+(j+1):j+1),r);g.append(d)});return g}
+/* la grande récompense, animée, au-dessus des cadeaux : le skin de la semaine, puis le sanctuaire du mois */
+function welBig(g,t,W,H,z){const s=decoS('aurores'),x=Math.round(W/2/z-s.w/2),y=Math.round(H/z-s.h-3);g.save();g.scale(z,z);g.fillStyle='rgba(20,14,48,.45)';g.beginPath();g.ellipse(W/2/z,y+s.h-13,s.w*.5,13,0,0,7);g.fill();aurDraw(g,x,y,s,t,0);g.drawImage(s.c,x,y);aurDraw(g,x,y,s,t,1);g.restore()}
+function welHero(i){const wk=i<7,c=wk&&COSI.k_polaire,r=wk?2:3,left=(wk?7:35)-i-1,h=del('div','dgh'+(wk?'':' big')),t=del('div'),cv=wk?evCanvas(80,94,(v,t)=>shopDraw(v,v._set||(v._set=shopSet(c)),t,c)):evCanvas(84,116,(v,t)=>{const g=v.getContext('2d'),W=v.width,H=v.height,q=g.createLinearGradient(0,0,0,H);g.imageSmoothingEnabled=false;q.addColorStop(0,'#1e1848');q.addColorStop(.6,'#3a3a80');q.addColorStop(1,'#6a6ab0');g.fillStyle=q;g.fillRect(0,0,W,H);for(let i=0;i<16;i++){g.globalAlpha=.35+.35*Math.sin((RM?0:t)*2+i*1.7);g.fillStyle='#fff4d6';g.fillRect(i*47%W,i*29%60,1,1)}g.globalAlpha=1;welBig(g,t,W,H,1)});
+ h.style.setProperty('--rc',COS_RAR[r][1]);h.style.background=wk?COS_BG[r][1]:'#3a2a78';
+ t.append(del('span','rar',COS_RAR[r][0]),del('b',null,wk?c.n:DECO.aurores[0]),del('p',null,left?`${wk?'Skin exclusif':'Décoration exclusive'} au ${wk?7:28}e cadeau. Encore ${left} après celui-ci !`:'Ta récompense est dans ce cadeau !'));h.append(cv,t);return h}
+function giftShow(){const W=welOn(),wi=S.wel||0,wk=W&&wi<7,st=W?(wk?wi+1:wi-6):(S.login?.streak||0)%7+1,nb=W&&!wk?28:7,title=W?wk?'Semaine de bienvenue':'Mois de bienvenue':'Cadeau du jour',el=rdvOpen('gift'+(W?' wel':''),title),w=del('div','dgw'),cv=evCanvas(130,124,giftDraw,'dgc'),rw=del('div','dgr'),go=del('button','dgo','Ouvrir !'),bar=W?welGrid(wi):del('div','dgk'),hero=W?welHero(wi):null;cv._c=noelOn()?'#d8404e':GIFT_COL[TH.season]||GIFT_COL.hiver;let opened=0;const t0=performance.now();
+ if(!W)LOGIN.forEach((L,i)=>{const d=del('div','dgd'+(i<st-1?' done':i===st-1?' now':'')),k=L[L.length-1][0];d.append(del('small',null,i<st-1?'✓':'J'+(i+1)),pick(k==='?'?IC.chest:ico(k)),del('span',null,k==='?'?'500 +':L.map(a=>a[1]).join('+')));bar.append(d)});
+ rw.append(go);w.append(del('h2',null,title),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}${W?'Cadeau':'Jour'} ${st} sur ${nb}`),...(renteN?[del('p','dgs',`Tes habitants t’ont aussi offert ${renteN} pièces.`)]:[]),...(W?[hero,bar,cv,rw]:[cv,rw,bar]));renteN=0;el.append(del('i','lvr0'),w);sfx.open();dayLoop();
  const next=()=>{const p=opened;dayClose();calmFor(60);if(p===1)pulseHud('cur');if(adDue())adShow();else morning()};
- dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=LOGIN[st-1][0][0]==='coin'?1:2;au();cv._got=loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>sfx.up(),RM?0:320);
-   const b=del('b',null,cv._got.map(loginTxt).join(st===7?'\n':' et '));rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.'));cv._o=now;dayTm=setTimeout(next,st===7?4600:3400)}
+ dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=(W?WEL[wi]:LOGIN[st-1])[0][0]==='coin'?1:2;au();cv._got=W?welGive():loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>sfx.up(),RM?0:320);el.classList.add('open');
+   const sk=cv._got.map(a=>COSI[a[0]]).find(Boolean),b=del('b',null,cv._got.map(loginTxt).join(st===nb||W?'\n':' et ')),end=W?wi===6?'Semaine complète ! Le mois de bienvenue commence à ta prochaine visite.':wi===34?'Mois complet, merci d’être là ! Les cadeaux du jour continuent.':'Le prochain cadeau t’attend à ta prochaine visite.':st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.';
+   rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,end));cv._o=now;
+   /* un skin gagné : on laisse le temps de l'admirer, et on peut le porter tout de suite */
+   if(sk){const on=del('button','dgo','Le porter !');on.onclick=e=>{e.stopPropagation();if(performance.now()-cv._o<700)return;cosEquip(sk);sfx.up();next()};rw.append(on,del('small',null,'Ou touche l’écran : il t’attend dans ton Casier.'))}
+   else dayTm=setTimeout(next,st===nb||W&&cv._got.length>1?4600:3400)}
   else if(now-cv._o>700)next()};
  el.onclick=()=>dayTap&&dayTap();go.focus({preventScroll:true})}
 /* --- l'annonce : elle suit EVENTS, sans rien à changer quand l'évènement change --- */
@@ -3377,6 +3441,7 @@ const COS=[
  ['k_or','skin','Statue d’or',3,{hair:'#f0c040',skin:'#f8d870',jacket:'#e8b830',pants:'#c8901e',boots:'#a87018',fx:['g:laurier:#7a9a3a'],anim:12,shine:1}],
  ['k_foret','skin','Esprit de la forêt',3,{hair:'#5aa444',hair2:'#2a5a3a',skin:'#c8e0a0',jacket:'#8fb886',pants:'#5a7a3a',boots:'#6a4a2a',fx:['g:bois:#8a5a3a:#7ac850'],anim:12,luciole:1}],
  ['k_noel','skin','Père Noël',3,{hair:'#f0f2fa',jacket:'#d8303c',pants:'#b8283a',boots:'#4a3040',fx:['noel','g:noel:#d8303c:#f8f6fc'],anim:12,flocons:1,ev:1}],
+ ['k_polaire','skin','Renard polaire',2,{hair:'#eef4ff',hair2:'#a8c4f0',jacket:'#dce8fa',pants:'#8aa8e0',boots:'#4a5a9a',eye:'#3a7ad0',fx:['g:renard:#eef2ff:#b8a8f0','foulard:#7a5ad0'],ev:1}],
  ['k_cosmos','skin','Voyageur cosmique',4,{hair:'#4ad0ff',hair2:'#c050e0',jacket:'#2e2478',pants:'#3a2280',boots:'#1a1634',eye:'#ffd84a',cosmos:1}]
 ].map(([id,cat,n,r,lk])=>({id,cat,n,r,lk}));
 /* articles retirés (teintures, tenues, accessoires) : remboursés en étoiles s'ils avaient été achetés */
@@ -3570,7 +3635,7 @@ function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day
    const b=document.createElement('b');b.textContent=nm;const sm=document.createElement('small'),rk=document.createElement('span'),pu=document.createElement('span');rk.className='rk';rk.textContent=COS_RAR[r][0];pu.className='pu';curTxt(pu,`${v} p.`);sm.append(rk,pu);const bx=document.createElement('div');bx.className='sbts';bx.append(...bts);d.append(ph,b,sm,bx);g.append(d)};
   h3('Ressources');const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]);if(!ks.length)p('Rien à vendre pour l’instant. Va récolter !');
   {const g=document.createElement('div');g.className='cgrid';B.append(g);for(const k of ks){const n=S.inv[k],v=price(k),bt=[];if(n>1)bt.push(btn(`Vendre 1 · ${v} p.`,()=>sell(k,1,v)));const al=btn(`${n>1?'Tout':'Vendre'} · ${v*n} p.`,()=>sell(k,n,v));al.className='all';bt.push(al);card(g,ico(k),resR(k),rn(k),n,v,bt)}}
-  const ds=Object.keys(S.dinv||{}).filter(k=>DECO[k]&&k!=='etabli'&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a));if(ds.length){h3('Objets de ton sac');p('Repris à 30 % de leur prix en boutique. Ceux qui se fabriquent à l’établi valent un peu plus que leurs matériaux.');
+  const ds=Object.keys(S.dinv||{}).filter(k=>DECO[k]&&k!=='etabli'&&k!=='aurores'&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a));if(ds.length){h3('Objets de ton sac');p('Repris à 30 % de leur prix en boutique. Ceux qui se fabriquent à l’établi valent un peu plus que leurs matériaux.');
    const g=document.createElement('div');g.className='cgrid';B.append(g);for(const k of ds){const v=decoSell(k),al=btn(`Vendre · ${v} p.`,()=>sell(k,1,v,1));al.className='all';card(g,decoThumb(k),decoR(k),DECO[k][0],S.dinv[k],v,[al])}}
   return}
  shopHead(B,'Vedettes','',1);{const g=shopGrid(B,1);D.feat.forEach((k,i)=>itemCard(g,bricItem(k,D),1,i))}
@@ -6043,7 +6108,7 @@ function cosDraw(W2S,t){for(const d of stard){const[sx,sy]=W2S(d.x,d.y,d.z),a=Ma
 function cosAura(X,Y,s,t){const c0=X+s.ax,c1=Y+s.h*.55,r=s.h*.62*(1+.06*Math.sin(t*2.6));const g=cx.createRadialGradient(c0,c1,1,c0,c1,r);const h=(t*40)%360;g.addColorStop(0,`hsla(${265+Math.sin(t)*25},90%,66%,.34)`);g.addColorStop(.6,`hsla(${300+Math.sin(t*.7)*30},90%,62%,.13)`);g.addColorStop(1,'hsla(260,90%,60%,0)');
  cx.fillStyle=g;cx.fillRect(c0-r,c1-r,r*2,r*2)}
 const parts=Array.from({length:260},()=>({x:Math.random()*500,y:Math.random()*900,v:Math.random(),w:Math.random()*6}));const dust=[];
-const litDecor=new Set(['lanterne','feu','lampion','bocal','rocaille','fontaine']);
+const litDecor=new Set(['lanterne','feu','lampion','bocal','rocaille','fontaine','aurores']);
 let LC,lg,hudKey='';
 function wrap(p){const W2=VW+20,H2=VH+20;p.x=((p.x+10)%W2+W2)%W2-10;p.y=((p.y+10)%H2+H2)%H2-10}
 /* galaxie animée au-dessus de la maison de Noah : deux bras en spirale qui tournent, cœur lumineux, étoiles qui scintillent autour */
@@ -6213,7 +6278,7 @@ function drawW(t,dt){const TT=mode==='title';
  cx.fillStyle='rgba(60,40,80,.24)';for(const e of L){if(!e.ch)continue;const[sx,sy]=W2S(e.wx,0,e.wz);cx.beginPath();cx.ellipse(sx,sy,Math.max(2,(e.pet?6:9)-(e.bob||0)*(e.pet?.4:1)),e.pet?2:3,0,0,7);cx.fill()}
  for(const d of dust){if(d.t<0)continue;const[sx,sy]=W2S(d.x,0,d.z);const a=1-d.t/.45;cx.fillStyle=d.c?d.c+Math.round(a*200).toString(16).padStart(2,'0'):TH.snow?`rgba(255,255,255,${.8*a})`:`rgba(250,240,225,${.7*a})`;const r=1.5+d.t*7;cx.beginPath();cx.arc(sx+d.dx*d.t*14,sy-d.t*6,r,0,7);cx.fill()}
  visMark(W2S,t,0); hits=[];const glows=[],smokes=[];const XM=noelOn()&&!S.inside;
- for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);breeze(e,X,Y,t);if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(dk>.25){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl)glows.push([e.s.gl,X,Y])}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
+ for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{const aur=e.o&&e.o.k==='aurores';if(aur)aurDraw(cx,X,Y,e.s,t,0);if(e.pl&&P.cos)cosAura(X,Y,e.s,t);breeze(e,X,Y,t);if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t);if(aur)aurDraw(cx,X,Y,e.s,t,1)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(dk>.25){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl)glows.push([e.s.gl,X,Y])}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
   if(e.pet)hits.push({x:X,y:Y,s:e.s,t:{pet:1}});else if(e.fri)hits.push({x:X,y:Y,s:e.s,t:{fri:1}});else if(e.npc)hits.push({x:X,y:Y,s:e.s,t:{npc:e.npc,x:e.npc.x,z:e.npc.z}});else if(e.gn)hits.push({x:X,y:Y,s:e.s,t:{gn:e.gn,x:e.gn.x-.5,z:e.gn.z-.5}});else if(e.o)hits.push({x:X,y:Y,s:e.s,t:e.o})}
  visMark(W2S,t,1); cineFx(W2S,t);fishDraw(W2S,t);if(stard.length&&!phoNo())cosDraw(W2S,t);
  if(GBk){cx.drawImage(GBk.fg,GB.x0*TW-CXr,GB.z0*TD-CYr);galGarl(W2S,t)}
