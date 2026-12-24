@@ -51,7 +51,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v134`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v136`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -79,6 +79,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Moteur d'animations commun** (`anim()`) : habitants, passants, visiteur, marchand et joueur. Une occupation = un nom dans `v.occ`, son dessin dans `OCC` et son objet dans `PROPS` ; une humeur = une ligne de `MOOD` (déduite de la phrase par `anMood`) ; une réaction = `anReact(v,'adore'|'aime'|'poli'|'salut'|'surpris', image)`. Visages dans `FACE_EYE` / `FACE_MOUTH`. Ne crée pas de second système. Rien de tout cela n'est sauvegardé.
 - Les skins ont leurs propres couvre-chefs dessinés : **il n'existe plus de bonnet séparé**.
 - Zones de l'écran : en haut identité et monnaies ; à droite ce qui se passe en ce moment (Défis, Évènement) ; à gauche, sous l'horloge, Carnet, Modification et Photo (`sideBtn`) ; en bas la barre de navigation (Inventaire, Carte, Habitants). Toutes les pastilles de notification passent par `badgeSet()` (classe `.ntf`).
+- Toute page se ferme avec la croix **ou en la glissant vers le bas** (`swipeDown(el, fermer, peut)`) : `#sheet`, album photo, annonce du jour, niveau gagné. Une nouvelle page plein écran doit y être branchée ; une zone qui a son propre glissement doit en être exclue.
 
 ## 4. Ce qui existe aujourd'hui (décembre 2026)
 

@@ -78,6 +78,7 @@ button:active{filter:brightness(1.3)}button:focus-visible{outline:3px solid var(
 #ch .rar{margin:0 0 0 4px;white-space:nowrap}#ch li{padding:7px 0 7px 18px;position:relative;cursor:pointer;line-height:1.25}
 #ch li.on{color:var(--gold)}#ch li.on::before{content:'▸';position:absolute;left:0}
 #sheet{bottom:0;max-height:80%;display:flex;flex-direction:column;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);border-radius:12px 12px 0 0}
+.grip{flex:none;display:block;width:44px;height:5px;margin:-2px auto 7px;border-radius:3px;background:#5a3a2866}#sheet.prem .grip{background:#bfe8ff88}
 #sheet header{display:flex;gap:5px;align-items:center;margin-bottom:6px}
 #sheet header button{flex:1;padding:4px;font-size:14px}#sheet header.many{overflow-x:auto;scrollbar-width:none;position:relative}#sheet header.many::-webkit-scrollbar{display:none}#sheet header.many button{flex:0 0 auto;padding:4px 11px}#sheet header button.x{flex:0 0 46px;position:sticky;right:0;z-index:1}
 #sheet header button.on{background:#6a4c70;color:var(--gold)}
@@ -613,7 +614,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
  <div id="pfr" hidden><canvas id="pfc"></canvas><i id="pfl"></i></div><div id="ptop" class="ov" hidden></div><div id="ppan" class="ov box" hidden></div><div id="pho" class="ov" hidden></div>
  <ul id="ch" class="ov box" hidden></ul>
  <div id="dlg" class="ov box" hidden><canvas id="por" class="px" width="60" height="60"></canvas><div><span id="dn"></span><span id="dh"></span><span id="dr"></span><p id="dt"></p><button id="dlgEnd" type="button" hidden>Terminer</button></div><i id="more">▾</i></div>
- <div id="sheet" class="ov box" hidden><header id="tabs"></header><div id="sbody"></div></div>
+ <div id="sheet" class="ov box" hidden><i class="grip"></i><header id="tabs"></header><div id="sbody"></div></div>
  <div id="toast" class="ov box" hidden></div>
  <div id="lvup" role="dialog" aria-modal="true" aria-label="Niveau supérieur" hidden></div>
  <div id="day" role="dialog" aria-modal="true" hidden></div>
@@ -2170,7 +2171,16 @@ function openSheet(tab){stopCards();const was=sheet;if(!was&&mode==='play')sfx.o
   {const z=document.createElement('div');z.className='danger';const t=document.createElement('b');t.textContent='⚠ Nouvelle partie';const q=document.createElement('p');q.textContent=TEST?'Efface la partie du mode test et la recommence depuis le tout début, avec le tutoriel. Ta vraie partie n’est pas touchée.':'Attention : ta partie actuelle sera effacée pour toujours (maison, habitants, objets, pièces, diamants, skins…). Le jeu recommence depuis le tout début, avec le tutoriel. Impossible de revenir en arrière.';
    z.append(t,q,btn('Effacer et recommencer',()=>{closeSheet();ask(SYS,TEST?'Effacer la partie du mode test et tout recommencer ?':'Dernière vérification : ta partie va être effacée pour toujours. On recommence à zéro ?',[{l:'Oui, tout effacer',fn:wipeGame},{l:'Non, garder ma partie',fn:null}])}));B.append(z)}}
  sync()}
-function closeSheet(){stopCards();if(sheet)sfx.close();sheet=null;wmSel=null;shopSel=bricSel=toitSel=null;$('sheet').hidden=true;sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
+function closeSheet(){stopCards();if(sheet)sfx.close();sheet=null;wmSel=null;shopSel=bricSel=toitSel=null;$('sheet').hidden=true;$('sheet').style.cssText='';sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
+/* fermer une page en la glissant vers le bas. Le geste ne démarre que si tout ce qui défile sous le doigt est déjà en haut, et jamais sur une zone qui a son propre glissement (réglages, saisie, comparaison de photos).
+   end(el) ferme pour de bon ; can() dit si la page peut se fermer maintenant. */
+function swipeDown(el,end,can){let g=null,busy=0;const free=t=>{if(!t.closest||t.closest('input,textarea,select,.pc'))return false;for(let n=t;n&&n!==el.parentNode;n=n.parentNode)if(n.scrollTop>0)return false;return true};
+ const put=(y,tr)=>{el.style.transition=tr?'transform .17s ease-out':'none';el.style.transform=`translateY(${y}px)`};
+ el.addEventListener('touchstart',e=>{if(g&&g.on)put(0,1);g=null;if(busy||e.touches.length>1||!can()||!free(e.target))return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,d:0,v:0,l:t.clientY,t:e.timeStamp}},{passive:true});
+ el.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;if(!g.on){if(!dx&&!dy)return;if(dy<=0||Math.abs(dx)>dy){if(Math.hypot(dx,dy)>4)g=null;return}/* dès le premier pas vers le bas, sinon iOS commence à faire défiler */if(e.cancelable)e.preventDefault();if(dy<9)return;g.on=1;g.y=t.clientY;el.style.animation='none'}
+  if(e.cancelable)e.preventDefault();const n=Math.max(1,e.timeStamp-g.t);g.v=g.v*.5+(t.clientY-g.l)/n*.5;g.l=t.clientY;g.t=e.timeStamp;g.d=Math.max(0,t.clientY-g.y);put(g.d)},{passive:false});
+ const up=e=>{const q=g;g=null;if(!q||!q.on)return;const h=el.offsetHeight,v=e.timeStamp-q.t>90?0:q.v;if(e.type==='touchcancel'||!can()||!(q.d>Math.min(130,h*.3)||q.d>28&&v>.45))return put(0,1);busy=1;put(h+20,1);setTimeout(()=>{busy=0;end();el.style.cssText=''},RM?0:160)};el.addEventListener('touchend',up);el.addEventListener('touchcancel',up)}
+swipeDown($('sheet'),()=>{if(sheet)closeSheet()},()=>!!sheet);swipeDown($('pho'),()=>{if(phV)phoBack()},()=>!!phV);swipeDown($('lvup'),()=>lvClose(),()=>!$('lvup').hidden);swipeDown($('day'),()=>{if(dayTap)dayTap('Escape')},()=>!!dayTap&&!$('day').classList.contains('gift'));
 const known=()=>{const L=[];for(let l=1;l<=S.lv;l++)(LVL_UNLOCK[l]||[]).forEach(k=>{if(REC[k])L.push(k)});return L.concat(S.recipes,TH.snow?['ev_bonhomme','lanterne_glace','igloo']:[])};
 const craftMax=k=>Math.min(99,...Object.entries(REC[k].need).map(([x,n])=>Math.floor(haveK(x)/n)));
 function craftGive(k,n){const r=REC[k];if(r.out){if(r.out[0]==='hache'||r.out[0]==='kitpont'||r.out[0]==='hachette')S.inv[r.out[0]]=(S.inv[r.out[0]]||0)+r.out[1]*n;else addInv(r.out[0],r.out[1]*n,true)}else S.dinv[k]=(S.dinv[k]||0)+(r.deco||1)*n}
