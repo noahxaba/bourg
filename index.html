@@ -1738,11 +1738,14 @@ function genObjects(seed){const r=rng(seed+3);const n=noise(seed+9,5,Math.max(OW
    else if(zn==='plage'){if(g===SA){if(q<.06)addObj('shell',x,z);else if(q<.08&&TH.tree==='palm')tree(x,z,{})}else if(q<.08)addObj('flower',x,z,{v:r()*4|0});else if(q<.12)addObj('bush',x,z);else if(q<.15)tree(x,z,{alt:1});else if(q<.17)addObj('rock',x,z,{ore:false})}
    else{if(q<.035)tree(x,z,{alt:r()<.4});else if(q<.085)addObj('flower',x,z,{v:r()*4|0});else if(q<.105)addObj('rock',x,z,{ore:r()<.12});else if(q<.12)addObj('bush',x,z)}}
   else if(g===WA){let shore=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]!==WA&&gnd[ix(x+dx,z+dz)]!==CL)shore=true;if(shore&&q<.11&&!isQB(x,z))addObj('fish',x,z)}}
+ southFish();
  // arbres plantés (boutique) : ils gardent leur place
  for(const p of S.plant||[]){const o=occ[ix(p.x,p.z)];if(o&&o.key&&o.kind!=='bld'&&o.kind!=='deco'){objs.delete(o.key);occ[ix(p.x,p.z)]=null}addObj('tree',p.x,p.z,{alt:p.a||0,fr:1,ft:p.f,pd:p.d})}
  for(const[x,z]of[[15,8],[16,8],[15,9],[16,9]]){const o=occ[ix(x,z)];if(o)objs.delete(o.key);occ[ix(x,z)]=null}
  if(!S.logCut){const o=addObj('log',15,8);o.dx=1;o.dz=1.05;for(const[x,z]of[[16,8],[15,9],[16,9]])occ[ix(x,z)]=o}
  const bb=addObj('brokenbridge',28,STZ);occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=S.bridge?null:bb;isleObjects(seed)}
+/* la plage du sud a toujours de quoi pêcher : au moins un coin par tronçon, dans l'eau qui touche le sable */
+function southFish(){for(let a=8;a<44;a+=9){let c=null,n=0;for(let x=a;x<a+9;x++)for(let z=MH-6;z<MH-1;z++){const i=ix(x,z);if(gnd[i]!==WA||gnd[i-MW]!==SA)continue;if(occ[i]){if(occ[i].kind==='fish')n=1;continue}const h=hash3(x,z,31);if(!c||h<c[2])c=[x,z,h]}if(!n&&c)addObj('fish',c[0],c[1])}}
 function addBld(type,x,z,w,d){const o={kind:'bld',type,x,z,w,d,key:'b'+x+','+z};o.s=bake('bld'+type,()=>bldParts(type)||townParts(type)||galParts(type)||[[0,0,0,.1,.1,.1,'#000000']],{noise:.02});for(let zz=z;zz<z+d;zz++)for(let xx=x;xx<x+w;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);return o}
 /* décorations */
 function decoKey(d){return d.k==='cabane'?'cab'+(d.id%5)+'_'+(d.r||0):'d_'+d.k+'_'+(d.r||0)}
@@ -3882,7 +3885,10 @@ function cineFx(W2S,t){if(!cine)return;const c=cine;
  if(c.flash>0){cx.fillStyle=`rgba(255,255,255,${c.flash*.8})`;cx.fillRect(0,0,VW,VH)}}
 function camTarget(){if(inShop())return shCam();if(cine){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
- return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD-VH+20)]}
+ return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD+SEA_S+barPx()-VH)]}
+/* au sud du Bourg, la caméra descend assez pour que la plage et l'eau restent au-dessus de la barre du bas ; la mer continue sous la carte (seaSouth) */
+const SEA_S=3*TD;let barH=[0,0];
+function barPx(){if(barH[0]!==VH){const h=$('bar').offsetHeight;if(!h)return barH[1]||64;barH=[VH,h]}return barH[1]}
 function checkHome(rebuild){const h=H();if(h.pend&&!cine){h.lv=h.pend;h.pend=0;if(rebuild){save();buildWorld()}return true}return false}
 const AG={name:SHOP_T,voice:520};
 function agence(){openSheet('maison')}
@@ -4937,7 +4943,7 @@ function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py
 const FC={on:false,x:0,y:0,z:1,zt:0,vx:0,vy:0,hook:null,pts:new Map(),g:null,z0:1};
 const fcR=()=>cv.getBoundingClientRect();
 const fcStep=()=>{const d=Math.round(devicePixelRatio||1);return d>=2?1/Math.min(3,d):.5};
-function fcBox(){if(FC.hook&&FC.hook.box)return FC.hook.box();if(S.inside){const[w,d]=roomWD();return[(RX-1)*TW,(RZ-3)*TD,(RX+w+1)*TW,(RZ+d+1.5)*TD,1]}return[0,0,OW*TW,MH*TD]}
+function fcBox(){if(FC.hook&&FC.hook.box)return FC.hook.box();if(S.inside){const[w,d]=roomWD();return[(RX-1)*TW,(RZ-3)*TD,(RX+w+1)*TW,(RZ+d+1.5)*TD,1]}return[0,0,OW*TW,MH*TD+SEA_S]}
 /* un mode peut réserver des marges (pad : gauche, haut, droite, bas, en pixels d'écran) : seule la partie utile doit rester sur la carte */
 const fcPad=()=>FC.hook&&FC.hook.pad?FC.hook.pad():[0,0,0,0];
 function fcMin(){const r=fcR(),b=fcBox(),p=fcPad();if(b[4])return .6;const u=(r.width-p[0]-p[2])/(b[2]-b[0]),v=(r.height-p[1]-p[3])/(b[3]-b[1]);return FC.hook&&FC.hook.fit&&FC.hook.fit()?Math.min(u,v):Math.max(FC.hook&&FC.hook.min||.5,u,v)}
@@ -5172,7 +5178,7 @@ function phoPlayer(t){const q=phoPose(),e={key:P.z,wx:P.x,wz:P.z,pl:1,ch:1,bob:0
 /* --- le viseur --- */
 function phoBox(){if(inShop()){const R=SHI.R,x=SHX*TW-SHM,y=SHZ*TD-R.wh;return[x,y,x+R.c.width,y+R.c.height]}
  if(S.inside){const[w,d]=roomWD();return[(RX-1)*TW,(RZ-3)*TD,(RX+w+1)*TW,(RZ+d+1.5)*TD]}
- if(S.city)return[(GX0-5)*TW,(GB.z0+1)*TD,(GX1+6)*TW,(GB.z1-1)*TD];if(S.isle)return[(ICX-15)*TW,(ICZ-15)*TD,(ICX+15)*TW,(ICZ+16)*TD];return[0,0,OW*TW,MH*TD]}
+ if(S.city)return[(GX0-5)*TW,(GB.z0+1)*TD,(GX1+6)*TW,(GB.z1-1)*TD];if(S.isle)return[(ICX-15)*TW,(ICZ-15)*TD,(ICX+15)*TW,(ICZ+16)*TD];return[0,0,OW*TW,MH*TD+SEA_S]}
 /* dans une pièce, on peut dézoomer jusqu'à la voir en entier ; dehors, le cadre reste rempli */
 const phoHook={min:.4,box:phoBox,fit:()=>!!S.inside||inShop(),pad(){const R=dmode.r,r=fcR();return R?[R.x,R.y,r.width-R.x-R.w,r.height-R.y-R.h]:[0,0,0,0]},
  tap(){if(dmode.clean)phoClean(false)},
@@ -6044,7 +6050,7 @@ function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';con
  const sq=!RM&&!TT&&P._sq&&t-P._sq<.2?Math.round(Math.sin((t-P._sq)/.2*Math.PI)*2):0;return{key:P.z,s:sp||an.s,an,wx:P.x,wz:P.z,pl:1,ch:1,bob,sq}}
 function drawW(t,dt){const TT=mode==='title';
  const[tx,ty]=TT?titleCam(t):FC.on?fcTarget():camTarget();if(TT||FC.on){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const k=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;shk=Math.max(0,shk-dt);const sj=shk>0?shk*16:0,CXr=Math.round(cam.x+(Math.random()-.5)*sj),CYr=Math.round(cam.y+(Math.random()-.5)*sj);
- const dk=dark(),sky=S.inside||S.city?null:bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
+ const dk=dark(),sky=S.inside||S.city?null:bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr,t);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
  const roomSky=S.inside?roomSun():null;if(roomSky)windowLight(CXr,CYr,roomSky);
  // eau qui scintille
  const x0=Math.max(0,Math.floor(CXr/TW)-1),x1=Math.min(MW-1,Math.ceil((CXr+VW)/TW)+1),z0=Math.max(ISO?IZ0:0,Math.floor(CYr/TD)-1),z1=Math.min(MH-1,Math.ceil((CYr+VH)/TD)+4);
@@ -6365,14 +6371,20 @@ function visMark(W2S,t,top){const o=visObj;if(!o||!S.isle||S.inside||!o.s)return
  cx.fillStyle='#4a2e3a';cx.fillRect(bx-1,by-10,2,5);cx.fillRect(bx-1,by-4,2,2)}
 /* L'île est entourée d'océan à perte de vue : on recouvre tout ce qui dépasse de sa zone avec la texture de l'eau de l'île */
 let OCP=null,OCK='';
-function oceanAround(CXr,CYr){const PW=8*TW,PH=8*TD,k=TH.ck+TH.season+(TH.snow?1:0)+S.seed;
+const SPW=8*TW,SPH=8*TD;
+function seaPat(){const PW=SPW,PH=SPH,k=TH.ck+TH.season+(TH.snow?1:0)+S.seed;
  if(!OCP||OCK!==k){OCK=k;/* un carré d'eau du large, recopié en miroir pour que le motif se raccorde sans couture */const[c,g]=mk(PW,PH);const sx=(IX1-3)*TW,sy=(IZ1+4)*TD+GC.pad,w=PW/2,h=PH/2;
-  for(const[fx,fy]of[[0,0],[1,0],[0,1],[1,1]]){g.save();g.translate(fx?PW:0,fy?PH:0);g.scale(fx?-1:1,fy?-1:1);g.drawImage(GC,sx,sy,w,h,0,0,w,h);g.restore()}OCP=cx.createPattern(c,'repeat')}
+  for(const[fx,fy]of[[0,0],[1,0],[0,1],[1,1]]){g.save();g.translate(fx?PW:0,fy?PH:0);g.scale(fx?-1:1,fy?-1:1);g.drawImage(GC,sx,sy,w,h,0,0,w,h);g.restore()}OCP=cx.createPattern(c,'repeat')}return OCP}
+function oceanAround(CXr,CYr){const PW=SPW,PH=SPH;seaPat();
  const ox=-(((CXr%PW)+PW)%PW),oy=-(((CYr%PH)+PH)%PH);cx.save();cx.translate(ox,oy);cx.fillStyle=OCP;
  const x0=OW*TW-CXr,y0=IZ0*TD-CYr,x1=MW*TW-CXr,y1=MH*TD-CYr;const F=(a,b,c2,d)=>{a=Math.max(0,a);b=Math.max(0,b);c2=Math.min(VW,c2);d=Math.min(VH,d);if(c2>a&&d>b)cx.fillRect(a-ox,b-oy,c2-a,d-b)};
  F(0,0,VW,y0);F(0,y1,VW,VH);F(0,y0,x0,y1);F(x1,y0,VW,y1);
  /* fondu sur les bords de la zone : l'eau de l'île et celle du large se mélangent */
  const B=3*TD,BX=3*TW,N=8;for(let i=0;i<N;i++){cx.globalAlpha=1-(i+.5)/N;F(x0,y0+B*i/N,x1,y0+B*(i+1)/N);F(x0,y1-B*(i+1)/N,x1,y1-B*i/N);F(x0+BX*i/N,y0,x0+BX*(i+1)/N,y1);F(x1-BX*(i+1)/N,y0,x1-BX*i/N,y1)}cx.globalAlpha=1;cx.restore()}
+/* la mer au sud du Bourg, sous la dernière ligne de la carte : même eau, raccord fondu, quelques reflets */
+function seaSouth(CXr,CYr,t){const y1=MH*TD-CYr,w=Math.min(VW,OW*TW-CXr),ox=-(((CXr%SPW)+SPW)%SPW),oy=-(((CYr%SPH)+SPH)%SPH),N=8;cx.save();cx.translate(ox,oy);cx.fillStyle=seaPat();
+ for(let i=0;i<N;i++){cx.globalAlpha=(i+.5)/N;const a=Math.round(y1-TD+TD*i/N),b=Math.round(y1-TD+TD*(i+1)/N);cx.fillRect(-ox,a-oy,w,b-a)}cx.globalAlpha=1;if(VH>y1)cx.fillRect(-ox,y1-oy,w,VH-y1);cx.restore();
+ cx.fillStyle='rgba(255,255,255,.55)';for(let z=MH,z1=Math.ceil((CYr+VH)/TD);z<z1;z++)for(let x=Math.max(0,Math.floor(CXr/TW)-1),x1=Math.min(OW-1,Math.ceil((CXr+VW)/TW));x<=x1;x++){const ph=Math.floor(t*1.5+hash3(x,z,1)*8)%8;if(ph<3)cx.fillRect(Math.round(x*TW+4+hash3(x,z,2)*14-CXr)+ph*2,Math.round(z*TD+6+hash3(x,z,3)*6-CYr),3,1)}}
 /* Île mystère : brume violette au loin et lucioles magiques */
 function mystMist(t){const g=cx.createRadialGradient(VW/2,VH*.48,Math.min(VW,VH)*.28,VW/2,VH*.48,Math.max(VW,VH)*.62);g.addColorStop(0,'rgba(90,60,150,0)');g.addColorStop(1,'rgba(60,40,120,.42)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH);
  for(let i=0;i<16;i++){const p=parts[i];const x=(p.x*1.7+Math.sin(t*.4+i)*30+VW*4)%VW,y=(p.y*.9+Math.cos(t*.3+i*1.3)*20+VH*4)%VH;cx.globalAlpha=.35+.35*Math.sin(t*2+i);cx.fillStyle=i%3?'#d8c0ff':'#9af0ff';cx.fillRect(x|0,y|0,2,2)}cx.globalAlpha=1}
