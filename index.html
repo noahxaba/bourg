@@ -11,15 +11,18 @@
 <meta name="apple-mobile-web-app-title" content="Bourg">
 <meta name="theme-color" content="#1c1420">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link media="print" onload="this.onload=null;this.media='all'" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Tiny5&display=swap" rel="stylesheet">
+<link rel="preload" href="polices/tiny5.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* polices servies par le jeu lui-même : elles marchent hors ligne et rien n'est demandé à un autre site */
+@font-face{font-family:Tiny5;font-weight:400;font-display:swap;src:url(polices/tiny5.woff2) format('woff2')}
+@font-face{font-family:Tiny5;font-weight:400;font-display:swap;src:url(polices/tiny5-ext.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1D00-1DBF,U+1E00-1E9F}
+@font-face{font-family:'Pixelify Sans';font-weight:400 700;font-display:swap;src:url(polices/pixelify-sans.woff2) format('woff2')}
 :root{color-scheme:dark;--box:#24182a;--box2:#2f2236;--line:#f4e6d0;--gold:#ffd36b;--ink:#f7ecdc;--mut:#c4ad98;--edge:#120c14}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;min-height:100lvh;background:#1c1420;overflow:hidden;overscroll-behavior:none}
 body{font-synthesis:none;color:var(--ink);font:600 16px/1.4 Tiny5,'Pixelify Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:fixed;inset:0;display:grid;place-items:center}
 #app{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;overflow:hidden;background:#1c1420}
-@media (min-aspect-ratio:1/1) and (pointer:fine){#app{position:relative;inset:auto;height:min(100dvh,920px);width:min(100vw,calc(min(100dvh,920px)*.4615));border:6px solid #f4e6d0;box-shadow:0 0 0 4px #120c14,0 20px 60px #000c}}
+@media (min-aspect-ratio:1/1) and (pointer:fine){#app{position:relative;inset:auto;height:min(100dvh,920px);width:min(100vw,max(360px,calc(min(100dvh,920px)*.4615)));border:6px solid #f4e6d0;box-shadow:0 0 0 4px #120c14,0 20px 60px #000c}}
 #c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .ov{position:absolute;left:0;right:0}
 img.px,canvas.px{image-rendering:pixelated}
@@ -655,7 +658,9 @@ button:disabled{cursor:default}
 /* transitions */
 #sheet:not([hidden]){animation-duration:.2s}#sheet.bye{animation:shout .15s ease-in forwards;pointer-events:none}@keyframes shout{to{transform:translateY(60px);opacity:0}}
 #lvup,#day{animation-duration:.18s}#lvup .lvc,#day .dad{animation-duration:.22s}#ttl{transition-duration:.2s}
-@media(max-width:360px){#hud .chips{grid-template-columns:1.12fr .95fr 1.2fr}#hud #cst .long,#hud #cst span{font-size:17px}.cnav{gap:4px}.cnav button{font-size:14px}.cnav .cbk{width:44px;padding:0;font-size:0}.cnav .cbk::before{content:'←';font-size:17px}#sbody.ciel .cfc b{font-size:12.5px}}
+@media(max-width:360px){#hud .chips{grid-template-columns:1.12fr .95fr 1.2fr}#hud #cst .long,#hud #cst span{font-size:17px}.cnav{gap:4px}.cnav button{font-size:14px}.cnav .cbk{width:44px;padding:0;font-size:0}.cnav .cbk::before{content:'←';font-size:17px}#sbody.ciel .cfc b{font-size:12.5px}.cpt{gap:5px;padding:0 6px}#sheet .cpt button{gap:4px;padding:4px 5px 4px 4px}.cpt canvas{width:22px;height:22px}.cpt b{font-size:14px}.cpt em{font-size:15px}}
+/* téléphone couché (navigateur) : les trois boutons de gauche se rangent en ligne, sinon « Photo » passe sous la barre */
+@media(max-height:440px) and (orientation:landscape){#lgrid{right:auto;width:auto;grid-auto-flow:column}}
 /* ===== V0.33.1 : prochains objectifs, amitié, collections, nouveau rang, souvenirs ===== */
 #clkw.new::after{content:'';position:absolute;top:29px;right:5px;width:13px;height:13px;box-sizing:border-box;border:2px solid #fff6e2;border-radius:50%;background:#d8404c}
 .fbar{width:84px;height:10px;border:1px solid #c89a6a;border-radius:5px}.fbar i{transition:width .7s .15s ease-out;background:linear-gradient(#ffb8c6 45%,#ff8fa3 45%)}.fbar.big{flex:1;width:auto;margin:0;height:14px;border:2px solid #5a3a28;border-radius:8px}.fnx{margin-left:6px;font-size:14px;color:#8a5a6a;white-space:nowrap}@media(max-width:360px){.fbar:not(.big){width:56px}.fnx{margin-left:4px}}
@@ -7222,14 +7227,14 @@ function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const INSTALLED=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 function needInstall(){try{if(new URLSearchParams(location.search).has('install'))return true;return IOS&&!INSTALLED&&!TEST}catch(e){return false}}
-function showInstall(done){const ua=navigator.userAgent,other=/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Snapchat|Line\//.test(ua);
+function showInstall(done){const ua=navigator.userAgent,pad=IOS&&!/iPhone|iPod/.test(ua),other=/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Snapchat|Line\//.test(ua);
  const shareSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#3a6ad8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/></svg>';
  const dotsSvg='<svg viewBox="0 0 24 24" fill="#3a6ad8"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>';
  const addSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#3a2a40" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
  const box=document.createElement('div');box.id='inst';if(!other)box.className='saf';
  const steps=other?[[shareSvg,'Ce lien s’est ouvert dans une autre app. Touche <b>Copier le lien</b> ci-dessous.'],[dotsSvg,'Ouvre <b>Safari</b>, colle le lien dans la barre d’adresse et valide.'],[addSvg,'Tu retrouveras cet écran dans Safari pour installer Bourg.']]
-  :[[dotsSvg,'En bas de Safari, touche <b>⋯</b> (ou directement le bouton <b>Partager</b> si tu le vois).'],[shareSvg,'Touche <b>Partager</b>, puis fais défiler et choisis <b>Sur l’écran d’accueil</b>.'],[addSvg,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']];
- box.innerHTML=`<img class="ic" src="icon-192.png" alt=""><h2>Installe Bourg</h2><p class="sub">${other?'Pour jouer, ouvre d’abord Bourg dans Safari.':'Ajoute Bourg à ton écran d’accueil : il s’ouvrira en plein écran, comme une vraie app.'}</p><ol>${steps.map(([g,t],i)=>`<li><span class="n">${i+1}</span><span class="g">${g}</span><p>${t}</p></li>`).join('')}</ol><p class="why">Bourg se joue uniquement depuis ton écran d’accueil, en plein écran. Ta partie y sera sauvegardée.</p><div class="acts">${other?'<button class="ok cp">Copier le lien</button>':''}</div>${other?'':'<div class="arw">↓</div>'}`;
+  :[[dotsSvg,(pad?'En haut de Safari':'En bas de Safari')+', touche <b>⋯</b> (ou directement le bouton <b>Partager</b> si tu le vois).'],[shareSvg,'Touche <b>Partager</b>, puis fais défiler et choisis <b>Sur l’écran d’accueil</b>.'],[addSvg,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']];
+ box.innerHTML=`<img class="ic" src="icon-192.png" alt=""><h2>Installe Bourg</h2><p class="sub">${other?'Pour jouer, ouvre d’abord Bourg dans Safari.':'Ajoute Bourg à ton écran d’accueil : il s’ouvrira en plein écran, comme une vraie app.'}</p><ol>${steps.map(([g,t],i)=>`<li><span class="n">${i+1}</span><span class="g">${g}</span><p>${t}</p></li>`).join('')}</ol><p class="why">Bourg se joue uniquement depuis ton écran d’accueil, en plein écran. Ta partie y sera sauvegardée.</p><div class="acts">${other?'<button class="ok cp">Copier le lien</button>':''}</div>${other||pad?'':'<div class="arw">↓</div>'}`;
  $('app')?$('app').append(box):document.body.append(box);
  const cp=box.querySelector('.cp');if(cp)cp.onclick=()=>{const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='Lien copié !'},()=>{prompt('Copie ce lien :',u)})};
 }

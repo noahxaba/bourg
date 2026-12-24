@@ -30,6 +30,7 @@ Le dépôt est volontairement minimal : pas de framework, pas de build, pas de d
 | `index.html` | **Tout le jeu** (≈ 3 200 lignes, ≈ 570 Ko) : CSS, moteur, graphismes générés par le code, interface, sauvegarde. |
 | `sw.js` | Service worker (hors ligne + mises à jour automatiques). Contient la version du cache `V`. |
 | `manifest.webmanifest`, `icon*.png`, `logo*.png` | Installation sur l'écran d'accueil, logos. |
+| `polices/` | Tiny5 et Pixelify Sans (licence libre OFL), servies par le jeu : elles marchent hors ligne. Ne plus appeler Google Fonts. |
 | `docs/charte.md` | Charte visuelle (à respecter pour tout graphisme ou écran). |
 | `docs/planche-personnage.png` | Planche de référence du personnage. |
 | `tools/sprites-origine.json`, `tools/retouche.py` | Planche d'origine du personnage ; `python3 tools/retouche.py` la retouche et la recopie dans `index.html` (ligne `const SPR=`). |
@@ -51,7 +52,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v158`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v159`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).

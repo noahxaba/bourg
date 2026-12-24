@@ -6,6 +6,7 @@ Jeu mobile « cozy » en pixel art, vertical, pensé pour iPhone et installable 
 - `index.html` : tout le jeu (moteur, graphismes générés par le code, interface, sauvegarde).
 - `sw.js` : service worker (cache hors ligne). Incrémenter `V` à chaque mise en ligne : les apps installées le détectent (au lancement et à chaque retour dans l’app) et se rechargent toutes seules, sans toucher à la sauvegarde.
 - `manifest.webmanifest`, `icon*.png` : installation sur l'écran d'accueil.
+- `polices/` : Tiny5 et Pixelify Sans avec leur licence, gardées hors ligne avec le jeu.
 - `docs/` : planches et captures de référence.
 - `tools/sprites-origine.json` : planche d'origine du personnage. `python3 tools/retouche.py` en fait une retouche légère (pixels isolés, trous) et la recopie dans `index.html` (ligne `const SPR=`).
 
