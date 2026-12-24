@@ -6839,7 +6839,7 @@ function cielPal(h,wx){const n=cielNight(h),w=cielWarm(h),k=CIEL_GREY[wx]||0,sab
  let t=mix('#64aee8',am?'#8a7ac8':'#7a5fae',w*.85),b=mix('#d6f0fb',am?'#ffc6bc':'#ffb07a',w);t=mix(t,sab?'#d8a868':'#8f9cc0',k*(1-w*.5));b=mix(b,sab?'#f6deb0':'#dde2f0',k*(1-w*.5));
  return{n,w,top:mix(t,mix('#221a48','#332c56',k),n),bot:mix(b,mix('#65529a','#544a7c',k),n)}}
 function cielDisc(g,x,y,r,c){g.fillStyle=c;for(let j=-r;j<=r;j++){const q=Math.floor(Math.sqrt((r+.4)*(r+.4)-j*j));g.fillRect(x-q,y+j,q*2+1,1)}}
-function cielMoon(g,x,y,r,ph){cielDisc(g,x,y,r,'#57498c');const c=Math.cos(2*Math.PI*ph);for(let j=-r;j<=r;j++){const q=Math.floor(Math.sqrt((r+.4)*(r+.4)-j*j));for(let i=-q;i<=q;i++)if(ph<.5?i>=c*(q+.5):i<=-c*(q+.5)){g.fillStyle=(i*3+j*5+r*9)%11===0?'#e4d6ba':'#fff4d6';g.fillRect(x+i,y+j,1,1)}}}
+function cielMoon(g,x,y,r,ph,a=1){const q=g.globalAlpha;g.globalAlpha=q*a;cielDisc(g,x,y,r,'#57498c');g.globalAlpha=q;const c=Math.cos(2*Math.PI*ph);for(let j=-r;j<=r;j++){const q=Math.floor(Math.sqrt((r+.4)*(r+.4)-j*j));for(let i=-q;i<=q;i++)if(ph<.5?i>=c*(q+.5):i<=-c*(q+.5)){g.fillStyle=(i*3+j*5+r*9)%11===0?'#e4d6ba':'#fff4d6';g.fillRect(x+i,y+j,1,1)}}}
 function cielSun(g,x,y,r,w){const q=g.globalAlpha;g.globalAlpha=q*.2;cielDisc(g,x,y,Math.round(r*2.1),'#fff4d6');g.globalAlpha=q*.32;cielDisc(g,x,y,Math.round(r*1.5),'#fff4d6');g.globalAlpha=q;cielDisc(g,x,y,r,mix('#ffd34a','#ff9a5c',w));cielDisc(g,x-Math.round(r*.2),y-Math.round(r*.2),Math.round(r*.62),mix('#ffe99a','#ffc27a',w))}
 /* fond : dégradé par paliers, avec une trame de pixels entre deux paliers */
 function cielBack(v,h,wx){const k=[TH.ck,TH.season,Math.round(h*15),wx].join();if(v.bk===k)return v.bc;v.bk=k;const{W,H}=v,[c,g]=v.bc?[v.bc,v.bc.getContext('2d')]:mk(W,H),p=cielPal(h,wx),hy=v.hy,N=H<40?5:10;
@@ -6866,7 +6866,7 @@ function cielDraw(g,v,o,t){const{W,H}=v,h=((o.h%24)+24)%24,wx=o.wx,n=cielNight(h
  /* le soleil et la lune suivent chacun leur arc, du lever au coucher */
  const r=sm?4:8,arc=p=>[Math.round(W*(.1+.8*p)),Math.round(v.hy+r*.6-Math.sin(Math.PI*p)*(v.hy-r*.9))];g.globalAlpha=Math.max(.1,1-dim*(dim>.65?1.1:.75));
  if(!o.nu&&h>=a-.6&&h<=b+.6){const[x,y]=arc((h-a)/(b-a));cielSun(g,x,y,r,w);g.globalAlpha=1}
- const nl=24-b+a,m=h>=b?h-b:h<=a?h+24-b:-1;if(!o.nu&&m>=0){const[x,y]=arc(m/nl),q=g.globalAlpha;g.globalAlpha=q*.16;cielDisc(g,x,y,Math.round(r*1.7),'#fff4d6');g.globalAlpha=q;cielMoon(g,x,y,sm?r:r-1,o.ph)}g.globalAlpha=1;
+ const nl=24-b+a,m=h>=b?h-b:h<=a?h+24-b:-1;if(!o.nu&&m>=0){const[x,y]=arc(m/nl),q=g.globalAlpha;g.globalAlpha=q*.16;cielDisc(g,x,y,Math.round(r*1.7),'#fff4d6');g.globalAlpha=q;cielMoon(g,x,y,sm?r:r-1,o.ph,.4)}g.globalAlpha=1;
  const cn=wx==='Soleil'?(sm?0:2):wx==='Nuages'?(sm?2:6):wx==='Pluie'||wx==='Orage'?(sm?4:13):wx==='Neige'?(sm?2:5):sm?1:3;if(cn){const dk=wx==='Orage'?.55:wx==='Pluie'?.32:0,C=(c,q)=>mix(mix(mix(c,'#6a6a94',dk),'#ffc0a0',w*.35),'#463c78',n*q),cl=cielCloud(v,C('#ffffff',.6),C('#eef3fc',.68),C('#c9d3ea',.76));
   for(let i=0;i<cn;i++){const L=W+cl.width*2,x=(i*L/cn+i*13+t*(1.2+i%3*.6))%L-cl.width;g.globalAlpha=wx==='Soleil'?.85:.96;g.drawImage(cl,Math.round(x),Math.round(v.hy*(.06+(i*.37%1)*.44)))}g.globalAlpha=1}
  g.drawImage(cielGround(v,h,o),0,0);if(o.fore)o.fore(g,v,t,n);cielFall(g,v,wx,t);
