@@ -646,6 +646,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .miss1{flex-basis:100%;margin:0!important;text-align:center;font-size:15px!important;color:#a8443a!important}#sheet.prem .miss1{color:#ffc8bc!important}.sbuy{flex-wrap:wrap}
 button:disabled{cursor:default}
 /* message court : en bas quand une page est ouverte, pour ne cacher ni le titre ni les onglets */
+#svw{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);width:min(92%,350px);min-height:44px;padding:8px 12px;font-size:14px;line-height:1.2;background:#ffe0d2;color:#4a2e3a;border:3px solid #5a3a28;border-radius:14px;box-shadow:3px 3px 0 #3a2c5c}#svw[hidden],#stale[hidden],#sheet:not([hidden])~#svw{display:none}
+#stale{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#2a1e44d9}#stale>div{width:min(100%,330px);padding:18px 16px 16px;text-align:center;background:#fff6e2;color:#4a2e3a;border:3px solid #5a3a28;border-radius:16px;box-shadow:3px 3px 0 #3a2c5c}#stale b{font-size:21px;line-height:1.1;color:#c0761a}#stale p{margin:10px 0 14px;font-size:16px;line-height:1.3}#stale button{width:100%;min-height:50px;font-size:17px;border-radius:14px;background:#ffd36b;box-shadow:inset 0 -4px 0 #e0a030}
 #toast{z-index:8;transition:opacity .2s;line-height:1.25}#sheet:not([hidden])~#toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
 /* le petit guide ne cache plus le titre ni la croix de la page ouverte */
 #tuto.top{top:calc(env(safe-area-inset-top) + 6px)!important;padding:6px 10px}#tuto{border-radius:14px;text-wrap:balance}
@@ -682,6 +684,8 @@ button:disabled{cursor:default}
  <div id="dlg" class="ov box" hidden><canvas id="por" class="px" width="60" height="60"></canvas><div><span id="dn"></span><span id="dh"></span><span id="dr"></span><p id="dt"></p><button id="dlgEnd" type="button" hidden>Terminer</button></div><i id="more">▾</i></div>
  <div id="sheet" class="ov box" hidden><i class="grip"></i><header id="tabs"></header><div id="sbody"></div></div>
  <div id="toast" class="ov box" hidden></div>
+ <button id="svw" type="button" hidden></button>
+ <div id="stale" role="alertdialog" aria-labelledby="staleh" aria-describedby="stalet" hidden><div><b id="staleh">Ta partie est ouverte ailleurs</b><p id="stalet"></p><button id="staleb" type="button">Continuer ici</button></div></div>
  <div id="lvup" role="dialog" aria-modal="true" aria-label="Niveau supérieur" hidden></div>
  <div id="day" role="dialog" aria-modal="true" hidden></div>
  <div id="fade" class="ov"></div>
@@ -1986,54 +1990,83 @@ const KEY=TEST?'bourg2d-test':'bourg2d-v1';
 let tapN=0,tapT=0;function testTap(){const t=Date.now();tapN=t-tapT<900?tapN+1:1;tapT=t;if(tapN<7)return;tapN=0;closeSheet();ask(SYS,TEST?'Quitter le mode test et revenir à ta vraie partie ?':'Activer le mode test ? Ressources infinies, avec une partie séparée de ta vraie sauvegarde.',[{l:TEST?'Quitter le mode test':'Activer le mode test',fn:()=>{save();try{TEST?localStorage.removeItem('bourg-test'):localStorage.setItem('bourg-test','1')}catch(e){}location.href=location.pathname}},{l:'Annuler',fn:null}])}
 function testFill(){if(!TEST||!S)return;if(S.coins<1e6)S.coins=999999;if(S.stars<100)S.stars=999;if(S.lv<999){for(let l=(S.lvrc||1)+1;l<=40;l++)grantLvr(l);S.lv=999;S.lvrc=999;S.xp=0;S.stars=999;S.slots=Math.max(S.slots||2,3)}}
 if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='MODE TEST ∞';b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:30;pointer-events:none;font:10px Tiny5,'Pixelify Sans',monospace;color:#fff;background:#c0392bcc;padding:2px 6px;border-radius:6px";document.body.append(b)});
-/* Une copie locale distincte pour chaque mode, sans données supplémentaires dans S. */
-const RESCUE=KEY+'-secours';
-let WIPE=false,lastRaw=null,lastCopy=0,readIssue='',recovered=false,writeIssue='';
+/* ----- Sauvegarde : la partie (KEY), une copie de secours, et l'original d'une partie abîmée gardé de côté -----
+   Règles : ne jamais écrire par-dessus une partie plus récente, ne jamais jeter une partie abîmée, toujours dire au joueur ce qui se passe. */
+const RESCUE=KEY+'-secours',BROKEN=KEY+'-abimee',WIPED=KEY+'-efface',OWNER=KEY+'-onglet',TAB=Date.now().toString(36)+Math.random().toString(36).slice(2);
+let WIPE=false,lastRaw=null,lastCopy=0,readIssue='',recovered='',writeIssue='',wipeSeen=null,stale=false,bootTry=0,lastNum=null;
 function wipeGame(){
  WIPE=true;
- try{localStorage.removeItem(RESCUE);localStorage.removeItem(KEY)}
- catch{WIPE=false;toast('Effacement impossible. Vérifie le stockage de cet appareil.');return}
+ try{for(const k of[BROKEN,RESCUE,KEY])localStorage.removeItem(k);localStorage.setItem(WIPED,Date.now())}
+ catch{if(localStorage.getItem(KEY)!==null){WIPE=false;toast('Effacement impossible. Vérifie le stockage de cet appareil.');return}}
  location.reload()
 }
-function readVillage(raw){
- if(!raw)return null;
- try{
-  const v=JSON.parse(raw),dict=o=>o&&typeof o==='object'&&!Array.isArray(o);
-  if(!dict(v)||!Object.prototype.hasOwnProperty.call(C,v.ck)||!Number.isFinite(v.seed)||!dict(v.inv)||!dict(v.dinv)||!dict(v.stats)||!dict(v.cd))return null;
-  if(!Array.isArray(v.dc)||!v.dc.every(dict)||(v.vs!=null&&(!Array.isArray(v.vs)||!v.vs.every(dict))))return null;
-  return v
- }catch{return null}
-}
+const isDict=o=>!!o&&typeof o==='object'&&!Array.isArray(o),isNum=Number.isFinite;
+/* lit une partie sans la juger : null si ce n'est pas une partie de Bourg */
+function parseVillage(raw){if(!raw)return null;try{const v=JSON.parse(raw);return isDict(v)&&['inv','dinv','stats','dc','hab','home'].filter(k=>v[k]&&typeof v[k]==='object').length>1?v:null}catch{return null}}
+/* forme attendue des champs : `need` existe dans toutes les parties (avec sa valeur par défaut), `may` peut manquer dans les anciennes */
+const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(C,v),()=>'france'],seed:[isNum,()=>(Math.random()*1e9)|0],coins:[isNum,()=>150],stars:[isNum,()=>0],lv:[v=>isNum(v)&&v>=1,()=>1],xp:[isNum,()=>0],off:[isNum,()=>0],tuto:[isNum,v=>v.intro?9:0],
+ ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
+const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
+ add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');
+ o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
+ o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);return o})();
+const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
+/* répare une partie champ par champ : la valeur de la copie de secours si elle est bonne, sinon la valeur de départ. Rend la liste des champs touchés (vide = partie saine) */
+function mendVillage(v,b){const bad=[],from=b&&(!isNum(v.seed)||!isNum(b.seed)||b.seed===v.seed)?b:{},good=(k,f)=>from[k]!=null&&f(from[k]);
+ for(const k in SV_NEED){const[f,d]=SV_NEED[k];if(f(v[k]))continue;bad.push(k);v[k]=good(k,f)?from[k]:d(v)}
+ for(const k in SV_MAY)if(v[k]!=null&&!SV_MAY[k](v[k])){bad.push(k);if(good(k,SV_MAY[k]))v[k]=from[k];else delete v[k]}
+ for(const k in SV_ROW)if(v[k]&&!v[k].every(SV_ROW[k])){bad.push(k);v[k]=v[k].filter(SV_ROW[k])}
+ return bad}
+const soundVillage=raw=>{const v=parseVillage(raw);return!!v&&!mendVillage(v,null).length};
+/* l'original d'une partie abîmée reste sur l'appareil, au cas où */
+function keepBroken(raw){try{if(raw)localStorage.setItem(BROKEN,raw)}catch{}}
 function loadSave(){
- readIssue='';recovered=false;lastCopy=0;
+ readIssue='';recovered='';lastCopy=0;
  try{
-  lastRaw=localStorage.getItem(KEY);
-  const v=readVillage(lastRaw);if(v)return v;
-  const raw=localStorage.getItem(RESCUE),copy=readVillage(raw);
-  if(copy){recovered=true;return copy}
-  if(lastRaw!==null||raw!==null)readIssue='Partie illisible. Données conservées. Réessaie après rechargement.';
+  lastRaw=localStorage.getItem(KEY);wipeSeen=localStorage.getItem(WIPED);
+  const raw=localStorage.getItem(RESCUE),v=parseVillage(lastRaw),b=parseVillage(raw);
+  if(v){if(mendVillage(v,b).length){keepBroken(lastRaw);recovered='Partie réparée : une petite partie était abîmée.'}return v}
+  if(b){keepBroken(lastRaw);mendVillage(b,null);recovered='Reprise depuis la copie de secours.';return b}
+  if(lastRaw!==null||raw!==null)readIssue='Partie illisible. Elle reste gardée sur cet appareil : réessaie plus tard.'
  }catch{readIssue='Stockage inaccessible. Vérifie les réglages et recharge le jeu.'}
  return null
 }
-function saveWarning(msg){
- if(mode==='play'&&writeIssue!==msg){writeIssue=msg;toast(msg)}
-}
+/* le démarrage a échoué : on tente la copie de secours, puis on s'arrête sans rien écrire */
+function bootFail(e,title){console.error('démarrage',e);keepBroken(lastRaw);let b=null;try{b=parseVillage(localStorage.getItem(RESCUE))}catch{}
+ if(!bootTry++&&b){mendVillage(b,null);recovered='Reprise depuis la copie de secours.';return start(b,title)}
+ if(bootTry<3){bootTry=3;recovered='';readIssue='Ta partie ne s’ouvre pas. Elle reste gardée sur cet appareil : réessaie plus tard.';TFRESH=true;return start(freshState('france'),true)}
+ const l=$('load');l.hidden=false;l.textContent='Le jeu n’a pas pu démarrer. Touche l’écran pour réessayer.';l.onclick=()=>location.reload()}
+/* tant que la partie ne s'enregistre pas, un bandeau reste affiché ; un appui réessaie tout de suite */
+function saveWarning(msg){if(mode!=='play')return;writeIssue=msg;const el=$('svw');el.textContent=msg;el.hidden=false}
+/* une autre page a pris la partie : on s'arrête ici, sans jamais écrire par-dessus */
+function goStale(ok){if(stale||WIPE)return;stale=true;mode='stale';$('svw').hidden=true;sync();const el=$('stale');$('stalet').textContent=ok?'Elle continue dans une autre fenêtre. Tout ce que tu as fait ici est enregistré.':'Elle a continué dans une autre fenêtre. C’est cette partie-là, la plus récente, qui est gardée.';el.hidden=false;$('staleb').onclick=()=>location.reload();$('staleb').focus({preventScroll:true})}
+function claimGame(){try{localStorage.setItem(OWNER,TAB)}catch{}}
+addEventListener('storage',e=>{if(mode!=='play'||stale)return;if(e.key===OWNER&&e.newValue&&e.newValue!==TAB)goStale(save()===true);else if(e.key===KEY&&e.newValue!==null&&e.newValue!==lastRaw)goStale(false)});
 function storeVillage(raw){
- if(readIssue)return;
- if(localStorage.getItem(KEY)!==lastRaw){saveWarning('Partie modifiée ailleurs. Recharge avant de continuer.');return}
- if(raw!==lastRaw){
-  const prev=lastRaw;localStorage.setItem(KEY,raw);lastRaw=raw;
+ if(readIssue||stale)return;
+ const cur=localStorage.getItem(KEY);
+ /* clé vidée par le système alors qu'on joue : on réécrit. Vidée par « Nouvelle partie » ailleurs, ou changée : la partie n'est plus à nous */
+ if(cur!==lastRaw&&(cur!==null||localStorage.getItem(WIPED)!==wipeSeen)){goStale(false);return}
+ if(raw!==cur){
+  const prev=cur;
+  try{localStorage.setItem(KEY,raw)}
+  /* plus de place : la partie d'abord, la copie de secours ensuite si elle tient encore */
+  catch(e){const cp=localStorage.getItem(RESCUE),old=localStorage.getItem(BROKEN);if(cp===null&&old===null)throw e;
+   if(old!==null)localStorage.removeItem(BROKEN);
+   try{localStorage.setItem(KEY,raw)}catch{localStorage.removeItem(RESCUE);try{localStorage.setItem(KEY,raw);lastCopy=0}catch(e2){try{localStorage.setItem(RESCUE,cp)}catch{}throw e2}}}
+  lastRaw=raw;
   const now=Date.now();
   if(!lastCopy||now-lastCopy>=60000){
    lastCopy=now;
-   // Priorité à la partie actuelle, même si le quota ne permet pas une seconde copie.
-   try{localStorage.setItem(RESCUE,readVillage(prev)?prev:raw)}catch{}
+   try{localStorage.setItem(RESCUE,soundVillage(prev)?prev:raw)}catch{}
   }
  }
- if(writeIssue){writeIssue='';toast('Sauvegarde rétablie.')}
+ if(writeIssue){writeIssue='';$('svw').hidden=true;toast('Sauvegarde rétablie.')}
  return true
 }
-function save(){if(WIPE||!S||!P||(mode==='title'&&TFRESH))return;try{S.px=P.x;S.pz=P.z;if(inShop()){const q=shDoor(SHI.k);S.px=q[0];S.pz=q[1]+.85}S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id,...(d.f?{f:d.f}:{})}));return storeVillage(JSON.stringify(S))}catch{saveWarning('Partie non enregistrée. Vérifie l’espace libre et garde le jeu ouvert.')}}
+/* un compte devenu illisible (NaN) reprend sa dernière bonne valeur au lieu d'être enregistré */
+function keepNum(){const g=lastNum&&lastNum.s===S?lastNum:(lastNum={s:S});for(const k of['coins','stars','lv','xp','off'])if(isNum(S[k]))g[k]=S[k];else if(isNum(g[k]))S[k]=g[k]}
+function save(){if(WIPE||!S||!P||(mode==='title'&&TFRESH)||stale)return;try{keepNum();S.px=P.x;S.pz=P.z;if(inShop()){const q=shDoor(SHI.k);S.px=q[0];S.pz=q[1]+.85}S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id,...(d.f?{f:d.f}:{})}));return storeVillage(JSON.stringify(S))}catch{saveWarning('Partie non enregistrée : il n’y a plus de place. Libère de l’espace, puis touche ici.')}}
 function freshState(ck){return{ck,vf:frNew(),seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1,nv:2}}
 
 /* ================= AUDIO ================= */
@@ -2400,7 +2433,7 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
   const b1=document.createElement('button');b1.className='gob';b1.textContent=S.intro?'Valider cette date':'C’est parti !';b1.onclick=()=>{{const ni=B.querySelector('.nmed input');if(ni&&ni.value.trim())S.name=ni.value.trim().slice(0,14)}const t=new Date(`${di.value||ymd(d)}T${ti.value||hmS(d)}:00`);apply(isNaN(t)?0:t.getTime()-Date.now())};
   const b2=document.createElement('button');b2.className='gob alt';b2.textContent='Utiliser l’heure du téléphone';b2.onclick=()=>{di.value=ymd(new Date());ti.value=hmS(new Date());if(S.intro)apply(0)};B.append(b1);if(!first)B.append(b2);
   if(!first)p(`Saison actuelle à Bourg : ${SEASONS[TH.season]}${TH.snow?' (le bourg est enneigé)':''}. ${S.off?'Décalage avec ton téléphone : '+Math.round(S.off/3600000)+' h.':'Synchronisé avec ton téléphone.'}`)}
- if(tab==='opt'){if(S&&mode==='play')codeEd(B,h3);row(B,null,muted?'Son : coupé':'Son : activé','Toucher pour changer',null,'tap',()=>{au();muted=!muted;setMix();try{localStorage.setItem('bourg-son',muted?'0':'1')}catch(e){}openSheet('opt')});soundControls(B);row(B,null,'Date et heure',`${fmtDate(nowD())} · ${hmS(nowD())}`,null,'tap',()=>openSheet('date'));row(B,null,'Sauvegarder','La partie se sauvegarde aussi toute seule.',null,'tap',()=>{save();toast('Partie sauvegardée')});
+ if(tab==='opt'){if(S&&mode==='play')codeEd(B,h3);row(B,null,muted?'Son : coupé':'Son : activé','Toucher pour changer',null,'tap',()=>{au();muted=!muted;setMix();try{localStorage.setItem('bourg-son',muted?'0':'1')}catch(e){}openSheet('opt')});soundControls(B);row(B,null,'Date et heure',`${fmtDate(nowD())} · ${hmS(nowD())}`,null,'tap',()=>openSheet('date'));row(B,null,'Sauvegarder','La partie se sauvegarde aussi toute seule.',null,'tap',()=>toast(save()?'Partie sauvegardée':'Pas encore enregistrée : il manque de la place sur l’appareil.'));
   if(TEST){h3('Mode test (visible par toi seule)');p('Niveau 999, pièces et diamants infinis. Cette partie est séparée de ta vraie sauvegarde.');
    row(B,null,'Remplir le sac','99 de chaque matériau.',null,'tap',()=>{for(const k in RES)S.inv[k]=Math.max(S.inv[k]||0,99);save();toast('Sac rempli');openSheet('opt')});
    row(B,null,'Tous les objets de déco','+5 de chaque objet.',null,'tap',()=>{for(const k in DECO)S.dinv[k]=(S.dinv[k]||0)+5;save();toast('Objets ajoutés');openSheet('opt')});
@@ -2712,7 +2745,6 @@ function expLeft(){const m=180-(S.min%180);return m>=60?`${Math.floor(m/60)} h $
 /* Une étape par jour de visite, même si les visites sont espacées. '?' = décoration surprise */
 const LOGIN=[[['coin',50]],[['bois',5],['pierre',5]],[['coin',100]],[['coin',120]],[['coin',80]],[['fer',3]],[['coin',500],['?',1]]];
 function grantVisitItems(items){for(const [k,n] of Object.entries(items))addInv(k,n,true)}
-/* rd = vrai jour du dernier cadeau : si la date du jeu a été avancée puis remise, le cadeau revient dès le lendemain */
 /* Bienvenue : les 7 premiers cadeaux, puis les 30 du premier mois, une seule fois par partie (S.wel = nombre déjà reçu, les anciennes parties commencent à 0).
    Un cadeau par vrai jour de visite, sans rien perdre en cas d'absence ; ensuite la série LOGIN reprend. 'd1' à 'd3' = décoration surprise rare, épique ou légendaire. */
 const WEL=(()=>{const c=n=>['coin',n],m=[['bois',5],['pierre',5]],W=[[c(300)],[c(400),...m],[c(500),['star',2]],[c(600),['fer',3]],[c(700),['d1',1]],[c(500),['star',3]],[c(1000),['k_polaire',1]]];
@@ -2721,7 +2753,9 @@ const welOn=()=>(S.wel||0)<WEL.length;
 function welDeco(r){const L=BRIC_ALL().filter(k=>decoR(k)===r),N=L.filter(k=>!S.dinv[k]&&!(S.decos||[]).some(d=>d.k===k));return any(N.length?N:L)}
 function welGive(){const i=S.wel||0;S.wel=i+1;S.login={...(S.login||{streak:0}),day:S.day,rd:dayIdx(new Date())};
  const got=WEL[i].map(([k,n])=>{if(k==='coin')S.coins+=n;else if(k==='star')S.stars+=n;else if(COSI[k])cosGive(k);else if(/^d\d$/.test(k)){k=welDeco(+k[1]);S.dinv[k]=(S.dinv[k]||0)+n}else addInv(k,n,true);return[k,n]});save();return got}
-function loginDue(){const l=S.login;if(l&&welOn()){const d=dayIdx(new Date()),v=l.rd||0;return v<d||v>d+1}return!l||S.day>l.day||S.day<l.day&&(l.rd||0)<dayIdx(new Date())}
+/* un seul cadeau par vrai jour : changer la date du jeu ne le redonne pas (v > d+1 : l'horloge du téléphone avait été avancée, puis remise) */
+const realDue=l=>{if(!l)return true;if(!l.rd)return S.day!==l.day;const d=dayIdx(new Date());return l.rd<d||l.rd>d+1};
+function loginDue(){return realDue(S.login)}
 function loginGive(st){S.login={day:S.day,streak:st,rd:dayIdx(new Date())};const got=LOGIN[st-1].map(([k,n])=>{if(k==='coin')S.coins+=n;else if(k==='?'){k=any(COOKIE);S.dinv[k]=(S.dinv[k]||0)+1;S.login.item=k}else addInv(k,n,true);return[k,n]});save();return got}
 const loginTxt=([k,n])=>k==='coin'?`+${nFr(n)} pièces`:k==='star'?`+${n} diamant${n>1?'s':''}`:COSI[k]?COSI[k].n:DECO[k]?DECO[k][0]:`+${n} ${rn(k).toLowerCase()}${k==='pierre'?'s':''}`;
 /* dayTap = ce que fait une touche du clavier pendant le rendez-vous ; lvOn bloque le jeu derrière, comme pour un niveau gagné */
@@ -3945,8 +3979,8 @@ function autoHarvest(dt){autoT-=dt;if(D.on||sheet||lvOn||dmode||fishing||fading)
 /* ce qui change à chaque nouveau jour joué, que le jeu soit resté ouvert à minuit ou qu'on le relance le lendemain */
 function dayTurn(){S.days=(S.days||1)+1;S.fr={}}
 function newDay(){buildSide();dayTurn();for(const o of objs.values())if(o.kind==='tree'&&(o.fr||o.pd!==undefined))refreshObj(o);const hb=checkHome(true);pickWx();ensureDaily();morningMsg=[...(hb?[`Ta nouvelle maison (${HOMES[H().lv][0].toLowerCase()}) est prête ! Va la visiter.`]:[]),`Nouvelle journée : ${fmtDate(nowD())} · ${S.wx}. Nouveaux défis du jour disponibles.`];{const tp=tourPayout();if(tp)morningMsg.push(tp);if(merchDay())morningMsg.push('Un marchand ambulant s’est installé sur la Galerie de Bourg, jusqu’à 20 h !');if(nowD().getDay()===6)morningMsg.push('C’est samedi : tournoi de pêche de 9 h à 18 h !')}const rt=renteDay();if(rt)morningMsg.push(`Tes habitants t’offrent ${rt} pièces.`)}
-/* pièces offertes par les habitants : une fois par jour, à minuit si le jeu est ouvert, sinon à la première ouverture (même règle que le cadeau du jour si on recule la date) */
-let renteN=0;function renteDay(){const l=S.rente,rd=dayIdx(new Date());if((S.days||1)<2||l&&!(S.day>l.day||S.day<l.day&&l.rd<rd))return 0;S.rente={day:S.day,rd};const n=perk('rente')+vils.filter(v=>v.res).length*20*(rankI()+1);S.coins+=n;return n}
+/* pièces offertes par les habitants : une fois par jour, à minuit si le jeu est ouvert, sinon à la première ouverture (une fois par vrai jour, comme le cadeau) */
+let renteN=0;function renteDay(){const rd=dayIdx(new Date());if((S.days||1)<2||!realDue(S.rente))return 0;S.rente={day:S.day,rd};const n=perk('rente')+vils.filter(v=>v.res).length*20*(rankI()+1);S.coins+=n;return n}
 function morning(){if(morningMsg.length){say(SYS,morningMsg);morningMsg=[]}}
 function ensureDaily(){
  claimMig();ensureWeek();
@@ -5220,7 +5254,7 @@ const typing=e=>{const t=e.target;return!!t&&(t.tagName==='INPUT'||t.tagName==='
 addEventListener('keydown',e=>{if(mode!=='play'||typing(e))return;const k=e.key.toLowerCase(),d=DK[e.code];if(d){keys[d]=true;if(!e.repeat&&D.on)press(d);e.preventDefault()}else if(k===' '||k==='enter'||k==='e'){if(!e.repeat)press('a');e.preventDefault()}else if(k==='escape')press('b')});
 addEventListener('keyup',e=>{if(typing(e))return;const d=DK[e.code];if(d)keys[d]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.on=false;$('joy').style.display='none';save()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')save()});addEventListener('pagehide',()=>{if(mode==='play')save()});
 function press(a){if((mode!=='play'&&mode!=='title')||fading||cine)return;if(D.on)return dlgInput(a);if(sheet){if(a==='b'){const bk=$('sbody').querySelector('.sback,.cbk');bk?bk.click():closeSheet()}return}if(dmode){if(a==='b')edEsc();return}if(fsh&&a==='a')return fishTap();if(pmode){if(a==='b')stopPaths();else if(a==='a'){const x=Math.floor(P.x+Math.sin(P.face||0)*.9),z=Math.floor(P.z+Math.cos(P.face||0)*.9);pathTap(x,z)}return}if(a==='a'&&ctxT&&!(performance.now()-D.closed<240))ctxAct(ctxT)}
 const joy={on:false,id:null,x0:0,y0:0,dx:0,dy:0,t0:0,moved:false};
 cv.addEventListener('pointerdown',e=>{au();if(mode!=='play')return;e.preventDefault();if(cine)return;if(D.on){dlgTap();return}if(performance.now()-D.closed<240)return;if(sheet){closeSheet();return}if(FC.on)return fcDown(e);joy.on=true;joy.id=e.pointerId;joy.x0=e.clientX;joy.y0=e.clientY;joy.dx=0;joy.dy=0;joy.t0=performance.now();joy.moved=false;joy.drag=null;cv.setPointerCapture(e.pointerId);
@@ -5601,7 +5635,7 @@ const phoList=()=>phoTx(0,m=>m.getAll()).then(L=>L.sort((a,b)=>b.t-a.t||b.id-a.i
 async function phoAdd(r,c){try{const L=await phoList(),buf=await(await phoBlob(c)).arrayBuffer();r.kb=Math.ceil(buf.byteLength/1024);
   if(L.length>=PHO_MAX||L.reduce((n,x)=>n+(x.kb||0),r.kb)>PHO_MB*1024)return'Ton album est plein. Partage cette photo, ou fais de la place dans l’album.';
   await phoTx(1,(m,i)=>{i.put(buf,r.id);return m.put(r)});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}return null}
- catch(e){console.warn('album',e);return'L’album ne répond pas sur cet appareil. Partage cette photo pour la garder.'}}
+ catch(e){console.warn('album',e);if(e&&e.name==='QuotaExceededError')return'Il n’y a plus assez de place sur cet appareil. Partage cette photo pour la garder, ou supprime d’anciennes photos.';return'L’album ne répond pas sur cet appareil. Partage cette photo pour la garder.'}}
 async function phoImg(r){const b=await phoTx(0,(m,i)=>i.get(r.id));if(!b)throw new Error('image absente');const u=URL.createObjectURL(new Blob([b],{type:'image/png'}));try{const im=new Image();im.src=u;await im.decode();const[c,g]=mk(im.naturalWidth,im.naturalHeight);g.drawImage(im,0,0);return c}finally{URL.revokeObjectURL(u)}}
 const phoPut=r=>phoTx(1,m=>m.put(r)).catch(()=>toast('Le changement n’a pas pu être gardé.'));
 
@@ -5968,7 +6002,7 @@ function update(dt,t){if(mode!=='play')return;fcTick(dt);if(S.tuto<9)finishGuide
    if(!ctxT&&S.inv.pelle>0&&P.idleT>.7&&pathsHere()&&plantable().length){const q=plantSpot();if(!q.why)ctxT={plant:1,x:q.x,z:q.z}}}}
  if(tt>0){tt-=dt;if(tt<=0)$('toast').style.opacity=0}
  dlgTick(dt);
- for(const j of S.craft)if(!j.told){j.end=0;j.told=1;toast(`${REC[j.k].n} t’attend à l’établi !`,IC.ham);badge()}}
+ for(const j of S.craft)if(!j.told){j.end=0;j.told=1;if(REC[j.k])toast(`${REC[j.k].n} t’attend à l’établi !`,IC.ham);badge()}}
 /* ===== Vie quotidienne des habitants : un emploi du temps par personnage =====
    LIFE[id] : u = lever, b = coucher, s = pas (cases par seconde), g = heures de sa visite à la Galerie, gp = chances d'y aller ce jour-là (1 = tous les jours), st = tient son stand de la Galerie,
    d = journée : [heure de début, lieu, occupations, phrase]. Lieu = nom de LIEU, « a/b » = b si a n'existe pas (exemple : serie:musique = un de tes meubles de cette série).
@@ -6462,7 +6496,7 @@ function buildWorld(){VF();prints.length=0;gemRefund();bulbRefund();pathGrant();
  genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);addNpcHouses();habMigrate();for(const id of HS().on)addHabHouse(id);
  for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){objs.delete(o.key);occ[ix(x,z)]=null}}}
  {let back=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;ecoFriends();vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
- P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;ecoKeep();S.lastRank=S.lastRank??rankI();joyInit();setTimeout(galWarm,1500)}
+ P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;visObj=null;if(S.isle===2)visPut();if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;ecoKeep();S.lastRank=S.lastRank??rankI();joyInit();setTimeout(galWarm,1500)}
 function preview(ck){const save0=TH;TH=themeFor(ck,seasonOf(new Date(),ck));const[c,g]=mk(60,60);g.fillStyle=TH.grass;g.fillRect(0,0,60,60);g.fillStyle=TH.water;g.fillRect(0,50,60,10);const tr=bakeParts(treeParts(TH.tree,true,false),{shadow:false});g.drawImage(tr.c,Math.round(46-tr.ax),Math.round(44-tr.ay));const hs=bakeParts(houseParts(1,.8,.6,(TH.walls||[TH.wall])[0],{wins:[-.25,.25]}),{shadow:false});g.drawImage(hs.c,Math.round(20-hs.ax),Math.round(42-hs.ay));TH=save0;return c}
 function showTitle(){return start(freshState('france'));mode='title';$('load').hidden=true;$('title').hidden=false;$('hud').hidden=true;sync();const sv=loadSave();$('cont').hidden=!sv;if(sv)$('cont').textContent=`Continuer · ${C[sv.ck].n}`;
  $('countries').replaceChildren(...CK.map(ck=>{const d=document.createElement('div');d.className='cty';d.tabIndex=0;d.append(preview(ck));const m=document.createElement('div');const b=document.createElement('b');b.textContent=C[ck].n;const s=document.createElement('small');s.textContent=C[ck].d;m.append(b,s);d.append(m);
@@ -6470,20 +6504,23 @@ function showTitle(){return start(freshState('france'));mode='title';$('load').h
 let confirmFlag=null;
 function intro(){S.intro=true;save();const L=S.nv?vils.filter(v=>v.hab).map(v=>v.name):[];say(SYS,[`Bienvenue à Bourg${S.name?', '+S.name:''} ! ${L.length===2?`${L[0]} et ${L[1]} habitent déjà sur l’île : passe les voir quand tu veux.`:'Ta tente est plantée. Il reste tout un bourg à construire.'}`],()=>tutoShow())}
 
+$('svw').onclick=()=>{au();if(!save()&&writeIssue){sfx.no();toast('Toujours pas de place sur l’appareil.')}};
 $('cont').onclick=()=>{au();const sv=loadSave();if(sv)start(sv)};
-function start(st,title){$('load').hidden=false;$('title').hidden=true;setTimeout(()=>{S=st;P=null;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));syncClock();mkIcons();$('icoin').src=IC.coin.toDataURL();$('istar').src=IC.star.toDataURL();
- buildWorld();if(!S.wx)pickWx();ensureDaily();compose();buildBar();buildHud2();if(title){mode='title';app.classList.add('tmode');ctxT=null;$('load').hidden=true;sync();titleShow();return}enter()},30)}
-function enter(){mode='play';app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;sync();if(S.intro)checkAch();badge();clkT=0;invWarm();
+function start(st,title){$('load').hidden=false;$('title').hidden=true;setTimeout(()=>{try{S=st;P=null;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));syncClock();mkIcons();$('icoin').src=IC.coin.toDataURL();$('istar').src=IC.star.toDataURL();
+ buildWorld();if(!S.wx)pickWx();ensureDaily();compose();buildBar();buildHud2();if(title){mode='title';app.classList.add('tmode');ctxT=null;$('load').hidden=true;sync();titleShow();return}enter()}catch(e){bootFail(e,title)}},30)}
+/* entrer dans le jeu : si une autre fenêtre vient d'enregistrer, on repart de sa version */
+function takeOver(){try{if(!TFRESH&&localStorage.getItem(KEY)!==lastRaw||TFRESH&&localStorage.getItem(KEY)!==null){const v=loadSave();if(v)return start(v)}enter()}catch(e){bootFail(e,true)}}
+function enter(){mode='play';try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;sync();if(S.intro)checkAch();badge();clkT=0;invWarm();
  if(!S.intro){if(S.ha)intro();else if(S.name)startTent();else openSheet('date')}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else toast(`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
 let TFRESH=false;
-function titleInfo(){const el=$('ttlw');if(!el||!S)return;if(readIssue||recovered){el.textContent=readIssue||'Reprise depuis la copie de secours.';return}const d=nowD();const wd=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});const ic=dark()>.5&&S.wx==='Soleil'?'🌙':(WXI[S.wx]||'');el.textContent=`${wd} · ${hmS(d)} ${ic}`}
+function titleInfo(){const el=$('ttlw');if(!el||!S)return;if(readIssue||recovered){el.textContent=readIssue||recovered;el.style.textTransform='none';return}const d=nowD();const wd=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});const ic=dark()>.5&&S.wx==='Soleil'?'🌙':(WXI[S.wx]||'');el.textContent=`${wd} · ${hmS(d)} ${ic}`}
 function titleShow(){const el=$('ttl');el.hidden=false;el.classList.remove('out');el.classList.toggle('noel',noelOn());titleInfo();
  const sv=!TFRESH;$('tplay').textContent=readIssue?'Réessayer':sv?(S.intro?'Continuer':'Reprendre ma partie'):'Nouvelle partie';$('ttown').textContent=sv&&S.town?S.town:'';
  const card=$('welcome');card.hidden=!sv||!S.intro;
  if(!card.hidden){$('tplayer').textContent=(S.name||'Moi')+' · Niv. '+S.lv}
  let opening=false;
- $('tplay').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;if(readIssue){location.reload();return}opening=true;au();sfx.up();el.classList.add('out');setTimeout(()=>{el.hidden=true;enter()},RM?0:300)};
+ $('tplay').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;if(readIssue){location.reload();return}opening=true;au();sfx.up();el.classList.add('out');claimGame();setTimeout(()=>{el.hidden=true;takeOver()},RM?120:300)};
  $('topt').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;au();sfx.sel();openSheet('opt')}}
 resize();mkIcons();
 let lt=performance.now(),saveT=0;
@@ -6679,14 +6716,17 @@ function isleObjects(seed){const r=rng(seed+77);for(let z=IZ0;z<=IZ1;z++)for(let
  let n=0;for(const o of objs.values())if(o.kind==='tree'&&o.x>=OW&&o.z>=IZ0&&o.fr===1)n++;
  for(const[x,z]of[[68,54],[74,55],[69,57],[74,52],[68,52],[75,57]]){if(n>=3)break;const i=ix(x,z),o=occ[i]||objs.get(x+','+z);if(gnd[i]!==GR||o&&(o.kind==='bld'||o.kind==='tree'&&o.fr===1))continue;if(o){objs.delete(o.key);occ[i]=null}addObj('tree',x,z,{fr:1});n++}}
 const curMap=()=>S.isle===2?'myst':S.isle?'ile':S.city?'galerie':'bourg';
-let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key);if(occ[ix(visObj.x,visObj.z)]===visObj)occ[ix(visObj.x,visObj.z)]=null;visObj=null}}
+let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key);if(occ[ix(visObj.x,visObj.z)]===visObj)occ[ix(visObj.x,visObj.z)]=null;visObj=null}if(S)delete S.vis}
+/* le visiteur de l'île (S.vis = son identifiant) : il est toujours là si on ferme le jeu avant de lui avoir parlé */
+function visPut(){const id=S.vis,h=id&&(petDef(id)||HAB.find(x=>x.id===id));if(!h||h.sp?PS().got[id]:!h||HS().got[id])return;const o=addBld('visiteur',VIX,VIZ,1,1);if(h.sp){visS=petSet(h).down;o.s=visS[0];o.pet=id}else{visS=habSet(h);o.s=visS.down[0];o.hab=id}visObj=o}
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
 function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=habL().filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!x.secret&&!x.ev&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
 const MYST_P=1000;
 function mystAsk(){closeSheet();ask(SYS,`Êtes-vous sûr de vouloir payer ${MYST_P} pièces pour visiter une île mystère ?`,[{l:`Oui, je paie ${MYST_P} pièces`,fn:mystGo},{l:'Non, retour à la carte',fn:()=>openSheet('carte')}])}
-function mystGo(){if(S.coins<MYST_P)return;S.coins-=MYST_P;sfx.coin();stat('ticket');closeSheet();const h=mystRoll(),V=VF(),f=V.isle=isleFruit(),nf=!V.got[f];
- fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];if(o.kind==='tree')o.ft=f;refreshObj(o)}
-  if(h&&h.sp){const o=addBld('visiteur',VIX,VIZ,1,1);visS=petSet(h).down;o.s=visS[0];o.pet=h.id;visObj=o}else if(h){const o=addBld('visiteur',VIX,VIZ,1,1);visS=habSet(h);o.s=visS.down[0];o.hab=h.id;visObj=o}},()=>{save();say(SYS,['Le bateau accoste sur l’Île mystère…',...(h?[h.sp?'Un petit animal gambade au milieu de l’île. Va le voir !':'Quelqu’un se promène au milieu de l’île. Va lui parler !']:nf?[]:['Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !']),...(nf?[`Oh ! Les arbres portent des ${FRN[f][1]}. Ce fruit ne pousse pas chez toi : approche-toi pour en cueillir !`]:[])])})}
+function mystGo(){if(S.coins<MYST_P||fading)return;closeSheet();let h,f,nf;
+ /* payer, arriver et enregistrer se font d'un seul coup : fermer le jeu en route ne fait perdre ni pièces ni voyage */
+ fade(()=>{const V=VF();S.coins-=MYST_P;sfx.coin();stat('ticket');h=mystRoll();f=V.isle=isleFruit();nf=!V.got[f];visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];if(o.kind==='tree')o.ft=f;refreshObj(o)}
+  if(h){S.vis=h.id;visPut()}save()},()=>{save();say(SYS,['Le bateau accoste sur l’Île mystère…',...(h?[h.sp?'Un petit animal gambade au milieu de l’île. Va le voir !':'Quelqu’un se promène au milieu de l’île. Va lui parler !']:nf?[]:['Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !']),...(nf?[`Oh ! Les arbres portent des ${FRN[f][1]}. Ce fruit ne pousse pas chez toi : approche-toi pour en cueillir !`]:[])])})}
 function visTalk(o){if(o.pet){const d=petDef(o.pet);if(!d)return;return ask({name:d.n,voice:d.sp==='chat'?1150:880},`Un ${d.desc} te renifle les chaussures et ${d.sp==='chat'?'miaule':'jappe'} doucement. Tu l’adoptes ?`,[{l:`Oui ! (${RAR[d.r][0]})`,fn:()=>{visClear();petAdopt(d.id)}},{l:'Pas maintenant',fn:null}])}const h=HAB.find(x=>x.id===o.hab);if(!h)return;const R=RAR[h.r];ask({name:h.n,voice:h.voice||600},`Bonjour ! Je suis ${h.n}, ${h.role}. ${h.r>=3?'On me connaît un peu partout, paraît-il.':'Je me promène.'} Tu m’invites à vivre dans ton bourg ?`,[{l:`Oui ! (${R[0]})`,fn:()=>{const H=HS();H.got[h.id]=1;let inst='';if(H.on.length<habSlots()){H.on.push(h.id);inst=' Rentre au Bourg : tu choisiras où sa maison se construit.'}else inst=` Ton île compte déjà ${HAB_MAX} habitants : fais-lui de la place dans « Habitants ».`;visClear();refreshVils();sfx.up();save();say(SYS,[`✦ ${R[0].toUpperCase()} ✦ ${h.n} rejoint ${S.town||'Bourg'} !`,`Son talent : ${pkTxt(h)}.${inst}`])}},{l:'Pas maintenant',fn:()=>say({name:h.n,voice:h.voice||600},'Dommage ! Je ne resterai pas longtemps sur cette île…')}])}
 /* visiteur de l'Île mystère : halo de sa rareté au sol et bulle « ! » qui flotte au-dessus, par-dessus les arbres */
 function visR(o){const d=o.pet?petDef(o.pet):HAB.find(x=>x.id===o.hab);return RAR[d&&d.r]||RAR[1]}
@@ -7426,7 +7466,7 @@ const FRI_Q=[[10,[['fribj','Dire bonjour à Monsieur Frimas',1,'Il se promène d
  [15,[['neige','Ramasser des boules de neige bien rondes',12,'Elles tombent du ciel, et Frimas en sème derrière lui.'],['bois','Rapporter du bois pour le traîneau',12,'Approche-toi des arbres.'],['pierre','Trouver des boutons de pierre',8,'Longe les rochers pour récolter des pierres.']]],
  [25,[['poisson','Pêcher le dîner du Grand Nord',3,'Touche un coin de pêche au bord de l’eau.'],['deco','Décorer le bourg pour Noël',3,'Ouvre Inventaire → Sac et pose des objets.'],['craft','Fabriquer des jouets pour les lutins',3,'Toutes les fabrications de l’établi comptent.']]]];
 function friQuests(){friLate();if(!noelOn()||!S.daily)return;const f=FS();if(f.q&&f.q.day===S.day)return;const busy=S.daily.list.map(o=>o.k);
- f.q={day:S.day,list:FRI_Q.map(([r,L],i)=>{const c=L.filter(a=>!busy.includes(a[0])),[k,,n]=c[(((S.day+(S.seed>>>(i*4+3)))%c.length)+c.length)%c.length];return{k,n,r,have:0,done:false}})}}
+ f.q={day:S.day,list:FRI_Q.map(([r,L],i)=>{const c0=L.filter(a=>!busy.includes(a[0])),c=c0.length?c0:L,[k,,n]=c[(((S.day+(S.seed>>>(i*4+3)))%c.length)+c.length)%c.length];return{k,n,r,have:0,done:false}})}}
 const friQDef=k=>FRI_Q.flatMap(q=>q[1]).find(a=>a[0]===k);
 const friQList=()=>S&&S.fri&&S.fri.q&&S.fri.q.day===S.day&&noelOn()?S.fri.q.list.filter(o=>friQDef(o.k)):[];
 function friQStat(k,n){for(const o of friQList())if(o.k===k&&!o.done){o.have+=n;if(o.have<o.n)continue;o.done=true;sfx.up();if(FRI)FRI.hat=1.2;
@@ -7579,7 +7619,7 @@ try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test
  // Nouvelle version prête : on ne recharge jamais sous les yeux du joueur (sinon le chargement « se répète »).
  // Elle s'applique quand l'app passe en arrière-plan, sinon au prochain lancement.
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)pend=true});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')apply()});addEventListener('pagehide',()=>{try{save()}catch(e){}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')apply()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>{reg.update().catch(()=>{})};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});addEventListener('focus',chk);setInterval(chk,10*60*1000)}).catch(()=>{})}}catch(e){}
 window.__B={nearGoals,dayNews,colList,joyTick,rankI,friend,addXP,charm,get SHI(){return SHI},HSI,shPath,shDist,hsEnter,hsGo,hsHome,hsKey,shRoom,shTap,inShop,HAB,NPC,FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,frNew,isleFruit,plantSpot,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,guideGoal,guideTxt,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,checkLogin,tutoShow,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};

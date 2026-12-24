@@ -18,6 +18,8 @@ puis ouvrir http://localhost:8080 en vue mobile.
 ## Sauvegarde
 Stockée dans le navigateur (`localStorage`, clé `bourg2d-v1`). Elle est propre à chaque adresse : garder toujours la même URL.
 
+Une copie de secours (`bourg2d-v1-secours`) est refaite toutes les minutes. Une partie abîmée est réparée ou reprise depuis cette copie, et l'original reste dans `bourg2d-v1-abimee`. Si le jeu est ouvert dans deux fenêtres, seule la dernière continue. Quand l'appareil n'a plus de place, un bandeau le dit tant que la partie n'est pas enregistrée.
+
 Les photos de l'album sont rangées à part (IndexedDB, base `bourg-album`) : elles ne peuvent ni remplir ni abîmer la sauvegarde. Elles restent sur l'appareil, même après « Nouvelle partie ».
 
 ## Mode test (caché)
