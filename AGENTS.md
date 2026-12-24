@@ -51,7 +51,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v148`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v149`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -109,6 +109,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Défis et succès** (section `DÉFIS`, page `objectifs`) : onglet Défis avec trois sous-onglets (**Du jour** `S.daily`, **Évènement** `S.fri.q`, **De la semaine** `S.sem`, tiré le lundi et allégé si on arrive en cours de route ; a remplacé les défis du mois `S.mon`, repris par `semFromMonth`) et onglet **Succès** (table dans `achInit`, 7 catégories `ACH_CAT`, 5 raretés Commun à Ultra, récompenses `ACH_RW`). **Rien n'est versé tout seul : le joueur réclame** (`claimDo`). Un défi réussi a `done`, puis `got` une fois réclamé ; `S.ach[id]` vaut 2 (à réclamer) puis 1 (réclamé, comme les succès des anciennes parties). Une récompense de défi oubliée est versée au changement de jour ou de semaine (`lateGive`). La pastille du bouton Défis compte les récompenses à réclamer (`goalTodo`).
 - **Ciel et bourg** (section du même nom, page `infos`) : on l'ouvre par la petite fenêtre sur le ciel en haut à gauche (`#clkw`, `hudCiel`). Onglet **Le ciel** (heure, météo, frise de la journée à glisser, prochaines heures, lune, saison, agenda) et onglet **Ton bourg** (note en étoiles, panorama qui grandit avec elle, points de `noteParts`). Un seul peintre pour tous les ciels : `cielDraw`. Pas d'informations de compte ici.
 - Boucle quotidienne (carnet de collection), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
+- **Petit guide des premières minutes** (section `Tutoriel`, `S.tuto` de 0 à 5, puis 9 = terminé) : sortir l'établi, le poser, 3 bois, fabriquer (+100 pièces, une seule fois, à l'étape 4), poser sa première décoration. La consigne est calculée d'après la situation (`guideTxt`) et une flèche montre l'arbre, l'établi ou la porte (`guideGoal`, `guideMark`). Sans décoration posée, il se retire seul après 2 min 30. Pendant le guide : ni succès annoncé, ni niveau affiché, ni cadeau. **Le premier jour, toute fenêtre qui s'ouvre seule doit vérifier `calm()` puis appeler `calmFor(secondes)`** : cadeau, mascotte et annonce ne s'enchaînent jamais.
 - **Écran titre** avec le bourg qui vit et logo animé ; **tutoriel** ; **Options dans le Profil**.
 - **Installation obligatoire sur iPhone/iPad** (écran bloquant dans Safari ; `?install` pour le prévisualiser).
 - **Mode test caché** : `?test` (niveau 999, ressources infinies, sauvegarde séparée), ou 7 appuis sur « Écran d'accueil » dans Options. `?normal` pour sortir.
