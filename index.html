@@ -3350,7 +3350,7 @@ function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z
 const nightPrice=()=>{const h=hour();return h>=20||h<6};
 const pr=c=>Math.round(c*(nightPrice()?1.25:1));
 /* ===== Boutique Diamant : cosmétiques par rareté, garde-robe et apparence ===== */
-const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',6],['Épique','#b07af0',12],['Légendaire','#f6c040',25],['Ultra','#ff5ad8',0]];/* mêmes couleurs que les raretés des habitants */
+const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',8],['Épique','#b07af0',20],['Légendaire','#f6c040',60],['Ultra','#ff5ad8',0]];/* mêmes couleurs que les raretés des habitants */
 const COS_CAT=[['skin','Skins']];
 /* Un skin change tout le personnage d'un coup (pas de mélange de pièces).
    lk : couleurs (hair, hair2 = dégradé, skin, jacket, pants, boots), pat = motif du haut, hat = casque ou chapeau, fx = détails dessinés */
@@ -3383,14 +3383,15 @@ const COS=[
 const COS_GONE={k_givre:2,k_ombre:2,k_sportif:0,k_pyjama:0,h_miel:0,h_noirbleu:0,h_cendre:0,h_rose:1,h_menthe:1,h_argent:1,h_lilas:1,h_ciel:1,h_soleil:2,h_ocean:2,h_barbe:2,h_aurore:3,h_or:3,s_carre:0,s_long:1,s_queue:1,e_violet:1,e_ambre:1,e_rose:1,e_vairons:2,e_glace:2,e_etoile:3,
  o_mariniere:0,o_salopette:0,o_pull:0,o_menthe:0,o_kimono:1,o_explo:1,o_jardin:1,o_pois:1,o_lumiere:2,o_nuit:2,o_cerise:2,o_royal:3,a_fleur:0,a_noeud:1,a_chat:2,a_couronne:3,a_aureole:3,a_lunettes:0,a_solaires:1,a_coeur:2,a_echarpe:0,a_echarpe2:1,a_foulard:2};
 const COSI=Object.fromEntries(COS.map(c=>[c.id,c]));function cosById(id){return COSI[id]}
+const COS_V1=[3,6,12,25];/* prix d'avant la V0.33, pour les anciens remboursements */
 const cosPrice=c=>COS_RAR[c.r]?COS_RAR[c.r][2]:0;
 /* anciennes récompenses de niveau (tenues et teintures) : elles donnent maintenant des skins */
 const OLD_OUT=['k_orig','k_marin','k_jardinier','k_ours','k_chef','k_soldat','k_cowboy','k_astro'],OLD_HAIR=['k_orig','k_renard','k_pompier','k_pirate','k_soldat','k_ninja'];
 function own(){S.own=S.own||{hat:[0],out:[0],hair:[0]};return S.own}
 function cos(){if(!S.cos){const O=own();S.cos={own:[...new Set(O.out.map(i=>OLD_OUT[i]))].filter(x=>x&&COSI[x]&&COSI[x].r>=0),eq:{}}}
- const C=S.cos;if(!C.v2){C.v2=1;let back=0;C.own=C.own.filter(id=>{if(COSI[id])return true;if(id in COS_GONE)back+=COS_RAR[COS_GONE[id]][2];return false});for(const k of Object.keys(C.eq))if(k!=='skin'||!COSI[C.eq[k]])delete C.eq[k];delete C.tone;
+ const C=S.cos;if(!C.v2){C.v2=1;let back=0;C.own=C.own.filter(id=>{if(COSI[id])return true;if(id in COS_GONE)back+=COS_V1[COS_GONE[id]];return false});for(const k of Object.keys(C.eq))if(k!=='skin'||!COSI[C.eq[k]])delete C.eq[k];delete C.tone;
   if(back){S.stars+=back;setTimeout(()=>toast(`La boutique ne vend plus que des skins complets : ${back} diamants t’ont été rendus.`),2500)}}
- if(!C.v3){C.v3=1;const O=S.own,hs=O&&O.hat?[...new Set(O.hat)].filter(i=>i>0&&i<=HAT_REFUND.length):[];const back=hs.reduce((a,i)=>a+COS_RAR[HAT_REFUND[i-1]][2],0);if(O)O.hat=[0];S.hat=0;
+ if(!C.v3){C.v3=1;const O=S.own,hs=O&&O.hat?[...new Set(O.hat)].filter(i=>i>0&&i<=HAT_REFUND.length):[];const back=hs.reduce((a,i)=>a+COS_V1[HAT_REFUND[i-1]],0);if(O)O.hat=[0];S.hat=0;
   if(back){S.stars+=back;setTimeout(()=>toast(`Les bonnets ont quitté Bourg : ${back} diamants t’ont été rendus. Les skins ont maintenant leurs propres chapeaux !`),3200)}}return C}
 function cosHas(c){if(c.r<0)return true;return cos().own.includes(c.id)}
 function cosGive(id){const c=COSI[id];if(!c||cosHas(c))return;cos().own.push(id);celebrate(P,['#ffd36b','#c8a8ff','#fff4d6','#9ad8ff'],1)}
@@ -6504,7 +6505,7 @@ const curMap=()=>S.isle===2?'myst':S.isle?'ile':S.city?'galerie':'bourg';
 let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key);if(occ[ix(visObj.x,visObj.z)]===visObj)occ[ix(visObj.x,visObj.z)]=null;visObj=null}}
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
 function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=habL().filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!x.secret&&!x.ev&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
-const MYST_P=800;
+const MYST_P=1000;
 function mystAsk(){closeSheet();ask(SYS,`Êtes-vous sûr de vouloir payer ${MYST_P} pièces pour visiter une île mystère ?`,[{l:`Oui, je paie ${MYST_P} pièces`,fn:mystGo},{l:'Non, retour à la carte',fn:()=>openSheet('carte')}])}
 function mystGo(){if(S.coins<MYST_P)return;S.coins-=MYST_P;sfx.coin();stat('ticket');closeSheet();const h=mystRoll(),V=VF(),f=V.isle=isleFruit(),nf=!V.got[f];
  fade(()=>{visClear();S.inside=0;S.city=0;S.isle=2;P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];if(o.kind==='tree')o.ft=f;refreshObj(o)}
