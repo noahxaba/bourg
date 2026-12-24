@@ -51,7 +51,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v153`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v154`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -96,7 +96,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - **Noah**, habitant légendaire **secret** : débloqué uniquement par le code `NOAH` (Profil → Code secret), jamais par invitation ni sur l'Île mystère. Maison avec galaxie animée. Répliques sur Jouy-en-Josas, Joseph, Roméo et Roman. Ne pas le rendre visible autrement.
 - **Code secret `ASTRALIS`** : skin Ultra « Voyageur cosmique » animé (aussi `?astralis`).
 - **Plume**, mascotte Ultra **secrète** (chat sibérien) : débloquée uniquement par le code `PLUME`, jamais en boutique ni sur l'Île mystère (`secret:1` dans `PETS`).
-- **Skins** complets avec vrais couvre-chefs, légendaires animés ; **mascottes** animées qui vivent autour de la tente.
+- **Skins** complets avec vrais couvre-chefs. **Légendaires** (hors Père Noël) : table `LEG`, une fonction par skin (`lk.leg`), pinceaux dans `legKit` (`k.each` recolore, `k.shape` ajoute une tenue, `k.aura` fait la lueur) ; règle de Noah : jamais de casque, de cornes ni d’oreilles, mais des couleurs qui vivent, une tenue, une coiffure, un objet et une silhouette propres à chacun ; **mascottes** animées qui vivent autour de la tente.
 - **Inventaire** : onglet **Casier** (skins et mascottes sur fond de rareté, aperçu, Équiper) et **Sac** (décorations, matériaux, outils ; une case par fruit).
 - **Évènement de Noël, jusqu'au 31 janvier** : Monsieur Frimas et ses échanges payés directement avec les boules de neige du sac (plus de dépôt, voir `friMerge`), skin légendaire « Père Noël » (500, jamais en Boutique Diamant), Comète le renne légendaire, trois défis de Noël par jour (`FRI_Q`, section à part dans Défis), onglet Évènement animé, calendrier de l'Avent en décembre. Il s'éteint tout seul après le 31 janvier (`EVENTS`, `evEnd`, `noelOn`).
 - **Mode Modification** (bouton « Modification » à gauche, `dmode.ed`, fonctions `ed…`) au Bourg et dans la maison : déplacer au doigt, tourner, dupliquer, ranger, grouper, annuler/rétablir, grille, recherche, filtres et favoris (`S.dpref`), vue sans interface. Un meuble déplacé reste dans `decos` tant qu'il n'est pas reposé (jamais perdu en cas de fermeture). La **caméra libre** `FC` (zoom et déplacement tactiles) est réutilisable par d'autres modes grâce à un « crochet ».
