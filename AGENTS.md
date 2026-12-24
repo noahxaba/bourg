@@ -51,7 +51,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v156`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v157`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -67,6 +67,10 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
   - `bulbRefund()` (appelée dans `buildWorld()`) : bulbes de la Bourse rachetés en pièces.
   - Maisons des habitants : les anciennes parties gardent les 3 premiers habitants et reçoivent une maison près de leur ancien coin.
 - Ne renomme pas une clé de `S` existante. Ne change jamais la clé `KEY`.
+- **Robustesse (V0.34, section `ÉTAT`)** : `loadSave()` lit la partie avec `parseVillage`, puis `mendVillage` répare champ par champ (valeur de la copie de secours `KEY-secours`, sinon valeur de départ). La forme attendue est dans `SV_NEED` / `SV_MAY` / `SV_ROW` : **une nouvelle clé de `S` y est ajoutée**, et une ancienne partie saine ne doit jamais être « réparée ». L'original d'une partie abîmée reste dans `KEY-abimee`. Si le démarrage échoue, `bootFail` tente la copie de secours, puis s'arrête sans rien écrire.
+- **Une seule fenêtre joue à la fois** : entrer dans le jeu prend la main (`claimGame`, `takeOver`), l'autre enregistre et s'arrête (`goStale`). `save()` rend `true` seulement si la partie est écrite ; ne jamais annoncer « sauvegardé » sans le vérifier. Quand la place manque, le bandeau `#svw` reste affiché.
+- **Un paiement et ce qu'il donne se font dans le même instant**, sans `setTimeout` ni `fade` entre les deux (exemple : `mystGo`). Le visiteur de l'Île mystère est gardé dans `S.vis`.
+- Cadeau du jour et pièces des habitants : une fois par **vrai** jour (`realDue`), même si la date du jeu est changée.
 - Teste toujours avec une sauvegarde ancienne (ou au moins une partie déjà avancée) en plus d'une partie neuve.
 
 ### 3.4 Graphismes : tout est dessiné par le code
