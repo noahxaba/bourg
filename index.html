@@ -737,7 +737,7 @@ const REC={
  statue:{n:'Statue du fondateur',need:{brique:5},t:120,deco:1},kiosque:{n:'Kiosque à musique',need:{planche:10,brique:6,fer:2},t:150,deco:1},
  arche:{n:'Arche fleurie',need:{planche:3,fleur:6},t:60,deco:1},bassin:{n:'Bassin à poissons',need:{brique:4,poisson:2},t:60,deco:1},rocaille:{n:'Rocaille',need:{pierre:6},t:60,deco:1},hamac:{n:'Hamac de plage',need:{planche:2,coquille:4},t:60,deco:1},bocal:{n:'Bocal à lucioles',need:{luciole:3,fer:1},t:60,deco:1}};
 const DECO={tabouret:['Tabouret',3],cloture:['Clôture',2],feu:['Feu de camp',6],banc:['Banc',6],table:['Table',6],pot:['Pot de fleurs',5],panier:['Panier de fruits',5],lanterne:['Lanterne',8],cabane:['Cabane',20],dalles:['Dalle',1],fanion:['Guirlande',6],fontaine:['Fontaine',25],balancoire:['Balançoire',14],statue:['Statue',35],kiosque:['Kiosque',45],arche:['Arche fleurie',18],bassin:['Bassin',18],rocaille:['Rocaille',18],hamac:['Hamac',14],bocal:['Bocal à lucioles',16],lampion:['Arbre à lampions',30],ballon:['Ballons',8]};
-const RANKS=[['Campement',0,8],['Hameau',30,9],['Village',90,11],['Bourgade',180,13],['Ville',320,15],['Cité',520,17],['Empire',800,20]];
+const RANKS=[['Campement',0,8],['Hameau',30,9],['Village',90,11],['Bourgade',250,13],['Ville',700,15],['Cité',1600,17],['Empire',3500,20]];
 const NPC=[
  {id:'noisette',name:'Antoine Parmentier',role:'marchand de primeurs',pers:'enjoué',zone:'village',home:[33.5,33],body:'#e8a25a',belly:'#fff1dc',hat:'laine',hatC:'#d0607a',voice:640,fav:'fruit',likes:['fleur','coquille'],need:['fruit','fleur','bois'],
   quest:{need:{fruit:6,coquille:3},txt:'J’ai fait aimer la pomme de terre à tout Paris. Maintenant, je rêve d’un étal de fruits ET de mer. Tu m’apportes 6 fruits et 3 coquillages ?',rec:'hamac'},
@@ -754,7 +754,7 @@ const NPC=[
  {id:'brume',name:'Florence Nightingale',role:'infirmière, la dame à la lampe',pers:'douce et veilleuse',zone:'clairiere',home:[7.5,8],body:'#5a6ab0',belly:'#c8d0ff',hat:'lanterne',hatC:'#ffe08a',voice:980,fav:'luciole',likes:['coquille','fleur'],need:['luciole','fleur','champi'],lock:5,night:true,
   quest:{need:{luciole:4,fer:1},txt:'Je fais ma ronde chaque nuit avec ma lampe. Un bocal de lucioles m’aiderait. 4 lucioles et un peu de fer ?',rec:'bocal'},
   L:[["Bonsoir. Florence Nightingale. On m’appelait « la dame à la lampe » : je faisais ma ronde la nuit, pour veiller sur chacun.","Tu as bien dormi ? Tu as l’air un peu fatigué. Une tisane ?"],["Tu reviens la nuit. Tu veilles, toi aussi ?","J’adorais les chiffres. J’ai même dessiné des graphiques en forme de fleur pour convaincre les gens."],["Je t’ai réservé une étoile. Celle de gauche. Non, l’autre.","Prendre soin des autres, ça commence par de l’air frais, de la lumière et une bonne soupe."],["Tu es ma lumière préférée. Ne le répète pas à ma lampe.","Je resterai, tant que tu restes."]]}];
-const FLV=[0,10,25,45,70,100,140,190,250,320];
+const FLV=[0,10,25,50,90,150,240,380,600,900];
 const flvl=v=>{let l=1;FLV.forEach((t,i)=>{if(v.fp>=t)l=i+1});return l};
 const TIERS=['Nouvelle rencontre','Connaissance','Amitié','Meilleure amitié'];
 const tierOf=l=>l>=8?3:l>=5?2:l>=2?1:0;const tier=v=>tierOf(flvl(v));
@@ -1834,7 +1834,14 @@ function decoFootOf(k,r){const[w,d]=dsz(k);return r%2?[d,w]:[w,d]}
 function placeDeco(d){d.s=decoSprite(d);d.kind=d.k==='dalles'?'floor':'deco';const[sw,sd]=decoFootOf(d.k,d.r||0);if(d.k!=='dalles')for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++)occ[ix(x,z)]=d}
 function removeDeco(d){const[sw,sd]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++)if(occ[ix(x,z)]===d)occ[ix(x,z)]=null;decos.splice(decos.indexOf(d),1)}
 const charm=()=>decos.reduce((s,d)=>s+(DECO[d.k]?DECO[d.k][1]:0),0)+vils.filter(v=>v.res).length*25;
-const rankI=()=>{let r=0;RANKS.forEach((k,i)=>{if(charm()>=k[1])r=i});return r};
+/* Paliers d'avant la V0.33 : une ancienne partie garde le rang (S.eco.r), les étoiles (S.eco.n) et les niveaux d'amitié qu'elle avait déjà */
+const RANK_V1=[0,30,90,180,320,520,800],NOTE_V1=[0,40,110,200,320,480],FLV_V1=[0,10,25,45,70,100,140,190,250,320];
+const palier=(v,T,V1,g)=>{let r=0;T.forEach((t,i)=>{if(v>=t||i<=g&&v>=V1[i])r=i});return r};
+const rankI=()=>palier(charm(),RANKS.map(k=>k[1]),RANK_V1,S.eco?S.eco.r:0);
+function ecoFp(f){let i=0;FLV_V1.forEach((t,j)=>{if(f>=t)i=j});return i===9?FLV[9]+f-FLV_V1[9]:Math.floor(FLV[i]+(f-FLV_V1[i])/(FLV_V1[i+1]-FLV_V1[i])*(FLV[i+1]-FLV[i]))}
+/* une seule fois par partie : l'amitié est convertie avant la création des habitants, le rang et la note sont retenus après */
+function ecoFriends(){if(!S.eco)for(const v of S.vs||[])if(v.fp>0)v.fp=ecoFp(v.fp)}
+function ecoKeep(){if(S.eco)return;S.eco={r:Math.max(S.lastRank||0,palier(charm(),RANK_V1,RANK_V1,0)),n:Math.max(S.note||0,palier(noteBourg().sc,NOTE_V1,NOTE_V1,0))}}
 const vRad=()=>RANKS[rankI()][2];
 
 /* ================= ÉTAT ================= */
@@ -2349,7 +2356,7 @@ function chat(v){if(isNoah(v))return noahTopics(v);
 function newReq(v){const r=Math.random;const n=1+(r()<.5);const need={};for(let i=0;i<n;i++){const k=any(v.need);need[k]=(need[k]||0)+(k==='poisson'||k==='luciole'||k==='brique'||k==='fer'?1+(r()*2|0):2+(r()*4|0))}const val=Object.entries(need).reduce((s,[k,q])=>s+price(k)*q,0);v.req={need,coins:Math.round(val*1.6+15),xp:8+n*3};v.reqAt=0}
 function giveReq(v){if(!has(v.req.need)){sfx.no();return say(v,isNoah(v)?`Il manque encore ${needTxt(v.req.need)}. Joseph a compté. Deux fois.`:`Il te manque encore un peu : ${needTxt(v.req.need)}. Pas de souci, je patiente !`)}{const g=Object.keys(v.req.need)[0];anReact(v,'aime',ico(g))}pay(v.req.need);const q=v.req;S.coins+=q.coins;addXP(q.xp);friend(v,8);stat('help');P.joyT=.9;v.req=null;v.reqAt=gt()+90;sfx.coin();
  const bonus=Math.random()<.3?any(['planche','brique','fer']):null;if(bonus)addInv(bonus,1,true);if(isNoah(v)){save();return say(v,'Merci ! Voilà '+q.coins+' pièces'+(bonus?' et 1 '+rn(bonus).toLowerCase():'')+'. Roman voulait les garder.')}say(v,[`Merci, tu me sauves ! Voici ${q.coins} pièces${bonus?` et 1 ${rn(bonus).toLowerCase()}`:''}.`]);save()}
-function quest(v){const q=v.quest;ask(v,q.txt,[{l:has(q.need)?'Donner : '+needTxt(q.need):'Je reviens plus tard',fn:()=>{if(!has(q.need))return say(v,isNoah(v)?'Pas grave. Roman dit qu’on peut s’asseoir par terre. Roman a tort.':'Prends ton temps. Ça me fait déjà plaisir que tu y penses.');pay(q.need);anReact(v,'adore',ico(Object.keys(q.need)[0]));v.qd=1;S.recipes.push(q.rec);S.coins+=300;friend(v,15);addXP(25);sfx.up();if(isNoah(v)){save();return say(v,['Merci ! Un banc pour quatre : Roman, Joseph, Roméo et moi.','Voilà le plan du banc et 300 pièces. Roméo a déjà choisi sa place. La mienne.'])}say(v,['Merci du fond du cœur !',`Tu reçois la recette spéciale « ${REC[q.rec].n} » et 5 diamants.`]);save()}},{l:'Plus tard',fn:null}])}
+function quest(v){const q=v.quest;ask(v,q.txt,[{l:has(q.need)?'Donner : '+needTxt(q.need):'Je reviens plus tard',fn:()=>{if(!has(q.need))return say(v,isNoah(v)?'Pas grave. Roman dit qu’on peut s’asseoir par terre. Roman a tort.':'Prends ton temps. Ça me fait déjà plaisir que tu y penses.');pay(q.need);anReact(v,'adore',ico(Object.keys(q.need)[0]));v.qd=1;S.recipes.push(q.rec);S.coins+=300;friend(v,15);addXP(25);sfx.up();if(isNoah(v)){save();return say(v,['Merci ! Un banc pour quatre : Roman, Joseph, Roméo et moi.','Voilà le plan du banc et 300 pièces. Roméo a déjà choisi sa place. La mienne.'])}say(v,['Merci du fond du cœur !',`Tu reçois la recette spéciale « ${REC[q.rec].n} » et 300 pièces.`]);save()}},{l:'Plus tard',fn:null}])}
 const NOAH_STORIES=[
  ["Roman",[
   ["Roman a fait un gâteau pour mon anniversaire.","Il était bon ?","Il était… courageux.","Il était beau ?","Il ressemblait à un caillou. Un caillou avec des bougies.","On l’a mangé quand même. Il a fallu un marteau."],
@@ -2600,7 +2607,7 @@ function giftDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,cx0=W
  for(let i=0;i<7;i++){const a=(t*.55+i/7)%1,px=cx0+Math.cos(i*2.4)*(34+i%3*9),py=by-10-a*60-(i%2)*12;twinkle(g,Math.round(px),Math.round(py),1,Math.sin(a*Math.PI),i%2?'#ffd36b':'#fff8dc')}}
 function giftShow(){const st=(S.login?.streak||0)%7+1,el=rdvOpen('gift','Cadeau du jour'),w=del('div','dgw'),cv=evCanvas(130,124,giftDraw,'dgc'),rw=del('div','dgr'),go=del('button','dgo','Ouvrir !'),wk=del('div','dgk');cv._c=noelOn()?'#d8404e':GIFT_COL[TH.season]||GIFT_COL.hiver;let opened=0;const t0=performance.now();
  LOGIN.forEach((L,i)=>{const d=del('div','dgd'+(i<st-1?' done':i===st-1?' now':'')),k=L[L.length-1][0];d.append(del('small',null,i<st-1?'✓':'J'+(i+1)),pick(k==='?'?IC.chest:ico(k)),del('span',null,k==='?'?'500 +':L.map(a=>a[1]).join('+')));wk.append(d)});
- rw.append(go);w.append(del('h2',null,'Cadeau du jour'),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}Jour ${st} sur 7`),cv,rw,wk);el.append(del('i','lvr0'),w);sfx.open();dayLoop();
+ rw.append(go);w.append(del('h2',null,'Cadeau du jour'),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}Jour ${st} sur 7`),...(renteN?[del('p','dgs',`Tes habitants t’ont aussi offert ${renteN} pièces.`)]:[]),cv,rw,wk);renteN=0;el.append(del('i','lvr0'),w);sfx.open();dayLoop();
  const next=()=>{const p=opened;dayClose();calmFor(60);if(p===1)pulseHud('cur');if(adDue())adShow();else morning()};
  dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=LOGIN[st-1][0][0]==='coin'?1:2;au();cv._got=loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>sfx.up(),RM?0:320);
    const b=del('b',null,cv._got.map(loginTxt).join(st===7?'\n':' et '));rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.'));cv._o=now;dayTm=setTimeout(next,st===7?4600:3400)}
@@ -3050,8 +3057,8 @@ function ser2Parts(k){const t=TH,wd='#b8865a',dk='#5a3a28',sn=TH.snow,s1='#bcb6a
 /* Note du bourg (0 à 5 étoiles) */
 function noteParts(){const kinds=new Set(decos.map(d=>d.k)).size;const res=vils.filter(v=>v.res).length;const met=vils.filter(v=>v.met);const fr=met.length?met.reduce((a,v)=>a+flvl(v),0)/met.length:0;
  return[['Charme des décorations',Math.round(charm())],['Variété',kinds*6],['Maison',H().lv*15],['Habitants',(res+vils.filter(v=>v.hab&&!v.res).length)*20],['Amitié',Math.round(fr*5)],['Carnet',dexN()*2]]}
-const NOTE_T=[0,40,110,200,320,480];
-function noteBourg(){const sc=noteParts().reduce((a,x)=>a+x[1],0);let n=0;for(let i=1;i<NOTE_T.length;i++)if(sc>=NOTE_T[i])n=i;return{n,sc,next:NOTE_T[n+1]}}
+const NOTE_T=[0,40,120,300,750,1600];
+function noteBourg(){const sc=noteParts().reduce((a,x)=>a+x[1],0);const n=palier(sc,NOTE_T,NOTE_V1,S.eco?S.eco.n:0);return{n,sc,next:NOTE_T[n+1]}}
 function checkNote(){if(!S||!P||mode!=='play')return;const{n}=noteBourg();if(S.note===undefined){S.note=n;return}if(n>S.note){S.note=n;S.coins+=500;sfx.up();setTimeout(()=>{toast(`Note du bourg : ${'★'.repeat(n)} ! +500 pièces`,IC.coin)},300);save()}}
 /* Marchand ambulant : certains jours, de 8 h à 20 h, sur la Galerie de Bourg */
 const merchDay=()=>rng(S.seed+S.day*97)()<.3;const merchOn=()=>merchDay()&&S.min>=480&&S.min<1200;
@@ -3538,7 +3545,8 @@ function bricDay(){const k=shopK('bric'),R=rng((S.seed^k)*13+k*3),take=(pool,n)=
 const bricPrice=(k,D)=>pr(k===D.promo?Math.ceil(decoPrice(k)*.7):decoPrice(k));
 /* rareté de tout ce qui se vend : elle suit le prix, comme pour les objets */
 const resR=k=>{const v=RES[k][1];return v<=8?0:v<=25?1:v<=80?2:3};
-const decoSell=k=>Math.round(decoPrice(k)*.3);
+/* un objet qui se fabrique se revend au plus 1,5 fois la valeur de ses matériaux */
+const decoSell=k=>{const v=Math.round(decoPrice(k)*.3),q=REC[k];return q?Math.min(v,Math.round(Object.entries(q.need).reduce((a,[x,n])=>a+RES[x][1]*n,0)/(q.deco||1)*1.5)):v};
 let bricSel=null,bricView='acheter',bricSer='tout';
 function bricItem(k,D){const sold=decoR(k)>0&&S.bb.b.includes(k),p=bricPrice(k,D);return{n:DECO[k][0],r:decoR(k),img:decoThumb(k),price:sold?'Vendu':`${p} p.`,old:k===D.promo&&!sold?pr(decoPrice(k)):null,tag:k===D.promo?'−30 %':null,own:sold?'Vendu':(S.dinv[k]>0?`×${S.dinv[k]}`:null),sel:()=>{bricSel=k;openSheet('bric')}}}
 /* icône de la vente : contour noir remplacé par une teinte plus sombre de la couleur voisine (charte), agrandie en pixels entiers */
@@ -3561,7 +3569,7 @@ function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day
    const b=document.createElement('b');b.textContent=nm;const sm=document.createElement('small'),rk=document.createElement('span'),pu=document.createElement('span');rk.className='rk';rk.textContent=COS_RAR[r][0];pu.className='pu';curTxt(pu,`${v} p.`);sm.append(rk,pu);const bx=document.createElement('div');bx.className='sbts';bx.append(...bts);d.append(ph,b,sm,bx);g.append(d)};
   h3('Ressources');const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]);if(!ks.length)p('Rien à vendre pour l’instant. Va récolter !');
   {const g=document.createElement('div');g.className='cgrid';B.append(g);for(const k of ks){const n=S.inv[k],v=price(k),bt=[];if(n>1)bt.push(btn(`Vendre 1 · ${v} p.`,()=>sell(k,1,v)));const al=btn(`${n>1?'Tout':'Vendre'} · ${v*n} p.`,()=>sell(k,n,v));al.className='all';bt.push(al);card(g,ico(k),resR(k),rn(k),n,v,bt)}}
-  const ds=Object.keys(S.dinv||{}).filter(k=>DECO[k]&&k!=='etabli'&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a));if(ds.length){h3('Objets de ton sac');p('Repris à 30 % de leur prix en boutique.');
+  const ds=Object.keys(S.dinv||{}).filter(k=>DECO[k]&&k!=='etabli'&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a));if(ds.length){h3('Objets de ton sac');p('Repris à 30 % de leur prix en boutique. Ceux qui se fabriquent à l’établi valent un peu plus que leurs matériaux.');
    const g=document.createElement('div');g.className='cgrid';B.append(g);for(const k of ds){const v=decoSell(k),al=btn(`Vendre · ${v} p.`,()=>sell(k,1,v,1));al.className='all';card(g,decoThumb(k),decoR(k),DECO[k][0],S.dinv[k],v,[al])}}
   return}
  shopHead(B,'Vedettes','',1);{const g=shopGrid(B,1);D.feat.forEach((k,i)=>itemCard(g,bricItem(k,D),1,i))}
@@ -3726,16 +3734,16 @@ function tutoShow(){const el=$('tuto');tutoHint(false);if(!S||S.tuto===undefined
 function tutoHint(on){app.classList.toggle('tuh',on);$('b_sac').classList.toggle('hint',on&&(S.tuto===0||S.tuto===1&&!dmode||S.tuto===5&&!dmode&&!!guideDeco()&&(S.stats.deco||0)<=(S.tutoD||0))&&!sheet)}
 function tutoTick(){if(S&&S.tuto===2&&guideBois()>=3)tuto(3);tutoShow()}
 /* Récompenses de niveau */
-const LVR={};for(let l=2;l<=40;l++)LVR[l]={c:80*l+(l%5?0:200*l/5),s:1+(l%5===0?2:0)+(l%10===0?3:0)};
+const LVR={};for(let l=2;l<=40;l++)LVR[l]={c:80*l+(l%5?0:200*l/5),s:1+(l%5===0?2:0)+(l%10===0?3:0)};for(let l=41;l<=400;l++)LVR[l]={c:500,s:l%5?0:1};
 Object.assign(LVR[3],{d:'banc'});Object.assign(LVR[4],{hat:5});Object.assign(LVR[5],{out:1});Object.assign(LVR[6],{d:'lanterne',n:2});Object.assign(LVR[7],{hair:1});Object.assign(LVR[8],{hat:6});Object.assign(LVR[9],{d:'balancoire'});Object.assign(LVR[10],{out:2,d:'fontaine'});
 Object.assign(LVR[12],{hat:7});Object.assign(LVR[14],{d:'ev_sapin'});Object.assign(LVR[15],{out:3,d:'kiosque'});Object.assign(LVR[18],{hair:3});Object.assign(LVR[20],{out:5,d:'statue'});Object.assign(LVR[25],{hat:9,d:'aquarium'});Object.assign(LVR[30],{out:7,d:'horloge'});Object.assign(LVR[35],{hair:5});Object.assign(LVR[40],{d:'globe',hat:8});
-function lvrTxt(r){const a=[`${r.c} p.`,`${r.s} ${r.s>1?'diamants':'diamant'}`];if(r.d)a.push(`${r.n||1}× ${DECO[r.d][0]}`);if(r.out)a.push(`Skin ${COSI[OLD_OUT[r.out]].n}`);if(r.hair)a.push(`Skin ${COSI[OLD_HAIR[r.hair]].n}`);return a.join(' · ')}
+function lvrTxt(r){const a=[`${r.c} p.`];if(r.s)a.push(`${r.s} ${r.s>1?'diamants':'diamant'}`);if(r.d)a.push(`${r.n||1}× ${DECO[r.d][0]}`);if(r.out)a.push(`Skin ${COSI[OLD_OUT[r.out]].n}`);if(r.hair)a.push(`Skin ${COSI[OLD_HAIR[r.hair]].n}`);return a.join(' · ')}
 function grantLvr(l){const r=LVR[l];if(!r)return'';const O=own();S.coins+=r.c;S.stars+=r.s;if(r.d)S.dinv[r.d]=(S.dinv[r.d]||0)+(r.n||1);if(r.out)cosGive(OLD_OUT[r.out]);if(r.hair)cosGive(OLD_HAIR[r.hair]);S.lvrc=l;return lvrTxt(r)}
 /* Écran Progression / Infos */
 function moonPhase(d){const ph=moonPh(d);const N=['Nouvelle lune','Premier croissant','Premier quartier','Lune gibbeuse','Pleine lune','Lune gibbeuse','Dernier quartier','Dernier croissant'];return N[Math.floor((ph*8+.5))%8]}
 function wxAt(day,b){const tot=TH.wx.reduce((s,w)=>s+w[1],0);let q=rng(S.seed+day*31+b*7)()*tot;for(const[w,n]of TH.wx){q-=n;if(q<=0)return w}return TH.wx[0][0]}
 function seasonEnd(){const d=nowD();for(let i=1;i<200;i++){const x=new Date(d.getTime()+i*864e5);if(seasonOf(x,S.ck)!==TH.season)return[i,SEASONS[seasonOf(x,S.ck)]]}return[0,'']}
-function profTab(B,h3,p){const need=xpNeed(S.lv);h3(`Niveau ${S.lv}`);const b=document.createElement('div');b.className='bar2 big';const i=document.createElement('i');i.style.width=clamp(S.xp/need,0,1)*100+'%';const t=document.createElement('span');t.textContent=`${S.xp} / ${need} XP`;b.append(i,t);B.append(b);p(`Encore ${need-S.xp} XP pour le niveau ${S.lv+1}. Chaque niveau jusqu’au niveau 40 inclus rapporte au moins 1 diamant.`);
+function profTab(B,h3,p){const need=xpNeed(S.lv);h3(`Niveau ${S.lv}`);const b=document.createElement('div');b.className='bar2 big';const i=document.createElement('i');i.style.width=clamp(S.xp/need,0,1)*100+'%';const t=document.createElement('span');t.textContent=`${S.xp} / ${need} XP`;b.append(i,t);B.append(b);p(`Encore ${need-S.xp} XP pour le niveau ${S.lv+1}. Chaque niveau jusqu’au niveau 40 inclus rapporte au moins 1 diamant. Ensuite : 500 pièces par niveau, et 1 diamant tous les 5 niveaux.`);
  h3('Récompenses de niveau');lvrView(B)}
 /* récompenses de niveau : une frise des niveaux 2 à 40, et la fiche du niveau choisi avec ses vraies récompenses en images ; ◀ ▶ pour avancer niveau par niveau */
 let lvrSel=0;
@@ -3760,7 +3768,9 @@ function autoHarvest(dt){autoT-=dt;if(D.on||sheet||lvOn||dmode||fishing||fading)
  if(!best){hv.o=null;hv.t=0;return}if(best!==hv.o){hv.o=best;hv.t=0;hv.need=best.kind==='tree'?.3:best.kind==='rock'?.8:.4}hv.t+=dt;if(hv.t>=hv.need){autoAct=1;act(best);autoAct=0;hv.o=null;hv.t=0;autoT=.3}}
 /* ce qui change à chaque nouveau jour joué, que le jeu soit resté ouvert à minuit ou qu'on le relance le lendemain */
 function dayTurn(){S.days=(S.days||1)+1;S.fr={}}
-function newDay(){buildSide();dayTurn();for(const o of objs.values())if(o.kind==='tree'&&(o.fr||o.pd!==undefined))refreshObj(o);const hb=checkHome(true);pickWx();ensureDaily();morningMsg=[...(hb?[`Ta nouvelle maison (${HOMES[H().lv][0].toLowerCase()}) est prête ! Va la visiter.`]:[]),`Nouvelle journée : ${fmtDate(nowD())} · ${S.wx}. Nouveaux défis du jour disponibles.`];{const tp=tourPayout();if(tp)morningMsg.push(tp);{const rt=perk('rente');if(rt){S.coins+=rt;morningMsg.push(`Tes habitants t’offrent ${rt} pièces.`)}}if(merchDay())morningMsg.push('Un marchand ambulant s’est installé sur la Galerie de Bourg, jusqu’à 20 h !');if(nowD().getDay()===6)morningMsg.push('C’est samedi : tournoi de pêche de 9 h à 18 h !')}const res=vils.filter(v=>v.res).length;if(res){const t=res*20*(rankI()+1);S.coins+=t;morningMsg.push(`Tes résidents contribuent : +${t} pièces.`)}}
+function newDay(){buildSide();dayTurn();for(const o of objs.values())if(o.kind==='tree'&&(o.fr||o.pd!==undefined))refreshObj(o);const hb=checkHome(true);pickWx();ensureDaily();morningMsg=[...(hb?[`Ta nouvelle maison (${HOMES[H().lv][0].toLowerCase()}) est prête ! Va la visiter.`]:[]),`Nouvelle journée : ${fmtDate(nowD())} · ${S.wx}. Nouveaux défis du jour disponibles.`];{const tp=tourPayout();if(tp)morningMsg.push(tp);if(merchDay())morningMsg.push('Un marchand ambulant s’est installé sur la Galerie de Bourg, jusqu’à 20 h !');if(nowD().getDay()===6)morningMsg.push('C’est samedi : tournoi de pêche de 9 h à 18 h !')}const rt=renteDay();if(rt)morningMsg.push(`Tes habitants t’offrent ${rt} pièces.`)}
+/* pièces offertes par les habitants : une fois par jour, à minuit si le jeu est ouvert, sinon à la première ouverture (même règle que le cadeau du jour si on recule la date) */
+let renteN=0;function renteDay(){const l=S.rente,rd=dayIdx(new Date());if((S.days||1)<2||l&&!(S.day>l.day||S.day<l.day&&l.rd<rd))return 0;S.rente={day:S.day,rd};const n=perk('rente')+vils.filter(v=>v.res).length*20*(rankI()+1);S.coins+=n;return n}
 function morning(){if(morningMsg.length){say(SYS,morningMsg);morningMsg=[]}}
 function ensureDaily(){
  claimMig();ensureWeek();
@@ -6274,8 +6284,8 @@ addEventListener('resize',resize);for(const ev of['orientationchange','pageshow'
 function buildWorld(){VF();prints.length=0;gemRefund();bulbRefund();pathGrant();snowRefund();friMerge();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];for(const k in BK)delete BK[k];for(const k in thumbC)delete thumbC[k];
  genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);addNpcHouses();habMigrate();for(const id of HS().on)addHabHouse(id);
  for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){objs.delete(o.key);occ[ix(x,z)]=null}}}
- {let back=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
- P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;S.lastRank=S.lastRank??rankI();setTimeout(galWarm,1500)}
+ {let back=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;ecoFriends();vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
+ P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;ecoKeep();S.lastRank=S.lastRank??rankI();setTimeout(galWarm,1500)}
 function preview(ck){const save0=TH;TH=themeFor(ck,seasonOf(new Date(),ck));const[c,g]=mk(60,60);g.fillStyle=TH.grass;g.fillRect(0,0,60,60);g.fillStyle=TH.water;g.fillRect(0,50,60,10);const tr=bakeParts(treeParts(TH.tree,true,false),{shadow:false});g.drawImage(tr.c,Math.round(46-tr.ax),Math.round(44-tr.ay));const hs=bakeParts(houseParts(1,.8,.6,(TH.walls||[TH.wall])[0],{wins:[-.25,.25]}),{shadow:false});g.drawImage(hs.c,Math.round(20-hs.ax),Math.round(42-hs.ay));TH=save0;return c}
 function showTitle(){return start(freshState('france'));mode='title';$('load').hidden=true;$('title').hidden=false;$('hud').hidden=true;sync();const sv=loadSave();$('cont').hidden=!sv;if(sv)$('cont').textContent=`Continuer · ${C[sv.ck].n}`;
  $('countries').replaceChildren(...CK.map(ck=>{const d=document.createElement('div');d.className='cty';d.tabIndex=0;d.append(preview(ck));const m=document.createElement('div');const b=document.createElement('b');b.textContent=C[ck].n;const s=document.createElement('small');s.textContent=C[ck].d;m.append(b,s);d.append(m);
@@ -6287,7 +6297,7 @@ $('cont').onclick=()=>{au();const sv=loadSave();if(sv)start(sv)};
 function start(st,title){$('load').hidden=false;$('title').hidden=true;setTimeout(()=>{S=st;P=null;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));syncClock();mkIcons();$('icoin').src=IC.coin.toDataURL();$('istar').src=IC.star.toDataURL();
  buildWorld();if(!S.wx)pickWx();ensureDaily();compose();buildBar();buildHud2();if(title){mode='title';app.classList.add('tmode');ctxT=null;$('load').hidden=true;sync();titleShow();return}enter()},30)}
 function enter(){mode='play';app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;sync();if(S.intro)checkAch();badge();clkT=0;invWarm();
- if(!S.intro){if(S.ha)intro();else if(S.name)startTent();else openSheet('date')}else if(!loginDue())toast(`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`);save()}
+ if(!S.intro){if(S.ha)intro();else if(S.name)startTent();else openSheet('date')}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else toast(`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
 let TFRESH=false;
 function titleInfo(){const el=$('ttlw');if(!el||!S)return;if(readIssue||recovered){el.textContent=readIssue||'Reprise depuis la copie de secours.';return}const d=nowD();const wd=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});const ic=dark()>.5&&S.wx==='Soleil'?'🌙':(WXI[S.wx]||'');el.textContent=`${wd} · ${hmS(d)} ${ic}`}
@@ -7087,7 +7097,7 @@ function infoTab(R){R.classList.add('ciel');const E=(t,c,x,to)=>{const e=del(t,c
  /* agenda : seulement ce qui se passe vraiment */
  {const e=curEvent(),A=[];if(e)A.push(['star',e.n,`jusqu’au ${evEndTxt(e)}`]);if(d0.getDay()===6)A.push(['poisson','Tournoi de pêche','de 9 h à 18 h']);if(merchDay()&&hour()<20)A.push(['coin','Marco Polo à la Galerie','de 8 h à 20 h']);if(showerNight())A.push(['eclat','Pluie d’étoiles','cette nuit']);if(d0.getDay()!==6)A.push(['poisson','Tournoi de pêche','samedi']);const g=E('div','cag',null,B);for(const[i,t,s]of A){const r=E('div','',null,g);r.append(pick(i==='star'?evIcon(e):ico(i)));const m=E('div','',null,r);E('b','',t,m);E('small','',s,m)}}
  /* la note du bourg */
- const parts=noteParts(),lo=NOTE_T[nb.n],fr=nb.next?(nb.sc-lo)/(nb.next-lo):0;
+ const parts=noteParts(),lo=Math.min(NOTE_T[nb.n],nb.sc),fr=nb.next?(nb.sc-lo)/(nb.next-lo):0;
  const tw=E('section','ctown',null,G),pan=CV(177,96,tw,'csky'),PV=cielView(177,96,.62);PV.gy=66;const PO=townPan(nb.n),sts=E('div','cst5',null,tw);sts.setAttribute('role','img');sts.setAttribute('aria-label',`${nb.n} étoile${nb.n>1?'s':''} sur 5`);
  for(let i=0;i<5;i++){const c=pick(noteStar(i<nb.n?1:i===nb.n?fr:0));c.style.setProperty('--i',i);if(i<nb.n)c.classList.add('ok');sts.append(c)}
  const ti=E('div','ctn',null,tw);E('b','',S.town||'Bourg',ti);E('small','',RANKS[rankI()][0],ti);const pg=E('div','cpg',null,tw),bar=E('i','',null,pg);E('span','',nb.next?`${nb.sc} / ${nb.next}`:`${nb.sc} points`,pg);bar.style.width=(nb.next?clamp(nb.sc/nb.next,.02,1):1)*100+'%';
