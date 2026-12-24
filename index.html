@@ -822,19 +822,25 @@ const rY=(v,a)=>{const c=Math.cos(a),s=Math.sin(a);return[v[0]*c+v[2]*s,v[1],-v[
 function bakeParts(parts,o={}){const rot=o.rot||0,nz=o.noise||0,R=VRES,TD=o.td||TDW;
  const P=parts.map(p=>{const[x,y,z,w,h,d,col,op]=p;return{c:[x,y+h/2,z],hx:Math.max(w/2,.55/R),hy:Math.max(h/2,.55/R),hz:Math.max(d/2,.55/R),ax:op&&op.rx||0,ay:op&&op.ry||0,az:op&&op.rz||0,col,glow:op&&op.m==='glow'||op&&op.m==='win',win:op&&op.m==='win',ball:op&&op.b,chim:op&&op.chim}});
  const fwd=(p,l)=>{let v=rX(l,p.ax);v=rZ(v,p.az);v=rY(v,p.ay);v=[v[0]+p.c[0],v[1]+p.c[1],v[2]+p.c[2]];return rY(v,rot)};
- const inv=(p,w)=>{let v=rY(w,-rot);v=[v[0]-p.c[0],v[1]-p.c[1],v[2]-p.c[2]];v=rY(v,-p.ay);v=rZ(v,-p.az);return rX(v,-p.ax)};
  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];const pb=P.map(p=>{let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1]){const w=fwd(p,[sx*p.hx,sy*p.hy,sz*p.hz]);for(let i=0;i<3;i++){a[i]=Math.min(a[i],w[i]);b[i]=Math.max(b[i],w[i])}}for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],a[i]);mx[i]=Math.max(mx[i],b[i])}return[a,b]});
  const x0=Math.floor(mn[0]*R)/R-1/R,y0=Math.floor(mn[1]*R)/R,z0=Math.floor(mn[2]*R)/R-1/R;
  const NX=Math.ceil((mx[0]-x0)*R)+2,NY=Math.ceil((mx[1]-y0)*R)+1,NZ=Math.ceil((mx[2]-z0)*R)+2;
  const G=new Int16Array(NX*NY*NZ).fill(-1);const gi=(x,y,z)=>(z*NY+y)*NX+x;const at=(x,y,z)=>x<0||y<0||z<0||x>=NX||y>=NY||z>=NZ?-1:G[gi(x,y,z)];
  P.forEach((p,pi)=>{const[a,b]=pb[pi];const xa=Math.max(0,Math.floor((a[0]-x0)*R)),xb=Math.min(NX-1,Math.ceil((b[0]-x0)*R)),ya=Math.max(0,Math.floor((a[1]-y0)*R)),yb=Math.min(NY-1,Math.ceil((b[1]-y0)*R)),za=Math.max(0,Math.floor((a[2]-z0)*R)),zb=Math.min(NZ-1,Math.ceil((b[2]-z0)*R));
-  for(let z=za;z<=zb;z++)for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const l=inv(p,[x0+(x+.5)/R,y0+(y+.5)/R,z0+(z+.5)/R]);if(p.ball?(l[0]/p.hx)**2+(l[1]/p.hy)**2+(l[2]/p.hz)**2<=1:Math.abs(l[0])<=p.hx&&Math.abs(l[1])<=p.hy&&Math.abs(l[2])<=p.hz)G[gi(x,y,z)]=pi}});
+  /* mêmes calculs, dans le même ordre, que rY, rY, rZ puis rX : aucun tableau par voxel, et une pièce droite saute les rotations */
+  const flat=!rot&&!p.ax&&!p.ay&&!p.az,[px,py,pz]=p.c,{hx,hy,hz,ball}=p,c0=Math.cos(-rot),s0=Math.sin(-rot),c1=Math.cos(-p.ay),s1=Math.sin(-p.ay),c2=Math.cos(-p.az),s2=Math.sin(-p.az),c3=Math.cos(-p.ax),s3=Math.sin(-p.ax);
+  for(let z=za;z<=zb;z++){const wz=z0+(z+.5)/R,fz=wz-pz;if(flat&&Math.abs(fz)>hz)continue;for(let y=ya;y<=yb;y++){const wy=y0+(y+.5)/R,fy=wy-py;if(flat&&Math.abs(fy)>hy)continue;for(let x=xa,i=gi(xa,y,z);x<=xb;x++,i++){const wx=x0+(x+.5)/R;let a,b,c;
+   if(flat){a=wx-px;b=fy;c=fz}else{const u=wx*c0+wz*s0-px,w=-wx*s0+wz*c0-pz,m=u*c1+w*s1,n=-u*s1+w*c1;a=m*c2-fy*s2;const q=m*s2+fy*c2;b=q*c3-n*s3;c=q*s3+n*c3}
+   if(ball?(a/hx)**2+(b/hy)**2+(c/hz)**2<=1:Math.abs(a)<=hx&&Math.abs(b)<=hy&&Math.abs(c)<=hz)G[i]=pi}}}});
  // projection : v = z*TD - y*TY (en px pour 1 unité)
  const vmin=z0*TD-(y0+NY/R)*TY,vmax=(z0+NZ/R)*TD-y0*TY;const W=NX+2,H=Math.ceil(vmax-vmin)+3;
  const img=new Uint8ClampedArray(W*H*4),glw=new Uint8ClampedArray(W*H*4);const face=new Int8Array(W*H);let anyGlow=false;
  const cols=P.map(p=>hex(p.col));const stepY=1/R/3;
- for(let u=0;u<NX;u++)for(let r=0;r<H-2;r++){const V=vmin+r+.5;let y=y0+NY/R,py=-1,pz=-1;let hit=-1,top=false,hx=0,hy=0,hz=0;
-  while(y>y0){const z=(V+y*TY)/TD;const zi=Math.floor((z-z0)*R),yi=Math.floor((y-y0)*R);if(zi<0)break;if(zi<NZ&&yi>=0&&yi<NY){const g=G[gi(u,yi,zi)];if(g>=0){hit=g;top=py!==yi&&pz===zi||py>yi&&pz===zi;if(py>=0&&py!==yi)top=true;else top=false;hx=u;hy=yi;hz=zi;break}}py=yi;pz=zi;y-=stepY}
+ /* les cases traversées par un rayon ne dépendent que de la rangée r : on les calcule une fois pour toute la largeur */
+ const ray=[];for(let r=0;r<H-2;r++){const V=vmin+r+.5,L=ray[r]=[];let y=y0+NY/R,py=-1,pz=-1;
+  while(y>y0){const z=(V+y*TY)/TD,zi=Math.floor((z-z0)*R),yi=Math.floor((y-y0)*R);if(zi<0)break;if((yi!==py||zi!==pz)&&zi<NZ&&yi>=0&&yi<NY)L.push(gi(0,yi,zi),yi,zi,py>=0&&py!==yi?1:0);py=yi;pz=zi;y-=stepY}}
+ for(let u=0;u<NX;u++)for(let r=0;r<H-2;r++){const L=ray[r];let hit=-1,top=false,hx=0,hy=0,hz=0;
+  for(let j=0;j<L.length;j+=4){const g=G[L[j]+u];if(g>=0){hit=g;top=L[j+3]===1;hx=u;hy=L[j+1];hz=L[j+2];break}}
   if(hit<0)continue;const p=P[hit];let c=cols[hit];const k=((r+1)*W+u+1)*4;
   if(p.glow){c=p.win?c:shadeA(c,.05);anyGlow=true;const gcol=p.win?[255,200,110]:shadeA(cols[hit],.35);glw[k]=gcol[0];glw[k+1]=gcol[1];glw[k+2]=gcol[2];glw[k+3]=255}
   else{let a=0;if(top){a+=.15;if(at(hx,hy+1,hz-1)>=0)a-=.14;if(at(hx-1,hy,hz)<0)a+=.06}else{if(at(hx-1,hy,hz)<0)a+=.08;if(at(hx+1,hy,hz)<0)a-=.2;else if(at(hx+2,hy,hz)<0)a-=.07;if(at(hx,hy+1,hz)<0)a+=.04;a-=(1-hy/NY)*.06;if(at(hx,hy-1,hz+1)>=0)a-=.1}
@@ -850,9 +856,10 @@ function bakeParts(parts,o={}){const rot=o.rot||0,nz=o.noise||0,R=VRES,TD=o.td||
  {const ch=P.filter(p=>p.chim).map(p=>{const w=fwd(p,[0,p.hy,0]);return[Math.round(w[0]*R+out.ax),Math.round(w[2]*TD-w[1]*TY+out.ay)]});if(ch.length)out.ch=ch}
  if(anyGlow){const[gc,gg]=mk(W,H);gg.putImageData(new ImageData(glw,W,H),0,0);out.gl=gc}
  // ombre portée (lumière en haut à gauche)
- if(o.shadow!==false){const L=[.45,.3];const sx0=x0,sz0=z0,SW=Math.ceil((NX/R+mx[1]*L[0]+.2)*TW)+2,SH=Math.ceil((NZ/R+mx[1]*L[1]+.2)*TDW)+2;const[sc,sg]=mk(SW,SH);sg.fillStyle='#000';
+ if(o.shadow!==false){const L=[.45,.3];const sx0=x0,sz0=z0,SW=Math.ceil((NX/R+mx[1]*L[0]+.2)*TW)+2,SH=Math.ceil((NZ/R+mx[1]*L[1]+.2)*TDW)+2;const[sc,sg]=mk(SW,SH),si=sg.createImageData(SW,SH),sa=si.data;
   for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){let top=-1;for(let y=NY-1;y>=0;y--)if(G[gi(x,y,z)]>=0){top=y;break}if(top<0)continue;const wx=(x+.5)/R,wz=(z+.5)/R,hh=(top+1)/R+y0;if(hh<=0.02)continue;
-   const n=Math.ceil(hh*R/2);for(let s=0;s<=n;s++){const t=hh*s/n;sg.fillRect(Math.floor((wx+t*L[0])*TW),Math.floor((wz+t*L[1])*TDW),2,2)}}
+   const n=Math.ceil(hh*R/2);for(let s=0;s<=n;s++){const t=hh*s/n;const X=Math.floor((wx+t*L[0])*TW),Y=Math.floor((wz+t*L[1])*TDW);for(let b=Y;b<Y+2;b++)for(let a=X;a<X+2;a++)if(a>=0&&b>=0&&a<SW&&b<SH)sa[(b*SW+a)*4+3]=255}}
+  sg.putImageData(si,0,0);
   out.sh={c:sc,ax:-sx0*TW,ay:-sz0*TDW}}
  return out}
 const scaleP=(L,k=1.3)=>L.map(([x,y,z,w,h,d,c,op])=>[x*k,y*k,z*k,w*k,h*k,d*k,c,op]);
@@ -1575,7 +1582,7 @@ function gpPix(X0,Y0,X1,Y1){const{W,H,PAD,nT,nD,cls}=GP,t=TH;
  const w=X1-X0,h=Math.min(4*TD,Y1-Y0),im=gcx.createImageData(w,h),D=im.data;
  for(let top=Y0;top<Y1;top+=h){
  const end=Math.min(top+h,Y1);
- for(let y=top;y<end;y++)for(let x=X0;x<X1;x++){const i=y*W+x,g=cls[i];const p=PAL[g]||PAL[GR];let v=nT(x,y)*.75+nD(x,y)*.25+BAYER[(y&3)*4+(x&3)]*.16;let c=v<.4?p[0]:v<.64?p[1]:p[2];if(g===FL)c=floorPx(x,y,v);else if(g===VO||g===IW)c=EDGE;else if(g===PV)c=pavePx(x,y,v);else if(g>=G_BRI)c=pathPx(g,x,y,v);
+ for(let y=top;y<end;y++)for(let x=X0;x<X1;x++){const i=y*W+x,g=cls[i];if(g===VO||g===IW){const k=((y-top)*w+(x-X0))*4;D[k]=EDGE[0];D[k+1]=EDGE[1];D[k+2]=EDGE[2];D[k+3]=255;continue}const p=PAL[g]||PAL[GR];let v=nT(x,y)*.75+nD(x,y)*.25+BAYER[(y&3)*4+(x&3)]*.16;let c=v<.4?p[0]:v<.64?p[1]:p[2];if(g===FL)c=floorPx(x,y,v);else if(g===PV)c=pavePx(x,y,v);else if(g>=G_BRI)c=pathPx(g,x,y,v);
   if(g===SA){
    // La bande humide suit la rive dans les quatre directions.
    const d=5+Math.floor(nD(x,y)*5);
@@ -2474,7 +2481,7 @@ function checkLogin(){if(!dayFree())return;const l=S.login;if(l?.pending){grantV
  if(loginDue()){if(!dayGuide())giftShow()}else if(adDue())adShow()}
 const del=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function rdvOpen(cls,label){const el=$('day');clearTimeout(dayTm);el.replaceChildren();el.className=cls+(RM?' rm':'');el.setAttribute('aria-label',label);el.onclick=null;el.hidden=false;lvOn=1;P.vx=P.vz=0;P.goal=null;return el}
-function dayLoop(){cancelAnimationFrame(dayRaf);const L=$('day').querySelectorAll('canvas.evc'),t0=performance.now();let last=-1e9;const step=now=>{if(!L.length||!L[0].isConnected)return;if(now-last>=32){last=now;for(const c of L)c._draw(c,(now-t0)/1000+c._off)}dayRaf=requestAnimationFrame(step)};dayRaf=requestAnimationFrame(step)}
+function dayLoop(){cancelAnimationFrame(dayRaf);const L=$('day').querySelectorAll('canvas.evc'),t0=performance.now();let last=-1e9;const step=now=>{if(!L.length||!L[0].isConnected)return;if(now-last>=32){last=now;/* la première image peut porter une heure d'avant t0 : un temps négatif arrêtait toute l'animation */const t=Math.max(0,now-t0)/1000;for(const c of L)c._draw(c,t+c._off)}dayRaf=requestAnimationFrame(step)};dayRaf=requestAnimationFrame(step)}
 function dayClose(){dayTap=null;lvOn=0;clearTimeout(dayTm);cancelAnimationFrame(dayRaf);const el=$('day');el.hidden=true;el.replaceChildren();el.onclick=null;sync()}
 /* --- le cadeau : un seul appui, n'importe où ; les récompenses sont données et sauvegardées à l'ouverture --- */
 const GIFT_COL={hiver:'#6a86e0',printemps:'#ee86ae',ete:'#3fa8cc',automne:'#e0803a'};
@@ -5953,6 +5960,9 @@ function breeze(e,X,Y,t){
  cx.drawImage(s.c,X,Y)
 }
 /* lueurs des portes et fenêtres : un calque à part, où ce qui se tient devant (personnage, habitants, arbres) efface la lueur qu'il cache */
+/* halo rond prêt à poser, dessiné une seule fois par taille (et par demi-pixel) au lieu d'un dégradé recréé pour chaque lampe à chaque image */
+const HALO={};function halo(k,rr,fx,fy,stops){const id=k+rr+'|'+fx+fy;if(HALO[id])return HALO[id];const o=Math.ceil(rr)+1,[c,g]=mk(o*2+1,o*2+1),gr=g.createRadialGradient(o+fx,o+fy,0,o+fx,o+fy,rr);for(const[p,q]of stops)gr.addColorStop(p,q);g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);c.o=o;return HALO[id]=c}
+const HALO_N=[[0,'rgba(255,236,214,.95)'],[.55,'rgba(255,236,214,.5)'],[1,'rgba(255,236,214,0)']],HALO_C=[[0,'rgba(255,170,110,1)'],[1,'rgba(255,170,110,0)']];
 let GLW,glw;function glowLayer(G){if(!GLW||GLW.width!==VW||GLW.height!==VH)[GLW,glw]=mk(VW,VH);glw.globalCompositeOperation='source-over';glw.clearRect(0,0,VW,VH);const R=[];
  for(const[c,X,Y,er]of G){if(!er){glw.globalCompositeOperation='source-over';glw.drawImage(c,X,Y);R.push([X,Y,X+c.width,Y+c.height]);continue}if(!R.some(r=>X<r[2]&&X+c.width>r[0]&&Y<r[3]&&Y+c.height>r[1]))continue;glw.globalCompositeOperation='destination-out';glw.drawImage(c,X,Y)}
  glw.globalCompositeOperation='source-over';return GLW}
@@ -6108,9 +6118,9 @@ function drawW(t,dt){const TT=mode==='title';
    for(const d of decos)if(d.k==='cabane')add(d.x+1,.6,d.z+2.2,2.2)
   }
   const tint=sky?skyWash(lg,LC.width,LC.height,sky):mix(mix('#ffffff',hour()<12?'#ffd1de':'#ffc787',Math.min(1,tw)*.75),TH.aurora?'#56649e':'#62558c',dk);lg.globalCompositeOperation='source-over';lg.fillStyle=tint;lg.fillRect(0,0,LC.width,LC.height);
-  if(dk>.05)for(const[sx,sy,r]of lights){const x=sx/2,y=sy/2,rr=r*TW/2;if(x<-rr||y<-rr||x>LC.width+rr||y>LC.height+rr)continue;const gr=lg.createRadialGradient(x,y,0,x,y,rr);const power=sky?clamp((dk-.05)*2.5,0,1):1;gr.addColorStop(0,'rgba(255,236,214,'+.95*power+')');gr.addColorStop(.55,'rgba(255,236,214,'+.5*power+')');gr.addColorStop(1,'rgba(255,236,214,0)');lg.fillStyle=gr;lg.fillRect(x-rr,y-rr,rr*2,rr*2)}
+  if(dk>.05){lg.globalAlpha=sky?clamp((dk-.05)*2.5,0,1):1;for(const[sx,sy,r]of lights){const x=Math.floor(sx/2),y=Math.floor(sy/2),rr=r*TW/2;if(x<-rr-1||y<-rr-1||x>LC.width+rr||y>LC.height+rr)continue;const c=halo('n',rr,sx/2-x,sy/2-y,HALO_N);lg.drawImage(c,x-c.o,y-c.o)}lg.globalAlpha=1}
   cx.globalCompositeOperation='multiply';cx.drawImage(LC,0,0,LC.width*2,LC.height*2);cx.globalCompositeOperation='lighter';
-  if(dk>.05)for(const[x,y,r]of lights){const rr=r*TW*.6;if(x<-rr||y<-rr||x>VW+rr||y>VH+rr)continue;const gr=cx.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(255,170,110,${.16*dk*(sky?sky.heat:1)})`);gr.addColorStop(1,'rgba(255,170,110,0)');cx.fillStyle=gr;cx.fillRect(x-rr,y-rr,rr*2,rr*2)}
+  if(dk>.05){cx.globalAlpha=.16*dk*(sky?sky.heat:1);for(const[x,y,r]of lights){const rr=r*TW*.6;if(x<-rr||y<-rr||x>VW+rr||y>VH+rr)continue;const c=halo('c',rr,0,0,HALO_C);cx.drawImage(c,x-c.o,y-c.o)}cx.globalAlpha=1}
   if(dk>.25&&glows.length){cx.globalAlpha=Math.min(1,dk*1.5);cx.drawImage(glowLayer(glows),0,0);cx.globalAlpha=1}
   if(TH.aurora&&dk>.6){for(let b=0;b<3;b++){const yb=20+b*30+Math.sin(t*.5+b)*8;for(let x=0;x<VW;x+=3){cx.fillStyle=b===1?`rgba(190,140,255,${.08*dk})`:`rgba(120,255,200,${.09*dk})`;cx.fillRect(x,yb+Math.sin(x*.02+t+b)*10,3,14+Math.sin(x*.04+t*.8+b*2)*9)}}}
   cx.globalCompositeOperation='source-over'}
