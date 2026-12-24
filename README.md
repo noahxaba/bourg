@@ -29,9 +29,3 @@ Dans l'app installée (où `?test` ne passe pas) : Options, puis toucher 7 fois 
 
 ## Écran d'installation (iPhone)
 Sur iPhone/iPad, le jeu ne se lance que depuis l'app installée : dans un navigateur, un écran bloquant explique en 3 étapes comment ajouter Bourg à l'écran d'accueil. Dans Chrome iOS ou un navigateur intégré (Instagram, Messenger…), il propose de copier le lien pour l'ouvrir dans Safari. Jamais affiché en mode test ni sur ordinateur ou Android. Pour le prévisualiser sur ordinateur : `?install`.
-
-## Codes secrets
-À taper dans Profil, puis « Code secret » :
-- `ASTRALIS` : le skin Ultra « Voyageur cosmique » (ou `?astralis` à la fin de l’adresse).
-- `NOAH` : Noah, habitant légendaire caché (héros cosmique de Jouy-en-Josas). Il n’apparaît jamais par invitation ni sur l’Île mystère. On choisit où poser sa maison, qui a une galaxie animée au-dessus du toit.
-- `PLUME` : Plume, mascotte Ultra cachée (un chat sibérien tout en fourrure, yeux bleus). Il s’installe tout de suite autour de la tente. Jamais en boutique ni sur l’Île mystère ; dans la galerie des mascottes, il reste une silhouette « ??? » tant qu’on n’a pas le code.
