@@ -199,7 +199,7 @@ button:active{filter:brightness(1.3)}button:focus-visible{outline:3px solid var(
 #bar button{background:none!important;border:0!important;box-shadow:none!important;color:#fff4dc;display:grid!important;justify-items:center;gap:2px;padding:6px 0 9px!important;font:800 14.5px Tiny5,'Pixelify Sans',sans-serif!important;position:relative;min-height:0}
 #bar button canvas{width:28px;height:28px;image-rendering:pixelated}
 #mgrid{right:12px;left:auto;bottom:calc(env(safe-area-inset-bottom) + 76px);width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#fff6e2;border:3px solid #5a3a28;box-shadow:0 3px 0 #2a1a2a55;display:grid;place-items:center}#mgrid canvas{width:22px;height:22px;image-rendering:pixelated}
-#tuto{bottom:calc(env(safe-area-inset-bottom) + 178px)!important}
+#tuto{bottom:calc(env(safe-area-inset-bottom) + 132px)!important}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:2px 0 8px}.seg button{padding:7px 2px;font-size:14.5px}.seg button.on{background:#ffe7a8;color:#4a3048}.capb{margin:0 0 8px}.capb small{display:block;font-size:13.5px;opacity:.8;margin-bottom:3px}.cell.tap{cursor:pointer}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
 .seg{display:flex;gap:6px;margin:0 0 10px}.seg button{flex:1;opacity:.6}.seg button.on{opacity:1;outline:2px solid #ffe08a}.petb{display:flex;gap:6px;margin:2px 0 10px}.petb button{flex:1}
@@ -256,7 +256,7 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 .xpr small{color:#8a6a62}
 #sbody p{font-size:15px}.row small{font-size:15px}#dt{font-size:17px}
 
-/* Organisation : à gauche, sous l'horloge, ce qui sert quand on veut (Modification, Photo) ; à droite, ce qui se passe en ce moment (Défis, Évènement) ; bas réservé à la navigation, avec Habitants et Carnet au-dessus de l'Inventaire */
+/* Organisation : à gauche, sous l'horloge, ce qui sert quand on veut (Modification, Photo) ; à droite, ce qui se passe en ce moment (Défis, Évènement) ; bas réservé à la navigation, avec le Carnet au-dessus de l'Inventaire */
 #lgrid{top:calc(env(safe-area-inset-top) + 144px);left:10px;width:80px;display:grid;gap:7px;justify-items:center;pointer-events:none}#lgrid button{width:76px}
 
 /* Écran « Installe Bourg » (iPhone, iPad et Android, avant la première partie) */
@@ -527,15 +527,16 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #bar button{font:normal 15px/1 Tiny5,'Pixelify Sans',sans-serif!important;gap:4px;min-height:54px;padding:4px 0 7px!important;touch-action:manipulation}
 #bar button>span{position:relative;z-index:1}#bar .gem{position:relative;display:grid;grid-template:28px/28px;place-items:center;width:28px;height:28px}#bar .gem img{position:relative;width:34px;height:34px;image-rendering:pixelated;filter:drop-shadow(0 0 3px #7ad4ff)}#bar .gem::before{content:'';position:absolute;inset:-13px;border-radius:50%;background:radial-gradient(#7fd8ffcc,#8fdcff66 42%,#a8e6ff00 70%);animation:gemh 2.8s ease-in-out infinite}
 #bar .gem u{position:absolute;width:9px;height:9px;background:linear-gradient(#fff,#fff) center/100% 1px no-repeat,linear-gradient(#fff,#fff) center/1px 100% no-repeat,radial-gradient(#fff 28%,#fff0 32%);filter:drop-shadow(0 0 2px #3a9ae8);animation:gems 2.2s ease-in-out infinite}#bar .gem u:nth-of-type(1){left:-3px;top:2px}#bar .gem u:nth-of-type(2){right:-4px;bottom:4px;animation-delay:-1.1s}@keyframes gemh{50%{transform:scale(1.14);opacity:.8}}@keyframes gems{0%,100%{transform:scale(.35);opacity:.35}50%{transform:scale(1.1);opacity:1}}@media(prefers-reduced-motion:reduce){#bar .gem::before,#bar .gem u{animation:none}}
-/* Barre du bas en arche (BAR_SVG) et, derrière elle à droite, le coin de l'Inventaire (#nook) : le carnet sur son quart de rond, le bouton rond des Habitants au-dessus */
+/* Barre du bas en arche (BAR_SVG) et, derrière elle à droite, le coin de l'Inventaire (#nook) : le carnet sur son quart de rond */
 #bar{height:calc(env(safe-area-inset-bottom) + 72px);padding:0 0 env(safe-area-inset-bottom);grid-template-columns:100fr 190fr 100fr;background:none;border:0;border-radius:0;box-shadow:none}
 #bar .bsh{position:absolute;left:0;top:0;width:100%;height:72px;overflow:visible;pointer-events:none}.bsh path{vector-effect:non-scaling-stroke}.bsh .f{fill:#fbecca;stroke:#5a3a28;stroke-width:3}.bsh .d{fill:none;stroke:#d5b27a;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:0 9}
-#bar .cmap{display:flex;align-items:flex-end;gap:9px}#bar .cmap canvas{width:38px;height:38px}#bar .cmap canvas:not(:nth-child(2)){width:18px;height:24px}
+#bar #b_carte canvas{width:112px;height:40px}#bar #b_sac canvas{width:21.67px;height:21.67px}#bar .gem img{width:28.33px;height:28.33px}#bar .gem{grid-template:21.67px/21.67px;width:21.67px;height:21.67px}#bar .gem::before{inset:-7px}
 #nook{right:0;left:auto;bottom:calc(env(safe-area-inset-bottom) + 40px);width:73px;height:72px;box-sizing:border-box;background:#e9c587;border:3px solid #5a3a28;border-width:3px 0 0 3px;border-radius:73px 0 0 0;pointer-events:none}
 #nook button{position:absolute;display:grid;place-items:center;min-height:0;padding:0;background:none;border:0;box-shadow:none;pointer-events:auto;touch-action:manipulation}#nook canvas{image-rendering:pixelated}
-#nook #s_car{right:0;top:-8px;width:62px;height:60px}#s_car canvas{width:44px;height:60px;transform:rotate(11deg)}
-#nook #s_hab{right:7px;bottom:82px;width:48px;height:48px;border:3px solid #5a3a28;border-radius:50%;background:#fff6e2;box-shadow:0 3px 0 #2a1a2a44}#s_hab canvas{width:35px;height:30px}
-#nook button:active canvas{filter:brightness(.93);translate:0 2px}#nook .ntf{top:-7px;right:-5px}
+#nook #s_car{right:0;top:-6px;width:64px;height:56px}#s_car canvas{width:44px;height:56px;transform:rotate(8deg)}
+#nook button:active canvas{filter:brightness(.93);translate:0 2px}#nook .ntf{top:-9px;right:2px}
+/* dans le carnet : Personnages ou Mascottes, plus discret que les trois onglets */
+.pocket .habsub button.on{background:#ffe3a0;color:#5a3418;border-color:#c98a3c;box-shadow:0 2px #c98a3c}
 #app:has(#b_sac.hint) #nook{visibility:hidden}
 #bar button:active canvas{transform:translateY(2px) scale(.93)}
 @media(max-width:360px){#hud .chip{gap:2px;padding:0 4px;font-size:16px}#hud .chip img{flex-basis:16px;width:16px;height:16px}#hud .chip .long{font-size:14.5px}#hud .chip .wide{font-size:13px}}
@@ -674,7 +675,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .miss1{flex-basis:100%;margin:0!important;text-align:center;font-size:15px!important;color:#a8443a!important}#sheet.prem .miss1{color:#ffc8bc!important}.sbuy{flex-wrap:wrap}
 button:disabled{cursor:default}
 /* message court : en bas quand une page est ouverte, pour ne cacher ni le titre ni les onglets */
-#svw{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 178px);width:min(92%,350px);min-height:44px;padding:8px 12px;font-size:14px;line-height:1.2;background:#ffe0d2;color:#4a2e3a;border:3px solid #5a3a28;border-radius:14px;box-shadow:3px 3px 0 #3a2c5c}#svw[hidden],#stale[hidden],#sheet:not([hidden])~#svw{display:none}
+#svw{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 132px);width:min(92%,350px);min-height:44px;padding:8px 12px;font-size:14px;line-height:1.2;background:#ffe0d2;color:#4a2e3a;border:3px solid #5a3a28;border-radius:14px;box-shadow:3px 3px 0 #3a2c5c}#svw[hidden],#stale[hidden],#sheet:not([hidden])~#svw{display:none}
 #stale{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#2a1e44d9}#stale>div{width:min(100%,330px);padding:18px 16px 16px;text-align:center;background:#fff6e2;color:#4a2e3a;border:3px solid #5a3a28;border-radius:16px;box-shadow:3px 3px 0 #3a2c5c}#stale b{font-size:21px;line-height:1.1;color:#c0761a}#stale p{margin:10px 0 14px;font-size:16px;line-height:1.3}#stale button{width:100%;min-height:50px;font-size:17px;border-radius:14px;background:#ffd36b;box-shadow:inset 0 -4px 0 #e0a030}
 #toast{z-index:8;transition:opacity .2s;line-height:1.25}#sheet:not([hidden])~#toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
 /* le petit guide ne cache plus le titre ni la croix de la page ouverte */
@@ -2498,9 +2499,9 @@ $('sbody').addEventListener('click',e=>{if(!e.target.closest('.lkcard:not(.more)
 /* paiement : une seule validation à la fois. Seule la même vente répétée (« Vendre 1 ») peut s'enchaîner vite */
 let txT=-1e9,txK=null;const tx=(k,fn)=>{const n=performance.now();if(n-txT<500&&(!k||k!==txK))return;txT=n;txK=k;fn()};
 const lack=(have,cost,one,many)=>{const n=cost-have,e=document.createElement('p');e.className='miss1';e.textContent=`Il te manque ${n.toLocaleString('fr-FR')} ${n>1?many:one}`;return e};
-function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Habitants / Mascottes']],hab:[['hab','Habitants / Mascottes']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='carnet'||tab==='infos';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft')craftCat=S&&S.tuto===3?S.isl&&guideCan()>1?'deco':'mat':S&&S.tuto===5?guideCan()>1?'deco':'mat':null;
-  $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(groups[tab].length<2?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(groups[tab].length<2){b.textContent=tab==='hab'?'Vie du bourg':l}else b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
+  $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(groups[tab].length<2?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(groups[tab].length<2){b.textContent=l}else b.onclick=()=>openSheet(k);return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.classList.remove('ciel');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
  if(tab==='sac')invTab(B,h3,p);
 
@@ -2796,8 +2797,11 @@ function dexDraw(cv,t){const{_k:kind,_s:s,_got:got,_big:big}=cv,g=cv.getContext(
  let x=(W-w)/2,y=(H-h)/2-H*.04,fl=0;if(kind==='f'){const ph=Math.sin(t*.9);x+=ph*W*.08;y+=Math.sin(t*3)*sc*.6;fl=Math.cos(t*.9)<0}else{y+=Math.sin(t*4)*sc*.8;x+=Math.sin(t*1.3)*sc}
  g.fillStyle='rgba(58,44,92,.3)';g.beginPath();g.ellipse(W/2,H-H*.13,w*.36,sc*1.2,0,0,7);g.fill();
  g.save();if(fl){g.translate(Math.round(x)*2+w,0);g.scale(-1,1)}g.drawImage(ic,Math.round(x),Math.round(y),w,h);g.restore()}
+/* les trois pages du carnet : Habitants (page `hab`), Poissons et Insectes (page `carnet`). Le bouton rouvre la dernière page vue, ou les Habitants si une invitation attend */
+let carLast='h';function carnetNav(B,on){carLast=on;bookNav(B,[['h','Habitants'],['f','Poissons'],['b','Insectes']],on,k=>{if(k==='h'){habView='h';return openSheet('hab')}dexView=k;dexSel=null;openSheet('carnet')})}
+function carnetOpen(){if((S.invit||0)+(S.invitR||0)||carLast==='h'){habView='h';openSheet('hab')}else{dexView=carLast;openSheet('carnet')}}
 function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s[0]]).length;
- bookNav(B,[['f',`Poissons ${cnt('f',FISH)}/${FISH.length}`],['b',`Insectes ${cnt('b',BUGS)}/${BUGS.length}`]],dexView,k=>{dexView=k;dexSel=null;openSheet('carnet')});
+ carnetNav(B,dexView);
  const kind=dexView,list=[...(kind==='f'?FISH:BUGS)].sort((a,b)=>b[5]-a[5]||a[1].localeCompare(b[1],'fr')),now=activeNow(list);
  const sel=list.find(s=>s[0]===dexSel)||list.find(s=>now.includes(s)&&!S.dex?.[kind+':'+s[0]])||list.find(s=>S.dex?.[kind+':'+s[0]])||list[0];dexSel=sel[0];
  const re=()=>{const y=$('sbody').scrollTop;openSheet('carnet');$('sbody').scrollTop=y};
@@ -3053,7 +3057,7 @@ function snowRefund(){if(S.snowV1)return;S.snowV1=1;const e=S.ev;if(e&&e.id==='h
 function evDrop(p){const e=curEvent();if(!e||e.id==='hiver'||Math.random()>p)return;const st=evState();st.tok++;st.tot++;setTimeout(()=>{toast(`+1 ${e.tok} (${st.tok})`,evIcon(e));sfx.pick()},650);stat('evtok')}
 function evIcon(e){return SPI['e'+e.id]||(SPI['e'+e.id]=spr(["...k...","..kyk..",".kyYyk.","kyYwYyk",".kyYyk.","..kyk..","...k..."],{k:K,y:e.tc,Y:shade(e.tc,.3),w:'#ffffff'}))}
 function evStand(){const e=curEvent();if(noelOn())return goFrimas();if(!e)return say(SYS,'Le stand est vide pour l’instant. Reviens pendant une fête !');const st=evState();const dl=evDaysLeft(e)-1;
- ask({name:'Stand de la fête',voice:700},`${e.n} ! Tu as ${st.tok} ${(st.tok>1?e.pl:e.tok).toLowerCase()}. Encore ${dl+1} jour${dl?'s':''}. Ces objets ne reviendront pas avant l’an prochain !`,[{l:`Invitation spéciale · 30 ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<30){sfx.no();return toast(`Pas assez de ${e.pl.toLowerCase()}`)}st.tok-=30;S.invitR=(S.invitR||0)+1;sfx.up();save();say({name:'Stand de la fête',voice:700},'Une invitation spéciale ! Utilise-la dans Habitants, au-dessus de l’Inventaire.')}},...e.items.map(([k,c])=>({r:decoR(k),l:`${DECO[k][0]} · ${c} ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<c){sfx.no();return toast(`Il te faut ${c} ${e.pl.toLowerCase()}`)}st.tok-=c;S.dinv[k]=(S.dinv[k]||0)+1;sfx.up();addXP(5);save();say(SYS,`${DECO[k][0]} ajouté à tes décorations !`)}})),{l:'Plus tard',fn:null}])}
+ ask({name:'Stand de la fête',voice:700},`${e.n} ! Tu as ${st.tok} ${(st.tok>1?e.pl:e.tok).toLowerCase()}. Encore ${dl+1} jour${dl?'s':''}. Ces objets ne reviendront pas avant l’an prochain !`,[{l:`Invitation spéciale · 30 ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<30){sfx.no();return toast(`Pas assez de ${e.pl.toLowerCase()}`)}st.tok-=30;S.invitR=(S.invitR||0)+1;sfx.up();save();say({name:'Stand de la fête',voice:700},'Une invitation spéciale ! Utilise-la dans ton Carnet, au-dessus de l’Inventaire.')}},...e.items.map(([k,c])=>({r:decoR(k),l:`${DECO[k][0]} · ${c} ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<c){sfx.no();return toast(`Il te faut ${c} ${e.pl.toLowerCase()}`)}st.tok-=c;S.dinv[k]=(S.dinv[k]||0)+1;sfx.up();addXP(5);save();say(SYS,`${DECO[k][0]} ajouté à tes décorations !`)}})),{l:'Plus tard',fn:null}])}
 /* Tournoi de pêche : chaque samedi de 9 h à 18 h */
 const tourOn=()=>nowD().getDay()===6&&S.min>=540&&S.min<1080;
 const TOUR_NPC=[['Parmentier',.75],['Cousteau',1.15],['Monet',.9]];
@@ -3991,7 +3995,7 @@ let calmT=0;const firstDay=()=>!!S&&dayIdx(new Date(S.since+(S.off||0)))===S.day
 function calmFor(s){calmT=Math.max(calmT,performance.now()+s*1000)}
 const calm=()=>!firstDay()||performance.now()>calmT;
 function tutoDone(){return !S||S.tuto===undefined||S.tuto>=9}
-const UNLOCK={carnet:[2,'le Carnet (au-dessus de l’Inventaire) : collectionne poissons et insectes selon l’heure et la saison'],pet:[2,'']};
+const UNLOCK={carnet:[2,'le Carnet (au-dessus de l’Inventaire) : tes habitants, et les poissons et insectes à collectionner selon l’heure et la saison'],pet:[2,'']};
 function unl(k){return true}
 function tutoShow(){const el=$('tuto');tutoHint(false);if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;el.classList.toggle('top',!!sheet);const[gn,gx]=guideTxt(),t=cinTy(S.isl?vrTxt():`${gn}/5 · ${gx}`);if(el.textContent!==t){el.textContent=t;el.style.animation='none';void el.offsetWidth;el.style.animation=''}tutoHint(true)}
 function tutoHint(on){app.classList.toggle('tuh',on);$('b_sac').classList.toggle('hint',on&&(benchFirst()&&!dmode||S.tuto===5&&!dmode&&!!guideDeco()&&(S.stats.deco||0)<=(S.tutoD||0))&&!sheet)}
@@ -5769,7 +5773,7 @@ function noahCode(){const H=HS(),id='noah';sfx.up();if(P)P.joyT=.9;
  const first=!H.got[id];H.got[id]=H.got[id]||1;const room=H.on.includes(id)||H.on.length<habSlots();if(room&&!H.on.includes(id))H.on.push(id);save();closeSheet();
  say(SYS,[first?'✦ Code secret ✦ Une étoile rouge traverse le ciel…':'✦ Noah est de retour ✦',
   'Noah, héros cosmique de Jouy-en-Josas, accepte de venir à Bourg !',
-  room?'Choisis maintenant où sa maison va se construire.':`Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans « Habitants », puis touche « Installer » sur la carte de Noah.`],
+  room?'Choisis maintenant où sa maison va se construire.':`Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans ton Carnet, puis touche « Installer » sur la carte de Noah.`],
   ()=>room?habPlaceStart(id):openSheet('hab'))}
 const HAT_OF={};function mkVil(def,sv){const v={...def,fp:0,talk:0,req:null,reqAt:0,chat:0,gift:0,qd:0,res:null,met:false,...(sv||{}),x:def.home[0],z:def.home[1],out:false,tgt:null,wait:Math.random()*2,face:0,ph:0,bub:0};v.S=heroSet(NPC_LOOK[def.id]||null,HAT_OF[def.id]||null);return v}
 const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;const L=v.id?lifeOf(v):{};return h>=Math.min(7,L.u||7)&&h<Math.max(21,L.b||21)};
@@ -6490,7 +6494,7 @@ function drawW(t,dt){const TT=mode==='title';
 function hudDraw(){hudCiel();const h=hour(),hh=Math.floor(h),mm=Math.floor(S.min%60);const kk=`${S.name}|${S.lv}|${S.xp}|${S.coins}|${S.stars}|${hh}${mm}|${S.wx}`;if(kk!==hudKey){hudKey=kk;$('lv').textContent=S.lv;$('xpb').style.width=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%';$('xpt').textContent=`${S.xp} / ${xpNeed(S.lv)} XP`;if(hudC!==null&&S.coins>hudC)pulseHud('cur');if(hudS!==null&&S.stars>hudS)pulseHud('cst');hudC=S.coins;hudS=S.stars;showCount('coins',S.coins);showCount('stars',S.stars);$('lvl').setAttribute('aria-label',(S.name||'Moi')+', niveau '+S.lv+', '+S.xp+' sur '+xpNeed(S.lv)+' XP');$('clk').textContent=`${p2(hh)}:${p2(mm)}`;$('dte').textContent=fmtDate(nowD());$('clkw').setAttribute('aria-label',`${p2(hh)}:${p2(mm)}, ${S.wx}. Ouvrir le ciel et la note du bourg`);$('pname').textContent=S.name||'Moi'}hudFit($('pname'));hudFit($('stars'))}
 
 /* ---- barre ---- */
-/* la Carte au centre, la Boutique à gauche, l'Inventaire à droite avec son coin (#nook : Habitants et Carnet) juste au-dessus */
+/* la Carte au centre, la Boutique à gauche, l'Inventaire à droite avec son coin (#nook : le Carnet) juste au-dessus */
 const BAR=[['shop',SHOP_E,'star',()=>openSheet('etoile')],['carte','Carte','map',()=>openSheet('carte')],['sac','Inventaire','bag',()=>openSheet('sac')]];
 /* les pièces et les étoiles défilent jusqu'au nouveau total au lieu de sauter d'un coup */
 const cntA={};function cntPaint(id,v,n){const el=$(id),txt=v.toLocaleString('fr-FR'),fin=n.toLocaleString('fr-FR');el.textContent=txt;el.classList.toggle('long',fin.length>6);el.classList.toggle('wide',fin.length>8);if(v===n)hudFit(el)}
@@ -6500,16 +6504,30 @@ let hudFont=0;document.fonts?.ready.then(()=>{hudFont=1;hudKey=''});
 function showCount(id,n){let a=cntA[id];if(!a||RM||document.hidden){if(a&&a.raf)cancelAnimationFrame(a.raf);cntA[id]={v:n,to:n,raf:0};return cntPaint(id,n,n)}a.to=n;if(a.raf||a.v===n)return;let last=performance.now();const step=now=>{const k=1-Math.exp(-(now-last)/85);last=now;const d=a.to-a.v;a.v=Math.abs(d)<1.5?a.to:a.v+d*Math.max(k,.06);cntPaint(id,Math.round(a.v),a.to);a.raf=a.v===a.to?0:requestAnimationFrame(step)};a.raf=requestAnimationFrame(step)}
 /* Forme de la barre (vue de 390 de large, étirée à l'écran) : trois onglets en arche, celui du milieu plus haut, séparés par des pointillés */
 const BAR_SVG='<svg class="bsh" viewBox="0 0 390 72" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M-4 29Q42 12 82 11Q95 11 100 16Q103 5 120 3Q195 -1 270 3Q287 5 290 16Q295 11 308 11Q348 12 394 29V180H-4Z"/><path class="d" d="M100 23Q104 46 111 68M290 23Q286 46 279 68"/></svg>';
-/* petit sapin ton sur ton, de chaque côté de la carte */
-function barFir(){const[c,g]=mk(9,12);g.fillStyle='#dfb873';[1,3,5,3,5,7,5,7,9].forEach((w,y)=>g.fillRect((9-w)/2,y,w,1));g.fillRect(4,9,1,3);return c}
-/* le carnet posé dans son coin : couverture, reliure, étiquette avec un poisson, marque-page */
-function nookBook(){const[c,g]=mk(22,30),R=(k,x,y,w,h)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};
- R('#5a3a28',1,0,20,30);R('#5a3a28',0,1,22,28);R('#c8605a',1,1,20,27);R('#e07a6c',5,1,16,1);R('#e07a6c',20,2,1,24);R('#9a4048',1,1,4,27);R('#7a3040',4,1,1,27);R('#fff4d6',2,28,18,1);
- R('#7a3040',7,6,12,13);R('#fff4d6',8,7,10,11);R('#4a90c8',9,11,5,3);R('#4a90c8',10,10,3,5);R('#4a90c8',14,12,1,1);R('#4a90c8',15,10,2,5);R('#fff4d6',16,12,1,1);R('#3a2c5c',10,11,1,1);
- R('#ffd34a',15,22,3,8);R('#c98a3c',16,29,1,1);return c}
-/* deux voisins côte à côte, pour le bouton rond des Habitants */
-const nookHab=()=>spr(['.ooooo........','ohhhhho.ooooo.','ohhhhhoorrrrro','ohsssshorrrrro','osesesorrssssr','osssssorsesesr','ospsspoosssssr','.osssooosppspo','obbbbboosssso.','obbbbbbogggggo','obbbbbbogggggo','.oooooo.ooooo.'],{o:'#5a3a28',h:'#9a6038',s:'#fbd8b4',e:'#3a2c5c',p:'#f2a08c',b:'#6aa4de',r:'#e8a04a',g:'#f09ab4'});
-function buildBar(){$('bar').innerHTML=BAR_SVG;$('bar').append(...BAR.map(([k,l,ic,fn])=>{const b=document.createElement('button');b.id='b_'+k;{const i2=pick(IC[ic]);if(k==='carte'){const r=document.createElement('div');r.className='cmap';r.append(barFir(),i2,barFir());b.append(r)}else if(k==='shop'){/* le diamant de la Boutique tourne et brille en continu */const g=document.createElement('i'),m=document.createElement('img');g.className='gem';m.className='px';m.alt='';m.dataset.cur='d';m.src=icoURL(IC.star);g.append(m,document.createElement('u'),document.createElement('u'));b.append(g)}else b.append(i2)}const s=document.createElement('span');s.textContent=l;b.append(s);b.onclick=e=>{e.stopPropagation();if(sheet||D.on||fading||mode!=='play')return;au();if(dmode)stopDeco();fn()};return b}))}
+/* la carte dépliée en trois volets, son repère, la tente et les sapins ton sur ton autour */
+function barMap(){const[c,g]=mk(56,20),R=(k,x,y,w=1,h=1)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};
+ const fir=(x,y,n,k)=>{for(let i=0;i<n;i++){const w=[1,3,5,3,5,7,5,7,9][i+9-n]||1,q=i===0?1:w;R(k,x-(q-1)/2,y+i,q)}R(k,x,y+n,1,2)};
+ fir(5,8,9,'#e3bd7c');fir(13,4,6,'#ecd09a');fir(50,8,9,'#e3bd7c');fir(43,3,6,'#ecd09a');
+ const X=17,off=x=>{const p=Math.floor(x/7),u=x%7;return Math.round((p%2?6-u:u)/3)};
+ for(let x=0;x<21;x++){const y=5+off(x),d=Math.floor(x/7)===1;R('#5a3a28',X+x,y-1,1,14);
+  for(let j=0;j<12;j++){const w=x+j*.45+Math.sin(j*.7)*1.2,sea=w>15.5,sand=!sea&&w>13.8;R(sea?(d?'#6fb4dc':'#8accec'):sand?'#fff0c4':(d?'#86bd72':'#a2d488'),X+x,y+j)}}
+ for(const x of[-1,21])R('#5a3a28',X+x,5+off(clamp(x,0,20)),1,12);
+ for(const x of[7,14])for(let j=0;j<12;j++)R('#ffffff55',X+x,5+off(x)+j);
+ for(const[x,y]of[[3,14],[5,13],[7,12],[9,13]])R('#fff8e4',X+x,y);
+ ['..ooo..','.orrro.','orhwrdo','orwwwdo','orrwrdo','.orrdo.','.ordo..','..oo...','..o....'].forEach((q,y)=>[...q].forEach((k,x)=>{if(k!=='.')R({o:'#7a2438',r:'#e8505a',h:'#ffb0a8',w:'#fff6e2',d:'#c23848'}[k],X+8+x,y+1)}));
+ ['....o....','...oro...','..orRRo..','.orrRRRo.','.orrkRRo.','orrkkkRRo','ooooooooo'].forEach((q,y)=>[...q].forEach((k,x)=>{if(k!=='.')R({o:'#5a3a28',r:'#fff0d0',R:'#ecc890',k:'#7a4a34'}[k],X+15+x,y+13)}));return c}
+/* le sac de l'Inventaire : besace en cuir, rabat et boucle dorée */
+const barBag=()=>spr(['....ooooo....','...oo...oo...','...o.....o...','.ooooooooooo.','ollllllllllmo','olmmmmmmmmmdo','ommmmmmmmmmdo','oddmmyyymmddo','omoddygydddmo','omlloyyyollmo','ommmmmmmmmmdo','oddddddddddoo','.ooooooooooo.'],{o:'#5a3a28',l:'#eab478',m:'#cf8c50',d:'#a8683a',y:'#ffd34a',g:'#a8683a'});
+/* le carnet posé dans son coin : couverture de cuir, dos, couture, coins dorés, étiquette à deux lignes, marque-page */
+function nookBook(){const[c,g]=mk(22,28),R=(k,x,y,w=1,h=1)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};
+ R('#5a3a28',1,0,20,27);R('#5a3a28',0,1,22,25);R('#c8605a',1,1,20,22);R('#e07a6c',5,1,15,1);
+ R('#8a3a48',1,1,4,24);R('#a84a50',2,1,1,24);R('#6e2c40',5,1,1,22);
+ R('#fff4d6',5,23,15,2);R('#dcc49a',5,24,15,1);R('#a84a50',1,25,19,1);
+ for(let x=8;x<19;x+=2){R('#f0a890',x,3);R('#f0a890',x,20)}for(let y=5;y<20;y+=2){R('#f0a890',7,y);R('#f0a890',19,y)}
+ for(const[x,y,a,b]of[[20,1,-1,1],[20,22,-1,-1]]){R('#ffd34a',x,y);R('#ffd34a',x+a,y);R('#ffd34a',x,y+b);R('#e0a030',x+2*a,y);R('#e0a030',x,y+2*b)}
+ R('#8a3a48',9,7,9,8);R('#fff4d6',9,7,9,7);R('#c8a878',11,9,5,1);R('#c8a878',11,11,5,1);
+ R('#ffd34a',15,23,2,4);R('#c98a3c',15,27);R('#ffd34a',16,27);return c}
+function buildBar(){$('bar').innerHTML=BAR_SVG;$('bar').append(...BAR.map(([k,l,ic,fn])=>{const b=document.createElement('button');b.id='b_'+k;{if(k==='carte')b.append(barMap());else if(k==='shop'){/* le diamant de la Boutique tourne et brille en continu */const g=document.createElement('i'),m=document.createElement('img');g.className='gem';m.className='px';m.alt='';m.dataset.cur='d';m.src=icoURL(IC.star);g.append(m,document.createElement('u'),document.createElement('u'));b.append(g)}else b.append(barBag())}const s=document.createElement('span');s.textContent=l;b.append(s);b.onclick=e=>{e.stopPropagation();if(sheet||D.on||fading||mode!=='play')return;au();if(dmode)stopDeco();fn()};return b}))}
 function buildHud2(){buildSide();const mg=$('mgrid');mg.replaceChildren(pick(IC.menu));{const t=document.createElement('small');t.textContent='Options';mg.append(t)}mg.onpointerdown=e=>{e.preventDefault();e.stopPropagation();au();if(D.on||fading)return;if(dmode)stopDeco();sfx.sel();openSheet('opt')};mg.hidden=true}
 function badge(){if(!S)return;const set=(k,n)=>{const b=$('b_'+k);if(!b)return;let e=b.querySelector('em');if(n){if(!e){e=document.createElement('em');b.append(e)}e.textContent=n}else if(e)e.remove()};set('craft',S.craft.filter(j=>j.end<=Date.now()).length);tutoTick();qpUpd();ensureDaily()}
 setInterval(badge,2000);
@@ -6667,7 +6685,7 @@ function refreshVils(){save();vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs
 function rollHab(minR){const L=habL().filter(h=>!h.soon&&!h.secret&&h.src!=='ile');let tot=0;const W=[0,0,0,0,0];for(let r=Math.max(1,minR);r<=4;r++)if(L.some(h=>h.r===r)){W[r]=RAR[r][2];tot+=W[r]}let q=Math.random()*tot,r=1;for(let i=1;i<=4;i++){if(!W[i])continue;r=i;q-=W[i];if(q<=0)break}const c=L.filter(h=>h.r===r);return c[Math.floor(Math.random()*c.length)]}
 function useInvit(special){const H=HS();if(special){if(!(S.invitR>0))return;S.invitR--}else{if(!(S.invit>0))return;S.invit--}const h=rollHab(special?2:1);const R=RAR[h.r];closeSheet();sfx.up();
  if(H.got[h.id]){H.got[h.id]++;const c=[0,150,300,700,1500][h.r];S.coins+=c;save();return say(SYS,['Tu glisses une invitation dans la boîte aux lettres…',`${h.n} (${R[0].toLowerCase()}) passe te saluer ! Comme ce personnage habite déjà à Bourg, il t’offre ${c} pièces.`],()=>openSheet('hab'))}
- H.got[h.id]=1;let inst,room=H.on.length<habSlots();if(room){H.on.push(h.id);inst=' Choisis maintenant où sa maison va se construire !'}else inst=` Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans « Habitants » pour lui faire de la place.`;save();
+ H.got[h.id]=1;let inst,room=H.on.length<habSlots();if(room){H.on.push(h.id);inst=' Choisis maintenant où sa maison va se construire !'}else inst=` Ton île compte déjà ${HAB_MAX} habitants : retire-en un dans ton Carnet pour lui faire de la place.`;save();
  say(SYS,['Tu glisses une invitation dans la boîte aux lettres…',`✦ ${R[0].toUpperCase()} ✦ ${h.n}, ${h.role}, accepte de venir à Bourg !`,`Son talent : ${pkTxt(h)}.${inst}`],()=>room?habPlaceStart(h.id):openSheet('hab'))}
 function habPlotOk(x,z,id){for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++){if(!inb(xx,zz)||xx>=OW)return'Choisis un endroit sur ton île';const zn=zoneAt(xx,zz);if(zn==='carriere'&&!S.bridge)return'Répare d’abord le pont du Nord (kit de pont, à l’établi)';if(zn==='clairiere'&&!S.logCut)return'Dégage d’abord le tronc du Nord (hache solide, à l’établi)';const g=gnd[ix(xx,zz)];if(g===WA||g===CL||g===BR||g===VO||g===ICE||g===IW)return'Impossible ici';const o=occ[ix(xx,zz)];if(o&&(o.kind==='bld'&&o.hid!==id||o.kind==='log'||o.kind==='brokenbridge'||o.kind==='deco'))return'La place est prise'}
  for(const xx of[x,x+1]){if(!inb(xx,z+2))return'L’entrée serait bloquée';const g=gnd[ix(xx,z+2)];if(g===WA||g===CL||g===ICE)return'L’entrée serait bloquée';const o=occ[ix(xx,z+2)];if(o&&(o.kind==='bld'||o.kind==='deco'))return'L’entrée serait bloquée'}
@@ -6690,9 +6708,10 @@ function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmo
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
 let habAskT=8;function habNag(dt){habAskT-=dt;if(habAskT>0)return;habAskT=6;if(mode!=='play'||!S||!S.intro||D.on||sheet||lvOn||dmode||pmode||fsh||cine||fading||!pathsHere())return;const H=HS(),id=H.on.find(x=>!H.plot[x]);if(!id)return;const h=HAB.find(x=>x.id===id);if(!h)return;habAskT=240;
  ask({name:h.n,voice:h.voice||600},h.id==='noah'?'Salut ! Tu m’aides à choisir où mettre ma maison ? Roman voulait la mettre dans un arbre.':`Bonjour ! Je viens d’arriver. Tu me montres où construire ma maison ?`,[{l:'Oui, choisir l’endroit',fn:()=>habPlaceStart(id)},{l:'Plus tard',fn:null}])}
-function findInvit(){S.invit=(S.invit||0)+1;sfx.up();toast('Une invitation d’habitant ! Utilise-la dans Habitants, au-dessus de l’Inventaire.',IC.hab);save()}
+function findInvit(){S.invit=(S.invit||0)+1;sfx.up();toast('Une invitation d’habitant ! Utilise-la dans ton Carnet, au-dessus de l’Inventaire.',IC.hab);save()}
 const habSC={};function habSet(h){return habSC[h.id]||(habSC[h.id]=heroSet(h.look,h.hat||null))}
-let habView='h';function habTab(B,h3,p){bookNav(B,[['h','Habitants'],['a','Mascottes']],habView,k=>{habView=k;openSheet('hab')});
+let habView='h';function habTab(B,h3,p){carnetNav(B,'h');
+ {const c=document.createElement('div');c.className='lkcats habsub';for(const[k,l]of[['h','Personnages'],['a','Mascottes']]){const b=document.createElement('button');b.textContent=l;if(k===habView)b.className='on';b.onclick=()=>{if(k===habView)return;sfx.sel();habView=k;openSheet('hab')};c.append(b)}B.append(c)}
  if(habView==='a')return petTab(B,h3,p);habGallery(B)}
 /* ===== Galerie des personnages : comme le Casier. Tous les habitants sont visibles, grisés tant qu'on ne les a pas rencontrés ; on touche une carte pour voir sa fiche.
    Noah est affiché en Ultra, en silhouette, et sa façon de venir reste un mystère (aucun indice sur le code). */
@@ -7064,9 +7083,9 @@ function evNoelIcon(f){const[c,g]=mk(27,23),R=(k,x,y,w,h)=>{g.fillStyle=k;g.fill
 function sideBtn([k,l,ic,fn]){const b=document.createElement('button');b.id='s_'+k;const xn=k==='evt'&&noelOn();if(k==='evt')b.className=xn?'ev noel':'ev';if(xn)b.append(evNoelIcon(0),evNoelIcon(1));else b.append(pick(ico(ic)));b.append(document.createTextNode(l));b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();au();if(D.on||fading)return;if(dmode)stopDeco();sfx.sel();fn()});b.addEventListener('touchend',ev=>ev.preventDefault());/* sinon le clic fantôme tombe sur la croix de la page qui vient de s'ouvrir */return b}
 function buildSide(){const R=[['def','Défis','trophy',()=>openSheet('objectifs')]];if(curEvent())R.push(['evt','Évènement','star',()=>openSheet('noel')]);$('side').replaceChildren(...R.map(sideBtn));
  $('lgrid').replaceChildren(...[['mod','Modification','trav',()=>startDeco(null)],['pho','Photo','photo',phoStart]].map(sideBtn));
- $('nook').replaceChildren(...[['hab','Habitants','hab',()=>openSheet('hab')],['car','Carnet','book',()=>openSheet('carnet')]].map(q=>{const b=sideBtn(q);b.lastChild.remove();b.setAttribute('aria-label',q[1]);b.replaceChildren(q[0]==='car'?nookBook():nookHab());return b}))}
+ {const b=sideBtn(['car','Carnet','book',carnetOpen]);b.setAttribute('aria-label','Carnet : habitants, poissons, insectes');b.replaceChildren(nookBook());$('nook').replaceChildren(b)}}
 function badgeSet(id,n){const b=$(id);if(!b)return;let e=b.querySelector('em');if(n){if(!e){e=document.createElement('em');e.className='ntf';b.append(e)}const t=n>99?'99+':String(n);if(e.textContent!==t)e.textContent=t}else if(e)e.remove()}
-function side2(){if(!S||!S.daily)return;badgeSet('s_def',goalTodo().all);/* récompenses à réclamer */const a=advToday();badgeSet('s_evt',a&&!advGot(a)&&tutoDone()?'!':0);badgeSet('s_hab',(S.invit||0)+(S.invitR||0));badgeSet('b_sac',S.craft.filter(j=>j.end<=Date.now()).length);$('clkw').classList.toggle('new',tutoDone()&&(S.days||1)>1&&S.vu!==S.day&&dayHot())}
+function side2(){if(!S||!S.daily)return;badgeSet('s_def',goalTodo().all);/* récompenses à réclamer */const a=advToday();badgeSet('s_evt',a&&!advGot(a)&&tutoDone()?'!':0);badgeSet('s_car',(S.invit||0)+(S.invitR||0));badgeSet('b_sac',S.craft.filter(j=>j.end<=Date.now()).length);$('clkw').classList.toggle('new',tutoDone()&&(S.days||1)>1&&S.vu!==S.day&&dayHot())}
 function townEd(B){const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=18;i.placeholder='Bourg';i.value=S.town||'';i.setAttribute('aria-label','Nom du bourg');w.append(i,btn('OK',()=>{S.town=i.value.trim().slice(0,18);sfx.sel();save();toast(`Bienvenue à ${S.town||'Bourg'} !`)}));B.append(w)}
 function nameEd(B){const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=14;i.placeholder='Ton prénom';i.value=S.name||'';i.setAttribute('aria-label','Ton prénom');w.append(i,btn('OK',()=>{S.name=i.value.trim().slice(0,14);hudKey='';sfx.sel();save();toast(S.name?`Enchanté, ${S.name} !`:'Nom effacé')}));B.append(w)}
 /* neige */
