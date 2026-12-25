@@ -27,5 +27,8 @@ Les photos de l'album sont rangées à part (IndexedDB, base `bourg-album`) : el
 Ouvrir le jeu avec `?test` à la fin de l'adresse (ex. `https://…/?test`) : niveau 999, pièces et diamants infinis, et un bloc « Mode test » dans Options (remplir le sac, tous les objets de déco, +5 niveaux, finir les fabrications). La partie test a sa propre sauvegarde (`bourg2d-test`) et ne touche pas à la vraie. Le mode reste actif sur cet appareil jusqu'à « Quitter le mode test » ou `?normal`. Aucun bouton ne le montre aux autres joueurs.
 Dans l'app installée (où `?test` ne passe pas) : Options, puis toucher 7 fois de suite la ligne « Écran d'accueil ». Le même geste permet d'en sortir.
 
-## Écran d'installation (iPhone)
-Sur iPhone/iPad, le jeu ne se lance que depuis l'app installée : dans un navigateur, un écran bloquant explique en 3 étapes comment ajouter Bourg à l'écran d'accueil. Dans Chrome iOS ou un navigateur intégré (Instagram, Messenger…), il propose de copier le lien pour l'ouvrir dans Safari. Jamais affiché en mode test ni sur ordinateur ou Android. Pour le prévisualiser sur ordinateur : `?install`.
+## Écran d'installation
+- **iPhone et iPad** : le jeu ne se lance que depuis l'app installée. Dans un navigateur, un écran bloquant explique comment ajouter Bourg à l'écran d'accueil, avec les étapes de la version de Safari détectée. Trois petits dessins de la barre de Safari (trois traits, trois points, Partager) permettent de choisir celle qu'on a sous les yeux. Dans un navigateur intégré (Instagram, Messenger…), il propose de copier le lien pour l'ouvrir dans Safari.
+- **Android** : le même écran s'affiche une seule fois, avant la première partie, avec les étapes de Chrome, Samsung Internet, Firefox ou Edge, et un bouton « Installer Bourg » quand le navigateur le permet. On peut toujours continuer dans le navigateur ; l'écran reste accessible dans Options.
+- Jamais affiché en mode test ni sur ordinateur.
+- Pour prévisualiser un cas : `?install=` suivi de `ios27`, `ios26`, `ios18`, `ipad`, `ioschrome`, `iosapp`, `chrome`, `samsung`, `firefox`, `edge` ou `app`.

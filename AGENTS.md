@@ -53,7 +53,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v160`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v162`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -123,7 +123,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - Boucle quotidienne (carnet de collection), note du bourg, marchand ambulant, succès, saisons et météo selon la date réelle.
 - **Petit guide des premières minutes** (section `Tutoriel`, `S.tuto` de 0 à 5, puis 9 = terminé) : sortir l'établi, le poser, 3 bois, fabriquer (+100 pièces, une seule fois, à l'étape 4), poser sa première décoration. La consigne est calculée d'après la situation (`guideTxt`) et une flèche montre l'arbre, l'établi ou la porte (`guideGoal`, `guideMark`). Sans décoration posée, il se retire seul après 2 min 30. Pendant le guide : ni succès annoncé, ni niveau affiché, ni cadeau. **Le premier jour, toute fenêtre qui s'ouvre seule doit vérifier `calm()` puis appeler `calmFor(secondes)`** : cadeau, mascotte et annonce ne s'enchaînent jamais.
 - **Écran titre** avec le bourg qui vit et logo animé ; **tutoriel** ; **Options dans le Profil**.
-- **Installation obligatoire sur iPhone/iPad** (écran bloquant dans Safari ; `?install` pour le prévisualiser).
+- **Installation obligatoire sur iPhone/iPad** (écran bloquant dans le navigateur), proposée une seule fois sur Android avant la première partie (`offerInstall`, clé `bourg-inst`, « Continuer dans le navigateur »), puis dans Options. Les étapes suivent le téléphone (`instKind`, `instSteps`) : Safari iOS 27 (trois traits à gauche), iOS 26 (trois points à droite), iOS 18 et présentations « En bas » / « En haut » (Partager dans la barre). La présentation choisie dans Safari n'est pas détectable : le joueur touche le dessin qui ressemble à sa barre (`instBar`). La version d'iOS se lit dans `Version/NN`, jamais dans « iPhone OS ». `?install` ou `?install=ios26` pour prévisualiser (voir README).
 - **Mode test caché** : `?test` (niveau 999, ressources infinies, sauvegarde séparée), ou 7 appuis sur « Écran d'accueil » dans Options. `?normal` pour sortir.
 
 ## 5. Pas de bouton ou de mention visible

@@ -260,7 +260,7 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 /* Organisation : à gauche, sous l'horloge, ce qui sert quand on veut (Carnet, Modification, Photo) ; à droite, ce qui se passe en ce moment (Défis, Évènement) ; bas réservé à la navigation */
 #lgrid{top:calc(env(safe-area-inset-top) + 144px);left:10px;width:80px;display:grid;gap:7px;justify-items:center;pointer-events:none}#lgrid button{width:76px}
 
-/* Écran « Installe Bourg » (iPhone, avant la première partie) */
+/* Écran « Installe Bourg » (iPhone, iPad et Android, avant la première partie) */
 #inst{position:absolute;inset:0;z-index:70;background:#fbefd6;color:#5a3418;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 18px);font:400 15px/1.35 Tiny5,'Pixelify Sans',sans-serif;overflow:auto;animation:instIn .5s ease-out both}
 @keyframes instIn{from{opacity:0}to{opacity:1}}
 #inst h2{font:700 30px Tiny5,'Pixelify Sans',monospace;margin:0 0 4px;text-align:center;color:#5a3418}
@@ -275,9 +275,19 @@ button{color:var(--ink);background:#fff3d6;box-shadow:inset 0 -3px 0 #ecd2a4}
 #inst .why{margin:14px 2px 0;font-size:14.5px;color:#8a6448;text-align:center}
 #inst .acts{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
 #inst button{font:700 16px Tiny5,'Pixelify Sans',sans-serif;border-radius:12px;border:3px solid #5a3a28;padding:12px;cursor:pointer}
-#inst .ok{background:#6a4c70;color:#ffd36b}#inst .skip{background:transparent;border-color:transparent;box-shadow:none;color:#8a6448;font-size:15px;padding:6px;text-decoration:underline}#inst.saf .acts{padding-bottom:34px}
-#inst .arw{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 4px);right:22px;font:700 30px Tiny5,'Pixelify Sans',sans-serif;color:#6a4c70;animation:instB 1s ease-in-out infinite;pointer-events:none}
-@keyframes instB{0%,100%{transform:translateY(-8px)}50%{transform:translateY(2px)}}
+#inst .ok{background:#6a4c70;color:#ffd36b}#inst .skip{background:transparent;border-color:transparent;box-shadow:none;color:#8a6448;font-size:15px;padding:6px;text-decoration:underline}#inst.saf{padding-bottom:calc(env(safe-area-inset-bottom) + 42px)}#inst.saf .acts{display:none}
+#inst .arw{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 40px);background:linear-gradient(#fbefd600,#fbefd6 30%);pointer-events:none}#inst .arw i{position:absolute;top:8px;width:30px;margin-left:-15px;text-align:center;font:700 30px/1 Tiny5,'Pixelify Sans',sans-serif;color:#6a4c70;animation:instB 1s ease-in-out infinite}
+@keyframes instB{0%,100%{transform:translateY(-6px)}50%{transform:translateY(0)}}
+/* choix de la barre : trois petits dessins de Safari, celui du téléphone est déjà choisi */
+#inst .ask{margin:0 0 8px;text-align:center;color:#5a3418;font-size:16px}
+#inst .bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+#inst .bars button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:8px 6px;background:#fff6e2;color:#8a6448;font-size:14.5px;line-height:1.15;border-color:#cdb596}
+#inst .bars button.on{border-color:#5a3a28;color:#4a2e3a;background:#ffe9b8;box-shadow:0 3px 0 #2a1a2a33}
+#inst .bars svg{display:block;width:100%;max-width:104px;height:auto}
+#inst h3{margin:14px 0 8px;font:400 16px Tiny5,'Pixelify Sans',sans-serif;color:#8a6448;text-align:center}
+#inst .go{margin-bottom:4px}
+#inst .skip{min-height:44px}#inst :is(ol,.acts,.go){width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+@media (max-height:700px){#inst{padding-top:calc(env(safe-area-inset-top) + 12px)}#inst .ic{width:52px;height:52px;margin-bottom:6px;border-radius:13px}#inst h2{font-size:25px}#inst .sub{margin-bottom:10px}#inst ol{gap:7px}#inst li{padding:6px 10px}#inst .bars{margin-bottom:10px}}
 /* ===== Finitions de l'interface : fenêtres qui glissent, boutons qui s'enfoncent, tutoriel qui pulse puis se calme ===== */
 #sheet:not([hidden]){animation:shin .24s cubic-bezier(.2,1.2,.4,1)}#dlg:not([hidden]){animation:dlgin .2s ease-out}#ch:not([hidden]){animation:dlgin .16s ease-out}
 #dlg.bye:not([hidden]){animation:dlgout .14s ease-in forwards;pointer-events:none}@keyframes dlgout{to{transform:translateY(8px);opacity:0}}
@@ -2464,7 +2474,7 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
    row(B,null,'Monter de 5 niveaux','Débloque recettes et récompenses.',null,'tap',()=>{const t=S.lv+5;while(S.lv<t)addXP(xpNeed(S.lv)-S.xp+1);save();openSheet('opt')});
    row(B,null,'Finir les fabrications','Tout ce qui est en cours devient prêt.',null,'tap',()=>{for(const j of S.craft)j.end=0;badge();save();toast('Fabrications prêtes')});
    row(B,null,'Quitter le mode test','Retour à ta vraie partie.',null,'tap',()=>{save();try{localStorage.removeItem('bourg-test')}catch(e){}location.href=location.pathname})}
-  row(B,null,'Écran d’accueil',INSTALLED?'Bourg est installé sur cet appareil.':IOS?'Dans Safari : Partager, puis « Sur l’écran d’accueil ».':'Dans le menu du navigateur : « Installer » ou « Ajouter à l’écran d’accueil ».',null,null,testTap);row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.');
+  row(B,null,'Écran d’accueil',INSTALLED?'Bourg est installé sur cet appareil.':IOS?'Dans Safari : Partager, puis « Sur l’écran d’accueil ».':'Dans le menu du navigateur : « Installer » ou « Ajouter à l’écran d’accueil ».',!INSTALLED&&ANDROID?btn('Comment faire ?',()=>showInstall(()=>{},'Fermer')):null,null,testTap);row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.');
   {const z=document.createElement('div');z.className='danger';const t=document.createElement('b');t.textContent='⚠ Nouvelle partie';const q=document.createElement('p');q.textContent=TEST?'Efface la partie du mode test et la recommence depuis le tout début, avec le tutoriel. Ta vraie partie n’est pas touchée.':'Attention : ta partie actuelle sera effacée pour toujours (maison, habitants, objets, pièces, diamants, skins…). Le jeu recommence depuis le tout début, avec le tutoriel. Impossible de revenir en arrière.';
    z.append(t,q,btn('Effacer et recommencer',()=>{closeSheet();ask(SYS,TEST?'Effacer la partie du mode test et tout recommencer ?':'Dernière vérification : ta partie va être effacée pour toujours. On recommence à zéro ?',[{l:'Oui, tout effacer',fn:wipeGame},{l:'Non, garder ma partie',fn:null}])}));B.append(z)}
   {const v=document.createElement('p');v.className='vers';v.textContent=`Bourg, version ${VERSION}`;B.append(v)}}
@@ -7232,21 +7242,51 @@ function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,
   d.onclick=()=>{if(petSel===a.id)return;sfx.pick();petSel=a.id;re()};g.append(d)});
  B.append(g);lockLoop()}
 
-// Écran d'installation obligatoire : sur iPhone/iPad, le jeu ne se lance que depuis l'app installée (sauf mode test).
+// Écran d'installation : obligatoire sur iPhone/iPad (le jeu ne se lance que depuis l'app installée, sauf mode test),
+// proposé une seule fois sur Android avant la première partie, puis disponible dans Options.
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ANDROID=!IOS&&/Android/.test(navigator.userAgent);
 const INSTALLED=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-function needInstall(){try{if(new URLSearchParams(location.search).has('install'))return true;return IOS&&!INSTALLED&&!TEST}catch(e){return false}}
-function showInstall(done){const ua=navigator.userAgent,pad=IOS&&!/iPhone|iPod/.test(ua),other=/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Snapchat|Line\//.test(ua);
- const shareSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#3a6ad8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/></svg>';
- const dotsSvg='<svg viewBox="0 0 24 24" fill="#3a6ad8"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>';
- const addSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#3a2a40" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
- const box=document.createElement('div');box.id='inst';if(!other)box.className='saf';
- const steps=other?[[shareSvg,'Ce lien s’est ouvert dans une autre app. Touche <b>Copier le lien</b> ci-dessous.'],[dotsSvg,'Ouvre <b>Safari</b>, colle le lien dans la barre d’adresse et valide.'],[addSvg,'Tu retrouveras cet écran dans Safari pour installer Bourg.']]
-  :[[dotsSvg,(pad?'En haut de Safari':'En bas de Safari')+', touche <b>⋯</b> (ou directement le bouton <b>Partager</b> si tu le vois).'],[shareSvg,'Touche <b>Partager</b>, puis fais défiler et choisis <b>Sur l’écran d’accueil</b>.'],[addSvg,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']];
- box.innerHTML=`<img class="ic" src="icon-192.png" alt=""><h2>Installe Bourg</h2><p class="sub">${other?'Pour jouer, ouvre d’abord Bourg dans Safari.':'Ajoute Bourg à ton écran d’accueil : il s’ouvrira en plein écran, comme une vraie app.'}</p><ol>${steps.map(([g,t],i)=>`<li><span class="n">${i+1}</span><span class="g">${g}</span><p>${t}</p></li>`).join('')}</ol><p class="why">Bourg se joue uniquement depuis ton écran d’accueil, en plein écran. Ta partie y sera sauvegardée.</p><div class="acts">${other?'<button class="ok cp">Copier le lien</button>':''}</div>${other||pad?'':'<div class="arw">↓</div>'}`;
- $('app')?$('app').append(box):document.body.append(box);
- const cp=box.querySelector('.cp');if(cp)cp.onclick=()=>{const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='Lien copié !'},()=>{prompt('Copie ce lien :',u)})};
-}
+const INST_Q=(()=>{try{return new URLSearchParams(location.search).get('install')}catch(e){return null}})();
+function needInstall(){return INST_Q!==null||(IOS&&!INSTALLED&&!TEST)}
+function offerInstall(){try{return ANDROID&&!INSTALLED&&!TEST&&TFRESH&&!readIssue&&localStorage.getItem(KEY)===null&&!localStorage.getItem('bourg-inst')}catch(e){return false}}
+/* Android : quand le navigateur sait installer lui-même, un bouton suffit */
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;dispatchEvent(new Event('bourg-inst'))});
+/* Quel téléphone, quel navigateur ? Depuis iOS 26, « iPhone OS » ne bouge plus dans l'identité de Safari : seul Version/NN dit vrai.
+   ios27 = menu ≡ à gauche de l'adresse · ios26 = ⋯ à droite · ios18 = Partager dans la barre (aussi en présentation « En bas » ou « En haut ») */
+function instKind(){const q=INST_Q&&INST_Q.toLowerCase();if(['ios27','ios26','ios18','ipad','ioschrome','iosapp','chrome','samsung','firefox','edge','app'].includes(q))return q;const ua=navigator.userAgent;
+ if(ANDROID)return /; wv\)|FBAN|FBAV|Instagram|Snapchat|Line\/|musical_ly|TikTok/.test(ua)?'app':/SamsungBrowser/.test(ua)?'samsung':/Firefox/.test(ua)?'firefox':/EdgA/.test(ua)?'edge':'chrome';
+ if(/CriOS/.test(ua))return'ioschrome';
+ if(IOS&&(/FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|FBAN|FBAV|Instagram|Snapchat|Line\/|musical_ly|TikTok/.test(ua)||!/Safari\//.test(ua)))return'iosapp';
+ if(IOS&&(!/iPhone|iPod/.test(ua)||innerWidth>=600))return'ipad';/* iPad, iPhone couché ou déplié : la barre est en haut */
+ const v=+(/Version\/(\d+)/.exec(ua)||[])[1]||27;return!IOS?'ios27':v>=27?'ios27':v===26?'ios26':'ios18'}
+const INST_G=(()=>{const s=(c,b)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`,B='#3a6ad8',P='#4a2e3a',dot=(a,b)=>`<circle cx="${a}" cy="${b}" r="1.3" fill="${B}"/>`;
+ return{share:s(B,'<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/>'),menu:s(B,'<path d="M4 7h16M4 12h16M4 17h16"/>'),dots:s(B,dot(5,12)+dot(12,12)+dot(19,12)),vdots:s(B,dot(12,5)+dot(12,12)+dot(12,19)),add:s(P,'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>'),ok:s(P,'<path d="M5 12.5 10 17.5 19 7"/>'),link:s(B,'<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>'),get:s(P,'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>')}})();
+/* petit dessin de la barre de Safari, le bouton à toucher entouré */
+function instBar(k){const L='#a08a78',hot=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#ffd36b" stroke="#c0761a" stroke-width="2"/>`,ln=(x,y,c)=>`<path d="M${x-4.5} ${y-3.5}h9M${x-4.5} ${y}h9M${x-4.5} ${y+3.5}h9" stroke="${c}" stroke-width="1.8"/>`,sh=(x,y)=>`<path d="M${x} ${y-6}v8M${x-3} ${y-3}l3-3 3 3M${x-3} ${y-.5}h-1.5v6h9v-6h-1.5" stroke="#4a2e3a" stroke-width="1.7" fill="none"/>`,tabs=(x,y)=>`<path d="M${x-4} ${y-1}v5h5M${x-1.5} ${y-4}h6v6h-6z" stroke="${L}" stroke-width="1.5" fill="none"/>`,back=(x,y)=>`<path d="M${x+2} ${y-4}l-4 4 4 4" stroke="${L}" stroke-width="1.8" fill="none"/>`,pill=(x,y,w)=>`<rect x="${x}" y="${y-9}" width="${w}" height="18" rx="9" fill="#fffdf6" stroke="#cdb596" stroke-width="1.5"/>`,adr=(x,y)=>`<path d="M${x-12} ${y}h24" stroke="${L}" stroke-width="3"/>`;
+ return`<svg viewBox="0 0 104 48" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="102" height="46" rx="9" fill="#efe3cf"/>${k==='ios18'?pill(8,13,88)+adr(52,13)+back(14,34)+`<path d="M29 30l4 4-4 4" stroke="${L}" stroke-width="1.8" fill="none"/>`+hot(52,34)+sh(52,34)+`<path d="M68 30h8v8h-8zM72 30v8" stroke="${L}" stroke-width="1.5" fill="none"/>`+tabs(90,34):k==='ios27'?back(12,26)+pill(21,26,64)+adr(61,26)+hot(33,26)+ln(33,26,'#4a2e3a')+tabs(94,26):back(12,26)+pill(21,26,58)+adr(50,26)+hot(91,26)+[-4.5,0,4.5].map(d=>`<circle cx="${91+d}" cy="26" r="1.5" fill="#4a2e3a"/>`).join('')}</svg>`}
+function instSteps(k){const G=INST_G,home=[G.add,'Choisis <b>Sur l’écran d’accueil</b>. Tu ne le vois pas ? Touche d’abord <b>En voir plus</b> (la flèche vers le bas).'],end=[G.ok,'Laisse <b>Ouvrir comme app web</b> activé, touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.'],done=[G.ok,'Confirme, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.'];
+ return{ios27:[[G.menu,'Touche les <b>trois traits</b>, à gauche de l’adresse du site.'],[G.share,'Dans le menu, touche <b>Partager</b>.'],home,end],
+  ios26:[[G.dots,'Touche les <b>trois points</b>, à droite de l’adresse du site.'],[G.share,'Dans le menu, touche <b>Partager</b>.'],home,end],
+  ios18:[[G.share,'Touche <b>Partager</b>, au milieu de la barre du bas.'],[G.add,'Fais défiler et choisis <b>Sur l’écran d’accueil</b>. Tu ne le vois pas ? Touche d’abord <b>En voir plus</b>.'],[G.ok,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']],
+  ipad:[[G.share,'Touche <b>Partager</b>, en haut, près de l’adresse. Tu ne le vois pas ? Il est dans le menu <b>≡</b> ou <b>⋯</b>, juste à côté.'],home,[G.ok,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']],
+  ioschrome:[[G.share,'Touche <b>Partager</b>, à droite de l’adresse du site.'],home,[G.ok,'Touche <b>Ajouter</b>, puis ouvre <b>Bourg</b> depuis ton écran d’accueil.']],
+  iosapp:[[G.link,'Touche <b>Copier le lien</b> ci-dessous.'],[G.share,'Ouvre <b>Safari</b>, colle le lien dans la barre d’adresse et valide.'],[G.add,'Tu retrouveras cet écran dans Safari pour installer Bourg.']],
+  app:[[G.link,'Touche <b>Copier le lien</b> ci-dessous.'],[G.vdots,'Ouvre <b>Chrome</b> (ou ton navigateur habituel), colle le lien dans la barre d’adresse et valide.'],[G.add,'Tu retrouveras cet écran pour installer Bourg.']],
+  chrome:[[G.vdots,'Touche les <b>trois points</b>, à droite de l’adresse du site.'],[G.get,'Choisis <b>Installer et créer un raccourci</b> (ou <b>Ajouter à l’écran d’accueil</b>), puis <b>Installer</b>.'],done],
+  samsung:[[G.menu,'Touche les <b>trois traits</b>, en bas à droite.'],[G.add,'Choisis <b>Ajouter une page à</b>, puis <b>Écran d’accueil</b>.'],done],
+  firefox:[[G.vdots,'Touche les <b>trois points</b>, près de l’adresse du site.'],[G.get,'Choisis <b>Installer</b> (ou <b>Ajouter à l’écran d’accueil</b>).'],done],
+  edge:[[G.menu,'Ouvre le <b>menu</b> d’Edge.'],[G.add,'Choisis <b>Ajouter au téléphone</b>.'],done]}[k]}
+const INST_BARS=[['ios27','Trois traits'],['ios26','Trois points'],['ios18','Partager']];
+function showInstall(done,shut='Continuer dans le navigateur'){$('inst')?.remove();let k=instKind(),picked=false;const box=document.createElement('div');box.id='inst';
+ const draw=()=>{const ph=INST_BARS.some(b=>b[0]===k),away=k==='iosapp'||k==='app',droid=['chrome','samsung','firefox','edge','app'].includes(k),one=droid&&!away&&instEv;
+  box.className=ph?'saf':'';box.innerHTML=`<img class="ic" src="icon-192.png" alt=""><h2>Installe Bourg</h2><p class="sub">${k==='iosapp'?'Pour jouer, ouvre d’abord Bourg dans Safari.':ph?'Bourg se joue depuis ton écran d’accueil, en plein écran. Ta partie y sera sauvegardée.':k==='app'?'Pour l’installer, ouvre d’abord Bourg dans ton navigateur.':'Ajoute Bourg à ton écran d’accueil : il s’ouvrira en plein écran, comme une vraie app.'}</p>${ph?`<p class="ask">Touche le dessin qui ressemble à ta barre Safari :</p><div class="bars">${INST_BARS.map(([b,n])=>`<button type="button" data-b="${b}" class="${b===k?'on':''}" aria-pressed="${b===k}">${instBar(b)}<span>${n}</span></button>`).join('')}</div>`:''}${one?'<button type="button" class="ok go">Installer Bourg</button><h3>Si rien ne se passe :</h3>':''}<ol>${instSteps(k).map(([g,t],i)=>`<li><span class="n">${i+1}</span><span class="g">${g}</span><p>${t}</p></li>`).join('')}</ol>${ph?'':`<p class="why">${droid?'Tu peux aussi jouer ici, dans ton navigateur.':'Bourg se joue uniquement depuis ton écran d’accueil, en plein écran. Ta partie y sera sauvegardée.'}</p>`}<div class="acts">${away||k==='ioschrome'?`<button type="button" class="ok cp">${k==='ioschrome'?'Copier le lien pour Safari':'Copier le lien'}</button>`:''}${done?`<button type="button" class="skip">${shut}</button>`:''}</div>${ph?`<div class="arw"><i style="left:${k==='ios27'?'24%':k==='ios26'?'89%':'50%'}">↓</i></div>`:''}`;
+  for(const b of box.querySelectorAll('.bars button'))b.onclick=()=>{k=b.dataset.b;picked=true;draw();box.querySelector('.bars .on').focus({preventScroll:true})};
+  const go=box.querySelector('.go');if(go)go.onclick=()=>{const e=instEv;if(!e)return;instEv=null;go.disabled=true;e.prompt().then(()=>e.userChoice).then(r=>{go.textContent=r&&r.outcome==='accepted'?'Bourg arrive sur ton écran d’accueil':'Suis les étapes ci-dessous'}).catch(()=>{go.textContent='Suis les étapes ci-dessous'})};
+  const sk=box.querySelector('.skip');if(sk)sk.onclick=()=>{removeEventListener('bourg-inst',draw);removeEventListener('resize',turn);box.remove();done()};
+  const cp=box.querySelector('.cp');if(cp)cp.onclick=()=>{const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='Lien copié !'},()=>{prompt('Copie ce lien :',u)})}};
+ const turn=()=>{if(!picked){const n=instKind();if(n!==k){k=n;draw()}}};
+ draw();addEventListener('bourg-inst',draw);addEventListener('resize',turn);($('app')||document.body).append(box)}
 /* ===== Ciel et bourg : l'onglet heure et météo (petite fenêtre sur le ciel) et sa page =====
    Un seul peintre, cielDraw : v = la vue (taille, caches), o = {h heure, wx météo, ph lune, vil maisons}. Rien n'est sauvegardé. */
 const moonPh=d=>{const lp=2551443,nm=Date.UTC(1970,0,7,20,35)/1000;return((d.getTime()/1000-nm)%lp)/lp};
@@ -7631,9 +7671,10 @@ function friShopTab(B,h3,p){const e=curEvent();if(!noelOn()){p('Monsieur Frimas 
  h3('Objets de Noël');const gr=document.createElement('div');gr.className='evgrid buy';for(const[k,c]of FRI_ITEMS){const d=document.createElement('div');evRar(d,k);const n=document.createElement('b');n.textContent=DECO[k][0];const s=document.createElement('small');s.textContent=`+${DECO[k][1]} charme${f.got[k]?` · ×${f.got[k]}`:''}`;
   d.append(n,s,btn(`❄ ${c}`,()=>tx(0,()=>friBuy(k,c)),friBal()<c));gr.append(d)}B.append(gr);
  p('Les objets se posent dans ton bourg depuis Inventaire → Sac. Ils ne reviendront pas avant l’hiver prochain !');friQSec(B,1);evLoop()}
-// Lancement : directement l'écran titre (ou l'écran d'installation sur iPhone hors app).
+// Lancement : directement l'écran titre (ou l'écran d'installation : iPhone hors app, première visite sur Android).
 function splash(){if(needInstall()){$('load').hidden=true;showInstall();return}
- const sv=loadSave();TFRESH=!(sv&&C[sv.ck]);start(TFRESH?freshState('france'):sv,true)}
+ const sv=loadSave();TFRESH=!(sv&&C[sv.ck]);const go=()=>start(TFRESH?freshState('france'):sv,true);
+ if(offerInstall()){$('load').hidden=true;return showInstall(()=>{try{localStorage.setItem('bourg-inst','1')}catch(e){}go()})}go()}
 splash();requestAnimationFrame(loop);
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){
  // Mises à jour automatiques : on cherche une nouvelle version au lancement et à chaque retour dans l'app
