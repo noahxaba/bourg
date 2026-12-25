@@ -494,7 +494,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .sdet{border-color:var(--rc);border-bottom-width:9px;box-shadow:0 0 0 2px #3a2438,0 4px 0 2px #3a2438,0 0 14px 2px var(--rc);margin:4px 2px 0}.sdet canvas{background:color-mix(in srgb,var(--rc) 78%,#3a2c5c)}.sdt{margin-top:12px}.sdt .rar{font-size:16px;line-height:23px;padding:0 11px;border-radius:9px;margin:3px 6px 3px 0}
 #hud .chip img{flex-basis:20px;width:20px;height:20px}
 #hud .chip .long{font-size:15px}#hud .chip .wide{font-size:13.5px}
-/* Boutique Diamant : boutique premium, reflets bleu diamant qui glissent, étincelles */
+/* Boutique : boutique premium, reflets bleu diamant qui glissent, étincelles */
 #sheet.prem{background:radial-gradient(ellipse 90% 40% at 50% 0,#4a78d855,transparent 70%),repeating-linear-gradient(45deg,#bfe8ff10 0 1px,transparent 1px 24px),repeating-linear-gradient(-45deg,#bfe8ff10 0 1px,transparent 1px 24px),linear-gradient(180deg,#26357a,#1c2760 45%,#161e4c);color:#eaf4ff;--mut:#bcd2f4;border-color:#10173e;box-shadow:0 0 0 2px #8fd8ff inset,0 0 0 4px #2a3a84 inset,0 -6px 28px #6cc8f888}
 /* écrin : de fines étincelles qui s'allument tour à tour dans le velours */
 #sheet.prem:before,#sheet.prem:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 78% 9%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 91% 42%,#dff4ff 98%,transparent),radial-gradient(1px 1px at 33% 61%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 6% 83%,#dff4ff 98%,transparent),radial-gradient(1px 1px at 64% 92%,#fff 98%,transparent);animation:premtw 3.2s ease-in-out infinite}
@@ -528,6 +528,9 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #bar button{font:normal 15px/1 Tiny5,'Pixelify Sans',sans-serif!important;gap:4px;min-height:54px;padding:4px 0 7px!important;touch-action:manipulation}
 #bar #b_carte{transform:translateY(-3px)}#bar #b_carte .ring{width:52px;height:52px;box-shadow:0 3px #ad743b,inset 0 3px #fff5c8}
 #bar #b_carte span{color:#623817}#bar #b_carte canvas{width:32px;height:32px}
+#bar button>span{position:relative;z-index:1}#bar .gem{position:relative;display:grid;place-items:center;width:28px;height:28px}#bar .gem img{position:relative;width:34px;height:34px;image-rendering:pixelated;filter:drop-shadow(0 0 3px #7ad4ff)}#bar .gem::before{content:'';position:absolute;inset:-13px;border-radius:50%;background:radial-gradient(#7fd8ffcc,#8fdcff66 42%,#a8e6ff00 70%);animation:gemh 2.8s ease-in-out infinite}
+#bar .gem u{position:absolute;width:9px;height:9px;background:linear-gradient(#fff,#fff) center/100% 1px no-repeat,linear-gradient(#fff,#fff) center/1px 100% no-repeat,radial-gradient(#fff 28%,#fff0 32%);filter:drop-shadow(0 0 2px #3a9ae8);animation:gems 2.2s ease-in-out infinite}#bar .gem u:nth-of-type(1){left:-3px;top:2px}#bar .gem u:nth-of-type(2){right:-4px;bottom:4px;animation-delay:-1.1s}@keyframes gemh{50%{transform:scale(1.14);opacity:.8}}@keyframes gems{0%,100%{transform:scale(.35);opacity:.35}50%{transform:scale(1.1);opacity:1}}@media(prefers-reduced-motion:reduce){#bar .gem::before,#bar .gem u{animation:none}}
+.whab{display:flex;width:100%;align-items:center;gap:10px;min-height:56px;margin:8px 0 2px;padding:6px 14px;text-align:left;position:relative}.whab canvas{width:32px;height:32px;image-rendering:pixelated}.whab span{flex:1}.whab b,.whab small{display:block}.whab b{font-size:17px}.whab small{font-size:14px;color:#7a5a48}
 #bar button:active canvas{transform:translateY(2px) scale(.93)}
 @media(max-width:360px){#hud .chip{gap:2px;padding:0 4px;font-size:16px}#hud .chip img{flex-basis:16px;width:16px;height:16px}#hud .chip .long{font-size:14.5px}#hud .chip .wide{font-size:13px}}
 @media(max-width:360px){#hud #cur,#hud #cst{font-size:19px}#hud #cur img,#hud #cst img{flex-basis:22px;width:22px;height:22px}#hud #cst img{flex-basis:26px;width:26px;height:26px}#hud #cur .long,#hud #cst .long{font-size:17px}#hud #cur .wide,#hud #cst .wide{font-size:15px}}
@@ -2701,7 +2704,7 @@ const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’h
  case'brokenbridge':if(S.bridge)return;if(!S.inv.kitpont)return say(SYS,'Le pont est cassé. Fabrique un kit de pont à ton établi (5 planches, 1 fer).');S.inv.kitpont--;S.bridge=true;occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=null;refreshObj(o);sfx.up();addXP(20);say(SYS,['Tu répares le pont, planche après planche.','La Pinède du Nord est accessible ! On y entend quelqu’un ronchonner.']);save();return;
  case'boule':{const n=Math.max(1,Math.round((o.big?3:1)*(1+snowWave(performance.now()/1000))*(1+perk('neige')/100)));sfx.pick();addInv('neige',n);evDrop(.15);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;return}
  case'bld':return bldAct(o);case'deco':return decoAct(o)}}
-function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.type==='tente'||o.hid||o.nid)return void hsGo(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));const w=n&&vils.find(v=>v.hab===n.hid);return n&&n.out?galTalk(n):w&&w.gal&&w.out?talk(w):toast(w?`${w.name} est au Bourg. Son stand ouvre de 10 h à 12 h, puis de 14 h à 18 h.`:'Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return shEnter('bric');if(o.type==='shop_etoile')return shEnter('etoile');if(o.type==='shop_toit')return shEnter('toit');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;
+function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.type==='tente'||o.hid||o.nid)return void hsGo(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));const w=n&&vils.find(v=>v.hab===n.hid);return n&&n.out?galTalk(n):w&&w.gal&&w.out?talk(w):toast(w?`${w.name} est au Bourg. Son stand ouvre de 10 h à 12 h, puis de 14 h à 18 h.`:'Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return shEnter('bric');if(o.type==='shop_toit')return shEnter('toit');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;
  if(o.type==='atelier')return openSheet('craft');if(o.type==='etal'){const n=vils.find(v=>v.id==='noisette');return n.out?talk(n):say(SYS,n.in&&awakeV(n)?'Parmentier est chez lui. Pousse sa porte, elle est ouverte.':'L’étal est fermé. Parmentier dort.')}}
 function decoAct(d){if(d.k==='etabli')return openSheet('craft');if(d.k==='fontaine'){if(S.wish===S.day)return say(SYS,'Tu as déjà fait un vœu aujourd’hui.');S.wish=S.day;if(Math.random()<.4){S.coins+=60;sfx.coin();return say(SYS,['Tu fais un vœu…','Des pièces scintillent au fond de l’eau. +60 pièces !'])}return say(SYS,'Tu fais un vœu. Il se réalisera peut-être demain.')}
  if(d.k==='balancoire'||d.k==='hamac'||d.k==='banc')return toast('Tu te poses un instant. Ça fait du bien.');if(d.k==='cabane'){const v=vils.find(v=>v.res&&v.res.id===d.id);return say(SYS,v?`La cabane de ${v.name}.`:'Une cabane libre. Invite une amie à y vivre !')}toast(DECO[d.k][0])}
@@ -3044,7 +3047,7 @@ function snowRefund(){if(S.snowV1)return;S.snowV1=1;const e=S.ev;if(e&&e.id==='h
 function evDrop(p){const e=curEvent();if(!e||e.id==='hiver'||Math.random()>p)return;const st=evState();st.tok++;st.tot++;setTimeout(()=>{toast(`+1 ${e.tok} (${st.tok})`,evIcon(e));sfx.pick()},650);stat('evtok')}
 function evIcon(e){return SPI['e'+e.id]||(SPI['e'+e.id]=spr(["...k...","..kyk..",".kyYyk.","kyYwYyk",".kyYyk.","..kyk..","...k..."],{k:K,y:e.tc,Y:shade(e.tc,.3),w:'#ffffff'}))}
 function evStand(){const e=curEvent();if(noelOn())return goFrimas();if(!e)return say(SYS,'Le stand est vide pour l’instant. Reviens pendant une fête !');const st=evState();const dl=evDaysLeft(e)-1;
- ask({name:'Stand de la fête',voice:700},`${e.n} ! Tu as ${st.tok} ${(st.tok>1?e.pl:e.tok).toLowerCase()}. Encore ${dl+1} jour${dl?'s':''}. Ces objets ne reviendront pas avant l’an prochain !`,[{l:`Invitation spéciale · 30 ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<30){sfx.no();return toast(`Pas assez de ${e.pl.toLowerCase()}`)}st.tok-=30;S.invitR=(S.invitR||0)+1;sfx.up();save();say({name:'Stand de la fête',voice:700},'Une invitation spéciale ! Utilise-la dans « Habitants ».')}},...e.items.map(([k,c])=>({r:decoR(k),l:`${DECO[k][0]} · ${c} ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<c){sfx.no();return toast(`Il te faut ${c} ${e.pl.toLowerCase()}`)}st.tok-=c;S.dinv[k]=(S.dinv[k]||0)+1;sfx.up();addXP(5);save();say(SYS,`${DECO[k][0]} ajouté à tes décorations !`)}})),{l:'Plus tard',fn:null}])}
+ ask({name:'Stand de la fête',voice:700},`${e.n} ! Tu as ${st.tok} ${(st.tok>1?e.pl:e.tok).toLowerCase()}. Encore ${dl+1} jour${dl?'s':''}. Ces objets ne reviendront pas avant l’an prochain !`,[{l:`Invitation spéciale · 30 ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<30){sfx.no();return toast(`Pas assez de ${e.pl.toLowerCase()}`)}st.tok-=30;S.invitR=(S.invitR||0)+1;sfx.up();save();say({name:'Stand de la fête',voice:700},'Une invitation spéciale ! Utilise-la dans Carte → Habitants.')}},...e.items.map(([k,c])=>({r:decoR(k),l:`${DECO[k][0]} · ${c} ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<c){sfx.no();return toast(`Il te faut ${c} ${e.pl.toLowerCase()}`)}st.tok-=c;S.dinv[k]=(S.dinv[k]||0)+1;sfx.up();addXP(5);save();say(SYS,`${DECO[k][0]} ajouté à tes décorations !`)}})),{l:'Plus tard',fn:null}])}
 /* Tournoi de pêche : chaque samedi de 9 h à 18 h */
 const tourOn=()=>nowD().getDay()===6&&S.min>=540&&S.min<1080;
 const TOUR_NPC=[['Parmentier',.75],['Cousteau',1.15],['Monet',.9]];
@@ -3356,7 +3359,7 @@ function openCookie(){const q=Math.random();let txt;if(q<.55){const k=COOKIE[Mat
 /* ===== Galerie de Bourg (zone commerciale à part), établi, boutiques, progression ===== */
 const GX0=61,GX1=82,GZ0=22,GZ1=44,GDX=71;
 const inGal=(x,z)=>x>=OW&&z>=GZ0-1;
-const SHOP_B='Bric-à-Bourg',SHOP_E='Boutique Diamant',SHOP_T='Toit Douillet',SHOP_C='Salon des Flocons';
+const SHOP_B='Bric-à-Bourg',SHOP_E='Boutique',SHOP_T='Toit Douillet',SHOP_C='Salon des Flocons';
 /* Plan : rangée de boutiques en haut, avenue centrale de l'arche à l'escalier, place à fontaine, allée des étals, pelouses et haies */
 function genCity(){for(let z=GZ0;z<=GZ1;z++)for(let x=GX0;x<=GX1;x++){const i=ix(x,z);hgt[i]=0;let g=GR;
   if(x>=GDX-1&&x<=GDX+2)g=PV;else if(z>=27&&z<=29&&x>GX0&&x<GX1)g=PV;else if(z>=31&&z<=35&&x>=67&&x<=76)g=PV;
@@ -3391,43 +3394,26 @@ function shopParts(kind){const t=TH,L=[];const sn=t.snow;
   lamp(1.6,0,fr);plant(2.3,0,fr,1.4);L.push([3.15,0,fr,.6,.04,.6,'#9a9488'],[3.15,0,fr,.5,.26,.5,'#b8b8c0'],[3.15,.26,fr,.44,.02,.44,sn?'#d4e8f6':'#8ac8f0'],[3.15,.26,fr,.1,.3,.1,'#c8c8d0'],[3.15,.56,fr,.14,.12,.14,'#bfe8ff',{b:1}]);
   L.push([.95,0,fr+.1,.06,.62,.06,'#6a4a2a'],[.95,.4,fr+.12,.46,.34,.04,'#2a3a30'],[.95,.62,fr+.15,.3,.03,.01,'#ffffff'],[.95,.52,fr+.15,.22,.03,.01,'#ffd36b']);
   return L}
- if(kind==='etoile'){/* écrin de cristal : façade capitonnée en losanges, colonnes d'argent, porte en arche, et un diamant géant taillé posé sur le toit */
-  const wl='#b8dcfa',zc=-.5,D=2.6,h=2.5,fz=zc+D/2,W=3.8,au='#e8c050';L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.22,.06,'#7e9ad8'],[0,.2,fz+.03,W+.04,.04,.06,au],[0,1.3,fz+.02,W+.04,.08,.07,'#f4f8ff'],[0,1.36,fz+.06,W+.04,.03,.04,au]);
-  /* étage capitonné : losanges de cristal en deux tons */
-  for(let r=0;r<4;r++)for(let x=-1.68+(r%2)*.19;x<1.72;x+=.38)L.push([x,1.44+r*.23,fz+.015,.2,.2,.02,r%2?'#e8f6ff':'#8fc4f4',{rz:.785}]);
-  /* vitrines : velours bleu nuit, mannequins habillés, fronton doré */
-  for(const x of[-1.2,1.2]){winS(L,x,.32,fz+.01,1.0,.88,'#f4f8ff','#3a4a9c');L.push([x,1.22,fz+.07,1.16,.06,.06,au])}
-  manq(-1.45,.32,fz+.12,'#f08ab0','#3a3a6a','#bfe6ff');manq(-.98,.32,fz+.12,'#7ac8a0','#5a4a3a','#e86a6a');manq(.98,.32,fz+.12,'#fff4d6','#3a3a6a','#5aa8f0');manq(1.45,.32,fz+.12,'#bfe6ff','#8a3a3a','#b07af0');
-  /* porte en arche, cadre d'or, vitrail en losange */
-  L.push([0,0,fz+.02,.92,1.18,.05,au],[0,.98,fz+.02,.92,.48,.05,au,{b:1}],[0,0,fz+.04,.76,1.1,.05,'#2c3a8c'],[0,.9,fz+.04,.76,.42,.05,'#2c3a8c',{b:1}],[0,.64,fz+.08,.3,.3,.02,'#bfe8ff',{rz:.785,m:'win'}],[.26,.46,fz+.09,.06,.06,.03,au]);
-  /* colonnes d'argent, bases et chapiteaux dorés */
-  for(const x of[-1.86,1.86])L.push([x,0,fz+.28,.24,h,.24,'#eef4ff'],[x,0,fz+.28,.32,.14,.32,au],[x,h-.12,fz+.28,.32,.12,.32,au],[x,h,fz+.28,.16,.16,.16,'#bfe8ff',GL]);
-  /* corniche blanche et or */
-  L.push([0,h,zc,W+.24,.18,D+.24,'#f4f8ff'],[0,h+.04,fz+.13,W+.24,.07,.02,au],[0,h+.18,zc,W-.1,.03,D-.1,'#7ea4e8']);for(let i=-4;i<=4;i++)for(let k=-2;k<=2;k++)if((i+k)%2===0)L.push([i*.42,h+.2,zc+k*.5,.3,.02,.3,'#a8ccf8',{ry:.785}]);if(sn)L.push([0,h+.18,zc-.7,W-.3,.05,.9,'#f4f6fc',{b:1}],[1.2,h+.18,zc+.6,.9,.04,.6,'#f4f6fc',{b:1}]);
-  /* socle de cristal cerclé d'or, sous le diamant */
-  const by=h+.18,zg=zc+.1;L.push([0,by,zg,1.3,.14,1.3,'#d8e4f8',{ry:.785}],[0,by,zg,1.3,.14,1.3,'#c8d8f4'],[0,by+.14,zg,.8,.06,.8,au,{ry:.785}],[0,by+.2,zg,.3,.08,.3,'#bfe8ff']);
-  /* le diamant géant flotte au-dessus du socle : il est dessiné à part (diamSpr), pour briller et scintiller */
-  /* devant : tapis bleu nuit bordé d'or, poteaux dorés et cordons de velours */
-  const fr=fz+.78;L.push([0,0,fr,.96,.02,.84,au],[0,0,fr,.84,.03,.76,'#2c3a8c']);
-  for(const s of[-1,1]){for(const x of[.66,1.56])L.push([s*x,0,fr+.1,.16,.06,.16,au],[s*x,0,fr+.1,.06,.56,.06,au],[s*x,.56,fr+.1,.12,.12,.12,'#fff4b0',{b:1}]);
-   for(let i=0;i<5;i++){const u=(i+.5)/5;L.push([s*(.66+.9*u),.46-Math.sin(u*Math.PI)*.14,fr+.1,.2,.06,.05,'#c8304a'])}}
-  xmasS(L,-1.8,1.8,h-.05,fz+.14);return L}
- if(kind==='toit'){/* agence de l'habitat : maquettes de maisons de plus en plus grandes en vitrine, nuancier de façades, pots de peinture, grande maison-enseigne sur le toit */
-  const wl='#7cbcd8',zc=-.5,D=2.6,h=2.4,fz=zc+D/2,W=3.8;L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.18,.05,'#4a7a98'],[0,1.1,fz+.02,W+.06,.08,.06,'#f4f8fc']);
-  winS(L,-.85,.26,fz+.01,1.9,.72,'#f4f8fc','#cfe8f4');L.push([-.85,.26,fz+.08,1.8,.08,.24,'#f4f8fc']);house(-1.5,.34,fz+.14,.6,'#f4ead6','#c8503a');house(-.95,.34,fz+.14,.85,'#f6c8c0','#5a78b8');house(-.25,.34,fz+.14,1.1,'#e8d8f4','#3f8a5a');
-  L.push([1.25,0,fz+.03,.62,.9,.05,'#2a4a6a'],[1.25,.06,fz+.07,.46,.78,.02,'#9ad0ee',W_]);
-  /* étage : nuancier de couleurs de façade et deux fenêtres */
-  L.push([0,1.42,fz+.06,1.5,.78,.06,'#f4f8fc']);const sw=['#f4ead6','#f6c8c0','#c8e0f0','#d8ecc8','#e8d8f4','#f4e0a8','#f49a80','#5ac8c8','#c8605a','#5a78b8','#6a9a5a','#e8b830'];sw.forEach((c,i)=>L.push([-.55+(i%4)*.37,1.5+Math.floor(i/4)*.22,fz+.1,.3,.17,.03,c]));
-  for(const x of[-1.45,1.45]){winS(L,x,1.46,fz+.01,.44,.44,'#f4f8fc');L.push([x,1.36,fz+.12,.5,.08,.1,'#a8744e'],[x,1.43,fz+.13,.42,.06,.08,t.flowers[(x>0)+0]])}
-  L.push([0,h,zc,W+.16,.12,D+.16,'#4e7e9c'],[0,h,fz+.06,W+.2,.2,.14,'#f4f8fc']);if(sn)L.push([0,h+.12,zc,W,.04,D,'#f4f6fc']);
-  /* grande maison-enseigne sur le toit, toit rouge et cheminée */
-  L.push([0,h+.12,zc,1.9,.9,1.4,'#fff4dc']);hRoofZ(L,0,h+1.02,zc,1.9,1.4,'#d0503a',.66,'#fff4dc');L.push([0,h+.12,zc+.71,.34,.5,.04,'#8a5a3a'],[.55,h+.5,zc+.71,.3,.26,.03,'#ffe9a8',W_],[-.55,h+.5,zc+.71,.3,.26,.03,'#ffe9a8',W_],[0,h+1.35,zc+.72,.26,.26,.03,'#ffe9a8',{m:'win',b:1}]);hChim(L,.5,h+1.3,zc-.3,.45);
-  /* devant : pots de peinture, rouleaux de papier peint, échelle, panneau « à vendre » */
-  const fr=fz+.8;for(const[x,c]of[[-1.75,'#c8503a'],[-1.45,'#5a78b8'],[-1.15,'#e8b830']])L.push([x,0,fr,.24,.26,.24,'#c8c8d0'],[x,.26,fr,.22,.03,.22,c],[x+.06,.26,fr+.12,.06,.1,.03,c]);
-  L.push([-.6,0,fr,.6,.14,.14,'#f4d0d4'],[-.6,.14,fr,.6,.14,.14,'#cfe2c4'],[-.6,.28,fr,.6,.14,.14,'#ddd0f0']);
-  L.push([.6,0,fr-.2,.06,1.1,.06,'#c8a060',{rx:-.25}],[1.0,0,fr-.2,.06,1.1,.06,'#c8a060',{rx:-.25}]);for(let i=0;i<4;i++)L.push([.8,.18+i*.24,fr-.15+i*.06,.44,.04,.04,'#c8a060']);
-  L.push([1.7,0,fr,.06,.7,.06,'#6a4a2a'],[1.7,.46,fr+.03,.56,.36,.04,'#ffffff'],[1.7,.68,fr+.06,.56,.07,.02,'#d0503a']);house(1.7,.5,fr+.06,.4,'#7cbcd8','#d0503a');
-  xmasS(L,-1.8,1.8,h-.02,fz+.12);return L}
+ if(kind==='toit'){/* grande agence de l'habitat, sur deux travées : maquettes de maisons en vitrine, porte au milieu, nuancier de façades, et trois maisons-enseignes sur le toit */
+  const wl='#7cbcd8',zc=-.5,D=2.6,h=2.4,fz=zc+D/2,W=7.4,wt='#f4f8fc';L.push([0,0,zc,W,h,D,wl],[0,0,fz+.02,W+.04,.18,.05,'#4a7a98'],[0,1.1,fz+.02,W+.06,.08,.06,wt]);for(const x of[-W/2+.06,-1.15,1.15,W/2-.06])L.push([x,0,fz+.03,.14,h,.07,wt]);
+  /* deux vitrines de maquettes, de la plus petite à la plus grande */
+  for(const x of[-2.4,2.4]){winS(L,x,.26,fz+.01,2.05,.74,wt,'#cfe8f4');L.push([x,.26,fz+.08,1.95,.08,.24,wt])}
+  house(-3.1,.34,fz+.14,.6,'#f4ead6','#c8503a');house(-2.55,.34,fz+.14,.85,'#f6c8c0','#5a78b8');house(-1.8,.34,fz+.14,1.1,'#e8d8f4','#3f8a5a');house(1.75,.34,fz+.14,.95,'#c8e0f0','#d0503a');house(2.35,.34,fz+.14,.7,'#f4e0a8','#6a4a8a');house(3.0,.34,fz+.14,1.15,'#fff4dc','#4e7e9c');
+  /* double porte vitrée et auvent rayé */
+  L.push([0,0,fz+.03,1.24,1.04,.05,'#2a4a6a']);for(const x of[-.29,.29])L.push([x,.07,fz+.07,.5,.9,.02,'#9ad0ee',W_],[x*.24,.46,fz+.09,.05,.16,.03,'#ffd36b']);awnS(L,-.8,.8,1.2,fz+.24,'#fff4dc','#d0503a');
+  /* étage : nuancier de couleurs au milieu, fenêtres fleuries de chaque côté */
+  L.push([0,1.42,fz+.06,2.0,.78,.06,wt]);const sw=['#f4ead6','#f6c8c0','#c8e0f0','#d8ecc8','#e8d8f4','#f4e0a8','#f49a80','#5ac8c8','#c8605a','#5a78b8','#6a9a5a','#e8b830','#b08ad8','#8ac8a0','#e88aa8'];sw.forEach((c,i)=>L.push([-.74+(i%5)*.37,1.5+Math.floor(i/5)*.22,fz+.1,.3,.17,.03,c]));
+  [-3.05,-1.85,1.85,3.05].forEach((x,i)=>{winS(L,x,1.46,fz+.01,.6,.5,wt);L.push([x,1.36,fz+.12,.66,.08,.1,'#a8744e']);for(const k of[-.2,0,.2])L.push([x+k,1.43,fz+.13,.17,.08,.09,t.flowers[(i+(k>0?1:0))%t.flowers.length],{b:1}])});
+  L.push([0,h,zc,W+.16,.12,D+.16,'#4e7e9c'],[0,h,fz+.06,W+.2,.2,.14,wt]);if(sn)L.push([0,h+.12,zc,W,.04,D,'#f4f6fc']);
+  /* sur le toit : la grande maison au toit rouge, entourée de deux plus petites */
+  const mais=(x,w,hh,d,c,rf,rh)=>{const y=h+.12,zf=zc+d/2+.01;L.push([x,y,zc,w,hh,d,c]);hRoofZ(L,x,y+hh,zc,w,d,rf,rh,c);L.push([x,y,zf,w*.18,hh*.56,.04,'#8a5a3a']);for(const k of[-1,1])L.push([x+k*w*.29,y+hh*.42,zf,w*.16,hh*.29,.03,'#ffe9a8',W_])};
+  mais(-2.45,1.4,.62,1.2,'#f6c8c0','#5a78b8',.5);mais(2.45,1.4,.62,1.2,'#d8ecc8','#c87a3a',.5);mais(0,1.9,.9,1.4,'#fff4dc','#d0503a',.66);L.push([0,h+1.35,zc+.72,.26,.26,.03,'#ffe9a8',{m:'win',b:1}]);hChim(L,.5,h+1.3,zc-.3,.45);
+  /* devant : pots de peinture, rouleaux de papier peint, échelle, buis taillés, panneau « à vendre » */
+  const fr=fz+.8;for(const[x,c]of[[-3.4,'#c8503a'],[-3.1,'#5a78b8'],[-2.8,'#e8b830']])L.push([x,0,fr,.24,.26,.24,'#c8c8d0'],[x,.26,fr,.22,.03,.22,c],[x+.06,.26,fr+.12,.06,.1,.03,c]);
+  L.push([-2.05,0,fr,.6,.14,.14,'#f4d0d4'],[-2.05,.14,fr,.6,.14,.14,'#cfe2c4'],[-2.05,.28,fr,.6,.14,.14,'#ddd0f0']);plant(-1.05,0,fr,1.3);plant(1.05,0,fr,1.3);
+  L.push([1.9,0,fr-.2,.06,1.1,.06,'#c8a060',{rx:-.25}],[2.3,0,fr-.2,.06,1.1,.06,'#c8a060',{rx:-.25}]);for(let i=0;i<4;i++)L.push([2.1,.18+i*.24,fr-.15+i*.06,.44,.04,.04,'#c8a060']);
+  L.push([3.2,0,fr,.06,.7,.06,'#6a4a2a'],[3.2,.46,fr+.03,.56,.36,.04,'#ffffff'],[3.2,.68,fr+.06,.56,.07,.02,'#d0503a']);house(3.2,.5,fr+.06,.4,'#7cbcd8','#d0503a');
+  xmasS(L,-3.5,3.5,h-.02,fz+.12);return L}
  /* salon de thé (bientôt) : maison de briques étroite, toit d'ardoise, auvent vert, volets fermés */
  const br='#c0684e',fz=1.4;L.push([0,0,-.1,2.9,1.6,3.0,br],[0,0,fz+.02,2.94,.18,.05,'#8a4a3a']);for(let y=.28,r=0;y<1.55;y+=.18,r++)for(let x=-1.3+(r%2)*.2;x<1.4;x+=.42)L.push([x,y,fz+.01,.3,.06,.02,shade(br,(r+x*3)%2>1?.1:-.06)]);
  gableS(L,2.9,3.0,1.6,'#4e5670',-.1);L.push([0,1.62,1.3,.62,.5,.36,'#4e5670'],[0,1.7,1.49,.36,.3,.02,'#6a86a8',W_],[0,2.12,1.3,.7,.08,.4,'#3e4660']);if(sn)L.push([0,2.2,1.3,.6,.05,.32,'#f4f6fc']);
@@ -3455,7 +3441,7 @@ function galParts(type){const t=TH;
 function addCity(){addMerch();const B=(ty,x,z,w,d,key,fn)=>{const o=addBld(ty,x,z,w,d);o.s=bake(key||'bld'+ty+(TH.snow?'s':'')+(noelOn()?'n':''),fn||(()=>galParts(ty)),{noise:.02});return o};
  {const e=curEvent();if(e&&!noelOn())B('stand',64,40,2,1,'bldstand'+e.id,()=>townParts('stand'))}
  const sh=(kind,x,w)=>{const o=B('shop_'+kind,x,23,w,4,'shop'+kind+(TH.snow?'s':'')+(noelOn()?'n':''),()=>shopParts(kind));o.kind2=kind;shPocket(o);return o};
- sh('bric',62,8);sh('etoile',74,4);sh('toit',78,4);B('arche',GDX-1,22,4,2);
+ sh('bric',62,8);sh('toit',74,8);B('arche',GDX-1,22,4,2);
  B('fontaine_v',GDX,32,2,2);B('etal_fleurs',63,33,2,1);B('etal_ballons',78,33,2,1);B('chariot',67,39,2,1,'bldchariot'+(TH.snow?'s':'')+nowD().getMonth());
  for(const[x,z]of[[66,35],[77,35]])B('banc_v',x,z,1,1);
  for(const[x,z]of[[69,30],[74,30],[62,30],[81,30],[69,39],[74,39],[66,43],[77,43]])B('lampe_g',x,z,1,1);
@@ -3598,24 +3584,7 @@ function galTalk(n){
  const [intro,label,answer]=lines[k],hello=hour()<6?'Encore debout ? ':hour()<11?'Bonjour ! ':hour()>=18?'Bonsoir ! ':'';
  ask(who,(k===0?hello:'')+(typeof intro==='function'?intro():intro),[{l:label,fn:()=>say(who,answer)},{l:'À bientôt !',fn:null}])}
 /* guirlandes de fanions au-dessus de l'avenue */
-/* le diamant géant de la Boutique Diamant : dessiné pixel par pixel une fois (facettes qui convergent vers la pointe, lumière en haut à gauche) */
-let DIAM=null;function diamSpr(){if(DIAM)return DIAM;const R=36,Hc=14,Hp=36,W=R*2+2,H=Hc+Hp+3,gy=Hc+1,[c,g]=mk(W,H),im=g.createImageData(W,H),put=(x,y,h)=>{const k=(y*W+x)*4,v=hex(h);im.data[k]=v[0];im.data[k+1]=v[1];im.data[k+2]=v[2];im.data[k+3]=255};
- const CR=['#ffffff','#e8f8ff','#bfe8ff','#8fd0ff','#5aa8f0'],PV=['#8fd0ff','#bfe8ff','#5aa8f0','#3a7ad8','#2f62c0'];
- for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const X=x-W/2+.5;let col=null;
-  if(y<gy){const t=(gy-y)/Hc,hw=R-(R-21)*t;if(Math.abs(X)>hw)continue;const u=X/hw,top=t>.55,k=u<-.62?0:u<-.2?1:u<.2?2:u<.62?3:4;col=top?CR[[2,0,1,2,3][k]]:CR[[3,1,2,3,4][k]];if(y===1)col='#ffffff'}
-  else if(y===gy){if(Math.abs(X)>R)continue;col='#ffffff'}
-  else{const t=(y-gy)/Hp,hw=R*(1-t)+.6;if(Math.abs(X)>hw)continue;const u=X/hw,k=u<-.6?0:u<-.2?1:u<.2?2:u<.6?3:4;col=PV[k];if(y===gy+1&&Math.abs(X)<R-1)col='#bfe8ff'}
-  put(x,y,col)}
- const a0=new Uint8Array(W*H);for(let i=0;i<W*H;i++)a0[i]=im.data[i*4+3];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(a0[i])continue;if((x>0&&a0[i-1])||(x<W-1&&a0[i+1])||(y>0&&a0[i-W])||(y<H-1&&a0[i+W]))put(x,y,'#2a3a84')}
- g.putImageData(im,0,0);const[c2,g2]=mk(W,H);DIAM={c,c2,g2,W,H,gy};return DIAM}
-/* il flotte doucement, un reflet le traverse de temps en temps, une étincelle s'allume à la fois ; la nuit, un halo bleu l'entoure */
-function diamDraw(project,o,t){const d=diamSpr(),[sx,sy]=project(o.x+o.w/2,3.62,o.z+o.d/2-.4),bob=RM?0:Math.round(Math.sin(t*1.6)*1.5),X=Math.round(sx-d.W/2),Y=Math.round(sy-d.gy)+bob,dk=dark();
- if(dk>.05){cx.save();cx.globalCompositeOperation='lighter';const gr=cx.createRadialGradient(sx,Y+d.gy,2,sx,Y+d.gy,54);gr.addColorStop(0,`rgba(120,200,255,${.42*dk})`);gr.addColorStop(1,'rgba(120,200,255,0)');cx.fillStyle=gr;cx.fillRect(sx-56,Y+d.gy-56,112,112);cx.restore()}
- const q=RM?-1:(t%4.6)/1.1;if(q>=0&&q<1){const g=d.g2;g.globalCompositeOperation='source-over';g.clearRect(0,0,d.W,d.H);g.drawImage(d.c,0,0);g.globalCompositeOperation='source-atop';const x=-24+q*(d.W+48);g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(x,0);g.lineTo(x+9,0);g.lineTo(x-9,d.H);g.lineTo(x-18,d.H);g.fill();g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(x+13,0);g.lineTo(x+16,0);g.lineTo(x-2,d.H);g.lineTo(x-5,d.H);g.fill();cx.drawImage(d.c2,X,Y)}else cx.drawImage(d.c,X,Y);
- if(RM)return;const SP=[[-22,-9],[14,-11],[-30,1],[27,2],[-8,13],[9,26],[-2,-12],[33,-3]],j=Math.floor(t/.8),ph=(t/.8)%1,[px,py]=SP[(j*5)%SP.length],a=Math.sin(ph*Math.PI),r=Math.round(a*4);
- if(r>0){const x=X+d.W/2+px,y=Y+d.gy+py;cx.fillStyle='#ffffff';cx.fillRect(x,y-r,1,r*2+1);cx.fillRect(x-r,y,r*2+1,1);if(r>2){cx.fillStyle='#fff4d6';cx.fillRect(x-1,y-1,3,3);cx.fillStyle='#ffffff';cx.fillRect(x,y,1,1)}}}
 function galLife(project,o,t){
- if(o.type==='shop_etoile')diamDraw(project,o,t);
  if(o.type==='fontaine_v'){
  for(let j=0;j<8;j++){const q=(t*(TH.snow?.42:1.28)+j*.371)%1,side=j%2?1:-1;
  const [x,y]=TH.snow?project(o.x+1+.63*Math.sin(j*4),.42,o.z+1+.6*Math.cos(j*4)):project(o.x+1+side*(.06+.58*q),1.53+.8*q-1.91*q*q,o.z+1+.33*q);
@@ -3624,12 +3593,12 @@ function galLife(project,o,t){
  cx.save();for(let j=0;j<5;j++){const q=(t*.58+j*.2)%1,[x,y]=project(o.x+.55+Math.sin(q*5+j)*.11,.94+q*1.25,o.z+.88);cx.fillStyle='#fff4d6';cx.globalAlpha=.6*(1-q);cx.fillRect(Math.round(x),Math.round(y),2+Math.floor(q*3),2)}cx.restore()}}
 function galGarl(W2S,t){const C=noelOn()?['#c8403c','#3f8a55','#ffd34a','#ffffff']:['#ff6a6a','#ffd34a','#7ac8ff','#9ae08a','#d08aff'];for(const z of[30.5,39.5]){const[ax,ay]=W2S(69.5,1.5,z),[bx,by]=W2S(74.5,1.5,z);const n=Math.round((bx-ax)/7);for(let i=0;i<=n;i++){const u=i/n,x=Math.round(ax+(bx-ax)*u),y=Math.round(ay+(by-ay)*u+Math.sin(u*Math.PI)*14+Math.sin(t*2+i)*.6);cx.fillStyle='#5a4a4a';cx.fillRect(x,y,7,1);if(i<n&&i%1===0){cx.fillStyle=C[i%C.length];cx.fillRect(x+1,y+1,5,2);cx.fillRect(x+2,y+3,3,2);cx.fillRect(x+3,y+5,1,1)}}}}
 const GAL_QUIET=new Set(['lampadaire','jardiniere','lampe_g','haie','massif','arbre_v']);
-const GAL_SIGN={shop_bric:[SHOP_B,'#6a3a1e','#ffe08a',1.92,.85,'Objets et déco'],shop_etoile:[SHOP_E,'#2c4a9c','#e6f8ff',2.2,.95,'Skins et mascottes · premium'],shop_toit:[SHOP_T,'#1e4a6a','#dff4ff',2.8,.5,'Maisons, façades, sols'],shop_ferme:[SHOP_C+' · bientôt','#3f5a48','#f4ead6',1.72,1.45],arche:['Galerie de Bourg','#8a3a3a','#ffe9a8',2.05,.25]};
+const GAL_SIGN={shop_bric:[SHOP_B,'#6a3a1e','#ffe08a',1.92,.85,'Objets et déco'],shop_toit:[SHOP_T,'#1e4a6a','#dff4ff',2.8,.5,'Maisons, façades, sols'],shop_ferme:[SHOP_C+' · bientôt','#3f5a48','#f4ead6',1.72,1.45],arche:['Galerie de Bourg','#8a3a3a','#ffe9a8',2.05,.25]};
 function galEnter(){fade(()=>{S.city=1;P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4},()=>toast(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'))}
 function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6}P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
 const nightPrice=()=>{const h=hour();return h>=20||h<6};
 const pr=c=>Math.round(c*(nightPrice()?1.25:1));
-/* ===== Boutique Diamant : cosmétiques par rareté, garde-robe et apparence ===== */
+/* ===== Boutique : cosmétiques par rareté, garde-robe et apparence ===== */
 const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',8],['Épique','#b07af0',20],['Légendaire','#f6c040',60],['Ultra','#ff5ad8',0]];/* mêmes couleurs que les raretés des habitants */
 const COS_CAT=[['skin','Skins']];
 /* Un skin change tout le personnage d'un coup (pas de mélange de pièces).
@@ -3694,7 +3663,7 @@ function lookPreview(B,tr,big){const wrap=document.createElement('div');wrap.cla
 /* bandeau de rareté des cartes de boutique */
 function rBand(r){const s=document.createElement('i');s.className='rband';s.textContent=COS_RAR[r][0];return s}
 function rarTag(c){const s=document.createElement('span');s.className='rar';s.textContent=c.r<0?'De base':COS_RAR[c.r][0];s.style.background=c.r<0?'#8a7a6a':COS_RAR[c.r][1];return s}
-/* ---- Boutique Diamant façon vitrine : vedettes + boutique du jour, cartes animées sur fond de rareté ---- */
+/* ---- Boutique façon vitrine : vedettes + boutique du jour, cartes animées sur fond de rareté ---- */
 const COS_DESC={skin:'Skin complet'};
 const COS_BG=[['#d8dee6','#8a96a8'],['#8fd0ff','#2f6fc0'],['#d6a8ff','#6a34b0'],['#ffe08a','#d06a10'],['#8af4ff','#4a1490']];
 function shopKey(){const d=nowD();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
@@ -3748,7 +3717,7 @@ function shopCard(B,c,D,big,i){const has=cosHas(c),price=shopPrice(c,D);const d=
  const pr=document.createElement('span');pr.className='spr';curTxt(pr,has?'✓':`${price} ◆`);if(c===D.promo&&!has){const x=document.createElement('s');x.textContent=cosPrice(c);pr.prepend(x,' ')}s.append(pr);n.append(b,s);d.append(rBand(c.r),n);
  d.onclick=()=>{sfx.pick();shopSel=c;openSheet('etoile')};B.append(d)}
 /* mascottes en vitrine : même carte que les skins, fond de rareté, animées */
-/* bandeau de la Boutique Diamant : gros diamant animé, reflet qui glisse */
+/* bandeau de la Boutique : gros diamant animé, reflet qui glisse */
 function premBan(B){const d=document.createElement('div');d.className='pban';const i=document.createElement('img');i.className='px';i.alt='';i.dataset.cur='d';i.src=icoURL(IC.star);const t=document.createElement('div');const b=document.createElement('b');b.textContent='Boutique premium';const s=document.createElement('small');curTxt(s,`Tu as ${S.stars} ◆`);t.append(b,s);d.append(i,t);B.append(d)}
 function shopSec(B,t){const d=document.createElement('div');d.className='ssec';d.textContent=t;B.append(d)}
 function petShopCard(B,a,D,big,i){const has=!!PS().got[a.id],price=petPrice(a);const d=document.createElement('div');d.className='scard r'+petR(a)+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
@@ -3788,10 +3757,10 @@ function starTab(B,h3,p){const D=shopDay();
 function codeEd(B,h3){h3('Code secret');const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=20;i.placeholder='Entre un code';i.setAttribute('aria-label','Code secret');i.autocapitalize='characters';w.append(i,btn('OK',()=>{if(codeTry(i.value))openSheet('opt')}));B.append(w)}
 function lookTab(B,h3,p){const re=()=>openSheet('look');lookPreview(B,null);
  h3('Skins');{const ch=document.createElement('div');ch.className='wr';for(const c of COS.filter(c=>c.cat==='skin'&&cosHas(c))){const b=btn(c.n,()=>{cosEquip(c);sfx.sel();re()});if(cosOn(c))b.className='on';if(c.r>=0)b.style.borderColor=COS_RAR[c.r][1];ch.append(b)}B.append(ch)}
- p('Un skin change tout ton personnage. D’autres skins t’attendent à la Boutique Diamant, renouvelée chaque jour.');
+ p('Un skin change tout ton personnage. D’autres skins t’attendent dans la Boutique, renouvelée chaque jour.');
  h3('Code secret');{const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=20;i.placeholder='Entre un code';i.setAttribute('aria-label','Code secret');i.autocapitalize='characters';w.append(i,btn('OK',()=>{if(codeTry(i.value))re()}));B.append(w)}
- if(S.intro){const go=document.createElement('button');go.className='gob';go.textContent='◆ Boutique Diamant';go.onclick=()=>{if(S.city)openSheet('etoile');else toast('La Boutique Diamant est à la Galerie de Bourg (bouton Carte).')};B.append(go)}}
-/* ===== Bric-à-Bourg et Toit Douillet : même vitrine que la Boutique Diamant, payée en pièces =====
+ if(S.intro){const go=document.createElement('button');go.className='gob';go.textContent='◆ '+SHOP_E;go.onclick=()=>{openSheet('etoile')};B.append(go)}}
+/* ===== Bric-à-Bourg et Toit Douillet : même vitrine que la Boutique, payée en pièces =====
    la rareté suit le prix : plus c'est cher, plus c'est rare (mêmes couleurs que les skins) */
 const decoR=k=>{const c=DECO[k][1];return c<=6?0:c<=14?1:c<=25?2:3};
 const decoPrice=k=>DECO[k][1]*45+60;
@@ -4357,11 +4326,11 @@ function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.
   const n=document.createElement('span');n.textContent=c.n;d.append(n);
   d.onclick=()=>{if(lockSel===c)return;sfx.pick();lockSel=c;re()};g.append(d)});
  if(S.intro&&COS.some(c=>c.cat===lockCat&&!c.lk.old&&!cosHas(c))){const m=document.createElement('div');m.className='lkcard more';const s=document.createElement('span');s.textContent='Plus de looks';const i=document.createElement('b');i.textContent='★';m.append(i,s);
-  m.onclick=()=>{sfx.sel();if(S.city)openSheet('etoile');else toast('La Boutique Diamant est à la Galerie de Bourg (bouton Carte).')};g.append(m)}
+  m.onclick=()=>{sfx.sel();openSheet('etoile')};g.append(m)}
  B.append(g);
  p(lockCat==='skin'?'Touche une carte pour voir le skin en grand, puis « Équiper ». La couleur du fond montre la rareté.':'Un skin avec casque ou chapeau garde le sien.');
  lockLoop()}
-/* petite carte : le personnage respire face à nous, sur le même fond de rareté que la Boutique Diamant */
+/* petite carte : le personnage respire face à nous, sur le même fond de rareté que la Boutique */
 function lockDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv._c;g.imageSmoothingEnabled=false;const bg=COS_BG[Math.min(COS_BG.length-1,Math.max(0,c.r))];
  const gr=g.createRadialGradient(W/2,H*.4,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
@@ -4408,17 +4377,16 @@ $('pwalk').onclick=()=>{if(!pmode)return;pmode.walk=!pmode.walk;pmode.last=null;
 $('dno').onclick=()=>stopDeco();$('dok').onclick=()=>{if(!dmode||dmode.ed)return;if(dmode.k==='__tent')return plantTent();if(dmode.k==='__hab')return habPlace()};
 function decoTap(x,z){if(dmode.k){dmode.x=x;dmode.z=z;updDeco()}}
 
-/* ===== Intérieurs des boutiques : trois vrais magasins où l'on se promène =====
+/* ===== Intérieurs des boutiques : deux vrais magasins où l'on se promène =====
    On entre en passant la porte (shTick), on ressort par le paillasson. La pièce est peinte une fois dans une image (sol, murs), les meubles et les articles sont triés par profondeur.
    Rien n'est sauvegardé : SHI dit dans quelle boutique on se trouve, et save() garde la place du joueur devant la porte.
    Repère : la pièce est posée hors de la carte (x à partir de SHX, z à partir de SHZ) ; R.it = articles qu'on peut toucher, R.sol = rectangles solides, R.kp = le commerçant.
-   Les articles exposés sont ceux du jour (shopDay, bricDay, HOMES) ; toucher un article ouvre la fenêtre d'achat habituelle, déjà sur le bon article. */
+   Les articles exposés sont ceux du jour (bricDay, HOMES) ; toucher un article ouvre la fenêtre d'achat habituelle, déjà sur le bon article. */
 const SHX=100,SHZ=22,SHM=18;let SHI=null,shLock=0,shWarmT=0;
 const inShop=()=>!!SHI&&!!S&&!S.inside&&(SHI.h?!S.city&&!S.isle:!!S.city)&&!!P&&P.x>=SHX-2;
 const SH_DEF={
- etoile:{n:SHOP_E,sheet:'etoile',w:16,d:28,wh:122,door:2,dw:2},
  bric:{n:SHOP_B,sheet:'bric',w:22,d:29,wh:144,door:4,dw:2},
- toit:{n:SHOP_T,sheet:'maison',w:17,d:26,wh:122,door:3.25,dw:2}};
+ toit:{n:SHOP_T,sheet:'maison',w:22,d:26,wh:122,door:4,dw:2}};
 /* porte dehors : au pied de la façade, dans un renfoncement où l'on ne passe pas par hasard */
 const shBld=k=>{for(const o of objs.values())if(o.kind2===k)return o;return null};
 const shDoor=k=>{if(k.startsWith('h:'))return SHI.door;const o=shBld(k);return o?[o.x+SH_DEF[k].door,o.z+3.55]:[GDX+1,28.4]};
@@ -4496,7 +4464,6 @@ function shWindow(g,x,y,w,h,fr,nt){g.fillStyle=shade(fr,-.3);g.fillRect(x-4,y-4,
  g.fillStyle='rgba(255,255,255,.3)';for(let j=2;j<h-3;j++){g.fillRect(x+Math.round((h-j)*.5)+2,y+j,3,1)}g.fillStyle=fr;g.fillRect(x+(w>>1)-1,y,2,h);g.fillRect(x,y+(h>>1)-1,w,2);g.fillStyle=shade(fr,.3);g.fillRect(x-3,y-3,w+6,1);g.fillRect(x-5,y+h+3,w+10,2);g.fillStyle=shade(fr,-.2);g.fillRect(x-5,y+h+5,w+10,1)}
 /* sols : dalles de marbre, parquet, tomettes */
 const SH_FLOOR={
- etoile:(x,y)=>{const a=Math.floor(x/32),b=Math.floor(y/21),fx=x%32,fy=y%21;if((fx<3&&fy<2)||(fx>30&&fy<2))return'#e8c878';if(fx===0||fy===0)return'#b8c0e4';const v=hash3(x>>1,y>>1,5),d=(a+b)%2;return d?(v>.93?'#c4cff0':'#cfd9f6'):(v>.94?'#e2e4f6':((x+y*2+a*13)%47===0?'#e0e2f4':'#f0f2fc'))},
  bric:(x,y)=>{const r=Math.floor(y/8),o=(r*23)%56,k=Math.floor((x+o)/56);if(y%8===7)return'#8f5a38';if((x+o)%56===0)return'#97603c';const v=hash3(k,r,3),t=v<.33?0:v<.66?1:2,gr=((x*3+r*17+((y%8)>>1)*29)%31===0);const c=['#c08450','#c98e5a','#b87a48'][t];return gr?shade(c,-.08):c},
  toit:(x,y)=>{const a=Math.floor((x+y*1.52)/22),b=Math.floor((x-y*1.52+4000)/22);const u=(x+y*1.52)%22,w=(x-y*1.52+4000)%22;if(u<1.2||w<1.2)return'#c4a078';const v=(a*7+b*3)%5;return v===0?'#e8cca0':v<3?'#e0c094':'#d8b688'}};
 
@@ -4536,38 +4503,6 @@ function shRar(R,g,it,up,kz,bw,pz=0,pk=.03){const c=COS_RAR[it.rar][1],x=R.X(it.
  if(bw)R.put(shBeam(it.rar,bw),it.x,it.z,{up,kz});R.put(shPlate(it.rar),it.x,it.z+it.dd/2+pz,{kz:pk})}
 
 const SH_ROOM={
- /* ---- Boutique Diamant : salon de haute couture, bleu nuit et or ---- */
- *etoile(R,g,nt){const{w,d,wh,X,Y}=R,D=shopDay(),W=w*TW,r=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))};
-  /* mur capitonné, colonnes d'argent, frise dorée */
-  r(SHM,0,W,wh,'#3a46a0');for(let y=8;y<wh-26;y+=12)for(let x=SHM-6+(y%24===8?0:10);x<SHM+W;x+=20){for(let i=0;i<6;i++){r(x-i,y-6+i,1,1,'#5262c8');r(x+i,y-6+i,1,1,'#2e3884');r(x-i,y+6-i,1,1,'#2e3884')}r(x-1,y-7,2,2,'#e8c878')}
-  r(SHM,0,W,9,'#28306c');r(SHM,9,W,3,GOLD);r(SHM,12,W,1,'#fff4b0');r(SHM,wh-24,W,24,'#e8ecfc');r(SHM,wh-26,W,2,GOLD);r(SHM,wh-3,W,3,'#a8b0dc');for(let x=SHM+6;x<SHM+W-20;x+=32){r(x,wh-20,22,14,'#cfd8f6');r(x+1,wh-19,20,12,'#f4f6ff')}
-  for(const x of[.12,4.62,11.02,15.5]){const q=X(x);r(q,8,14,wh-8,'#c4ccec');r(q+2,8,4,wh-8,'#f6f8ff');r(q+11,8,3,wh-8,'#9aa4d4');r(q-3,8,20,7,GOLD);r(q-3,8,20,1,'#fff4b0');r(q-3,wh-9,20,9,GOLD);r(q-3,wh-9,20,1,'#fff4b0')}
-  yield;
-  /* alcôve centrale : rideaux de velours rose et diamant géant */
-  {const a=X(5.5),b=X(10.5),m=(a+b)/2;r(a,14,b-a,wh-14,'#1e2460');for(let i=0;i<26;i++)r(a+6+(i*37)%(b-a-12),20+(i*23)%(wh-40),1,1,i%3?'#8fc4f4':'#fff4d6');shPool(g,m,64,64,52,'#7ad0ff',.4);
-   for(const s of[-1,1])for(let i=0;i<34;i++){const e=s<0?a+i:b-1-i,h=wh-14-Math.round(i*i*.055),c=['#ec6f9e','#d85a8a','#c04a7a','#d85a8a'][(i>>1)%4];r(e,14,1,h,c)}for(let x=a;x<b;x++){const u=((x-a)%32)/32,h=9+Math.round(Math.sin(u*Math.PI)*9);r(x,14,1,h,['#ec6f9e','#d85a8a','#f48ab4'][((x-a)>>2)%3]);r(x,14+h,1,2,GOLD)}
-   R.fx.push({t:'diam',x:8,y:wh-46})}
-  /* miroirs dorés : ils reflètent vraiment le joueur */
-  for(const x of[2.9,13.1]){const q=X(x)-23;r(q-3,20,52,wh-24,shade(GOLD,-.35));r(q-2,19,50,wh-24,GOLD);r(q-1,19,48,1,'#fff4b0');r(q+2,23,42,wh-32,'#a8c8ec');for(let j=0;j<wh-32;j++){const k=(j*.6)%46;if(j<wh-34)r(q+2+Math.max(0,34-j*.7),23+j,Math.min(7,42-Math.max(0,34-j*.7)),1,'#c8e0f8')}r(q+18,13,10,8,GOLD);r(q+20,15,6,4,'#8fe0ff');R.fx.push({t:'mir',x,q:q+2,y:23,w:42,h:wh-32})}
-  yield;
-  /* tapis */
-  shRug(g,X(8)-34,Y(11.4),68,Y(28)-Y(11.4)-20,NUIT,GOLD,'#5b6ed6');shRug(g,X(4.6),Y(2.4),W*.425,Y(6.8)-Y(2.4),'#8a3a6a',GOLD,'#ec8ab0');shOval(g,X(3.5),Y(21.3),104,66,'#7a68c8','#ffd98a');shOval(g,X(12.5),Y(21.3),104,66,'#4a8ac0','#ffd98a');
-  for(const[x,z,a]of[[6.2,4.7,.75],[9.8,4.7,.75],[8,10,.35],[3.5,21,.4],[12.5,21,.4],[2,8,.4],[2,11.9,.4],[2,15.8,.4],[14,8,.4],[14,11.9,.4],[14,15.8,.4]])shPool(g,X(x),Y(z),62,44,'#fff0c0',a*(nt?1:.7));
-  /* skins : 2 vedettes sur l'estrade, 6 en vitrine */
-  const man=(c,x,z,big)=>{const rc=COS_RAR[c.r][1],up=big?17:10;R.put(big?shOcto(2.1,.72,CREM,rc,'#c8304a'):shBox(1.7,1.05,.42,'#e8ecfc',rc,NUIT),x,z,{w:big?1.9:1.7,d:big?1.4:1.05});
-   const it=R.item({n:c.n,x,z,w:1.8,dd:1.2,top:big?3:2.5,pr:()=>cosHas(c)?'À toi':`${shopPrice(c,shopDay())} ◆`,rar:c.r,ty:'skin',open:()=>{shopSel=c;openSheet('etoile')}});shRar(R,g,it,up,.65,big?62:46,big?.36:0);
-   const e=R.put(null,x,z,{up,kz:.7,it,draw:'man'});e.c=c;e.set=()=>e._s||(e._s=heroSet(shMan(c),null));shTag(R,e,()=>cosHas(c)?'À toi':c===shopDay().promo?'−30 %':null);if(!big)R.put(shGlass(),x,z,{up:8,kz:.75});return e};
-  D.feat.forEach((c,i)=>man(c,i?9.8:6.2,4.7,1));yield;for(let i=0;i<D.day.length;i++){const e=man(D.day[i],i%2?14:2,8+(i>>1)*3.9);e.set().down[0];yield}
-  /* mascottes : deux salons, chacune son coin */
-  const PL=[[3.8,18.9,'trone',12],[12.2,18.9,'trone',12],[1.6,20.7,'arbre',14],[14.4,20.7,'niche',5],[5.3,21.3,'panierP',5],[10.7,21.3,'coussin',7],[3.1,23.3,'coussin',7],[12.9,23.3,'panierP',5]];
-  [...D.pf,...D.pd].forEach((a,i)=>{const[x,z,f,up]=PL[i];R.put(shF(f),x,z,{w:1.25,d:.86});const it=R.item({n:a.n,x,z,w:1.3,dd:.9,top:i<2?1.9:1.7,pr:()=>PS().got[a.id]?'À toi':`${petPrice(a)} ◆`,rar:petR(a),ty:'pet',open:()=>{shopSel={pet:a};openSheet('etoile')}});shRar(R,g,it);
-   const e=R.put(null,x+(f==='arbre'?-.02:0),z,{up,kz:.5,it,draw:'pet'});e.a=a;e.sd=i*1.7;e.set=()=>petSet(a);e.set().down[0];shTag(R,e,()=>PS().got[a.id]?'À toi':null)});yield;
-  /* comptoir, atelier, salon d'attente */
-  R.put(shF('comptoirD'),8,10.2,{w:5.1,d:1.1,it:R.item({n:'Comptoir',x:8,z:10.2,w:5,dd:1.1,top:1.9,ty:'caisse',open:()=>openSheet('etoile')})});
-  R.put(shF('couture'),13.2,2.1,{w:2.2,d:.9});R.put(shF('tissus'),5.1,1,{w:1.5,d:.7});yield;
-  R.put(shF('banquette'),4.9,14,{w:2.4,d:.8});R.put(shF('banquette'),11.1,14,{w:2.4,d:.8});
-  for(const[x,z]of[[.7,3.4],[15.3,3.9],[.7,26.7],[15.3,26.7]])R.put(shF('plante'),x,z,{w:.6,d:.5});for(const[x,z]of[[.8,1],[11.3,1],[.7,18.2],[15.3,18.2],[5.4,26],[10.6,26]])R.put(shF('lampe'),x,z,{w:.4,d:.3});
-  for(const x of[4.5,8,11.5])R.put(shF('poteau'),x,6.9,{w:.2,d:.2});R.fx.push({t:'cord',a:4.5,b:8,z:6.9},{t:'cord',a:8,b:11.5,z:6.9});R.put(shF('pouf'),4.4,25.6,{w:.8,d:.6});R.put(shF('pouf'),11.6,25.6,{w:.8,d:.6})},
  /* ---- Bric-à-Bourg : grand magasin de brocante, étagères du sol au plafond ---- */
  *bric(R,g,nt){const{w,d,wh,X,Y}=R,D=bricDay(),W=w*TW,r=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))};
   /* mur du fond : une travée d'étagères par série, avec les vrais objets communs */
@@ -4608,36 +4543,34 @@ const SH_ROOM={
  /* ---- Toit Douillet : agence d'architecte, claire et boisée ---- */
  *toit(R,g,nt){const{w,d,wh,X,Y}=R,h=H(),W=w*TW,r=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))};
   r(SHM,0,W,wh,'#e6f2f6');for(let y=6;y<wh-22;y+=10)r(SHM,y,W,1,'#d4e8f2');for(let x=SHM+4;x<SHM+W;x+=10)r(x,0,1,wh-22,'#d4e8f2');r(SHM,wh-22,W,22,'#c08450');r(SHM,wh-22,W,2,'#e8b880');for(let x=SHM;x<SHM+W;x+=16)r(x,wh-20,1,17,'#a06a3e');r(SHM,wh-3,W,3,'#8a5636');
-  r(SHM,0,W,10,'#a8683c');r(SHM,10,W,2,'#7a4a2a');for(const x of[0,3.75,7.15,9.55,12.95,16.6]){r(X(x),0,11,wh,'#b8783f');r(X(x),0,2,wh,'#d8a468');r(X(x)+9,0,2,wh,'#8a5636')}
-  /* grande fenêtre d'atelier */
-  shWindow(g,X(7.75),26,48,60,'#fff8f0',nt);if(!nt){g.fillStyle='rgba(255,250,214,.3)';for(let j=0;j<120;j++)g.fillRect(X(7.6)+j*.35,wh+2+j,54,1)}yield;
+  r(SHM,0,W,10,'#a8683c');r(SHM,10,W,2,'#7a4a2a');for(const x of[0,4,8.1,13.55,17.65,21.65]){r(X(x),0,11,wh,'#b8783f');r(X(x),0,2,wh,'#d8a468');r(X(x)+9,0,2,wh,'#8a5636')}
+  /* deux grandes fenêtres d'atelier */
+  for(const q of[8.95,11.55]){shWindow(g,X(q),26,48,60,'#fff8f0',nt);if(!nt){g.fillStyle='rgba(255,250,214,.3)';for(let j=0;j<120;j++)g.fillRect(X(q-.15)+j*.35,wh+2+j,54,1)}}yield;
   /* quatre nuanciers muraux : façades, toits, papiers peints, sols */
   const bd=(i,x,key,t,L,dr)=>{const bx=X(x),bw=98,by=24,bh=wh-52;r(bx-3,by-3,bw+6,bh+7,'#7a4a2a');r(bx-2,by-2,bw+4,bh+4,'#d8a468');r(bx,by,bw,bh,CREM);shTxt(g,t,bx+bw/2,by+8,'#2f68b4','#ffffff',9);const n=L.length,cols=4;for(let j=0;j<n;j++){const sx=bx+5+(j%cols)*23,sy=by+15+Math.floor(j/cols)*18;r(sx-2,sy-1,23,18,COS_RAR[L[j][2]||0][1]);dr(L[j],sx,sy)}
    R.item({n:t,x:x+1.5,z:0,rc:[x,-.6,x+3.1,.1],hr:[bx,by,bw,bh+20],top:2.4,ty:'nuancier',pr:()=>`${n} au choix`,open:()=>shOpen('maison',t)})};
-  bd(0,.5,'wall','Façades',WALLC,(e,x,y)=>{r(x,y+5,19,10,e[1]);r(x,y+13,19,2,shade(e[1],-.25));for(let q=0;q<5;q++)r(x+q*2,y+4-q,19-q*4,1,'#b86a52');r(x+3,y+7,4,4,'#7ab0d8');r(x+12,y+8,4,7,'#8a5a3a')});
-  bd(1,4.05,'roof','Toits',ROOFC,(e,x,y)=>{for(let q=0;q<3;q++)for(let v=0;v<4;v++){r(x+v*5-(q%2)*2,y+q*5,4,5,e[1]);r(x+v*5-(q%2)*2,y+q*5+4,4,1,shade(e[1],-.3));r(x+v*5-(q%2)*2,y+q*5,1,4,shade(e[1],.25))}});yield;
-  bd(2,9.85,'wp','Papiers peints',WALLP,(e,x,y)=>{r(x,y,19,14,e[1]);for(let q=2;q<19;q+=5)r(x+q,y,2,14,shade(e[1],.18));r(x,y+13,19,2,shade(e[1],-.3));r(x+16,y+10,3,3,CREM)});
-  bd(3,13.25,'floor','Sols',FLOORS,(e,x,y)=>{r(x,y,19,14,e[1]);for(let q=3;q<14;q+=4)r(x,y+q,19,1,shade(e[1],-.18));r(x+6,y,1,3,shade(e[1],-.18));r(x+13,y+4,1,3,shade(e[1],-.18));r(x+4,y+8,1,3,shade(e[1],-.18));r(x,y+13,19,2,shade(e[1],-.35))});
-  for(const[f,x]of[['briques',2],['tuiles',5.6],['rouleaux',11.4],['planches',14.9]])R.put(shF(f),x,.85,{w:1.5,d:.7});
+  bd(0,.6,'wall','Façades',WALLC,(e,x,y)=>{r(x,y+5,19,10,e[1]);r(x,y+13,19,2,shade(e[1],-.25));for(let q=0;q<5;q++)r(x+q*2,y+4-q,19-q*4,1,'#b86a52');r(x+3,y+7,4,4,'#7ab0d8');r(x+12,y+8,4,7,'#8a5a3a')});
+  bd(1,4.7,'roof','Toits',ROOFC,(e,x,y)=>{for(let q=0;q<3;q++)for(let v=0;v<4;v++){r(x+v*5-(q%2)*2,y+q*5,4,5,e[1]);r(x+v*5-(q%2)*2,y+q*5+4,4,1,shade(e[1],-.3));r(x+v*5-(q%2)*2,y+q*5,1,4,shade(e[1],.25))}});yield;
+  bd(2,14.25,'wp','Papiers peints',WALLP,(e,x,y)=>{r(x,y,19,14,e[1]);for(let q=2;q<19;q+=5)r(x+q,y,2,14,shade(e[1],.18));r(x,y+13,19,2,shade(e[1],-.3));r(x+16,y+10,3,3,CREM)});
+  bd(3,18.3,'floor','Sols',FLOORS,(e,x,y)=>{r(x,y,19,14,e[1]);for(let q=3;q<14;q+=4)r(x,y+q,19,1,shade(e[1],-.18));r(x+6,y,1,3,shade(e[1],-.18));r(x+13,y+4,1,3,shade(e[1],-.18));r(x+4,y+8,1,3,shade(e[1],-.18));r(x,y+13,19,2,shade(e[1],-.35))});
+  for(const[f,x]of[['briques',2.15],['tuiles',6.25],['rouleaux',15.8],['planches',19.85]])R.put(shF(f),x,.85,{w:1.5,d:.7});
   /* tapis-plan : un vrai plan de maison tissé */
-  {const a=X(5.4),b=Y(8.9),ww=X(11.6)-a,hh=Y(18.4)-b;shRug(g,a,b,ww,hh,'#2f68b4','#e4f4ff',null);g.fillStyle='#8abcec';for(let x=a+14;x<a+ww-8;x+=12)g.fillRect(x,b+8,1,hh-16);for(let y=b+12;y<b+hh-8;y+=12)g.fillRect(a+8,y,ww-16,1)}
-  shRug(g,X(8.5)-34,Y(18.9),68,Y(26)-Y(18.9)-20,'#d8503c','#ffe0a0','#f08a6a');yield;
+  {const a=X(7.5),b=Y(8.9),ww=X(14.5)-a,hh=Y(18.4)-b;shRug(g,a,b,ww,hh,'#2f68b4','#e4f4ff',null);g.fillStyle='#8abcec';for(let x=a+14;x<a+ww-8;x+=12)g.fillRect(x,b+8,1,hh-16);for(let y=b+12;y<b+hh-8;y+=12)g.fillRect(a+8,y,ww-16,1)}
+  shRug(g,X(11)-34,Y(18.9),68,Y(26)-Y(18.9)-20,'#d8503c','#ffe0a0','#f08a6a');yield;
   /* les 8 maisons en maquettes, de la tente au manoir, dans l'ordre de la visite */
-  for(let l=0;l<HOMES.length;l++){const L=l<4,x=L?2.6:14.4,z=L?20.4-l*4.6:6.6+(l-4)*4.6,st=()=>{const c=H().lv;return l===c?'Chez toi':l<c?'✓ Bâtie':l===c+1?'La suivante':null};shPool(g,X(x),Y(z),84,54,'#fff0b8',nt?.7:.45);
+  for(let l=0;l<HOMES.length;l++){const L=l<4,x=L?3:19,z=L?20.4-l*4.6:6.6+(l-4)*4.6,st=()=>{const c=H().lv;return l===c?'Chez toi':l<c?'✓ Bâtie':l===c+1?'La suivante':null};shPool(g,X(x),Y(z),84,54,'#fff0b8',nt?.7:.45);
    R.put(shTable(3.5,2.1,.56,'#c08450',COS_RAR[homeR(l)][1]),x,z,{w:3.5,d:2.1});
    const s=shB('mq'+[l,h.wall,h.roof,TH.ck,TH.season].join('_')+(TH.snow?1:0),()=>[[0,0,0,3.0,.05,1.66,TH.snow?'#eef2fb':'#9ad08a'],[0,.05,.66,.4,.02,.34,TH.path],...scaleP(homeParts(l,h.wall,h.roof,0),l<1?.72:l<3?.72:l<5?.6:.56).map(p=>[p[0],p[1]+.05,p[2]-.12,...p.slice(3)])]);
    const it=R.item({n:HOMES[l][0],x,z,w:3.5,dd:2.1,top:Math.min(3.6,s.ay/TY+.9),ty:'maison',rar:homeR(l),lv:l,pr:()=>{const c=H().lv;return l===c?'chez toi':l<c?'déjà bâtie':`${HOMES[l][1]} p.`},open:()=>{toitSel=l===H().lv+1?{upg:1}:{lv:l};openSheet('maison')}});shRar(R,g,it);
    const e=R.put(s,x,z,{up:14,kz:1.1,it});e.sh=0;shTag(R,e,st);yield}
-  R.put(shF('bureau'),8.5,5.4,{w:4.3,d:1.6,it:R.item({n:'Bureau d’architecte',x:8.5,z:5.4,w:4.3,dd:1.6,top:2.1,ty:'caisse',open:()=>openSheet('maison')})});R.put(shF('bourgmap'),8.5,13.6,{w:3.5,d:2,it:R.item({n:'Bourg en miniature',x:8.5,z:13.6,w:3.5,dd:2,top:1.6,ty:'plan',open:()=>toast('Tout Bourg tient sur cette table. Côme déplace les maisons quand il réfléchit.')})});
-  R.put(shF('charpente'),8.5,20.2,{});R.sol.push([6,20,6.4,20.4],[10.6,20,11,20.4]);
-  for(const[x,z]of[[5.3,3.2],[11.7,3.2]])R.put(shF('colonne'),x,z,{w:.8,d:.6});R.put(shF('echelle'),16.3,2.6,{w:.5,d:.4});R.put(shF('peinture'),.9,3,{w:1.2,d:.5});for(const[x,z]of[[.7,25],[16.3,25]])R.put(shF('palmier'),x,z,{w:.6,d:.5});R.put(shF('peinture'),12.6,24.8,{w:1.2,d:.5});R.put(shF('lampeb'),5.6,24.9,{w:.3,d:.3});R.put(shF('lampeb'),5.3,8.3,{w:.3,d:.3});R.put(shF('lampeb'),11.7,8.3,{w:.3,d:.3})}};
+  R.put(shF('bureau'),11,5.4,{w:4.3,d:1.6,it:R.item({n:'Bureau d’architecte',x:11,z:5.4,w:4.3,dd:1.6,top:2.1,ty:'caisse',open:()=>openSheet('maison')})});R.put(shF('bourgmap'),11,13.6,{w:3.5,d:2,it:R.item({n:'Bourg en miniature',x:11,z:13.6,w:3.5,dd:2,top:1.6,ty:'plan',open:()=>toast('Tout Bourg tient sur cette table. Côme déplace les maisons quand il réfléchit.')})});
+  R.put(shF('charpente'),11,20.2,{});R.sol.push([8.5,20,8.9,20.4],[13.1,20,13.5,20.4]);/* coin attente, entre les maquettes et la grande table */for(const x of[7.9,14.1])R.put(shF('banquette'),x,23.4,{w:2.4,d:.8});
+  for(const[x,z]of[[7.6,3.2],[14.4,3.2]])R.put(shF('colonne'),x,z,{w:.8,d:.6});R.put(shF('echelle'),21.3,2.6,{w:.5,d:.4});R.put(shF('peinture'),.9,3,{w:1.2,d:.5});for(const[x,z]of[[.7,25],[21.3,25],[6.3,8.4],[15.7,8.4]])R.put(shF('palmier'),x,z,{w:.6,d:.5});R.put(shF('peinture'),17.4,24.8,{w:1.2,d:.5});R.put(shF('lampeb'),6.1,23.4,{w:.3,d:.3});R.put(shF('lampeb'),7.1,18.6,{w:.3,d:.3});R.put(shF('lampeb'),14.9,18.6,{w:.3,d:.3})}};
 /* de quoi remplir une étagère : livres, caisses, paniers, bocaux */
 function shClut(r,x,y,n){const C=['#c8503a','#5a78b8','#5a9a6a','#e8b830','#8a5a9a','#d88a5a'];if(n%4===0)for(let i=0;i<6;i++){const h=15+(n*3+i*5)%8,c=C[(n+i)%6];r(x-12+i*4,y-h,4,h,shade(c,-.3));r(x-12+i*4,y-h,3,h,c);r(x-12+i*4,y-h+3,3,1,'#ffe6b0')}
  else if(n%4===1){r(x-11,y-15,22,15,'#6a4430');r(x-10,y-14,20,14,'#c8935a');for(const j of[4,9])r(x-10,y-15+j,20,1,'#8a5636');r(x-3,y-11,6,3,'#fff4e0')}
  else if(n%4===2){for(const[j,c]of[[-11,C[n%6]],[-3,C[(n+2)%6]],[5,C[(n+4)%6]]]){r(x+j,y-14,7,14,shade(c,-.25));r(x+j+1,y-12,5,11,c);r(x+j,y-16,7,3,'#e8d0a8');r(x+j+1,y-11,1,7,'#fff4d6')}}
  else{r(x-11,y-10,22,10,'#8a5636');for(let j=0;j<11;j++)r(x-10+j*2,y-9+(j%2),1,8,'#d8a468');for(const[j,c]of[[-8,C[(n+1)%6]],[-1,C[(n+3)%6]],[5,C[(n+5)%6]]]){r(x+j,y-16,6,7,shade(c,-.2));r(x+j+1,y-16,3,3,shade(c,.3))}}}
-/* mannequin de porcelaine : la vraie tenue du jour, sans visage */
-const shMan=c=>({...c.lk,skin:c.lk.skin||'#efe2dc',eye:c.lk.skin||c.lk.cosmos?c.lk.eye:'#dccac8'});
 const shSold=k=>decoR(k)>0&&S.bb&&S.bb.day===bricDay().key&&S.bb.b.includes(k),shBricPr=k=>shSold(k)?'Vendu':`${bricPrice(k,bricDay())} p.`;
 const shStage=(c,rc)=>shB('sg'+c+rc,()=>[[0,0,0,3.7,.16,2.5,'#8a5636'],[0,.16,0,3.5,.1,2.3,'#d8a468'],[0,.1,1.26,3.72,.07,.04,rc],[0,.26,.1,2.9,.02,1.7,shade(c,.2)],[0,.26,.1,2.6,.025,1.45,mix(c,'#fff4d6',.45)]]);
 /* paravent peint derrière chaque vedette */
@@ -4680,19 +4613,19 @@ function shCam(){const R=SHI.R,x0=SHX*TW-SHM,x1=x0+R.c.width,y0=SHZ*TD-R.wh,y1=y
 /* ---- dessin ---- */
 function shDraw(t,dt){const R=SHI.R,[tx,ty]=FC.on?fcTarget():shCam();if(FC.on){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const kk=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*kk;cam.y+=(ty-cam.y)*kk;const CX=Math.round(cam.x),CY=Math.round(cam.y),ox=SHX*TW-CX,oy=SHZ*TD-CY;
  cx.fillStyle='#1e1838';cx.fillRect(0,0,VW,VH);cx.drawImage(R.c,ox-SHM,oy-R.wh);const W2S=(x,y,z)=>[Math.round(x*TW-CX),Math.round(z*TD-y*TY-CY)],pt=(x,y,z)=>[Math.round(ox+x*TW),Math.round(oy+z*TD-y*TY)];
- for(const f of R.fx){if(f.t==='c')f.fn(ox,oy-R.wh,t);if(f.t==='mir')shMirror(f,ox-SHM,oy-R.wh);if(f.t==='diam')shDiam(ox+f.x*TW,oy-R.wh+f.y,t);if(f.t==='fan'){const[a,y]=pt(.2,f.y,f.z),[b]=pt(R.w-.2,f.y,f.z),C=noelOn()?['#c8403c','#3f8a55','#ffd34a']:['#e86a6a','#ffd34a','#7ac8ff','#9ae08a'];for(let i=0;i*9<b-a;i++){const u=i*9/(b-a),yy=y+Math.round(Math.abs(Math.sin(u*Math.PI*3))*16);cx.fillStyle='#5a3a28';cx.fillRect(a+i*9,yy,9,1);cx.fillStyle=C[i%C.length];cx.fillRect(a+i*9+1,yy+1,7,2);cx.fillRect(a+i*9+2,yy+3,5,2);cx.fillRect(a+i*9+3,yy+5,3,2)}}}
- const L=[];for(const e of R.ent)L.push(e);if(!phoNo()){const p=playerEnt(t);L.push({pl:p,key:P.z-SHZ,x:P.x-SHX,z:P.z-SHZ})}if(R.kp)L.push({kp:R.kp,key:R.kp.z,x:R.kp.x,z:R.kp.z});const rv=hsVil();if(rv)L.push({rv,key:rv.z-SHZ+(rv.slp?1.25:rv.up?.4:0),x:rv.x-SHX,z:rv.z-SHZ});for(const f of R.fx)if(f.t==='cord')L.push({cord:f,key:f.z,x:f.a,z:f.z});L.sort((a,b)=>a.key-b.key);
+ for(const f of R.fx){if(f.t==='c')f.fn(ox,oy-R.wh,t);if(f.t==='fan'){const[a,y]=pt(.2,f.y,f.z),[b]=pt(R.w-.2,f.y,f.z),C=noelOn()?['#c8403c','#3f8a55','#ffd34a']:['#e86a6a','#ffd34a','#7ac8ff','#9ae08a'];for(let i=0;i*9<b-a;i++){const u=i*9/(b-a),yy=y+Math.round(Math.abs(Math.sin(u*Math.PI*3))*16);cx.fillStyle='#5a3a28';cx.fillRect(a+i*9,yy,9,1);cx.fillStyle=C[i%C.length];cx.fillRect(a+i*9+1,yy+1,7,2);cx.fillRect(a+i*9+2,yy+3,5,2);cx.fillRect(a+i*9+3,yy+5,3,2)}}}
+ const L=[];for(const e of R.ent)L.push(e);if(!phoNo()){const p=playerEnt(t);L.push({pl:p,key:P.z-SHZ,x:P.x-SHX,z:P.z-SHZ})}if(R.kp)L.push({kp:R.kp,key:R.kp.z,x:R.kp.x,z:R.kp.z});const rv=hsVil();if(rv)L.push({rv,key:rv.z-SHZ+(rv.slp?1.25:rv.up?.4:0),x:rv.x-SHX,z:rv.z-SHZ});L.sort((a,b)=>a.key-b.key);
  cx.globalAlpha=.2;for(const e of L)if(e.s&&e.s.sh&&!e.up&&e.sh!==0){const[x,y]=pt(e.x,0,e.z);if(x>-140&&x<VW+140&&y>-140&&y<VH+140)cx.drawImage(e.s.sh.c,x-e.s.sh.ax,y-e.s.sh.ay)}cx.globalAlpha=1;
  cx.fillStyle='rgba(60,40,80,.24)';for(const e of L)if(e.pl||e.kp||e.rv&&!e.rv.slp&&!e.rv.up){const[x,y]=pt(e.x,0,e.z);cx.beginPath();cx.ellipse(x,y,e.kp?(R.k==='toit'?9:16):9,e.kp?4:3,0,0,7);cx.fill()}
  for(const q of dust){if(q.t<0)continue;const[sx,sy]=W2S(q.x,0,q.z),a=1-q.t/.45;cx.fillStyle=`rgba(255,248,232,${.6*a})`;cx.beginPath();cx.arc(sx+q.dx*q.t*14,sy-q.t*6,1.5+q.t*6,0,7);cx.fill()}
  hits=[];for(const it of R.it)if(it.hr)hits.push({x:ox-SHM+it.hr[0],y:oy-R.wh+it.hr[1],w:it.hr[2],h:it.hr[3],it});
  const act=ctxT&&ctxT.shi&&!ctxT.shi.kp?ctxT.shi:null;
- let pv=null;const pvH=[];for(const e of L){const[x,y]=pt(e.x,0,e.z);if(e.cord){const f=e.cord;const[ax,ay]=pt(f.a,.74,f.z),[bx]=pt(f.b,.74,f.z);for(let i=0;i<=bx-ax;i++){const y=ay+Math.round(Math.sin(i/(bx-ax)*Math.PI)*8);cx.fillStyle='#e0506a';cx.fillRect(ax+i,y,1,1);cx.fillStyle='#a02848';cx.fillRect(ax+i,y+1,1,2)}continue}if(e.pl){const p=e.pl,X=x-p.s.ax,Y=y-p.s.ay-p.bob;if(P.cos)cosAura(X,Y,p.s,t);breeze({s:p.s,sq:p.sq,an:p.an},X,Y,t);if(!phoOn())pv=[p.s,X,Y];continue}
+ let pv=null;const pvH=[];for(const e of L){const[x,y]=pt(e.x,0,e.z);if(e.pl){const p=e.pl,X=x-p.s.ax,Y=y-p.s.ay-p.bob;if(P.cos)cosAura(X,Y,p.s,t);breeze({s:p.s,sq:p.sq,an:p.an},X,Y,t);if(!phoOn())pv=[p.s,X,Y];continue}
   if(e.kp){const s=kpFrame(e.kp,t),X=x-s.ax,Y=y-s.ay;cx.drawImage(s.c,X,Y);hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,kp:1});if(R.k==='toit'&&!RM)kpSmoke(x+(s.ax>27?-3:3),y-90,t);continue}
   if(e.fn){e.fn(x,y,t);continue}
   if(e.rv){const v=e.rv;if(v.slp){const[a,b]=pt(hsE(v).lit[0],.62,hsE(v).lit[1]-.42);hsBed(v,a,b,t);hits.push({x:a-22,y:b-36,w:44,h:60,kp:1});continue}const a=vilAnim(v,t),s=a.s,X=x-s.ax,Y=y-s.ay-(a.bob||0)-(v.up||0);breeze({s,an:a,sq:a.sq},X,Y,t);hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,kp:1});continue}
   if(x<-150||x>VW+150||y<-40||y>VH+170)continue;let s=e.s;
-  if(e.draw==='man'){const A=e.set(),q=Math.floor(t/3.1+e.x)%7;s=q===5?A.left[0]:q===6?A.right[0]:A.down[0]}else if(e.draw==='pet'){const A=e.set();s=A.down[Math.floor(t*2.4+e.sd)%8]}
+  if(e.draw==='pet'){const A=e.set();s=A.down[Math.floor(t*2.4+e.sd)%8]}
   let up=e.up;if(e.osc&&!RM)up+=Math.round(Math.sin(t*1.1)*2.4);if(e.draw==='pet'&&!RM){const q=(t+e.sd*2)%5.2;if(q<.42)up+=Math.round(Math.sin(q/.42*Math.PI)*5)}
   const X=Math.round(x-s.ax),Y=Math.round(y-s.ay-up);if(e.it&&e.it===act){/* halo clair autour de l'article regardé */const o=shHalo(s);cx.globalAlpha=RM?.8:.62+.3*Math.sin(t*5);cx.drawImage(o,X-1,Y-1);cx.globalAlpha=1}
   if(e.draw==='pet')petPaint(cx,s,X,Y,e.a,t,1,0,y-e.up);else cx.drawImage(s.c,X,Y);if(pv&&!e.up&&s.c&&veilHit(pv,s,X,Y))pvH.push([s.c,X,Y]);if(e.it)hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,it:e.it});
@@ -4706,18 +4639,9 @@ function shDraw(t,dt){const R=SHI.R,[tx,ty]=FC.on?fcTarget():shCam();if(FC.on){c
  }
 let SHGW=null;function shGlow(){if(SHGW)return SHGW;const[c,g]=mk(160,160),q=g.createRadialGradient(80,80,4,80,80,80);q.addColorStop(0,'rgba(255,206,120,.42)');q.addColorStop(.35,'rgba(255,190,110,.18)');q.addColorStop(1,'rgba(255,180,100,0)');g.fillStyle=q;g.fillRect(0,0,160,160);return SHGW=c}
 const shHal=new WeakMap();function shHalo(s){const src=s.c;let o=shHal.get(src);if(o)return o;const[c,g]=mk(s.w+2,s.h+2);for(const[a,b]of[[0,1],[2,1],[1,0],[1,2],[0,0],[2,2],[0,2],[2,0]])g.drawImage(src,a,b);g.globalCompositeOperation='source-in';g.fillStyle='#fff4b0';g.fillRect(0,0,s.w+2,s.h+2);shHal.set(src,c);return c}
-/* le miroir montre le joueur vu de l'autre côté */
-function shMirror(f,x0,y0){if(phoNo())return;const x=P.x-SHX,z=P.z-SHZ;if(z>5||Math.abs(x-f.x)>1.6)return;const d=P.dir||'up',A=P.S[d==='up'?'down':d==='down'?'up':d],s=P.mv?A.walk[Math.floor(P.ph)%8]:A[0];cx.save();cx.beginPath();cx.rect(x0+f.q,y0+f.y,f.w,f.h);cx.clip();cx.globalAlpha=.86;const X=x0+f.q+f.w/2+(x-f.x)*TW,Y=y0+f.y+f.h+4-z*5;cx.drawImage(s.c,Math.round(X-s.ax),Math.round(Y-s.ay));cx.globalAlpha=.22;cx.fillStyle='#e8f4ff';cx.fillRect(x0+f.q,y0+f.y,f.w,f.h);cx.restore()}
-function shDiam(x,y,t){const d=diamSpr(),b=RM?0:Math.round(Math.sin(t*1.6)*2);cx.drawImage(d.c,Math.round(x-d.W/2),Math.round(y-d.H/2)-8+b);if(RM)return;const q=(t/.9)%1,j=Math.floor(t/.9),px=[-20,14,-6,24,2][j%5],py=[-12,-6,8,-14,18][j%5];twinkle(cx,Math.round(x+px),Math.round(y+py-8+b),q>.3&&q<.7?2:1,Math.sin(q*Math.PI),'#ffffff')}
 
 /* ---- Les commerçants : ils vivent dans leur boutique, s'occupent, saluent, commentent ce qu'on regarde ---- */
 const KP={
- etoile:{n:'Hector Doucepoil',r:'Maître d’hôtel de la Boutique Diamant',v:230,
-  st:[[8,8.6,0,1],[13.2,3.5,0,1],[4.2,8.4,0,0],[11.9,11.6,Math.PI/2,1],[4.1,11.6,-Math.PI/2,1],[8,7.7,0,0],[9.6,17,0,0]],
-  hi:['Oh, une visite ! Entre, il fait chaud ici.','Bienvenue. Je range mes griffes, promis.','Bonjour, toi. Je lustrais un diamant.'],
-  item:{skin:['Doux comme mon ventre. J’ai comparé.','Tourne autour, le dos est superbe.','Il t’irait à merveille.','Je l’ai brossé ce matin. Deux fois.'],pet:['Celle-ci dort sur mes pieds, le soir.','Elle n’a jamais eu peur de moi.','Parle-lui tout bas, elle adore ça.'],caisse:['Prends ton temps. Moi, j’ai tout l’hiver.']},rare:['Celui-là, je le regarde en cachette.','Attention, il brille même dans le noir.'],
-  ask:'Voir la collection',
-  chat:[['Au début, les clients avaient peur de mes cornes.','Et maintenant ?','Ils y accrochent leur écharpe. Je préfère, c’est plus utile.'],['Mon nœud papillon a un vrai diamant.','Il est lourd ?','Un peu. Mais sans lui, on me prend pour un tapis.'],['Je brosse ma crinière cent fois chaque matin.','Cent fois ?','J’ai de très grosses pattes. En vrai, je perds le compte à douze.'],['Barnabé m’a vendu un fauteuil « presque solide ».','Il a tenu ?','Presque. Depuis, je m’assois par terre et tout le monde est rassuré.']]},
  bric:{n:'Barnabé Farfouille',r:'Antiquaire du Bric-à-Bourg',v:300,
   st:[[11.8,2.95,0,1],[6,4.2,0,0],[5.6,9,-Math.PI/2,1],[16.4,13.4,Math.PI/2,1],[9.2,14.2,0,1],[17.4,24.3,0,1],[12.8,17.6,0,0]],
   hi:['Fouille, fouille ! Tout est à toucher.','Attention à ma théière, elle dort.','Ah ! J’ai retrouvé… toi !'],
@@ -4725,7 +4649,7 @@ const KP={
   ask:'Fouiller les rayons',
   chat:[['Tu as vu mon armoire ? Je la porte depuis trente ans.','Pourquoi sur le dos ?','La première fois, c’était pour la livrer. Le client avait déménagé. Je le cherche encore.'],['Dans le troisième tiroir, il y a un courant d’air.','Un vrai ?','Un courant d’air de 1902. Très rare. Je l’ouvre seulement en été.'],['Ma loupe grossit tout.','Même les prix ?','Surtout les prix. C’est pour ça que je les lis avec l’autre œil.'],['Côme veut poser un toit sur mon armoire.','C’est une bonne idée ?','Il dit que toute chose qu’on aime mérite un toit. Je réfléchis au grenier.']]},
  toit:{n:'Côme Songetoit',r:'Architecte de Toit Douillet',v:470,
-  st:[[8.5,4.1,0,1],[8.5,11.9,0,1],[5.1,12,-Math.PI/2,1],[11.9,10.4,Math.PI/2,1],[11.9,17.4,Math.PI/2,1],[6.4,17.8,0,0],[4.2,2.6,0,0]],
+  st:[[11,4.1,0,1],[11,11.9,0,1],[5.6,12,-Math.PI/2,1],[16.4,10.4,Math.PI/2,1],[16.4,17.4,Math.PI/2,1],[8.9,17.8,0,0],[6.3,2.6,0,0]],
   hi:['Oh… bonjour. Je dessinais un escalier.','Bienvenue. Baisse la tête, le nuage dort.','Tiens, quelqu’un ! Quelle belle fenêtre tu ferais.'],
   item:{maison:['Penche-toi : il y a même des rideaux.','J’y ai mis une chaise. Minuscule.','Je l’ai habitée en rêve, elle est douce.'],nuancier:['Touche les couleurs avec les yeux.','Le bleu, c’est du ciel qui reste.'],plan:['Tu es là. Le tout petit point.'],caisse:['Mes plans sont droits. Mes idées, moins.']},rare:['Celle-ci, je la dessine depuis toujours.'],
   ask:'Voir les maisons et les couleurs',
@@ -4752,10 +4676,10 @@ function kpGo(){const k=shKp(),x=P.x-SHX,z=P.z-SHZ;if(Math.hypot(k.x-x,k.z-z)<1.
 function kpTalk(){if(SHI&&SHI.h)return hsTalk();const k=SHI&&SHI.R.kp;if(!k)return;const Q=KP[k.k],tab=SH_DEF[k.k].sheet;stopForChat({x:SHX+k.x,z:SHZ+k.z});k.path=[];k.bt=0;
  const hello=hour()<6?'Tu ne dors pas ? Moi non plus. ':hour()<11?'Bonjour ! ':hour()>=18?'Bonsoir ! ':'';
  const talk=()=>{const[a,b,c]=Q.chat[k.ch++%Q.chat.length];ask(k.who,a,[{l:b,fn:()=>say(k.who,c)},{l:'À bientôt !',fn:null}])};
- ask(k.who,hello+{etoile:'Que veux-tu essayer aujourd’hui ?',bric:'Tu cherches, tu vends, ou tu papotes ?',toit:'De quoi rêve ta maison ?'}[k.k],[{l:Q.ask,fn:()=>openSheet(tab)},...(k.k==='bric'?[{l:'Vendre',fn:()=>{openSheet('bric');bricView='vendre';openSheet('bric')}}]:[]),{l:'Bavarder',fn:talk},{l:'À bientôt !',fn:null}])}
+ ask(k.who,hello+{bric:'Tu cherches, tu vends, ou tu papotes ?',toit:'De quoi rêve ta maison ?'}[k.k],[{l:Q.ask,fn:()=>openSheet(tab)},...(k.k==='bric'?[{l:'Vendre',fn:()=>{openSheet('bric');bricView='vendre';openSheet('bric')}}]:[]),{l:'Bavarder',fn:talk},{l:'À bientôt !',fn:null}])}
 /* toucher une façade : on marche jusqu'à la porte, qui s'ouvre toute seule */
 function shGo(k){const[x,z]=shDoor(k),p=galRoute(P,[x,z+1]);P.goal={x:P.x,z:P.z,o:null,t:0,way:[...p,[x,z+.6],[x,z]]}}
-/* ---- Les trois commerçants : dessinés entièrement par le code, chacun avec sa propre silhouette (ils n'utilisent pas le personnage de base).
+/* ---- Les commerçants : dessinés entièrement par le code, chacun avec sa propre silhouette (ils n'utilisent pas le personnage de base).
    kpDraw(id,p) rend une image ; p = {v:'f'|'s'|'b' (face, profil gauche, dos), w:pas 0-7 ou -1, br:respiration, bl:yeux fermés, m:humeur, sp:bouche ouverte, a:bras 0-3, o:occupation 0-3} */
 function kpPen(W,H){const G=Array.from({length:H},()=>Array(W).fill(null)),ok=(x,y)=>x>=0&&y>=0&&x<W&&y<H,lv=v=>v>.62?2:v>.22?1:v>-.3?0:v>-.72?-1:-2;
  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(ok(x,y))G[y][x]=c},hl=(x0,x1,y,c)=>{for(let x=Math.round(x0);x<=Math.round(x1);x++)px(x,y,c)},vl=(x,y0,y1,c)=>{for(let y=Math.round(y0);y<=Math.round(y1);y++)px(x,y,c)};
@@ -4853,7 +4777,7 @@ function kpCome(p){const g=kpPen(54,94),{px,hl,vl,ell,box,col,tube,art}=g,X=27,B
  const cy=B-74+y,cw=Math.round(wk*.7),D='#c8d4f0';for(const[a,c2,r]of[[-9,1,3.6],[9,1,3.4],[-4,2,4],[4,2,4],[0,0,5],[-12,2,2.2],[12,2,2]])ell(hx+a+cw,cy+c2,r+.6,r*.82,CL,{l:-.05});for(let i=-11;i<=11;i++)if(g.at(hx+i+cw,cy+4))px(hx+i+cw,cy+4,D);
  const hh=hx+cw;box(hh-5,cy-10,hh+5,cy-3,'#fff0d0');box(hh-1,cy-7,hh+1,cy-3,'#8a5a3a');px(hh+3,cy-7,'#ffb83a');px(hh+4,cy-7,'#ffe08a');px(hh+3,cy-6,'#ffe08a');px(hh+4,cy-6,'#ffb83a');px(hh-3,cy-7,'#7ab8e8');px(hh-4,cy-7,'#bfe4ff');box(hh+3,cy-17,hh+4,cy-13,'#a8584a');for(let i=0;i<6;i++)hl(hh-1-i*1.2,hh+1+i*1.2,cy-16+i,GTONE('#d8503c',i%2?0:-1));hl(hh-7,hh+7,cy-10,GTONE('#d8503c',-2));
  return kpEnd(g,X,p.r)}
-/* Hector Doucepoil : grand monstre à fourrure turquoise et crinière violette, cornes de bélier dorées, crocs, gilet de velours et nœud papillon à diamant (création originale, couleurs choisies par Noah) */
+/* Hector Doucepoil (parti avec son salon, dessin gardé en réserve) : grand monstre à fourrure turquoise et crinière violette, cornes de bélier dorées, crocs, gilet de velours et nœud papillon à diamant (création originale, couleurs choisies par Noah) */
 function kpHect(p){if(p.a&&!p.m&&!p.sp&&!p.bl)p.m='joy';const g=kpPen(82,92),{px,hl,vl,ell,tube,col,at}=g,X=41,B=88,s=p.v==='s',b=p.v==='b',wk=p.w>=0,ph=p.w/8*Math.PI*2,sn=wk?Math.sin(ph):0,cs=wk?Math.cos(ph):0,y=(p.br?1:0)-(wk&&p.w%4<2?1:0),FU='#3fbfc0',FD='#267f8a',MA='#c552c4',CR='#e6f7ec',MU='#c2e8dc',HO='#ecc872',VE='#5a3a98',VL='#8a68cc',GO='#ffd36b',NO='#6a2a4a',OC=p.o&&!b,DM=[['#e4f8ff',0],['#8fdcff',1],['#4f9ae8',2]];
  const hh=(a,q)=>hash3(a,q,7),TF=[0,1,2,-1,-2].map(q=>GTONE(FU,q)),TM=[0,1,2,-1,-2].map(q=>GTONE(MA,q));
  /* poil : mèches claires et sombres, bord en épis (repéré par rapport au corps, donc stable d'une image à l'autre) */
@@ -4907,7 +4831,7 @@ function kpHect(p){if(p.a&&!p.m&&!p.sp&&!p.bl)p.m='joy';const g=kpPen(82,92),{px
   const ny=B-40+y;ell(bx-13,ny,4,3.4,'#ffd36b');px(bx-14,ny,'#8fdcff');px(bx-14,ny-1,'#e4f8ff');px(bx-15,ny,'#8fdcff');px(bx-14,ny+1,'#4f9ae8')}
  /* ombres du pelage clair : vert d'eau, jamais de gris */const c1=GTONE(CR,-1),c2=GTONE(CR,-2),c3=GTONE(MU,-1),c4=GTONE(MU,-2);for(const r of g.G)for(let i=0;i<r.length;i++)if(r[i]===c1||r[i]===c3)r[i]='#a9d8cc';else if(r[i]===c2||r[i]===c4)r[i]='#7ab4b4';
  return kpEnd(g,X,p.r)}
-const KP_DRAW={etoile:kpHect,bric:kpBarn,toit:kpCome},KPC={};
+const KP_DRAW={bric:kpBarn,toit:kpCome},KPC={};
 function kpS(k,p){const id=k+(p.v||'f')+(p.r?1:0)+(p.w??-1)+(p.br?1:0)+(p.bl?1:0)+(p.sp?1:0)+(p.a||0)+(p.o||0)+(p.m||'');return KPC[id]||(KPC[id]=KP_DRAW[k]({v:'f',w:-1,a:0,o:0,...p}))}
 /* ===== Intérieurs des habitants : une maison à l'image de chacun =====
    Mêmes règles que les boutiques (pièce peinte une fois, meubles triés, R.it = ce qu'on peut toucher). On entre en poussant la porte (hsDoors) si l'habitant est chez lui ; sinon un mot dit où il est (vilKnock).
@@ -5345,7 +5269,7 @@ $('wish').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 $('ctx').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();if(ctxT)ctxAct(ctxT)});
 $('dlgEnd').onclick=e=>{e.stopPropagation();if(!$('dlgEnd').hidden)dlgTap()};
 $('dlg').addEventListener('pointerdown',e=>{if(e.target===$('dlgEnd'))return;e.preventDefault();dlgTap()});
-const hudTap=fn=>()=>{if(mode!=='play'||D.on)return;sheet?closeSheet():fn()};$('lvl').onclick=hudTap(()=>openSheet('profil'));$('qp').onclick=hudTap(()=>openSheet('objectifs'));$('cst').onclick=hudTap(()=>toast('Tes diamants s’échangent contre des skins et des mascottes à la Boutique Diamant.',IC.star));$('clkw').onclick=hudTap(()=>{cielVue='ciel';openSheet('infos')});$('cur').onclick=hudTap(()=>openSheet('sac'));
+const hudTap=fn=>()=>{if(mode!=='play'||D.on)return;sheet?closeSheet():fn()};$('lvl').onclick=hudTap(()=>openSheet('profil'));$('qp').onclick=hudTap(()=>openSheet('objectifs'));$('cst').onclick=hudTap(()=>openSheet('etoile'));$('clkw').onclick=hudTap(()=>{cielVue='ciel';openSheet('infos')});$('cur').onclick=hudTap(()=>openSheet('sac'));
 const cam={x:0,y:0};let hits=[];
 function toCanvas(cxp,cyp){const r=cv.getBoundingClientRect();return[(cxp-r.left)/r.width*VW,(cyp-r.top)/r.height*VH]}
 function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py]=toCanvas(cxp,cyp);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const tx=Math.floor(wx),tz=Math.floor(wz);
@@ -5585,7 +5509,7 @@ const PHO_MOOD=[['joie','Joyeux'],['rire','Mort de rire'],['tendre','Tendre'],['
 const phoOn=()=>!!(dmode&&dmode.pho),phoNo=()=>phoOn()&&!!dmode.nohero,phoAn=()=>typeof anPose==='function';
 const phoP=()=>S.pho||(S.pho={f:'p',fr:'',d:0,n:0});
 const phoTown=()=>(S.town||'').trim()||'Bourg';
-const phoPlace=()=>inShop()&&SHI.h?['s_'+SHI.k,'Chez '+hsVil().name]:inShop()?['s_'+SHI.k,{etoile:SHOP_E,bric:SHOP_B,toit:SHOP_T}[SHI.k]||'Boutique']:S.inside?['m'+(H().fl||0),'Ma maison']:S.city?['g','Galerie de Bourg']:S.isle?['i','Île mystère']:['b','Au bourg'];
+const phoPlace=()=>inShop()&&SHI.h?['s_'+SHI.k,'Chez '+hsVil().name]:inShop()?['s_'+SHI.k,{bric:SHOP_B,toit:SHOP_T}[SHI.k]||'Boutique']:S.inside?['m'+(H().fl||0),'Ma maison']:S.city?['g','Galerie de Bourg']:S.isle?['i','Île mystère']:['b','Au bourg'];
 /* recréée au besoin : un changement de saison en plein cadrage refait le joueur */
 const phoPose=()=>P.pose||(P.pose={i:0,mood:'',dir:'down'});
 function phoPlayer(t){const q=phoPose(),e={key:P.z,wx:P.x,wz:P.z,pl:1,ch:1,bob:0,sq:0},p=PHO_POSE[q.i]||PHO_POSE[0],A=P.S[q.dir];
@@ -6536,8 +6460,7 @@ function drawW(t,dt){const TT=mode==='title';
    for(const d of decos)if(litDecor.has(d.k))add(d.x+.5,1,d.z+.5,d.k==='lanterne'||d.k==='feu'?3:2);
    for(const o of objs.values()){
     if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'){
-     if(o.type==='lampe_g')add(o.x+.5,1.3,o.z+.5,3);else add(o.x+o.w/2,.6,o.z+o.d+.2,2.6);
-     if(o.type==='shop_etoile'&&S.city)add(o.x+o.w/2,3.62,o.z+o.d/2-.4,2.2)
+     if(o.type==='lampe_g')add(o.x+.5,1.3,o.z+.5,3);else add(o.x+o.w/2,.6,o.z+o.d+.2,2.6)
     }else if(o.kind==='fly'&&o.s)add(o.x+.5,.5,o.z+.5,1.4)
    }
    for(const d of decos)if(d.k==='cabane')add(d.x+1,.6,d.z+2.2,2.2)
@@ -6560,14 +6483,14 @@ function drawW(t,dt){const TT=mode==='title';
 function hudDraw(){hudCiel();const h=hour(),hh=Math.floor(h),mm=Math.floor(S.min%60);const kk=`${S.name}|${S.lv}|${S.xp}|${S.coins}|${S.stars}|${hh}${mm}|${S.wx}`;if(kk!==hudKey){hudKey=kk;$('lv').textContent=S.lv;$('xpb').style.width=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%';$('xpt').textContent=`${S.xp} / ${xpNeed(S.lv)} XP`;if(hudC!==null&&S.coins>hudC)pulseHud('cur');if(hudS!==null&&S.stars>hudS)pulseHud('cst');hudC=S.coins;hudS=S.stars;showCount('coins',S.coins);showCount('stars',S.stars);$('lvl').setAttribute('aria-label',(S.name||'Moi')+', niveau '+S.lv+', '+S.xp+' sur '+xpNeed(S.lv)+' XP');$('clk').textContent=`${p2(hh)}:${p2(mm)}`;$('dte').textContent=fmtDate(nowD());$('clkw').setAttribute('aria-label',`${p2(hh)}:${p2(mm)}, ${S.wx}. Ouvrir le ciel et la note du bourg`);$('pname').textContent=S.name||'Moi'}hudFit($('pname'));hudFit($('stars'))}
 
 /* ---- barre ---- */
-const BAR=[['sac','Inventaire','bag',()=>openSheet('sac')],['carte','Carte','map',()=>openSheet('carte')],['hab','Habitants','hab',()=>openSheet('hab')]];
+const BAR=[['sac','Inventaire','bag',()=>openSheet('sac')],['carte','Carte','map',()=>openSheet('carte')],['shop',SHOP_E,'star',()=>openSheet('etoile')]];
 /* les pièces et les étoiles défilent jusqu'au nouveau total au lieu de sauter d'un coup */
 const cntA={};function cntPaint(id,v,n){const el=$(id),txt=v.toLocaleString('fr-FR'),fin=n.toLocaleString('fr-FR');el.textContent=txt;el.classList.toggle('long',fin.length>6);el.classList.toggle('wide',fin.length>8);if(v===n)hudFit(el)}
 /* nom et monnaies toujours en entier : la taille descend un peu plutôt que de couper le texte */
 function hudFit(el){const k=el.textContent+'|'+el.className+'|'+VW+'|'+hudFont;if(el._fit===k||!el.clientWidth)return;el._fit=k;el.style.fontSize='';let z=parseFloat(getComputedStyle(el).fontSize);while(z>10&&el.scrollWidth>el.clientWidth)el.style.fontSize=(z-=.5)+'px'}
 let hudFont=0;document.fonts?.ready.then(()=>{hudFont=1;hudKey=''});
 function showCount(id,n){let a=cntA[id];if(!a||RM||document.hidden){if(a&&a.raf)cancelAnimationFrame(a.raf);cntA[id]={v:n,to:n,raf:0};return cntPaint(id,n,n)}a.to=n;if(a.raf||a.v===n)return;let last=performance.now();const step=now=>{const k=1-Math.exp(-(now-last)/85);last=now;const d=a.to-a.v;a.v=Math.abs(d)<1.5?a.to:a.v+d*Math.max(k,.06);cntPaint(id,Math.round(a.v),a.to);a.raf=a.v===a.to?0:requestAnimationFrame(step)};a.raf=requestAnimationFrame(step)}
-function buildBar(){$('bar').replaceChildren(...BAR.map(([k,l,ic,fn])=>{const b=document.createElement('button');b.id='b_'+k;{const i2=pick(IC[ic]);if(k==='carte'){const r=document.createElement('div');r.className='ring';r.append(i2);b.append(r)}else b.append(i2)}const s=document.createElement('span');s.textContent=l;b.append(s);b.onclick=e=>{e.stopPropagation();if(sheet||D.on||fading||mode!=='play')return;au();if(dmode)stopDeco();fn()};return b}))}
+function buildBar(){$('bar').replaceChildren(...BAR.map(([k,l,ic,fn])=>{const b=document.createElement('button');b.id='b_'+k;{const i2=pick(IC[ic]);if(k==='carte'){const r=document.createElement('div');r.className='ring';r.append(i2);b.append(r)}else if(k==='shop'){/* le diamant de la Boutique tourne et brille en continu */const g=document.createElement('i'),m=document.createElement('img');g.className='gem';m.className='px';m.alt='';m.dataset.cur='d';m.src=icoURL(IC.star);g.append(m,document.createElement('u'),document.createElement('u'));b.append(g)}else b.append(i2)}const s=document.createElement('span');s.textContent=l;b.append(s);b.onclick=e=>{e.stopPropagation();if(sheet||D.on||fading||mode!=='play')return;au();if(dmode)stopDeco();fn()};return b}))}
 function buildHud2(){buildSide();const mg=$('mgrid');mg.replaceChildren(pick(IC.menu));{const t=document.createElement('small');t.textContent='Options';mg.append(t)}mg.onpointerdown=e=>{e.preventDefault();e.stopPropagation();au();if(D.on||fading)return;if(dmode)stopDeco();sfx.sel();openSheet('opt')};mg.hidden=true}
 function badge(){if(!S)return;const set=(k,n)=>{const b=$('b_'+k);if(!b)return;let e=b.querySelector('em');if(n){if(!e){e=document.createElement('em');b.append(e)}e.textContent=n}else if(e)e.remove()};set('craft',S.craft.filter(j=>j.end<=Date.now()).length);tutoTick();qpUpd();ensureDaily()}
 setInterval(badge,2000);
@@ -6748,7 +6671,7 @@ function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmo
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
 let habAskT=8;function habNag(dt){habAskT-=dt;if(habAskT>0)return;habAskT=6;if(mode!=='play'||!S||!S.intro||D.on||sheet||lvOn||dmode||pmode||fsh||cine||fading||!pathsHere())return;const H=HS(),id=H.on.find(x=>!H.plot[x]);if(!id)return;const h=HAB.find(x=>x.id===id);if(!h)return;habAskT=240;
  ask({name:h.n,voice:h.voice||600},h.id==='noah'?'Salut ! Tu m’aides à choisir où mettre ma maison ? Roman voulait la mettre dans un arbre.':`Bonjour ! Je viens d’arriver. Tu me montres où construire ma maison ?`,[{l:'Oui, choisir l’endroit',fn:()=>habPlaceStart(id)},{l:'Plus tard',fn:null}])}
-function findInvit(){S.invit=(S.invit||0)+1;sfx.up();toast('Une invitation d’habitant ! Utilise-la dans « Habitants ».',IC.hab);save()}
+function findInvit(){S.invit=(S.invit||0)+1;sfx.up();toast('Une invitation d’habitant ! Utilise-la dans Carte → Habitants.',IC.hab);save()}
 const habSC={};function habSet(h){return habSC[h.id]||(habSC[h.id]=heroSet(h.look,h.hat||null))}
 let habView='h';function habTab(B,h3,p){bookNav(B,[['h','Habitants'],['a','Mascottes']],habView,k=>{habView=k;openSheet('hab')});
  if(habView==='a')return petTab(B,h3,p);habGallery(B)}
@@ -6768,7 +6691,7 @@ const habBg=h=>COS_BG[h.secret?4:Math.max(0,h.r-1)];
 const habGW=new WeakMap();
 function habGrey(h,sp){let r=habGW.get(sp.c);if(r)return r;const t=document.createElement('canvas');t.width=sp.c.width;t.height=sp.c.height;const tg=t.getContext('2d');tg.drawImage(sp.c,0,0);
  const d=tg.getImageData(0,0,t.width,t.height),q=d.data;for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;if(h.secret){q[i]=58;q[i+1]=44;q[i+2]=92}else{const l=q[i]*.3+q[i+1]*.59+q[i+2]*.11;for(let j=0;j<3;j++)q[i+j]=(q[i+j]*.6+l*.4)*.85+14}}tg.putImageData(d,0,0);r={c:t,ax:sp.ax,ay:sp.ay};habGW.set(sp.c,r);return r}
-/* en vitrine, chacun vit : il respire, se tourne, marche sur place et saute de joie de temps en temps (comme les skins de la Boutique Diamant) */
+/* en vitrine, chacun vit : il respire, se tourne, marche sur place et saute de joie de temps en temps (comme les skins de la Boutique) */
 function habFrame(h,t){const A=habSet(h),ph=Math.floor(t/2.6),dir=['down','left','down','right'][ph%4],D=A[dir];if(dir==='down'&&ph%4===2)return A.down.joy[Math.floor(t*6)%4];return dir==='down'?D[Math.floor(t*3)%8]:D.walk[Math.floor(t*7)%8]}
 function habDraw(cv,t){const h=cv._h,got=cv._got,big=cv._big;
  const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=got||h.secret?habBg(h):['#cfc6d6','#7a6e8c'];
@@ -6916,7 +6839,7 @@ const WMS={};function wmSprites(){if(WMS.ok)return wmTheme();Object.assign(WMS,{
  const shop=(wall,a1,a2,sign)=>{const[c,g]=mk(15,15);g.fillStyle='#ffffff';g.fillRect(0,0,15,2);g.fillStyle=wall;g.fillRect(0,2,15,13);g.fillStyle=shade(wall,-.16);g.fillRect(12,2,3,13);g.fillStyle=sign;g.fillRect(3,3,9,3);g.fillStyle='#fff6e2';g.fillRect(4,4,7,1);
   for(let x=0;x<15;x++){g.fillStyle=(x>>1)%2?a2:a1;g.fillRect(x,7,1,3+((x>>1)%2?0:1))}
   g.fillStyle='#5a6a98';g.fillRect(2,11,4,3);g.fillStyle='#8a5a3a';g.fillRect(9,11,3,4);return outl(c)};
- WMS.shops=[shop('#e8c9a0','#e07a3a','#fff4d6','#a8744e'),shop('#c8b8f0','#6a4c9a','#ffd36b','#6a4c9a'),shop('#b8e0c0','#4a9a6a','#fff4d6','#3f7a55')];
+ WMS.shops=[shop('#e8c9a0','#e07a3a','#fff4d6','#a8744e'),shop('#7cbcd8','#d0503a','#fff4dc','#1e4a6a')];
  Object.assign(WMS,{bench:wmSpr(["wwwww","bbbbb","k...k"],{w:'#f4f6fc',b:'#a8744e',k:'#6a4a3a'}),pot:wmSpr([".ll.","llld","lldd",".pp.",".pp."],{l:'#4a9a6a',d:'#3f7a55',p:'#c8766a'}),
   rowb:wmSpr(["...h..","...b..","pppppp",".dddd."],{h:'#f4d2b0',b:'#e04060',p:'#c8945e',d:'#a8744e'}),
   comp:wmSpr(["....Y....","...YYA...","...YYA...","..CYYAD..","CCCCODDDD","..CAAYD..","...AAY...","...AAY...","....A...."],{Y:'#ffd36b',A:'#c0761a',C:'#fff4d6',D:'#e8cfa4',O:'#5a3a28'},'#5a3a28')});
@@ -7014,7 +6937,7 @@ function wmDraw(st,t){const{g,W,H,is}=st;const S2=wmSprites(),dk=dark(),noel=noe
  {const bx=B.x-B.rx*.6,b0=B.y+B.ry*1.3,by=b0+Math.round(Math.sin(t*2.1)),r=((t*.7)%1),ex=bx-12,ey=b0-2;g.fillStyle=`rgba(232,246,255,${.7*(1-r)})`;g.fillRect(Math.round(ex-1-r*4),Math.round(b0-1),Math.round(2+r*8),1);px(ex,ey+Math.round(Math.sin(t*3)*.6),'#e04060');at(S2.rowb,bx,by);g.fillStyle='#4a3a50';for(let k=0;k<=8;k++){const q=k/8;g.fillRect(Math.round(bx-1+(ex-bx+1)*q),Math.round(by-6+(ey-by+6)*q-Math.sin(q*Math.PI)*2),1,1)}}
  // ——— La Galerie ———
  foam(G);g.drawImage(G.b.c,Math.round(G.x-G.b.ox),Math.round(G.y-G.b.oy));at(S2.dock,G.x-G.rx*.62,G.y+G.ry*.98);
- const shx=[-.52,0,.52];shx.forEach((dx,i)=>at(S2.shops[i],G.x+dx*G.rx,G.y-.12*G.ry));
+ const shx=[-.36,.36];shx.forEach((dx,i)=>at(S2.shops[i],G.x+dx*G.rx,G.y-.12*G.ry));
  at(S2.lamp,G.x-.82*G.rx,G.y+.3*G.ry);at(S2.lamp,G.x+.82*G.rx,G.y+.3*G.ry);at(S2.fount,G.x,G.y+.55*G.ry);
  at(S2.bench,G.x-.38*G.rx,G.y+.62*G.ry);at(S2.bench,G.x+.38*G.rx,G.y+.62*G.ry);at(S2.pot,G.x-.78*G.rx,G.y-.02*G.ry);at(S2.pot,G.x+.8*G.rx,G.y-.02*G.ry);
  // jet de la fontaine
@@ -7075,7 +6998,7 @@ function wmDraw(st,t){const{g,W,H,is}=st;const S2=wmSprites(),dk=dark(),noel=noe
  }
 const WM_INFO=()=>{const e=curEvent();return{
  bourg:{n:S.town||'Le Bourg',d:(TH.snow?'Ton île enneigée : ta maison, tes habitants, la forêt, l’étang gelé et la plage.':'Ton île : ta maison, tes habitants, la forêt, l’étang et la plage.')+' Une hache permet d’ouvrir les Terres Blanches derrière la lisière.'},
- galerie:{n:'Galerie de Bourg',d:`Bric-à-Bourg, Boutique Diamant et Toit Douillet${e&&!noelOn()?', plus le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`},
+ galerie:{n:'Galerie de Bourg',d:`Bric-à-Bourg et Toit Douillet${e&&!noelOn()?', plus le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`},
  myst:{n:'Île mystère',d:'Un habitant, parfois célèbre, ou un petit animal s’y promène… ou personne ! Ressources toujours fraîches. Chances : légendaire 3 %, épique 10 %, rare 20 %, commun 32 %, personne 35 %.'+(FRT.some(f=>!VF().got[f])?` Et ${FR_NEW*100} % de chances d’y trouver un fruit nouveau, à coup sûr au ${FR_PITY+1}e voyage.`:'')}}};
 function carteTab(B,h3,p){const cur=S.inside?'bourg':curMap()==='ile'?'myst':curMap();if(!wmSel)wmSel=cur;
  const box=document.createElement('div');box.className='wmap';B.append(box);
@@ -7101,6 +7024,8 @@ function carteTab(B,h3,p){const cur=S.inside?'bourg':curMap()==='ile'?'myst':cur
  const row2=document.createElement('div');row2.className='wgo';
  for(const[k,ic]of[['bourg',WMS.ico_bourg],['galerie',WMS.ico_gal],['myst',WMS.ico_myst]]){const here=k===cur&&k!=='myst',lk=k==='myst'&&S.lv<3;const b=document.createElement('button');b.className=(here?'here':lk?'lock':k==='myst'&&wmSel==='myst'?'sel':'go')+' i_'+k;b.disabled=here;b.append(pick(ic));const t=document.createElement('b');t.textContent=k==='bourg'?(S.town||'Le Bourg'):k==='galerie'?'Galerie':'Île mystère';const sm=document.createElement('small');sm.textContent=here?'Tu es ici':lk?'Niveau 3':k==='myst'?'Ticket':'Y aller ›';b.append(t,sm);b.onclick=e=>{e.stopPropagation();wmPick(k,cur)};row2.append(b)}
  B.append(row2);
+ // les habitants et les mascottes : un bouton sous les îles, avec la pastille des invitations
+ {const b=document.createElement('button');b.className='whab';b.id='w_hab';const t=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),a=document.createElement('b');n.textContent='Habitants';m.textContent='Tes voisins, tes invitations et tes mascottes';a.textContent='›';t.append(n,m);b.append(pick(IC.hab),t,a);b.onclick=()=>{sfx.sel();openSheet('hab')};B.append(b)}
  // tickets de l'île mystère, juste dessous quand on la choisit
  if(wmSel==='myst'&&S.lv>=3){const d=document.createElement('div');d.className='wmi';const m=document.createElement('div');const b=document.createElement('b');b.textContent=inf.myst.n;const s=document.createElement('small');s.textContent=inf.myst.d;m.append(b,s);d.append(m);const bx=document.createElement('div');bx.className='myst';bx.append(btn(`${MYST_P} p.`,mystAsk,S.coins<MYST_P));d.append(bx);
   const V=VF(),fr=document.createElement('div');fr.className='wmf';const fl=document.createElement('small');fl.textContent=`Fruits découverts : ${FRT.filter(f=>V.got[f]).length} / ${FRT.length}`;fr.append(fl);for(const f of FRT){const c=pick(fruitSpr(f));if(!V.got[f])c.className='no';c.setAttribute('role','img');c.setAttribute('aria-label',V.got[f]?FRN[f][1]:'Fruit à découvrir');fr.append(c)}d.append(fr);B.append(d)}
@@ -7123,7 +7048,7 @@ function sideBtn([k,l,ic,fn]){const b=document.createElement('button');b.id='s_'
 function buildSide(){const R=[['def','Défis','trophy',()=>openSheet('objectifs')]];if(curEvent())R.push(['evt','Évènement','star',()=>openSheet('noel')]);$('side').replaceChildren(...R.map(sideBtn));
  $('lgrid').replaceChildren(...[['car','Carnet','book',()=>openSheet('carnet')],['mod','Modification','trav',()=>startDeco(null)],['pho','Photo','photo',phoStart]].map(sideBtn))}
 function badgeSet(id,n){const b=$(id);if(!b)return;let e=b.querySelector('em');if(n){if(!e){e=document.createElement('em');e.className='ntf';b.append(e)}const t=n>99?'99+':String(n);if(e.textContent!==t)e.textContent=t}else if(e)e.remove()}
-function side2(){if(!S||!S.daily)return;badgeSet('s_def',goalTodo().all);/* récompenses à réclamer */const a=advToday();badgeSet('s_evt',a&&!advGot(a)&&tutoDone()?'!':0);badgeSet('b_hab',(S.invit||0)+(S.invitR||0));badgeSet('b_sac',S.craft.filter(j=>j.end<=Date.now()).length);$('clkw').classList.toggle('new',tutoDone()&&(S.days||1)>1&&S.vu!==S.day&&dayHot())}
+function side2(){if(!S||!S.daily)return;badgeSet('s_def',goalTodo().all);/* récompenses à réclamer */const a=advToday();badgeSet('s_evt',a&&!advGot(a)&&tutoDone()?'!':0);{const n=(S.invit||0)+(S.invitR||0);badgeSet('b_carte',n);badgeSet('w_hab',n)};badgeSet('b_sac',S.craft.filter(j=>j.end<=Date.now()).length);$('clkw').classList.toggle('new',tutoDone()&&(S.days||1)>1&&S.vu!==S.day&&dayHot())}
 function townEd(B){const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=18;i.placeholder='Bourg';i.value=S.town||'';i.setAttribute('aria-label','Nom du bourg');w.append(i,btn('OK',()=>{S.town=i.value.trim().slice(0,18);sfx.sel();save();toast(`Bienvenue à ${S.town||'Bourg'} !`)}));B.append(w)}
 function nameEd(B){const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=14;i.placeholder='Ton prénom';i.value=S.name||'';i.setAttribute('aria-label','Ton prénom');w.append(i,btn('OK',()=>{S.name=i.value.trim().slice(0,14);hudKey='';sfx.sel();save();toast(S.name?`Enchanté, ${S.name} !`:'Nom effacé')}));B.append(w)}
 /* neige */
@@ -7264,7 +7189,7 @@ function petDraw(L,t){if(!pet||S.city||S.isle||S.inside)return;const A=pet.S,dir
 function petIntro(){S.pets=PS();save();const c=petDef('caramel'),b=petDef('biscuit');
  ask(SYS,'Un chaton et un chiot se sont blottis contre ta tente pour avoir chaud. Lequel veux-tu adopter ?',[{l:`${c.n}, le ${c.desc}`,fn:()=>petAdopt('caramel',1)},{l:`${b.n}, le ${b.desc}`,fn:()=>petAdopt('biscuit',1)}])}
 function petAdopt(id,first){const ps=PS(),d=petDef(id);if(!d)return;const had=ps.got[id];ps.got[id]=(ps.got[id]||0)+1;if(!ps.eq||first){ps.eq=id;petSpawn();if(pet)poof(pet.x,pet.z)}sfx.up();save();
- say(SYS,first?[`${d.n} s’installe autour de ta tente !`,`Ta mascotte vit près de chez toi et te donne un bonus : ${petPk(d)}. Passe la voir et touche-la pour un câlin.`,'D’autres mascottes t’attendent à la Boutique Diamant. Une seule vit autour de ta tente : change-la dans Inventaire → Casier → Mascottes.']:[`✦ ${RAR[d.r][0].toUpperCase()} ✦ ${d.n}, ${d.desc}, ${had?'revient te voir':'t’adopte'} !`,had?'Tu l’as déjà : il repart gambader, et te laisse 150 pièces trouvées dans les herbes.':`Son bonus quand il vit autour de ta tente : ${petPk(d)}. Choisis-le dans Inventaire → Casier → Mascottes.`]);if(had&&!first){S.coins+=150}}
+ say(SYS,first?[`${d.n} s’installe autour de ta tente !`,`Ta mascotte vit près de chez toi et te donne un bonus : ${petPk(d)}. Passe la voir et touche-la pour un câlin.`,'D’autres mascottes t’attendent dans la Boutique. Une seule vit autour de ta tente : change-la dans Inventaire → Casier → Mascottes.']:[`✦ ${RAR[d.r][0].toUpperCase()} ✦ ${d.n}, ${d.desc}, ${had?'revient te voir':'t’adopte'} !`,had?'Tu l’as déjà : il repart gambader, et te laisse 150 pièces trouvées dans les herbes.':`Son bonus quand il vit autour de ta tente : ${petPk(d)}. Choisis-le dans Inventaire → Casier → Mascottes.`]);if(had&&!first){S.coins+=150}}
 function petTap(){const d=pet&&pet.d;if(!d)return;pet.face=Math.atan2(P.x-pet.x,P.z-pet.z);pet.mv=0;pet.tg=null;pet.via=null;pet.w=3;const who={name:d.n,voice:d.sp==='chat'?1150:880};
  ask(who,`${d.n} ${d.sp==='chat'?'ronronne':d.sp==='renne'?'fait briller son nez rouge':'remue la queue'} au pied de ta tente. Bonus : ${petPk(d)}.`,[{l:'Caresser',fn:petPat},{l:'Changer de mascotte',fn:()=>{lockCat='pet';lockSel=null;openSheet('casier')}},{l:'Rien',fn:null}])}
 function petPat(){const ps=PS(),d=pet.d;ps.love[d.id]=(ps.love[d.id]||0)+1;P.joyT=.9;pet.react=1.2;pet.hop=HOP;if(ps.pat!==S.day){ps.pat=S.day;addXP(10);toast(`♥ ${d.n} est aux anges ! +10 XP`)}else toast(`♥ ${d.n} adore les câlins.`);sfx.sel();save()}
@@ -7284,13 +7209,13 @@ function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((
   if(ps.eq===a.id){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
   const n=document.createElement('span');n.textContent=a.n;d.append(n);d.onclick=()=>{if(lockSel===a)return;sfx.pick();lockSel=a;re()};g.append(d)});
  if(own.length<PETS.length){const m=document.createElement('div');m.className='lkcard more';const s=document.createElement('span');s.textContent='Plus de mascottes';const i=document.createElement('b');i.textContent='★';m.append(i,s);
-  m.onclick=()=>{sfx.sel();if(S.city)openSheet('etoile');else toast('La Boutique Diamant est à la Galerie de Bourg (bouton Carte).')};g.append(m)}
+  m.onclick=()=>{sfx.sel();openSheet('etoile')};g.append(m)}
  B.append(g);
- p(own.length?'Une seule mascotte vit autour de ta tente et te donne son bonus. Touche une carte, puis « Installer ». Plus elle est rare, plus elle brille !':'Pas encore de mascotte. Il y en a à la Boutique Diamant et sur l’Île mystère.');lockLoop()}
+ p(own.length?'Une seule mascotte vit autour de ta tente et te donne son bonus. Touche une carte, puis « Installer ». Plus elle est rare, plus elle brille !':'Pas encore de mascotte. Il y en a dans la Boutique et sur l’Île mystère.');lockLoop()}
 function petTag(d){const s=document.createElement('span');s.className='rar';s.textContent=COS_RAR[petR(d)][0];s.style.background=COS_RAR[petR(d)][1];return s}
 /* Habitants / Mascottes : même page que les habitants (aperçu + grille, comme le Casier). Toutes les mascottes, des plus rares aux plus communes ; case grise mais sprite visible tant qu'on ne l'a pas */
 let petSel=null;const petGC={};
-const petHow=a=>a.secret?'Personne ne sait comment le faire venir…':a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver à la Boutique Diamant (Galerie de Bourg) ou sur l’Île mystère.';
+const petHow=a=>a.secret?'Personne ne sait comment le faire venir…':a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver dans la Boutique ou sur l’Île mystère.';
 function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
  const sel=list.find(a=>a.id===petSel)||petDef(ps.eq)||list.find(a=>ps.got[a.id])||list[0];petSel=sel.id;
  const re=()=>{const y=$('sbody').scrollTop;openSheet('hab');$('sbody').scrollTop=y};
