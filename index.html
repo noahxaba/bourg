@@ -34,8 +34,6 @@ body{font-synthesis:none;color:var(--ink);font:600 16px/1.4 Tiny5,'Pixelify Sans
 img.px,canvas.px{image-rendering:pixelated}
 #hud{top:0;padding:calc(env(safe-area-inset-top) + 8px) 8px 0;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
 .pill{pointer-events:auto;background:var(--box);border:3px solid var(--edge);box-shadow:inset 0 0 0 2px #5a4060;padding:4px 9px;line-height:1.2;font-size:15px;white-space:nowrap;cursor:pointer;border-radius:6px}
-#lvl{display:flex;align-items:center;gap:7px}
-#lvl b{display:grid;place-items:center;width:30px;height:30px;background:var(--gold);color:#3a2408;font-size:17px;border:2px solid var(--edge);border-radius:4px}
 .xpr{display:flex;align-items:center;gap:5px;margin-top:2px}.xpr small{font-size:13px;font-weight:800;color:#f4e4c8;opacity:.9}.xp{height:6px;width:64px;background:#120c14;margin-top:3px;border-radius:3px;overflow:hidden}.xp i{display:block;height:100%;background:var(--gold)}
 
 #wish{top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);padding:9px 16px;font-size:16px;border-radius:20px;background:#2a2050;color:#fff4b0;border:3px solid #fff4b0;font-family:inherit;box-shadow:0 0 18px #fff4b080}
@@ -174,13 +172,6 @@ button:active{filter:brightness(1.3)}button:focus-visible{outline:3px solid var(
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#more,#ctx{animation:none}}
 #hud{display:block!important;padding:calc(env(safe-area-inset-top) + 8px) 8px 0}
-#hud .chips{display:grid;grid-template-columns:1.35fr 1fr 1.15fr;gap:6px}
-.chip{pointer-events:auto;position:relative;overflow:hidden;height:36px;border-radius:999px;background:#fff6e2;border:3px solid #5a3a28;box-shadow:0 3px 0 #2a1a2a55;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;color:#5a3418;font:800 17px Tiny5,'Pixelify Sans',sans-serif;min-width:0;cursor:pointer}
-.chip img{width:22px;height:22px;image-rendering:pixelated;position:relative;flex:0 0 22px}.chip>span{position:relative;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cst{background:#efe8ff;color:#3e2e6a}#cst u{position:relative;text-decoration:none;width:16px;height:16px;border-radius:50%;background:#8a6ae0;color:#fff;font-size:14.5px;line-height:15px;text-align:center;flex:0 0 16px}
-#lvl #xpb{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#ffe28a,#f2b84a);width:0;transition:width .4s}
-#lvl #lv{position:relative;flex:0 0 26px;height:26px;border-radius:50%;background:#5a3a28;color:#ffe28a;display:grid;place-items:center;font-size:15px}
-#lvl #pname{text-align:left;font-size:15px}#lvl #xpt{display:none}
 #clkw{top:calc(env(safe-area-inset-top) + 54px);left:8px;right:auto;width:64px;padding:5px 0 4px;border-radius:16px;background:rgba(42,30,48,.82);border:2px solid #6a4c70;color:#fff4dc;text-align:center;pointer-events:auto;cursor:pointer}
 #clkw i{display:block;font-style:normal;font-size:16px;line-height:1}#clkw b{display:block;font-size:16px;font-weight:800;letter-spacing:.5px}#clkw small{display:block;font-size:13px;font-weight:700;opacity:.85;line-height:1.15}
 #qp{top:calc(env(safe-area-inset-top) + 58px);left:80px;right:72px;padding:9px 10px 8px;background:#fffaf0;border:3px solid #f0b85a;border-radius:16px;color:#5a3e4a;box-shadow:0 3px 0 rgba(90,58,40,.25);pointer-events:auto;cursor:pointer}
@@ -494,15 +485,11 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #ttl .mn #tplay:active{box-shadow:0 1px #5a3a28}
 #ttl .mn #topt{font-size:17px;width:62%;align-self:center}
 #ttl .cr{font:normal 13.5px Tiny5,'Pixelify Sans',sans-serif;letter-spacing:0;background:#382437cd}
-#hud .chips{grid-template-columns:1.1fr 1fr 1.3fr;gap:5px}
-#hud .chip{height:44px;padding:0 7px 0 4px;gap:4px;font:normal 18px Tiny5,'Pixelify Sans',sans-serif;border-radius:16px}
 /* Rareté : la carte entière prend la couleur, et un bandeau la nomme sous l'image. Halo à partir de Légendaire. */
 .scard{border-color:var(--rc);box-shadow:0 0 0 2px #3a2438,0 4px 0 2px #3a2438}.scard .snm{border-top:0}.sgrid{gap:10px;padding:3px}
 .rband{display:block;text-align:center;font-style:normal;font-weight:800;font-size:13.5px;line-height:18px;letter-spacing:.4px;color:#33203c;background:linear-gradient(color-mix(in srgb,var(--rc) 70%,#fff4d6),var(--rc) 55%,color-mix(in srgb,var(--rc) 82%,#3a2c5c));border-top:2px solid #3a2438;border-bottom:2px solid #3a2438}.big>.rband{font-size:15px;line-height:22px}
 .scard.r3,.scard.r4,.evit.r3,.evit.r4{box-shadow:0 0 0 2px #3a2438,0 4px 0 2px #3a2438,0 0 14px 4px var(--rc)}
 .sdet{border-color:var(--rc);border-bottom-width:9px;box-shadow:0 0 0 2px #3a2438,0 4px 0 2px #3a2438,0 0 14px 2px var(--rc);margin:4px 2px 0}.sdet canvas{background:color-mix(in srgb,var(--rc) 78%,#3a2c5c)}.sdt{margin-top:12px}.sdt .rar{font-size:16px;line-height:23px;padding:0 11px;border-radius:9px;margin:3px 6px 3px 0}
-#hud .chip img{flex-basis:20px;width:20px;height:20px}
-#hud .chip .long{font-size:15px}#hud .chip .wide{font-size:13.5px}
 /* Boutique : boutique premium, reflets bleu diamant qui glissent, étincelles */
 #sheet.prem{background:radial-gradient(ellipse 90% 40% at 50% 0,#4a78d855,transparent 70%),repeating-linear-gradient(45deg,#bfe8ff10 0 1px,transparent 1px 24px),repeating-linear-gradient(-45deg,#bfe8ff10 0 1px,transparent 1px 24px),linear-gradient(180deg,#26357a,#1c2760 45%,#161e4c);color:#eaf4ff;--mut:#bcd2f4;border-color:#10173e;box-shadow:0 0 0 2px #8fd8ff inset,0 0 0 4px #2a3a84 inset,0 -6px 28px #6cc8f888}
 /* écrin : de fines étincelles qui s'allument tour à tour dans le velours */
@@ -525,14 +512,18 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #sheet.prem .scard{box-shadow:0 0 0 2px #0c1230,0 4px 0 2px #0c1230,0 0 10px 1px var(--rc)}#sheet.prem :is(.scard.r3,.scard.r4){box-shadow:0 0 0 2px #0c1230,0 4px 0 2px #0c1230,0 0 18px 5px var(--rc)}#sheet.prem .sbuy button:not(:disabled){background:linear-gradient(#e8f9ff,#9fd8ff);color:#1e3a7a;box-shadow:inset 0 -4px #6cb0e8,0 3px #2a3a84}
 @media (prefers-reduced-motion:reduce){#sheet.prem header .on{animation:none}}
 /* monnaies : gros chiffres lisibles, pièce et diamant dessinés en grand */
-#hud #cur,#hud #cst{font-size:23px;gap:5px;padding:0 8px;justify-content:center}#hud #cur>span,#hud #cst>span{flex:0 1 auto;text-align:left;line-height:1}#hud #cur img,#hud #cst img{flex-basis:28px;width:28px;height:28px}#hud #cst img{flex-basis:32px;width:32px;height:32px;margin:0 -2px}#hud #cur .long,#hud #cst .long{font-size:20px}#hud #cur .wide,#hud #cst .wide{font-size:17px}
-#hud #cst{background:linear-gradient(#f2fbff,#d6efff);color:#1e3a7a}#hud #cur{color:#6a3418}
 .cic{width:1.2em;height:1.2em;vertical-align:-.25em;margin-left:3px;image-rendering:pixelated}button .cic{width:1.3em;height:1.3em}.cic[data-cur=d]{width:1.5em;height:1.5em;vertical-align:-.4em;margin:0 -.12em 0 1px}button .cic[data-cur=d]{width:1.6em;height:1.6em}
 .scard .snm small{align-items:center}.scard .snm small .spr{font-size:15px;font-weight:800}.scard .spr .cic{width:15px;height:15px;vertical-align:-3px;margin-left:2px}.scard .spr .cic[data-cur=d]{width:19px;height:19px;vertical-align:-5px;margin:0 -2px 0 1px}
-#lvl #xpb{top:auto;height:5px;background:#d78c24}
-#lvl #lv{background:#55374a;color:#ffe9ac;border:0;font:normal 16px Tiny5,'Pixelify Sans',sans-serif}
-#lvl #pname{font-size:16px}
-#clkw{top:calc(env(safe-area-inset-top) + 58px)}
+#clkw{top:calc(env(safe-area-inset-top) + 54px)}
+/* Haut de l'écran : trois cartouches égaux (niveau et sa jauge, diamants, pièces), la jauge seule derrière le niveau, le dessin des monnaies à gauche, tous les chiffres à droite. La zone à toucher dépasse le cartouche pour garder 44 px */
+#hud .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#hud .chip{position:relative;display:flex;align-items:center;gap:4px;height:36px;min-height:0;min-width:0;padding:0 10px 0 5px;pointer-events:auto;cursor:pointer;background:#fff6e2;border:3px solid #5a3a28;border-radius:9px;box-shadow:0 2px #2a1a2a44;color:#5a3418;font:normal 21px/1 Tiny5,'Pixelify Sans',sans-serif}
+#hud .chip::before{content:'';position:absolute;inset:-12px -6px -8px}
+#hud .chip>img{position:relative;flex:none;width:28px;height:28px;image-rendering:pixelated}#hud #cst img{width:34px;height:34px;margin:0 -3px}
+#hud .chip>span{position:relative;flex:1;min-width:0;text-align:right;white-space:nowrap}
+#hud #lvl{background:linear-gradient(#ffd467,#f5ba45) 0 0/var(--xp,0%) 100% no-repeat padding-box,#fff6e2;transition:background-size .4s;font-size:20px}
+#hud .chip .long{font-size:19px}#hud .chip .wide{font-size:16px}
+@media(max-width:360px){#hud .chips{gap:6px}#hud .chip{padding:0 7px 0 3px;font-size:18px;gap:2px}#hud .chip>img{width:22px;height:22px}#hud #cst img{width:28px;height:28px}#hud #lvl{font-size:18px}#hud .chip .long{font-size:16px}#hud .chip .wide{font-size:13.5px}}
 #bar{grid-template-rows:minmax(0,1fr);background:linear-gradient(#fff9e9,#f7e3be);box-shadow:inset 0 3px #fffdf6,0 -3px #39233722}
 #bar button{font:normal 15px/1 Tiny5,'Pixelify Sans',sans-serif!important;gap:4px;min-height:54px;padding:4px 0 7px!important;touch-action:manipulation}
 #bar button>span{position:relative;z-index:1}#bar .gem{position:relative;display:grid;grid-template:28px/28px;place-items:center;width:28px;height:28px}#bar .gem img{position:relative;width:34px;height:34px;image-rendering:pixelated;filter:drop-shadow(0 0 3px #7ad4ff)}#bar .gem::before{content:'';position:absolute;inset:-13px;border-radius:50%;background:radial-gradient(#7fd8ffcc,#8fdcff66 42%,#a8e6ff00 70%);animation:gemh 2.8s ease-in-out infinite}
@@ -549,11 +540,9 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .pocket .habsub button.on{background:#ffe3a0;color:#5a3418;border-color:#c98a3c;box-shadow:0 2px #c98a3c}
 #app:has(#b_sac.hint) #nook{visibility:hidden}
 #bar button:active canvas{transform:translateY(2px) scale(.93)}
-@media(max-width:360px){#hud .chip{gap:2px;padding:0 4px;font-size:16px}#hud .chip img{flex-basis:16px;width:16px;height:16px}#hud .chip .long{font-size:14.5px}#hud .chip .wide{font-size:13px}}
-@media(max-width:360px){#hud #cur,#hud #cst{font-size:19px}#hud #cur img,#hud #cst img{flex-basis:22px;width:22px;height:22px}#hud #cst img{flex-basis:26px;width:26px;height:26px}#hud #cur .long,#hud #cst .long{font-size:17px}#hud #cur .wide,#hud #cst .wide{font-size:15px}}
 @media(max-height:590px){#ttl{padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}#ttl .lgw{--w:min(55vw,30vh)}#ttl .bot{gap:8px}#ttown{margin-top:4px;font-size:18px}}
 @media(max-height:440px) and (orientation:landscape){#ttl{flex-direction:row;gap:12px}#ttl .top,#ttl .bot{width:48%}#ttl .mn{width:100%}#ttl .lgw{--w:min(36vw,50vh)}}
-@media(prefers-reduced-motion:reduce){#ttl,#ttl *,#lvl #xpb{animation:none!important;transition:none!important}#ttl .sh{display:none}}
+@media(prefers-reduced-motion:reduce){#ttl,#ttl *,#lvl{animation:none!important;transition:none!important}#ttl .sh{display:none}}
 /* Suivi des défis */
 /* carte de défi : image, titre, consigne, progression, récompenses, puis le bouton Réclamer */
 .dq{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);gap:3px 11px;margin:0 0 12px;padding:11px;border:2px solid #e6c894;border-radius:16px;background:#fffaf0;box-shadow:0 3px #edd8ae;color:#4a2e3a}
@@ -693,7 +682,7 @@ button:disabled{cursor:default}
 /* transitions */
 #sheet:not([hidden]){animation-duration:.2s}#sheet.bye{animation:shout .15s ease-in forwards;pointer-events:none}@keyframes shout{to{transform:translateY(60px);opacity:0}}
 #lvup,#day{animation-duration:.18s}#lvup .lvc,#day .dad{animation-duration:.22s}#ttl{transition-duration:.2s}
-@media(max-width:360px){#hud .chips{grid-template-columns:1.12fr .95fr 1.2fr}#hud #cst .long,#hud #cst span{font-size:17px}.cnav{gap:4px}.cnav button{font-size:14px}.cnav .cbk{width:44px;padding:0;font-size:0}.cnav .cbk::before{content:'←';font-size:17px}#sbody.ciel .cfc b{font-size:12.5px}.cpt{gap:5px;padding:0 6px}#sheet .cpt button{gap:4px;padding:4px 5px 4px 4px}.cpt canvas{width:22px;height:22px}.cpt b{font-size:14px}.cpt em{font-size:15px}}
+@media(max-width:360px){.cnav{gap:4px}.cnav button{font-size:14px}.cnav .cbk{width:44px;padding:0;font-size:0}.cnav .cbk::before{content:'←';font-size:17px}#sbody.ciel .cfc b{font-size:12.5px}.cpt{gap:5px;padding:0 6px}#sheet .cpt button{gap:4px;padding:4px 5px 4px 4px}.cpt canvas{width:22px;height:22px}.cpt b{font-size:14px}.cpt em{font-size:15px}}
 /* téléphone couché (navigateur) : les trois boutons de gauche se rangent en ligne, sinon « Photo » passe sous la barre */
 @media(max-height:440px) and (orientation:landscape){#lgrid{right:auto;width:auto;grid-auto-flow:column}}
 #sbody .vers{margin:14px 0 4px;text-align:center;font-size:13px}
@@ -730,7 +719,7 @@ button:disabled{cursor:default}
 <div id="app">
  <canvas id="c"></canvas>
  <div id="ctx"><img class="px" alt="Agir"><b id="ctxl"></b></div>
- <div id="hud" class="ov"><div class="chips"><button class="chip" id="lvl"><i id="xpb"></i><b id="lv">1</b><span id="pname">Moi</span><small id="xpt"></small></button><button class="chip" id="cst"><img class="px" id="istar" alt="Diamants" data-cur="d"><span id="stars">0</span></button><button class="chip" id="cur"><img class="px" id="icoin" alt="Pièces" data-cur="c"><span id="coins">0</span></button></div></div><div id="clkw" class="ov" role="button"><canvas id="clksky" class="px" width="37" height="19" aria-hidden="true"></canvas><b id="clk">08:00</b><small id="dte"></small></div>
+ <div id="hud" class="ov"><div class="chips"><button class="chip" id="lvl"><span id="lv">Niv. 1</span></button><button class="chip" id="cst"><img class="px" id="istar" alt="Diamants" data-cur="d"><span id="stars">0</span></button><button class="chip" id="cur"><img class="px" id="icoin" alt="Pièces" data-cur="c"><span id="coins">0</span></button></div></div><div id="clkw" class="ov" role="button"><canvas id="clksky" class="px" width="37" height="19" aria-hidden="true"></canvas><b id="clk">08:00</b><small id="dte"></small></div>
  <div id="zone" class="ov"></div><div id="qp" class="ov"></div><div id="side" class="ov"></div><button id="mgrid" class="ov" aria-label="Options"></button><div id="lgrid" class="ov"></div><div id="nook" class="ov"></div><div id="tuto" class="ov" hidden></div><button id="wish" class="ov" hidden>✨ Faire un vœu</button>
  <div id="joy"><i></i></div>
  <div id="ttl" hidden><div class="top"><div class="lgw" role="img" aria-label="Bourg"><img src="logo-lettres.png" alt=""><i class="sh"></i><canvas class="nv" id="ttnv" width="236" height="128"></canvas><b style="--x:3;--y:2;--d:0s"></b><b style="--x:32;--y:1;--d:1.3s"></b><b style="--x:55;--y:5;--d:0.6s"></b><b style="--x:47;--y:1;--d:2.2s"></b><b style="--x:17;--y:4;--d:3.1s"></b><b style="--x:58;--y:21;--d:1.8s"></b><b style="--x:1;--y:21;--d:2.7s"></b></div><p id="ttown"></p><p id="ttlw"></p></div><div class="bot"><div id="welcome" hidden><span id="tplayer"></span></div><div class="mn"><button id="tplay">Jouer</button><button id="topt">Options</button></div><small class="cr">Tous droits réservés, Noah ABATEGIOVANNI</small></div></div>
@@ -6567,7 +6556,7 @@ function drawW(t,dt){const TT=mode==='title';
  // icône contextuelle
  if(ctxT&&!cine){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y]=toCss(sx,sy);ctxEl.style.display='grid';ctxEl.style.left=X+'px';ctxEl.style.top=Y+'px';const ik=ctxT.plant?'pelle':ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':'';const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  hudDraw()}
-function hudDraw(){hudCiel();const h=hour(),hh=Math.floor(h),mm=Math.floor(S.min%60);const kk=`${S.name}|${S.lv}|${S.xp}|${S.coins}|${S.stars}|${hh}${mm}|${S.wx}`;if(kk!==hudKey){hudKey=kk;$('lv').textContent=S.lv;$('xpb').style.width=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%';$('xpt').textContent=`${S.xp} / ${xpNeed(S.lv)} XP`;if(hudC!==null&&S.coins>hudC)pulseHud('cur');if(hudS!==null&&S.stars>hudS)pulseHud('cst');hudC=S.coins;hudS=S.stars;showCount('coins',S.coins);showCount('stars',S.stars);$('lvl').setAttribute('aria-label',(S.name||'Moi')+', niveau '+S.lv+', '+S.xp+' sur '+xpNeed(S.lv)+' XP');$('clk').textContent=`${p2(hh)}:${p2(mm)}`;$('dte').textContent=fmtDate(nowD());$('clkw').setAttribute('aria-label',`${p2(hh)}:${p2(mm)}, ${S.wx}. Ouvrir le ciel et la note du bourg`);$('pname').textContent=S.name||'Moi'}hudFit($('pname'));hudFit($('stars'))}
+function hudDraw(){hudCiel();const h=hour(),hh=Math.floor(h),mm=Math.floor(S.min%60);const kk=`${S.name}|${S.lv}|${S.xp}|${S.coins}|${S.stars}|${hh}${mm}|${S.wx}`;if(kk!==hudKey){hudKey=kk;$('lv').textContent='Niv. '+S.lv;$('lvl').style.setProperty('--xp',clamp(S.xp/xpNeed(S.lv),0,1)*100+'%');if(hudC!==null&&S.coins>hudC)pulseHud('cur');if(hudS!==null&&S.stars>hudS)pulseHud('cst');hudC=S.coins;hudS=S.stars;showCount('coins',S.coins);showCount('stars',S.stars);$('lvl').setAttribute('aria-label',(S.name||'Moi')+', niveau '+S.lv+', '+S.xp+' sur '+xpNeed(S.lv)+' XP');$('clk').textContent=`${p2(hh)}:${p2(mm)}`;$('dte').textContent=fmtDate(nowD());$('clkw').setAttribute('aria-label',`${p2(hh)}:${p2(mm)}, ${S.wx}. Ouvrir le ciel et la note du bourg`)}hudFit($('lv'));hudFit($('stars'))}
 
 /* ---- barre ---- */
 /* la Carte au centre, la Boutique à gauche, l'Inventaire à droite avec son coin (#nook : le Carnet) juste au-dessus */
