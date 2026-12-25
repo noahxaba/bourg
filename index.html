@@ -305,16 +305,15 @@ button:active:not(:disabled){filter:brightness(.95);transform:translateY(2px)}
 #ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 26px);text-align:center;cursor:default;touch-action:manipulation;transition:opacity .3s;background:linear-gradient(#1a102033,transparent 32%,transparent 62%,#1a102055)}
 #ttl[hidden]{display:none}#app.tmode :is(#hud,#tuto,#qp,#side,#bar,#mgrid,#lgrid,#zone,#ctx,#wish,#toast){display:none!important}#ttl.out{opacity:0;pointer-events:none}
 #ttl .top{animation:tlin 1.4s .3s cubic-bezier(.2,1.4,.4,1) both}
-#ttl .lgw{--w:min(78vw,360px);--u:calc(var(--w) / 59);position:relative;width:var(--w);aspect-ratio:59/25;filter:drop-shadow(0 4px 0 #1a102066);animation:bob 3.6s 1.7s ease-in-out infinite}
-#ttl .lgw img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#ttl .lgw .nv{display:none}#ttl.noel .lgw .nv{display:block;animation:nvin 1.2s 1.2s both}
+#ttl .lgw{--w:min(78vw,360px);--u:calc(var(--w) / 59);position:relative;width:var(--w);aspect-ratio:59/25;animation:bob 3.6s 1.7s ease-in-out infinite}
+#ttl .lgw img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #1a102066)}
+#ttl .lgw .nv{display:none;position:absolute;left:0;bottom:0;width:100%;aspect-ratio:236/128;image-rendering:pixelated;pointer-events:none}#ttl.noel .lgw .nv{display:block}
 #ttl .lgw .sh{position:absolute;inset:0;-webkit-mask:url(logo-lettres.png) 0 0/100% 100%;mask:url(logo-lettres.png) 0 0/100% 100%;background:linear-gradient(100deg,#fff0 42%,#fffbe8b0 48%,#fffbe8b0 52%,#fff0 58%) no-repeat;background-size:250% 100%;animation:shine 5s 2.2s infinite}
 #ttl .lgw b{position:absolute;left:calc((var(--x) - 1) * var(--u));top:calc((var(--y) - 1) * var(--u));width:calc(3 * var(--u));height:calc(3 * var(--u));transform:scale(0);animation:tw 3.2s var(--d) infinite step-end}
 #ttl .lgw b::before,#ttl .lgw b::after{content:'';position:absolute;background:#fff4d6;box-shadow:0 0 calc(var(--u) * 1.2) #ffe9a8}
 #ttl .lgw b::before{left:0;top:var(--u);width:100%;height:var(--u)}#ttl .lgw b::after{left:var(--u);top:0;width:var(--u);height:100%}
 @keyframes tw{0%,55%,100%{transform:scale(0)}62%{transform:scale(.34)}70%{transform:scale(1)}80%{transform:scale(1.34)}88%{transform:scale(.34)}}
 @keyframes shine{0%{background-position:160% 0}35%,100%{background-position:-60% 0}}
-@keyframes nvin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #ttown{margin:6px 0 0;font:700 15px Tiny5,'Pixelify Sans',sans-serif;letter-spacing:2px;color:#fff6e2;text-shadow:0 2px 0 #3a2840,0 0 6px #3a2840}
 #ttown:empty{display:none}
 #ttlw{display:inline-block;margin:6px 0 0;padding:3px 10px;border-radius:9px;background:#3a284099;font:600 13.5px Tiny5,'Pixelify Sans',sans-serif;letter-spacing:1px;color:#fff6e2;text-shadow:0 1px 0 #3a2840,0 0 4px #3a2840;text-transform:capitalize;opacity:.9}
@@ -699,7 +698,7 @@ button:disabled{cursor:default}
  <div id="hud" class="ov"><div class="chips"><button class="chip" id="lvl"><i id="xpb"></i><b id="lv">1</b><span id="pname">Moi</span><small id="xpt"></small></button><button class="chip" id="cst"><img class="px" id="istar" alt="Diamants" data-cur="d"><span id="stars">0</span></button><button class="chip" id="cur"><img class="px" id="icoin" alt="Pièces" data-cur="c"><span id="coins">0</span></button></div></div><div id="clkw" class="ov" role="button"><canvas id="clksky" class="px" width="37" height="19" aria-hidden="true"></canvas><b id="clk">08:00</b><small id="dte"></small></div>
  <div id="zone" class="ov"></div><div id="qp" class="ov"></div><div id="side" class="ov"></div><button id="mgrid" class="ov" aria-label="Options"></button><div id="lgrid" class="ov"></div><div id="tuto" class="ov" hidden></div><button id="wish" class="ov" hidden>✨ Faire un vœu</button>
  <div id="joy"><i></i></div>
- <div id="ttl" hidden><div class="top"><div class="lgw" role="img" aria-label="Bourg"><img src="logo-lettres.png" alt=""><img class="nv" src="logo-neige.png" alt=""><i class="sh"></i><b style="--x:3;--y:2;--d:0s"></b><b style="--x:32;--y:1;--d:1.3s"></b><b style="--x:55;--y:5;--d:0.6s"></b><b style="--x:47;--y:1;--d:2.2s"></b><b style="--x:17;--y:4;--d:3.1s"></b><b style="--x:58;--y:21;--d:1.8s"></b><b style="--x:1;--y:21;--d:2.7s"></b></div><p id="ttown"></p><p id="ttlw"></p></div><div class="bot"><div id="welcome" hidden><span id="tplayer"></span></div><div class="mn"><button id="tplay">Jouer</button><button id="topt">Options</button></div><small class="cr">Tous droits réservés, Noah ABATEGIOVANNI</small></div></div>
+ <div id="ttl" hidden><div class="top"><div class="lgw" role="img" aria-label="Bourg"><img src="logo-lettres.png" alt=""><i class="sh"></i><canvas class="nv" id="ttnv" width="236" height="128"></canvas><b style="--x:3;--y:2;--d:0s"></b><b style="--x:32;--y:1;--d:1.3s"></b><b style="--x:55;--y:5;--d:0.6s"></b><b style="--x:47;--y:1;--d:2.2s"></b><b style="--x:17;--y:4;--d:3.1s"></b><b style="--x:58;--y:21;--d:1.8s"></b><b style="--x:1;--y:21;--d:2.7s"></b></div><p id="ttown"></p><p id="ttlw"></p></div><div class="bot"><div id="welcome" hidden><span id="tplayer"></span></div><div class="mn"><button id="tplay">Jouer</button><button id="topt">Options</button></div><small class="cr">Tous droits réservés, Noah ABATEGIOVANNI</small></div></div>
  <div id="bar" class="ov" role="navigation" aria-label="Menu principal"></div>
  <div id="pth" class="ov box" hidden><p id="pmsg"></p><div id="pst"></div><button id="pwalk">Tracer en marchant</button><button id="pend">Terminer</button></div><div id="deco" class="ov box" hidden><p id="dmsg"></p><button id="dok">Poser</button><button id="dno">Fermer</button></div><div id="dtop" class="ov" hidden></div><div id="dpan" class="ov box" hidden></div>
  <div id="pfr" hidden><canvas id="pfc"></canvas><i id="pfl"></i></div><div id="ptop" class="ov" hidden></div><div id="ppan" class="ov box" hidden></div><div id="pho" class="ov" hidden></div>
@@ -6277,7 +6276,7 @@ function dlgTick(dt){
 }
 // Écran titre : le bourg continue de vivre, sans le joueur aux commandes.
 function titleUpdate(dt,t){if(mode!=='title')return;clkT-=dt;if(clkT<=0){clkT=1;const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;titleInfo()}
- vilsTick(dt);friTick(dt);snowTick(dt);anTick(dt,t);P.mv=false;P.idleT=(P.idleT||0)+dt;dlgTick(dt)}
+ vilsTick(dt);friTick(dt);snowTick(dt);lgNv.tick(dt);anTick(dt,t);P.mv=false;P.idleT=(P.idleT||0)+dt;dlgTick(dt)}
 function titleCam(t){if(RM)t=0;const[hx,hz,hw,hd]=S.ha?homeFoot():[29.5,31,0,0];const c0=hx+hw/2,z0=hz+hd/2;const x=c0*TW-VW/2+Math.sin(t*Math.PI*2/80)*5.5*TW,y=z0*TD-VH*.5+Math.sin(t*Math.PI*2/55+1)*2.2*TD;return[clamp(x,0,Math.max(0,OW*TW-VW)),clamp(y,0,Math.max(0,MH*TD-VH))]}
 /* Voyageur cosmique : poussière d'étoiles qui suit le joueur quand il marche, gerbe d'étoiles quand il saute de joie, halo qui respire */
 const stard=[];const STC=['#ffffff','#5ad8ff','#a070ff','#ff6ad8','#ffd84a'];
@@ -6555,8 +6554,24 @@ function enter(){mode='play';try{navigator.storage?.persist?.().catch(()=>{})}ca
  if(!S.intro){if(S.ha)intro();else if(S.name)startTent();else openSheet('date')}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else toast(`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
 let TFRESH=false;
+/* Neige du logo (logo-neige.png, dessinée par tools/neige-logo.py) : elle s'accumule colonne par colonne sous les flocons, puis quelques flocons et un peu de poudreuse qui glisse. Réduction des animations : neige posée, immobile. */
+const lgNv={W:236,H:128,O:28,im:null,top:null,t:0,fl:[],nx:0,pw:0,still:false,
+ base:x=>x<56?16:32,
+ start(){this.t=0;this.fl.length=0;this.nx=0;this.pw=5;this.still=false;if(this.im)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=this.W;c.height=100;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,this.W,100).data;
+   this.top=Array.from({length:this.W},(_,x)=>{const b=this.base(x);for(let y=0;y<b;y++)if(d[(y*this.W+x)*4+3])return y;return b});this.im=c};im.src='logo-neige.png'},
+ /* part de neige déjà tombée dans la colonne x : 0 à 1, chaque coin à son rythme */
+ grow(x){const k=clamp((this.t-1.3-.45*(.5+.5*Math.sin(x*.19+Math.sin(x*.07)*2)))/1.9,0,1);return 1-(1-k)*(1-k)},
+ tick(dt){if(!this.im||this.still||!$('ttl').classList.contains('noel'))return;const{W,H,O,fl}=this,g=$('ttnv').getContext('2d');if(RM){this.t=9;fl.length=0}else this.t+=dt;const t=this.t;
+  if(!RM){this.nx-=dt;if(t>.7&&this.nx<=0){this.nx=t<3.2?.03:.35+Math.random()*.5;fl.push({x:Math.random()*W,y:0,v:26+Math.random()*24,w:Math.random()*6,s:Math.random()<.3?2:1,a:0})}
+   this.pw-=dt;if(t>4&&this.pw<=0){this.pw=4+Math.random()*4;const x=[48,64,94,107,136,153,214][Math.floor(Math.random()*6)],y=O+this.base(x)+5;for(let i=0;i<9;i++)fl.push({x:x+(Math.random()-.5)*9,y:y+Math.random()*3,v:8+Math.random()*10,w:Math.random()*6,s:Math.random()<.35?2:1,a:0,p:1.1+Math.random()*.6})}}
+  g.clearRect(0,0,W,H);
+  for(let x=0;x<W;x++){const b=this.base(x),h=b-this.top[x],n=Math.round(h*this.grow(x));if(n>0)g.drawImage(this.im,x,this.top[x],1,n,x,O+b-n,1,n)}
+  g.globalAlpha=clamp((t-2.4)/.9,0,1);g.drawImage(this.im,0,16,56,84,0,O+16,56,84);g.drawImage(this.im,56,32,W-56,68,56,O+32,W-56,68);
+  for(let i=fl.length-1;i>=0;i--){const f=fl[i];f.a+=dt;if(f.p)f.v+=60*dt;f.y+=f.v*dt;const x=Math.round(f.x+Math.sin(f.w+f.a*2)*(f.p?1:3)),X=clamp(x,0,W-1),sol=O+this.base(X)-(this.base(X)-this.top[X])*this.grow(X)+1;
+   if(f.p?f.a>f.p:f.y>=sol){fl.splice(i,1);continue}g.globalAlpha=f.p?1-f.a/f.p:Math.min(1,f.a*3);g.fillStyle='#a5bbce';g.fillRect(x,Math.round(f.y)+1,f.s,f.s);g.fillStyle='#ffffff';g.fillRect(x,Math.round(f.y),f.s,f.s)}
+  g.globalAlpha=1;if(RM)this.still=true}};
 function titleInfo(){const el=$('ttlw');if(!el||!S)return;if(readIssue||recovered){el.textContent=readIssue||recovered;el.style.textTransform='none';return}const d=nowD();const wd=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});const ic=dark()>.5&&S.wx==='Soleil'?'🌙':(WXI[S.wx]||'');el.textContent=`${wd} · ${hmS(d)} ${ic}`}
-function titleShow(){const el=$('ttl');el.hidden=false;el.classList.remove('out');el.classList.toggle('noel',noelOn());titleInfo();
+function titleShow(){const el=$('ttl');el.hidden=false;el.classList.remove('out');if(el.classList.toggle('noel',noelOn()))lgNv.start();titleInfo();
  const sv=!TFRESH;$('tplay').textContent=readIssue?'Réessayer':sv?(S.intro?'Continuer':'Reprendre ma partie'):'Nouvelle partie';$('ttown').textContent=sv&&S.town?S.town:'';
  const card=$('welcome');card.hidden=!sv||!S.intro;
  if(!card.hidden){$('tplayer').textContent=(S.name||'Moi')+' · Niv. '+S.lv}

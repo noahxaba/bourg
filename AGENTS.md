@@ -35,6 +35,7 @@ Le dépôt est volontairement minimal : pas de framework, pas de build, pas de d
 | `docs/charte.md` | Charte visuelle (à respecter pour tout graphisme ou écran). |
 | `docs/planche-personnage.png` | Planche de référence du personnage. |
 | `tools/sprites-origine.json`, `tools/retouche.py` | Planche d'origine du personnage ; `python3 tools/retouche.py` la retouche et la recopie dans `index.html` (ligne `const SPR=`). |
+| `logo-neige.png`, `tools/neige-logo.py` | Neige du logo de l'écran titre : `python3 tools/neige-logo.py` la redessine (relief, glaçons, creux des lettres). `lgNv` (section `Écran titre`) la fait s'accumuler pendant l'intro. |
 | `README.md` | Mode d'emploi pour joueurs et testeurs (mode test, installation). Ne jamais y écrire les codes secrets : le dépôt est public. |
 
 Le dossier partagé du projet contient d'anciennes copies (`bourg2d/`, `bourg/`, `givrebourg/`, `pixel-empire/`) : **la seule source de vérité est ce dépôt**.
