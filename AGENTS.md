@@ -30,6 +30,7 @@ Le dépôt est volontairement minimal : pas de framework, pas de build, pas de d
 | `index.html` | **Tout le jeu** (≈ 3 200 lignes, ≈ 570 Ko) : CSS, moteur, graphismes générés par le code, interface, sauvegarde. |
 | `sw.js` | Service worker (hors ligne + mises à jour automatiques). Contient la version du cache `V`. |
 | `manifest.webmanifest`, `icon*.png`, `logo*.png` | Installation sur l'écran d'accueil, logos. |
+| `partage.jpg`, `icon-ronde.png` | Image montrée quand on partage le lien (balises `og:` en haut de `index.html`, adresse complète obligatoire) ; icône Android qui supporte d'être rognée en rond. Hors du cache `sw.js` : le jeu ne s'en sert pas. |
 | `polices/` | Tiny5 et Pixelify Sans (licence libre OFL), servies par le jeu : elles marchent hors ligne. Ne plus appeler Google Fonts. |
 | `docs/charte.md` | Charte visuelle (à respecter pour tout graphisme ou écran). |
 | `docs/planche-personnage.png` | Planche de référence du personnage. |
@@ -52,10 +53,11 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v159`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v160`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
+- Le numéro montré aux joueurs (bas des Options) est `VERSION`, dans la section `ÉTAT`. Il ne change qu'à une version publique, pas à chaque PR.
 - Mentionne la version dans le message de commit, entre parenthèses, comme l'historique : `… (cache v48)`.
 - Le service worker ne s'enregistre qu'en `https:` et pas sur les domaines `claude` (aperçus d'artefacts).
 

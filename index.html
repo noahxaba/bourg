@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bourg</title>
-<meta name="claude:search" content="Bourg est un jeu mobile vertical en pixel art 2D vu de dessus en trois-quarts, avec des objets dessinés en volume (faces du dessus et de face, contours sombres, ombres portées) qui donnent une illusion de relief. Simulation de vie de village cozy : on choisit un pays, on explore un monde ouvert, on récolte, on se lie d'amitié avec des habitants originaux, on fabrique et on décore son bourg jusqu'à en faire un empire.">
+<meta name="description" content="Un jeu tout doux en pixel art : récolte, pêche, décore ton île enneigée et accueille des habitants attachants. Gratuit, sans publicité, même hors ligne.">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Bourg">
+<meta property="og:title" content="Bourg, un petit village rien qu’à toi">
+<meta property="og:description" content="Un jeu tout doux en pixel art : récolte, pêche, décore ton île enneigée et accueille des habitants attachants. Gratuit, sans publicité, même hors ligne.">
+<!-- adresse complète obligatoire : les messageries ne lisent pas une adresse relative -->
+<meta property="og:image" content="https://noahxaba.github.io/bourg/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le bourg enneigé un soir de décembre, avec sa maison éclairée et ses lanternes">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -661,6 +667,7 @@ button:disabled{cursor:default}
 @media(max-width:360px){#hud .chips{grid-template-columns:1.12fr .95fr 1.2fr}#hud #cst .long,#hud #cst span{font-size:17px}.cnav{gap:4px}.cnav button{font-size:14px}.cnav .cbk{width:44px;padding:0;font-size:0}.cnav .cbk::before{content:'←';font-size:17px}#sbody.ciel .cfc b{font-size:12.5px}.cpt{gap:5px;padding:0 6px}#sheet .cpt button{gap:4px;padding:4px 5px 4px 4px}.cpt canvas{width:22px;height:22px}.cpt b{font-size:14px}.cpt em{font-size:15px}}
 /* téléphone couché (navigateur) : les trois boutons de gauche se rangent en ligne, sinon « Photo » passe sous la barre */
 @media(max-height:440px) and (orientation:landscape){#lgrid{right:auto;width:auto;grid-auto-flow:column}}
+#sbody .vers{margin:14px 0 4px;text-align:center;font-size:13px}
 /* ===== V0.33.1 : prochains objectifs, amitié, collections, nouveau rang, souvenirs ===== */
 #clkw.new::after{content:'';position:absolute;top:29px;right:5px;width:13px;height:13px;box-sizing:border-box;border:2px solid #fff6e2;border-radius:50%;background:#d8404c}
 .fbar{width:84px;height:10px;border:1px solid #c89a6a;border-radius:5px}.fbar i{transition:width .7s .15s ease-out;background:linear-gradient(#ffb8c6 45%,#ff8fa3 45%)}.fbar.big{flex:1;width:auto;margin:0;height:14px;border:2px solid #5a3a28;border-radius:8px}.fnx{margin-left:6px;font-size:14px;color:#8a5a6a;white-space:nowrap}@media(max-width:360px){.fbar:not(.big){width:56px}.fnx{margin-left:4px}}
@@ -1993,6 +2000,7 @@ const vRad=()=>RANKS[rankI()][2];
 // Mode test caché : ouvrir le jeu avec ?test (ressources infinies, sauvegarde séparée). ?normal pour en sortir.
 const TEST=(()=>{try{const q=new URLSearchParams(location.search);if(q.has('test'))localStorage.setItem('bourg-test','1');if(q.has('normal'))localStorage.removeItem('bourg-test');return localStorage.getItem('bourg-test')==='1'}catch(e){return false}})();
 const KEY=TEST?'bourg2d-test':'bourg2d-v1';
+const VERSION='1.0';/* numéro montré en bas des Options, à changer à chaque version publique */
 let tapN=0,tapT=0;function testTap(){const t=Date.now();tapN=t-tapT<900?tapN+1:1;tapT=t;if(tapN<7)return;tapN=0;closeSheet();ask(SYS,TEST?'Quitter le mode test et revenir à ta vraie partie ?':'Activer le mode test ? Ressources infinies, avec une partie séparée de ta vraie sauvegarde.',[{l:TEST?'Quitter le mode test':'Activer le mode test',fn:()=>{save();try{TEST?localStorage.removeItem('bourg-test'):localStorage.setItem('bourg-test','1')}catch(e){}location.href=location.pathname}},{l:'Annuler',fn:null}])}
 function testFill(){if(!TEST||!S)return;if(S.coins<1e6)S.coins=999999;if(S.stars<100)S.stars=999;if(S.lv<999){for(let l=(S.lvrc||1)+1;l<=40;l++)grantLvr(l);S.lv=999;S.lvrc=999;S.xp=0;S.stars=999;S.slots=Math.max(S.slots||2,3)}}
 if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='MODE TEST ∞';b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:30;pointer-events:none;font:10px Tiny5,'Pixelify Sans',monospace;color:#fff;background:#c0392bcc;padding:2px 6px;border-radius:6px";document.body.append(b)});
@@ -2456,9 +2464,10 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
    row(B,null,'Monter de 5 niveaux','Débloque recettes et récompenses.',null,'tap',()=>{const t=S.lv+5;while(S.lv<t)addXP(xpNeed(S.lv)-S.xp+1);save();openSheet('opt')});
    row(B,null,'Finir les fabrications','Tout ce qui est en cours devient prêt.',null,'tap',()=>{for(const j of S.craft)j.end=0;badge();save();toast('Fabrications prêtes')});
    row(B,null,'Quitter le mode test','Retour à ta vraie partie.',null,'tap',()=>{save();try{localStorage.removeItem('bourg-test')}catch(e){}location.href=location.pathname})}
-  row(B,null,'Écran d’accueil','Dans Safari : Partager, puis « Sur l’écran d’accueil ».',null,null,testTap);row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.');
+  row(B,null,'Écran d’accueil',INSTALLED?'Bourg est installé sur cet appareil.':IOS?'Dans Safari : Partager, puis « Sur l’écran d’accueil ».':'Dans le menu du navigateur : « Installer » ou « Ajouter à l’écran d’accueil ».',null,null,testTap);row(B,null,'Commandes','Glisse le doigt pour marcher. Tape un arbre, un rocher ou un habitant pour agir. Clavier : flèches/ZQSD, Espace, Échap.');
   {const z=document.createElement('div');z.className='danger';const t=document.createElement('b');t.textContent='⚠ Nouvelle partie';const q=document.createElement('p');q.textContent=TEST?'Efface la partie du mode test et la recommence depuis le tout début, avec le tutoriel. Ta vraie partie n’est pas touchée.':'Attention : ta partie actuelle sera effacée pour toujours (maison, habitants, objets, pièces, diamants, skins…). Le jeu recommence depuis le tout début, avec le tutoriel. Impossible de revenir en arrière.';
-   z.append(t,q,btn('Effacer et recommencer',()=>{closeSheet();ask(SYS,TEST?'Effacer la partie du mode test et tout recommencer ?':'Dernière vérification : ta partie va être effacée pour toujours. On recommence à zéro ?',[{l:'Oui, tout effacer',fn:wipeGame},{l:'Non, garder ma partie',fn:null}])}));B.append(z)}}
+   z.append(t,q,btn('Effacer et recommencer',()=>{closeSheet();ask(SYS,TEST?'Effacer la partie du mode test et tout recommencer ?':'Dernière vérification : ta partie va être effacée pour toujours. On recommence à zéro ?',[{l:'Oui, tout effacer',fn:wipeGame},{l:'Non, garder ma partie',fn:null}])}));B.append(z)}
+  {const v=document.createElement('p');v.className='vers';v.textContent=`Bourg, version ${VERSION}`;B.append(v)}}
  const k=viewKey();if(!was||k!==vueKey)uiMark(was?220:300);vueKey=k;B.scrollTop=was&&!k.endsWith('!')&&vuePos[k]||0;sync()}
 function closeSheet(){stopCards();const el=$('sheet');if(sheet){sfx.close();uiMark(300)}sheet=null;wmSel=null;shopSel=bricSel=toitSel=null;const end=()=>{shBye=0;el.hidden=true;el.classList.remove('bye');el.style.cssText=''};if(!el.hidden){clearTimeout(shBye);if(RM||el.style.transform)end();else{el.classList.add('bye');shBye=setTimeout(end,150)}}sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
 /* fermer une page en la glissant vers le bas. Le geste ne démarre que si tout ce qui défile sous le doigt est déjà en haut, et jamais sur une zone qui a son propre glissement (réglages, saisie, comparaison de photos).
