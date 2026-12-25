@@ -7777,8 +7777,8 @@ const BAL_OUT=['Je suis masqué, tu ne me connais pas. D’ailleurs, bonjour, vo
 const BAL_NO=['Ce n’est que moi, le boulanger !','Perdu ! Mais merci pour l’invitation à danser.','Moi ? Je suis venu pour le buffet.','Raté ! Je me suis moi-même confondu avec un autre.','Non, moi c’est Marcel.','Presque ! Enfin, pas du tout.','Tu brûles ! Ah non, c’est la lanterne.'];
 const BAL_YES=['Oui, c’est moi ! Comment as-tu deviné ?','Démasqué ! Et moi qui avais changé de démarche…','Bien vu ! C’est ma façon de danser qui m’a trahi ?','Bravo ! Je peux garder le masque ? Il me va bien.','Trouvé ! Pampille, rends-moi ma montre, maintenant.'];
 const balSC={};
-function balGuest(v,r){const hc=BAL_HAIR[Math.floor(r()*BAL_HAIR.length)],q=Math.floor(r()*3),fx=v.h==='haut'?['g:lisse:'+hc,'st:haut:#4a3a6a:#f07aa8']:v.h==='tri'?['g:lisse:'+hc,'st:tricorne2:#5a4470:#ffd36b']:q===0?['g:chignon:'+hc]:[];if(v.s)fx.push('st:moustache:'+(hc==='#d8a850'?'#a8742a':shade(hc,-.2)));
- const k=[v.h,v.j,v.s,hc,q].join();return{v,a:r()*7,S:balSC[k]||(balSC[k]=heroSet({hair:hc,jacket:v.j,pants:shade(v.j,-.3),boots:'#4a3a5a',fx}))}}
+function balGuest(v,r){const hc=BAL_HAIR[Math.floor(r()*BAL_HAIR.length)],fx=v.h==='haut'?['g:lisse:'+hc,'st:haut:#4a3a6a:#f07aa8']:v.h==='tri'?['g:lisse:'+hc,'st:tricorne2:#5a4470:#ffd36b']:[];if(v.s)fx.push('st:moustache:'+(hc==='#d8a850'?'#a8742a':shade(hc,-.2)));
+ const k=[v.h,v.j,v.s,hc].join();return{v,a:r()*7,S:balSC[k]||(balSC[k]=heroSet({hair:hc,jacket:v.j,pants:shade(v.j,-.3),boots:'#4a3a5a',fx}))}}
 /* n invités tous différents */
 function balCrowd(n,r){const L=[],seen=new Set();while(L.length<n){const v={};for(const t in BAL_T)v[t]=BAL_T[t][Math.floor(r()*BAL_T[t].length)][0];const k=Object.values(v).join();if(seen.has(k))continue;seen.add(k);L.push(balGuest(v,r))}return L}
 /* le danseur, son loup sur les yeux */
