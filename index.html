@@ -7859,12 +7859,12 @@ const BAL_NO=['Ce n’est que moi, le boulanger !','Perdu ! Mais merci pour l’
 const BAL_YES=['Oui, c’est moi ! Comment as-tu deviné ?','Démasqué ! Et moi qui avais changé de démarche…','Bien vu ! C’est ma façon de danser qui m’a trahi ?','Bravo ! Je peux garder le masque ? Il me va bien.','Trouvé ! Pampille, rends-moi ma montre, maintenant.'];
 const balSC={};
 function balGuest(v,r){const hc=BAL_HAIR[Math.floor(r()*BAL_HAIR.length)],fx=v.h==='haut'?['g:lisse:'+hc,'st:haut:#4a3a6a:#f07aa8']:v.h==='tri'?['g:lisse:'+hc,'st:tricorne2:#5a4470:#ffd36b']:[];if(v.s)fx.push('st:moustache:'+(hc==='#d8a850'?'#a8742a':shade(hc,-.2)));
- const k=[v.h,v.j,v.s,hc].join();return{v,a:r()*7,S:balSC[k]||(balSC[k]=heroSet({hair:hc,jacket:v.j,pants:shade(v.j,-.3),boots:'#4a3a5a',fx}))}}
+ const k=[v.h,v.j,v.s,hc].join();return{v,mo:hc==='#d8a850'?'#8a5a22':shade(hc,-.35),a:r()*7,S:balSC[k]||(balSC[k]=heroSet({hair:hc,jacket:v.j,pants:shade(v.j,-.3),boots:'#4a3a5a',fx}))}}
 /* n invités tous différents */
 function balCrowd(n,r){const L=[],seen=new Set();while(L.length<n){const v={};for(const t in BAL_T)v[t]=BAL_T[t][Math.floor(r()*BAL_T[t].length)][0];const k=Object.values(v).join();if(seen.has(k))continue;seen.add(k);L.push(balGuest(v,r))}return L}
 /* le danseur, son loup sur les yeux */
 const balMk=new WeakMap();
-function balSpr(g,s){let M=balMk.get(s);if(!M)balMk.set(s,M={});if(M[g.v.m])return M[g.v.m];const[c,x]=mk(s.w,s.h);x.drawImage(s.c,0,0);fiLoupPx(x,s.ax,Math.round(s.ay-FI_EY-(s.bob||0)),g.v.m);return M[g.v.m]={...s,c}}
+function balSpr(g,s){let M=balMk.get(s);if(!M)balMk.set(s,M={});if(M[g.v.m])return M[g.v.m];const[c,x]=mk(s.w,s.h);x.drawImage(s.c,0,0);fiLoupPx(x,s.ax,Math.round(s.ay-FI_EY-(s.bob||0)),g.v.m);/* la moustache passe par-dessus le loup : c'est un indice, elle doit toujours se voir */if(g.v.s){const y=Math.round(s.ay-FI_EY-(s.bob||0))+5;['..mmmmmmm','.mmmmmmmmm','mmm..m..mmm','m.........m'].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='m'){x.fillStyle=j<1?shade(g.mo,.3):g.mo;x.fillRect(s.ax-5+i,y+j,1,1)}})}return M[g.v.m]={...s,c}}
 /* les indices : chacun écarte au moins un invité, et à la fin il n'en reste qu'un. Les indices « pas de… » arrivent au deuxième niveau */
 function balClues(L,g,lv){let rem=L.slice();const out=[],done=new Set();while(rem.length>1){const C=[];for(const t in BAL_T)for(const c of BAL_T[t]){const yes=c[0]===g.v[t];if(!yes&&(!lv||!c[3]))continue;const f=o=>(o.v[t]===c[0])===yes,n=rem.filter(f).length;if(n===rem.length||done.has(t+yes)&&yes)continue;const neg=!yes;C.push({t,yes,f,n,w:Math.abs(n/rem.length-(lv===2?.62:.5))+Math.random()*.22+(neg&&out.length>2?.5:0)+(lv===2&&!neg&&out.length<2?.15:0),c:neg?c[3]:c[1],p:neg?c[4]:c[2]})}
   C.sort((a,b)=>a.w-b.w);const k=C[0];if(k.yes)done.add(k.t+true);out.push(k);rem=rem.filter(k.f)}return out}
