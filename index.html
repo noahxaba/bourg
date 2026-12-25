@@ -3603,7 +3603,8 @@ const COS_RAR=[['Commun','#b8c0cc',3],['Rare','#5aa8f0',8],['Épique','#b07af0',
 const COS_CAT=[['skin','Skins']];
 /* Un skin change tout le personnage d'un coup (pas de mélange de pièces).
    lk : couleurs (hair, hair2 = dégradé, skin, jacket, pants, boots), pat = motif du haut, hat = casque ou chapeau, fx = détails dessinés,
-   old = plus proposé nulle part, gardé par ceux qui l'ont déjà */
+   old = plus proposé nulle part, gardé par ceux qui l'ont déjà,
+   off = retiré de la vente pour le moment (enlever off:1 le remet en boutique) */
 const COS=[
  ['k_orig','skin','Tenue d’origine',-1,{}],
  ['k_marin','skin','Matelot',0,{jacket:'#f2f2f8',pat:['ray','#3a5aa0'],pants:'#3a4a7a',boots:'#3a3a48',tete:1,fx:['st:matelot:#f4f4f8:#3a5aa0','foulard:#d84040']}],
@@ -3622,12 +3623,12 @@ const COS=[
  ['k_mage','skin','Mage des étoiles',2,{hair:'#e8e8f0',jacket:'#5a3aa0',pat:['pois','#f0c040'],pants:'#4a2e88',boots:'#3a2468',tete:1,fx:['g:mage:#5a3aa0:#f0c040','st:barbe:#f4f4f8']}],
  ['k_squelette','skin','Squelette',2,{hair:'#2e2838',eye:'#1e1e24',skin:'#ece6d6',jacket:'#24202a',pat:['ray','#ece6d6'],pants:'#24202a',boots:'#24202a',fx:['g:capeline:#4a3a5e','yeux:#1e1e24:g']}],
  ['k_chevalier','skin','Chevalier d’argent',3,{hair:'#8a92a4',jacket:'#c8ccd8',pants:'#9aa0b0',boots:'#7a8090',fx:['g:heaume:#c4c8d6:#e8b830','croix:#d84040'],old:1}],
- ['k_viking','skin','Viking',3,{hair:'#f08a3a',jacket:'#2f5a94',pants:'#2b3a7c',boots:'#2a2f66',eye:'#2a7ac8',fx:['st:barbe:#ff9a40'],anim:20,leg:'viking'}],
+ ['k_viking','skin','Viking',3,{hair:'#f08a3a',jacket:'#2f5a94',pants:'#2b3a7c',boots:'#2a2f66',eye:'#2a7ac8',fx:['st:barbe:#ff9a40'],anim:20,leg:'viking',off:1}],
  ['k_robot','skin','Robot',3,{hair:'#9aa4b4',skin:'#2a3448',jacket:'#9aa4b4',pat:['pois','#5ff0e0'],pants:'#6a7488',boots:'#4a5468',fx:['g:robot:#b8c0cc','yeux:#5ff0e0'],anim:12,old:1}],
  ['k_or','skin','Statue d’or',3,{hair:'#f0c040',skin:'#ffe08a',jacket:'#f0b838',pants:'#e0a030',boots:'#c88828',eye:'#8a4a18',anim:20,leg:'or'}],
  ['k_foret','skin','Esprit de la forêt',3,{hair:'#5aa444',hair2:'#2a5a3a',skin:'#c8e0a0',jacket:'#8fb886',pants:'#5a7a3a',boots:'#6a4a2a',fx:['g:bois:#8a5a3a:#7ac850'],anim:12,luciole:1,old:1}],
- ['k_sakura','skin','Sakura éternel',3,{hair:'#ff9cc6',jacket:'#ffe4f0',pants:'#d88ac8',boots:'#a86cc8',eye:'#b83a80',anim:20,leg:'sakura'}],
- ['k_opale','skin','Opale vivante',3,{hair:'#f4e8ff',jacket:'#f4f0ff',pants:'#e4dcf8',boots:'#d8d0f0',eye:'#7a5ac8',anim:20,leg:'opale'}],
+ ['k_sakura','skin','Sakura éternel',3,{hair:'#ff9cc6',jacket:'#ffe4f0',pants:'#d88ac8',boots:'#a86cc8',eye:'#b83a80',anim:20,leg:'sakura',off:1}],
+ ['k_opale','skin','Opale vivante',3,{hair:'#f4e8ff',jacket:'#f4f0ff',pants:'#e4dcf8',boots:'#d8d0f0',eye:'#7a5ac8',anim:20,leg:'opale',off:1}],
  ['k_noel','skin','Père Noël',3,{hair:'#f0f2fa',jacket:'#d8303c',pants:'#b8283a',boots:'#4a3040',fx:['noel','g:noel:#d8303c:#f8f6fc'],anim:12,flocons:1,ev:1}],
  ['k_polaire','skin','Renard polaire',2,{hair:'#eef4ff',hair2:'#a48cf0',jacket:'#dce8fa',pants:'#8aa8e0',boots:'#4a5a9a',eye:'#3a7ad0',fx:['polaire:#4656b0:#f4f6ff','g:polaire:#f0f3ff:#a890f0'],ev:1}],
  ['k_cosmos','skin','Voyageur cosmique',4,{hair:'#4ad0ff',hair2:'#c050e0',jacket:'#2e2478',pants:'#3a2280',boots:'#1a1634',eye:'#ffd84a',cosmos:1}]
@@ -3673,7 +3674,7 @@ function rfN(s){const r=(S.rf||{})[s];return r&&r.k===shopKey()?r.n:0}
 const shopK=s=>shopKey()+rfN(s)*100003;
 function rfRow(B,s){const[c,u]=RF_COST[s],st=u==='◆',have=st?S.stars:S.coins;row(B,null,'↻ Rafraîchir la boutique','De nouveaux articles tout de suite, sans attendre minuit.',btn(`${c} ${u}`,()=>tx(0,()=>{if(have<c){sfx.no();return toast(st?'Pas assez de diamants':'Pas assez de pièces')}if(st)S.stars-=c;else S.coins-=c;S.rf=S.rf||{};S.rf[s]={k:shopKey(),n:rfN(s)+1};sfx.up();save();openSheet(s);toast('Boutique rafraîchie : nouveaux articles !')}),have<c))}
 function shopDay(){const k=shopK('etoile'),R=rng((S.seed^k)*7+k),take=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length)o.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return o};
- const all=COS.filter(c=>c.cat==='skin'&&c.r>=0&&!c.lk.ev&&!c.lk.old),feat=take(all.filter(c=>c.r===3),2),day=take(all.filter(c=>c.r<3),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;
+ const all=COS.filter(c=>c.cat==='skin'&&c.r>=0&&!c.lk.ev&&!c.lk.old&&!c.lk.off),leg=take(all.filter(c=>c.r===3),2),feat=[...leg,...take(all.filter(c=>c.r===2),2-leg.length)]/* un épique complète les vedettes s'il manque un légendaire */,day=take(all.filter(c=>c.r<3&&!feat.includes(c)),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;
  const pf=[...take(PETS.filter(a=>a.r===4&&!a.ev),1),...take(PETS.filter(a=>a.r===3),1)],pd=take(PETS.filter(a=>a.r<4&&!pf.includes(a)),6);return{feat,day,promo,pf,pd}}
 const shopPrice=(c,D)=>c===D.promo?Math.ceil(cosPrice(c)*.7):cosPrice(c);
 const shopSetC={};function shopSet(c){const k=c?c.id:'_';const{L,hat}=myLook(c);const key=k+JSON.stringify(L)+hat;if(!shopSetC[key])shopSetC[key]=heroSet(L,hat);return shopSetC[key]}
