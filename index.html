@@ -362,6 +362,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #side button.ev::before{content:'';position:absolute;left:-3px;right:-3px;top:-6px;height:10px;background:radial-gradient(circle at 5px 7px,#fff 4.5px,transparent 5px) repeat-x;background-size:9px 10px;filter:drop-shadow(0 1px 0 #b8cbe8);pointer-events:none}
 #side button.ev::after{content:'❄';position:absolute;left:6px;top:2px;color:#fff;font-size:13px;pointer-events:none;animation:evflake 2.6s linear infinite;text-shadow:none}
 #side button.ev canvas{animation:evbell 1.3s ease-in-out infinite;transform-origin:50% 10%}
+#side button.ev.isle{background:linear-gradient(180deg,#f07aa8,#b0447a);border-color:#5a2350;text-shadow:0 1px 0 #5a2350;animation:none}#side button.ev.isle::before,#side button.ev.isle::after{content:none}
 #side button.ev.noel{padding:0 0 3px;gap:2px;background:linear-gradient(180deg,#e8505a,#c22f3e);border-color:#6a1218;animation:none;box-shadow:0 2px 0 #2a1a2a44,0 0 0 1.5px #ffd34a}
 #side button.ev.noel canvas{width:54px;height:46px;border-radius:11px 11px 0 0;border-bottom:2px solid #ffd34a;box-sizing:content-box;animation:none}#side button.ev.noel canvas+canvas{position:absolute;left:0;top:0;animation:evguir 2.4s steps(1,end) infinite}
 #side button.ev.noel::before{left:0;right:0;top:0;height:46px;z-index:1;border-radius:11px 11px 0 0;background:radial-gradient(circle at 5px 4px,#fff 1px,transparent 1.5px),radial-gradient(circle at 17px 15px,#fff 1px,transparent 1.5px);background-size:27px 23px;filter:none;opacity:.8;animation:evneige 5s linear infinite}#side button.ev.noel::after{content:none}
@@ -404,6 +405,12 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .frq .garl{display:block;width:calc(100% + 18px);margin:0 -9px;height:auto;image-rendering:pixelated}.frqh{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;margin:4px 2px 9px}
 .fiq{border-color:#ffd36b;background:linear-gradient(170deg,#7a4ab0,#5a3080 65%,#b0447a)}.fiq.frq .dq{border-color:#f0c4d8;box-shadow:0 3px #3a1e58}.fiq.frq .dq:not(.ready):not(.done) .dqb i{background:linear-gradient(#f49ac0,#d8588e)}
 .fiph{display:grid;gap:7px;margin:7px 0 4px}.fiph>div{display:grid;gap:2px;padding:9px 11px;border:2px solid #e6c894;border-radius:13px;background:#fffaf0;color:#4a2e3a}.fiph i{font-style:normal;font-size:13px;color:#8a5a70}.fiph b{font-size:16px}.fiph small{font-size:13.5px;line-height:1.25}.fiph .on{border-color:#c0487e;background:#ffeef5;box-shadow:0 3px #e8b0cc}.fiph .old{opacity:.75}
+.fiser{display:grid;grid-template-columns:66px 1fr;gap:12px;align-items:center;margin:7px 0 4px;padding:9px 11px;border:2px solid #c0487e;border-radius:13px;background:#ffeef5;box-shadow:0 3px #e8b0cc;color:#4a2e3a}.fiser canvas{width:66px;height:75px;border-radius:9px;animation:none}.fiser b{display:block;font-size:17px}.fiser small{display:block;font-size:14px;line-height:1.25}.fisb{display:flex;gap:5px;margin-top:7px}.fisb i{flex:1;height:9px;border-radius:5px;background:#e8c4d4}.fisb i.on{background:#e8609a}
+#bal{position:absolute;inset:0;z-index:45;overflow:hidden;background:#241a42;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#bal[hidden],#bal [hidden]{display:none}#bal>canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+#bal .bt{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#bal .bt b{padding:7px 12px;font-size:16px;color:#4a2e3a;background:#fff6e2;border:3px solid #5a3a28;border-radius:12px;box-shadow:2px 2px 0 #3a2c5c}
+#bal button{min-height:44px;padding:4px 14px;font:inherit;font-size:16px;color:#4a2e3a;background:#ffd36b;border:3px solid #5a3a28;border-radius:12px;box-shadow:2px 2px 0 #3a2c5c;cursor:pointer;pointer-events:auto}#bal button.x{background:#fff6e2}#bal button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #3a2c5c}#bal button:focus-visible{outline:3px solid #5aa8f0;outline-offset:2px}#bal button:disabled{opacity:.45}
+#bal .bp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:460px;height:236px;margin:0 auto;display:grid;grid-template-columns:68px 1fr;grid-template-rows:auto 1fr auto;gap:5px 10px;padding:10px 12px;background:#fff6e2;color:#4a2e3a;border:3px solid #5a3a28;border-radius:14px;box-shadow:3px 3px 0 #3a2c5c}#bal .bp>canvas{width:64px;height:74px;image-rendering:pixelated}#bal .bp b.n{display:block;font-size:16px;color:#a8600c}#bal .bp p{margin:2px 0 6px;font-size:17px;line-height:1.2;text-wrap:pretty}
+#bal .bi{grid-column:1/-1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px}#bal .bi span{padding:2px 7px;font-size:14px;color:#6a3a86;background:#f2e2fa;border:2px solid #c8a4e0;border-radius:9px}#bal .bi span.no{color:#9a3a5a;background:#ffe6ec;border-color:#ecaabc}#bal .bb{grid-column:1/-1;display:flex;gap:8px}#bal .bb button{flex:1}
 .evit .ficf{display:inline-flex;align-items:center;justify-content:center;gap:5px}.evit .ficf canvas{width:18px;height:18px;animation:none}.evit .fipr{color:#a83a6c}
 .frqh canvas{grid-row:1/3;width:42px;height:50px;border-radius:9px;border:2px solid #f6c040;image-rendering:pixelated}.frqh b{color:#ffe08a;font-size:18px;align-self:end}.frqh small{color:#fff0e4;align-self:start}.frq>button{width:100%;margin-top:2px}
 /* Inventaire et carnet des habitants */
@@ -731,6 +738,7 @@ button:disabled{cursor:default}
  <div id="stale" role="alertdialog" aria-labelledby="staleh" aria-describedby="stalet" hidden><div><b id="staleh">Ta partie est ouverte ailleurs</b><p id="stalet"></p><button id="staleb" type="button">Continuer ici</button></div></div>
  <div id="lvup" role="dialog" aria-modal="true" aria-label="Niveau supérieur" hidden></div>
  <div id="day" role="dialog" aria-modal="true" hidden></div>
+ <div id="bal" role="dialog" aria-modal="true" aria-label="Le bal masqué" hidden><canvas width="1" height="1"></canvas><div class="bt"><b></b><button class="x" type="button">Quitter</button></div><div class="bp"></div></div>
  <div id="cin" role="dialog" aria-modal="true" aria-label="Introduction" hidden><canvas width="1" height="1"></canvas><b class="ct" hidden>À suivre</b><div class="cl" role="img" aria-label="Bourg" hidden><img src="logo-lettres.png" alt=""><canvas width="236" height="128"></canvas></div><div class="cp" aria-live="polite"></div><i class="cf"></i><button class="cs" type="button" hidden>Passer</button></div>
  <div id="fade" class="ov"></div>
  <div id="title" class="ov" hidden><h1>Bourg</h1><p>Choisis ta terre natale. Elle façonnera les couleurs, les arbres, le climat et la vie de ton futur bourg.</p><button id="cont" hidden>Continuer</button><div id="countries"></div></div>
@@ -1624,7 +1632,7 @@ const STAMP={
  barbec:{f:{c:1,an:'n',dy:-6,r:['a...........a','aa.........aa','caa.......aab','caaa.....aaab','caaaaaaaaaaab','.caaaaaaaaab.','..caaaaaaab..','....caaab....']},b:0},
  rouleaux:{f:{c:1,dy:14,r:['.ca.......................ca.','caab.....................caab','caab.....................caab','cabb.....................cabb','.bb.......................bb.']},b:{c:1,dy:14,r:['.ca.......................ca.','caab.....................caab','caab.....................caab','cabb.....................cabb','.bb.......................bb.','.............................','.............................','.............................','............d.d..............','...........ddedd.............','............e.e..............']}},
  melon:{f:{c:1,dy:-1,cut:6,r:['caaaaab','ccaaaaaaabb','caaaaaaaaaaab','caaaaaaaaaaab','caaaaaaaaaaab','ddddddddddddd','caaaaaaaaaaaaaaaaaaab','.bbbbbbbbbbbbbbbbbbb.']}},
- haut:{f:{c:1,dy:-9,cut:6,r:['caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','ddddddddddd','ddddddddddd','caaaaaaaaab','caaaaaaaaaaaaaaaaab','.bbbbbbbbbbbbbbbbb.']}}
+ haut:{f:{c:1,dy:-7,cut:6,r:['caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','caaaaaaaaab','ddddddddddd','ddddddddddd','caaaaaaaaab','caaaaaaaaaaaaaaaaab','.bbbbbbbbbbbbbbbbb.']}}
 };
 function mixC(p,q,t){const A=hex(p),B=hex(q);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function stampDraw(D,F,out,pal,c1,c2){if(!D)return;const v=F.view==='side'?'s':F.view==='back'?'b':'f',d=D[v]===undefined?D.f:D[v];if(!d)return;
@@ -2003,7 +2011,7 @@ function objSprite(o){const t=TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt()
  case'champi':if(!ready)return null;return bake('ch',()=>[[0,0,0,.1,.2,.1,'#efe3cf'],[0,.2,0,.32,.1,.32,'#c9584b'],[.06,.3,.06,.07,.03,.07,'#fff'],[-.08,.27,.12,.05,.03,.05,'#fff'],[.25,0,.15,.07,.13,.07,'#efe3cf'],[.25,.13,.15,.2,.07,.2,'#c9584b']]);
  case'shell':if(!ready)return null;return bake('sh',()=>[[0,0,0,.28,.08,.22,'#f2c6d4'],[0,.08,0,.18,.05,.14,'#d590aa'],[.3,0,-.2,.18,.06,.14,'#fff4e0']]);
  case'boule':return bake('boule'+(o.big?1:0),()=>o.big?[[0,0,0,.5,.42,.5,'#ffffff',{b:1}],[.08,.3,.05,.22,.1,.22,'#eef4ff',{b:1}]]:[[0,0,0,.32,.26,.32,'#ffffff',{b:1}],[.04,.18,0,.14,.06,.14,'#eef4ff',{b:1}]],{noise:.03});
- case'fish':return null;case'confet':case'lant':return fiSpr(o);
+ case'fish':return null;case'confet':return fiSpr(o);
  case'fly':return bake('fly',()=>[[0,.4,0,.09,.09,.09,'#d8ff6a',GL],[.22,.62,.1,.08,.08,.08,'#d8ff6a',GL],[-.16,.56,-.1,.08,.08,.08,'#f4ffb0',GL]],{shadow:false,outline:false});
  case'log':return bake('log',()=>[[0,0,0,2.2,.62,.62,t.trunk],[-.4,.62,0,.5,.08,.4,t.leaf2],[1.1,0,0,.06,.52,.52,shade(t.trunk,.35)],[1.12,.18,0,.03,.2,.2,shade(t.trunk,.1)]],{noise:.04});
  case'brokenbridge':return S.bridge?bake('bbok',()=>[[0,-.12,.5,1.1,.12,2.1,'#b8865a'],[-.55,-.4,-.45,.1,.85,.1,TH.trunk],[.55,-.4,-.45,.1,.85,.1,TH.trunk],[-.55,-.4,1.45,.1,.85,.1,TH.trunk],[.55,-.4,1.45,.1,.85,.1,TH.trunk],[-.55,.3,.5,.06,.06,2,TH.trunk],[.55,.3,.5,.06,.06,2,TH.trunk]],{shadow:false}):bake('bbko',()=>[[-.55,-.4,-.45,.1,.85,.1,TH.trunk],[.55,-.4,1.45,.1,.85,.1,TH.trunk],[0,-.15,-.3,1,.08,.3,'#b8865a',{rx:.2}],[.2,-.25,1.3,.8,.08,.3,'#b8865a',{rx:-.3}]],{shadow:false})}return null}
@@ -2078,7 +2086,7 @@ function parseVillage(raw){if(!raw)return null;try{const v=JSON.parse(raw);retur
 const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(C,v),()=>'france'],seed:[isNum,()=>(Math.random()*1e9)|0],coins:[isNum,()=>150],stars:[isNum,()=>0],lv:[v=>isNum(v)&&v>=1,()=>1],xp:[isNum,()=>0],off:[isNum,()=>0],tuto:[isNum,v=>v.intro?9:0],
  ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
- add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
+ add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
  o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
@@ -2301,7 +2309,7 @@ function villageAir(t){
  if(dark()>.3)dust(3,330+55*Math.sin(t),.016,.9)}
 function musicTick(){
  if(!ac||ac.state!=='running')return;
- const t=ac.currentTime,active=(mode==='play'||!!CIN&&!!CIN.mus)&&S&&!document.hidden&&!muted;
+ const t=ac.currentTime,active=(mode==='play'||mode==='bal'||!!CIN&&!!CIN.mus)&&S&&!document.hidden&&!muted;
  if(musicDuck!==!!D.on){musicDuck=!!D.on;setMix()}
  if(active)villageAir(t);
  const key=active&&mixLevels[0]?(S.city?'Galerie':noelOn()?'Snowfall':'Bourg'):'';
@@ -2743,7 +2751,7 @@ function dexAdd(kind,s,size){S.dex=S.dex||{};const id=kind+':'+s[0];const e=S.de
  else{e.n++;if(size&&size>e.max){e.max=size;if(e.n>1)return void setTimeout(()=>toast(`Nouveau record : ${s[1]} de ${size} cm !${prime?` +${prime} pièces`:''}`,spIcon(kind,s,1)),700)}
   if(prime)setTimeout(()=>toast(`Prise rare ! Prime de ${prime} pièces`,IC.coin),1500)}}
 function catchFish(pre,perfect){const R=pre||fishRoll(),s=R.s,size=R.size;
- addInv('poisson',1,true);if(perfect)stat('parfait');if(perfect&&P){puff(P.x,P.z,10,'#ffd36b');sfx.coin()}toast(`${perfect?'Parfait ! ':''}${s[1]} · ${size} cm${(S.fst||0)>1?` · série ×${S.fst}`:''}`,fishIcon(s[2]));dexAdd('f',s,size);evDrop(.3);tourFish(size);fiFish()}
+ addInv('poisson',1,true);if(perfect)stat('parfait');if(perfect&&P){puff(P.x,P.z,10,'#ffd36b');sfx.coin()}toast(`${perfect?'Parfait ! ':''}${s[1]} · ${size} cm${(S.fst||0)>1?` · série ×${S.fst}`:''}`,fishIcon(s[2]));dexAdd('f',s,size);evDrop(.3);tourFish(size)}
 /* ===== Pêche : l'ombre du poisson nage près du bord. On lance, le bouchon frétille, puis « ! » : on touche l'écran tout de suite.
    Plus le poisson est rare, plus la touche est courte. Une série de prises augmente les chances de prises rares. ===== */
 let fsh=null;
@@ -3051,7 +3059,7 @@ function evState(){fiClose();const e=curEvent();if(!e)return null;const d=nowD()
 function snowRefund(){if(S.snowV1)return;S.snowV1=1;const e=S.ev;if(e&&e.id==='hiver'&&e.tok>0){const n=e.tok;friGain(n);e.tok=0;setTimeout(()=>toast(n+' boules de neige dans ton sac en échange de tes anciennes clochettes.'),3200)}
  for(const o of S.daily?.list||[])if(o.k==='evtok')Object.assign(o,{k:'neige',t:'Ramasser des boules de neige'})}
 function evDrop(p){const e=curEvent();if(!e||e.id==='hiver'||e.isle||Math.random()>p)return;const st=evState();st.tok++;st.tot++;setTimeout(()=>{toast(`+1 ${e.tok} (${st.tok})`,evIcon(e));sfx.pick()},650);stat('evtok')}
-function evIcon(e){return SPI['e'+e.id]||(SPI['e'+e.id]=spr(e.ic||["...k...","..kyk..",".kyYyk.","kyYwYyk",".kyYyk.","..kyk..","...k..."],e.ic?{k:K,p:'#f07aa8',b:'#5ab8d8',y:'#f0b030',r:e.tc,w:'#fff4d6'}:{k:K,y:e.tc,Y:shade(e.tc,.3),w:'#ffffff'}))}
+function evIcon(e){return SPI['e'+e.id]||(SPI['e'+e.id]=spr(e.ic||["...k...","..kyk..",".kyYyk.","kyYwYyk",".kyYyk.","..kyk..","...k..."],e.ic?{k:'#6a2a5a',p:'#f07aa8',b:'#5ab8d8',y:'#f0b030',r:e.tc,w:'#fff4d6'}:{k:K,y:e.tc,Y:shade(e.tc,.3),w:'#ffffff'}))}
 function evStand(){const e=curEvent();if(noelOn())return goFrimas();if(!e)return say(SYS,'Le stand est vide pour l’instant. Reviens pendant une fête !');const st=evState();const dl=evDaysLeft(e)-1;
  ask({name:'Stand de la fête',voice:700},`${e.n} ! Tu as ${st.tok} ${(st.tok>1?e.pl:e.tok).toLowerCase()}. Encore ${dl+1} jour${dl?'s':''}. Ces objets ne reviendront pas avant l’an prochain !`,[{l:`Invitation spéciale · 30 ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<30){sfx.no();return toast(`Pas assez de ${e.pl.toLowerCase()}`)}st.tok-=30;S.invitR=(S.invitR||0)+1;sfx.up();save();say({name:'Stand de la fête',voice:700},'Une invitation spéciale ! Utilise-la dans Carte → Habitants.')}},...e.items.map(([k,c])=>({r:decoR(k),l:`${DECO[k][0]} · ${c} ${e.pl.toLowerCase()}`,fn:()=>{if(st.tok<c){sfx.no();return toast(`Il te faut ${c} ${e.pl.toLowerCase()}`)}st.tok-=c;S.dinv[k]=(S.dinv[k]||0)+1;sfx.up();addXP(5);save();say(SYS,`${DECO[k][0]} ajouté à tes décorations !`)}})),{l:'Plus tard',fn:null}])}
 /* Tournoi de pêche : chaque samedi de 9 h à 18 h */
@@ -3681,7 +3689,7 @@ const shopK=s=>shopKey()+rfN(s)*100003;
 function rfRow(B,s){const[c,u]=RF_COST[s],st=u==='◆',have=st?S.stars:S.coins;row(B,null,'↻ Rafraîchir la boutique','De nouveaux articles tout de suite, sans attendre minuit.',btn(`${c} ${u}`,()=>tx(0,()=>{if(have<c){sfx.no();return toast(st?'Pas assez de diamants':'Pas assez de pièces')}if(st)S.stars-=c;else S.coins-=c;S.rf=S.rf||{};S.rf[s]={k:shopKey(),n:rfN(s)+1};sfx.up();save();openSheet(s);toast('Boutique rafraîchie : nouveaux articles !')}),have<c))}
 function shopDay(){const k=shopK('etoile'),R=rng((S.seed^k)*7+k),take=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length)o.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return o};
  const all=COS.filter(c=>c.cat==='skin'&&c.r>=0&&!c.lk.ev&&!c.lk.old&&!c.lk.off),leg=take(all.filter(c=>c.r===3),2),feat=[...leg,...take(all.filter(c=>c.r===2),2-leg.length)]/* un épique complète les vedettes s'il manque un légendaire */,day=take(all.filter(c=>c.r<3&&!feat.includes(c)),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;
- const pf=[...take(PETS.filter(a=>a.r===4&&!a.ev),1),...take(PETS.filter(a=>a.r===3),1)],pd=take(PETS.filter(a=>a.r<4&&!pf.includes(a)),6);return{feat,day,promo,pf,pd}}
+ const pf=[...take(PETS.filter(a=>a.r===4&&!a.ev),1),...take(PETS.filter(a=>a.r===3&&!a.ev),1)],pd=take(PETS.filter(a=>a.r<4&&!a.ev&&!pf.includes(a)),6);return{feat,day,promo,pf,pd}}
 const shopPrice=(c,D)=>c===D.promo?Math.ceil(cosPrice(c)*.7):cosPrice(c);
 const shopSetC={};function shopSet(c){const k=c?c.id:'_';const{L,hat}=myLook(c);const key=k+JSON.stringify(L)+hat;if(!shopSetC[key])shopSetC[key]=heroSet(L,hat);return shopSetC[key]}
 /* dessine le personnage animé : il se tourne, marche sur place, saute de joie de temps en temps */
@@ -6000,7 +6008,7 @@ function update(dt,t){if(mode!=='play')return;fcTick(dt);if(S.tuto<9)finishGuide
  if(!RM&&m<=.15&&!P.brk&&Math.hypot(P.vx||0,P.vz||0)>3.4){P.brk=1;for(let i=0;i<4;i++)dust.push({x:P.x+(P.vx||0)*.04,z:P.z+(P.vz||0)*.04,t:i*.04,dx:(Math.random()-.5)*1.4})}
  const turn=tvx*P.vx+tvz*P.vz<0,ac=1-Math.exp(-dt*(m<=.15||turn||approach<1?24:13));P.vx=(P.vx||0)+(tvx-(P.vx||0))*ac;P.vz=(P.vz||0)+(tvz-(P.vz||0))*ac;const spd=Math.hypot(P.vx,P.vz);
  if(spd>.08){const ox=P.x,oz=P.z;if(!mv(P,P.vx*dt,P.vz*dt)&&P.goal)mv(P,P.vz*dt,-P.vx*dt);const d=Math.hypot(P.x-ox,P.z-oz);P.mv=d>.0004;P.run=spd>(P.run?3.65:3.85);if(P.mv){P.ph+=d/(P.run?.2:.14);{const st=Math.floor(P.ph/4);if(st!==P.stp){P.stp=st;stepSnd()}}P.idleT=0;P.dustT=(P.dustT||0)-dt;if(!RM&&P.run&&P.dustT<=0){P.dustT=.14;dust.push({x:P.x-P.vx*.05,z:P.z-P.vz*.05,t:0,dx:(Math.random()-.5)})}}else{P.vx*=.5;P.vz*=.5}}else{P.mv=false;P.run=false;P.ph=0;P.vx=P.vz=0;P.idleT=(P.idleT||0)+dt}
- {const lk=1-Math.exp(-dt*3.4);P.lx=(P.lx||0)+(((P.vx||0)*.32)-(P.lx||0))*lk;P.lz=(P.lz||0)+(((P.vz||0)*.26)-(P.lz||0))*lk}showerUpd(dt);habNag(dt);if(pmode&&P.mv)pathWalk();if(!pmode)autoHarvest(dt);fishTick(dt);petTick(dt);friTick(dt);vrTick(dt);cineTick(dt);lvTick(dt);snowTick(dt);anTick(dt,t);if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}cosTick(dt);
+ {const lk=1-Math.exp(-dt*3.4);P.lx=(P.lx||0)+(((P.vx||0)*.32)-(P.lx||0))*lk;P.lz=(P.lz||0)+(((P.vz||0)*.26)-(P.lz||0))*lk}showerUpd(dt);habNag(dt);if(pmode&&P.mv)pathWalk();if(!pmode)autoHarvest(dt);fishTick(dt);petTick(dt);friTick(dt);fiTick();vrTick(dt);cineTick(dt);lvTick(dt);snowTick(dt);anTick(dt,t);if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}cosTick(dt);
  if(S.city&&!fading&&(P.vz||0)>.5&&P.z>GZ1-.45&&Math.abs(P.x-(GDX+1))<1.3)galExit();stairTick();if(S.inside&&!fading&&!H().fl&&(P.vz||0)>.5){const[rw,rd]=roomWD();if(P.z>RZ+rd-.4&&Math.abs(P.x-(RX+(rw>>1)+.5))<.8)homeExit()}const zn=inShop()?lastZone:zoneAt(Math.floor(P.x),Math.floor(P.z));if(zn!==lastZone){lastZone=zn;zoneBanner(zn)}if(zt>0){zt-=dt;if(zt<=0)$('zone').style.opacity=0}
  vilsTick(dt);galTick(dt);shTick(dt,t);
  for(const o of objs.values())if(o.sh>0)o.sh-=dt;
@@ -6468,7 +6476,7 @@ function drawW(t,dt){const TT=mode==='title';
    for(const o of objs.values()){
     if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'){
      if(o.type==='lampe_g')add(o.x+.5,1.3,o.z+.5,3);else add(o.x+o.w/2,.6,o.z+o.d+.2,2.6)
-    }else if(o.kind==='fly'&&o.s||o.kind==='lant'&&o.on)add(o.x+.5,.5,o.z+.5,1.4)
+    }else if(o.kind==='fly'&&o.s)add(o.x+.5,.5,o.z+.5,1.4)
    }
    for(const d of decos)if(d.k==='cabane')add(d.x+1,.6,d.z+2.2,2.2)
   }
@@ -6554,7 +6562,7 @@ function titleShow(){const el=$('ttl');el.hidden=false;el.classList.remove('out'
  $('topt').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;au();sfx.sel();openSheet('opt')}}
 resize();mkIcons();
 let lt=performance.now(),saveT=0;
-function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;testFill();const t=now/1000;try{update(dt,t);titleUpdate(dt,t);if(!phV&&mode!=='cin')draw(t,dt)}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;testFill();const t=now/1000;try{update(dt,t);titleUpdate(dt,t);if(!phV&&mode!=='cin'&&mode!=='bal')draw(t,dt)}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
 /* ===== cartes, habitants, Noël, neige, jauge ===== */
 const RAR=[null,['Commun','#b8c0cc',60],['Rare','#5aa8f0',28],['Épique','#b07af0',10],['Légendaire','#f6c040',2]];
 const PK={vente:'Ventes +{v} %',fruit:'Fruits vendus +{v} %',bois:'{v} % de chance de bois en double',xp:'Expérience +{v} %',defi:'Récompenses des défis +{v} %',rente:'+{v} pièces chaque matin',invit:'Invitations trouvées +{v} %',neige:'Boules de neige +{v} %'};
@@ -7055,7 +7063,7 @@ function evNoelIcon(f){const[c,g]=mk(27,23),R=(k,x,y,w,h)=>{g.fillStyle=k;g.fill
  R('#c8d0f4',0,18,27,5);R('#ffffff',0,18,6);R('#ffffff',0,19,27,2);R('#ffffff',20,18,7);R('#aeb4e4',6,21,15);
  g.drawImage(spr(EVN_T,{k:'#1f4a48',y:'#ffd34a',Y:'#e0a030',W:'#fff4d6',w:'#ffffff',s:'#cfdcf6',l:'#7ccf84',g:'#46a262',d:'#2c7656',r:'#f0505a',a:f?'#ffe88a':'#c98a3c',b:f?'#4a80c0':'#a8e4ff',t:'#a8744e',T:'#7a4a34'}),5,0);
  const G=(x,y,c1,c2,k,n)=>{R(k,x,y,6,5);R(c1,x+1,y+1,4,3);R(c2,x+3,y+1,1,3);R(n,x+1,y+1);R('#ffd34a',x+2,y-1);R('#ffd34a',x+4,y-1)};G(1,17,'#e8505a','#ffd34a','#6a1218','#ff9a98');G(20,17,'#7ab8e8','#fff4d6','#2a3a84','#c8ecff');return c}
-function sideBtn([k,l,ic,fn]){const b=document.createElement('button');b.id='s_'+k;const xn=k==='evt'&&noelOn();if(k==='evt')b.className=xn?'ev noel':'ev';if(xn)b.append(evNoelIcon(0),evNoelIcon(1));else b.append(pick(ico(ic)));b.append(document.createTextNode(l));b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();au();if(D.on||fading)return;if(dmode)stopDeco();sfx.sel();fn()});b.addEventListener('touchend',ev=>ev.preventDefault());/* sinon le clic fantôme tombe sur la croix de la page qui vient de s'ouvrir */return b}
+function sideBtn([k,l,ic,fn]){const b=document.createElement('button');b.id='s_'+k;const xn=k==='evt'&&noelOn();const fi=k==='evt'&&fiEv();if(k==='evt')b.className=xn?'ev noel':fi?'ev isle':'ev';if(xn)b.append(evNoelIcon(0),evNoelIcon(1));else b.append(pick(fi?evIcon(fi):ico(ic)));b.append(document.createTextNode(l));b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();au();if(D.on||fading)return;if(dmode)stopDeco();sfx.sel();fn()});b.addEventListener('touchend',ev=>ev.preventDefault());/* sinon le clic fantôme tombe sur la croix de la page qui vient de s'ouvrir */return b}
 function buildSide(){const R=[['def','Défis','trophy',()=>openSheet('objectifs')]];if(curEvent())R.push(['evt','Évènement','star',()=>openSheet('noel')]);$('side').replaceChildren(...R.map(sideBtn));
  $('lgrid').replaceChildren(...[['car','Carnet','book',()=>openSheet('carnet')],['mod','Modification','trav',()=>startDeco(null)],['pho','Photo','photo',phoStart]].map(sideBtn))}
 function badgeSet(id,n){const b=$(id);if(!b)return;let e=b.querySelector('em');if(n){if(!e){e=document.createElement('em');e.className='ntf';b.append(e)}const t=n>99?'99+':String(n);if(e.textContent!==t)e.textContent=t}else if(e)e.remove()}
@@ -7129,7 +7137,7 @@ function petHalf(g){const H=Math.ceil(g.length/2),W=Math.ceil(g[0].length/2),wt=
   const ks=Object.keys(n);return ks.length?ks.sort((a,b)=>n[b]-n[a])[0]:'o'}));
  return o.map((r,y)=>r.map((c,x)=>c&&[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>!(o[y+b]&&o[y+b][x+a]))?'o':c))}
 function petMirror(sp){const[c,g]=mk(sp.w,sp.h);g.translate(sp.w,0);g.scale(-1,1);g.drawImage(sp.c,0,0);const m=new Uint8Array(sp.w*sp.h);for(let y=0;y<sp.h;y++)for(let x=0;x<sp.w;x++)m[y*sp.w+x]=sp.mask[y*sp.w+sp.w-1-x];return{c,w:sp.w,h:sp.h,ax:sp.w-1-sp.ax,ay:sp.ay,mask:m,mir:1}}
-function buildPetSet(d,big){if(d.grid)return buildGridPet(d);
+function buildPetSet(d,big){if(d.sp==='pie')return pieSet(1);if(d.grid)return buildGridPet(d);
  const F=(br,q,bl,ft)=>{let g=petPose(d,br,q,bl,ft);if(!big){g=petHalf(g);
   /* en petit, les yeux sont redessinés nets : pupille, reflet en haut, iris en bas (ou un trait quand elle cligne) */
   for(const[y0,y1,x0,x1,f]of PRZ[d.sp].eye){const X0=(x0+1)>>1,X1=(x1+1)>>1,Y0=(y0+1+(br?1:0))>>1,Y1=(y1+1+(br?1:0))>>1;for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)if(/[eiho]/.test(g[y][x]||'')&&g[y][x]!=='o'||(g[y][x]==='o'&&y>Y0&&y<Y1&&x>X0&&x<X1))g[y][x]=f;
@@ -7202,7 +7210,7 @@ function petIntro(){S.pets=PS();save();const c=petDef('caramel'),b=petDef('biscu
 function petAdopt(id,first){const ps=PS(),d=petDef(id);if(!d)return;const had=ps.got[id];ps.got[id]=(ps.got[id]||0)+1;if(!ps.eq||first){ps.eq=id;petSpawn();if(pet)poof(pet.x,pet.z)}sfx.up();save();
  say(SYS,first?[`${d.n} s’installe autour de ta tente !`,`Ta mascotte vit près de chez toi et te donne un bonus : ${petPk(d)}. Passe la voir et touche-la pour un câlin.`,'D’autres mascottes t’attendent dans la Boutique. Une seule vit autour de ta tente : change-la dans Inventaire → Casier → Mascottes.']:[`✦ ${RAR[d.r][0].toUpperCase()} ✦ ${d.n}, ${d.desc}, ${had?'revient te voir':'t’adopte'} !`,had?'Tu l’as déjà : il repart gambader, et te laisse 150 pièces trouvées dans les herbes.':`Son bonus quand il vit autour de ta tente : ${petPk(d)}. Choisis-le dans Inventaire → Casier → Mascottes.`]);if(had&&!first){S.coins+=150}}
 function petTap(){const d=pet&&pet.d;if(!d)return;pet.face=Math.atan2(P.x-pet.x,P.z-pet.z);pet.mv=0;pet.tg=null;pet.via=null;pet.w=3;const who={name:d.n,voice:d.sp==='chat'?1150:880};
- ask(who,`${d.n} ${d.sp==='chat'?'ronronne':d.sp==='renne'?'fait briller son nez rouge':'remue la queue'} au pied de ta tente. Bonus : ${petPk(d)}.`,[{l:'Caresser',fn:petPat},{l:'Changer de mascotte',fn:()=>{lockCat='pet';lockSel=null;openSheet('casier')}},{l:'Rien',fn:null}])}
+ ask(who,`${d.n} ${d.sp==='chat'?'ronronne':d.sp==='renne'?'fait briller son nez rouge':d.sp==='pie'?'range une petite cuillère':'remue la queue'} au pied de ta tente. Bonus : ${petPk(d)}.`,[{l:'Caresser',fn:petPat},{l:'Changer de mascotte',fn:()=>{lockCat='pet';lockSel=null;openSheet('casier')}},{l:'Rien',fn:null}])}
 function petPat(){const ps=PS(),d=pet.d;ps.love[d.id]=(ps.love[d.id]||0)+1;P.joyT=.9;pet.react=1.2;pet.hop=HOP;if(ps.pat!==S.day){ps.pat=S.day;addXP(10);toast(`♥ ${d.n} est aux anges ! +10 XP`)}else toast(`♥ ${d.n} adore les câlins.`);sfx.sel();save()}
 function petEquip(id){const ps=PS();ps.eq=id;petSpawn();if(pet){poof(pet.x,pet.z);pet.react=1.2;pet.hop=HOP}sfx.sel();save()}
 /* casier : onglet Mascottes */
@@ -7226,7 +7234,7 @@ function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((
 function petTag(d){const s=document.createElement('span');s.className='rar';s.textContent=COS_RAR[petR(d)][0];s.style.background=COS_RAR[petR(d)][1];return s}
 /* Habitants / Mascottes : même page que les habitants (aperçu + grille, comme le Casier). Toutes les mascottes, des plus rares aux plus communes ; case grise mais sprite visible tant qu'on ne l'a pas */
 let petSel=null;const petGC={};
-const petHow=a=>a.secret?'Personne ne sait comment le faire venir…':a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver dans la Boutique ou sur l’Île mystère.';
+const petHow=a=>a.secret?'Personne ne sait comment le faire venir…':a.how?a.how:a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver dans la Boutique ou sur l’Île mystère.';
 function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
  const sel=list.find(a=>a.id===petSel)||petDef(ps.eq)||list.find(a=>ps.got[a.id])||list[0];petSel=sel.id;
  const re=()=>{const y=$('sbody').scrollTop;openSheet('hab');$('sbody').scrollTop=y};
@@ -7607,6 +7615,7 @@ PETS.push({id:'plume',n:'Plume',sp:'chat',r:5,secret:1,desc:'chat sibérien tout
  pal:{b:'#cdc6d2',d:'#958ca2',p:'#f6b6c2',w:'#fdfaf7',e:'#4aa2f0',h:'#ffffff',n:'#d9989e',c:'#9ad0f4',y:'#ffffff',o:'#4e4260'}});
 PETS.push({id:'comete',n:'Comète',sp:'renne',r:4,ev:1,desc:'renne de Noël au nez rouge',p:['vente',12],glow:'#ffd0a0',nose:'#ff4a4a',grid:RENNE_G,
  pal:{K:'#492839',b:'#79432e',h:'#bc7140',y:'#d78b30',a:'#ae5130',O:'#e88139',T:'#ffca85',t:'#fff0c1',p:'#fa9991',W:'#ffada3',R:'#ed3944',r:'#ad2742',g:'#15574d',G:'#3eaa72',Y:'#ffda58',w:'#fff4d6'}});
+PETS.push({id:'pampille',n:'Petite Pampille',sp:'pie',r:3,ev:1,desc:'petite pie qui adore ce qui brille',p:['vente',6],glow:'#ffb8dc',how:'Offerte quand tu as réuni les cinq objets du carnaval, sur l’Île du mois de février.'});
 RAR[5]=['Ultra','#ff5ad8',0];
 /* le nez de Comète s'illumine */
 function petNose(g,sp,X,Y,d,t,k){if(sp.back)return;const nx=sp.mir?10.5:17.5,ny=16.5;const a=.3+.25*Math.sin(t*4);g.globalAlpha=a;g.fillStyle=d.nose;g.beginPath();g.arc(X+nx*k,Y+ny*k,2.6*k,0,7);g.fill();g.globalAlpha=a*.45;g.beginPath();g.arc(X+nx*k,Y+ny*k,4.6*k,0,7);g.fill();g.globalAlpha=1}
@@ -7639,7 +7648,7 @@ function evBanDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.im
 /* bannière des autres fêtes : paysage de saison, fanions, et les objets de la fête posés au premier plan */
 const EV_COL={printemps:'#d8609a',ete:'#2888b8',automne:'#c8682a'},EV_SKY={printemps:['#8fd0f4','#fbe4f0','#9ad888','#7ac070'],ete:['#5ab8ec','#d8f2fa','#4aa8d8','#f4dca0'],automne:['#f0a868','#ffe6b8','#d08a48','#b87038']};
 function evFeteDraw(cv,t){const e=curEvent();if(!e)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height,[a,b,c,d]=EV_SKY[e.id];g.imageSmoothingEnabled=false;const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,a);sk.addColorStop(.75,b);g.fillStyle=sk;g.fillRect(0,0,W,H);
- g.fillStyle='#fff4d6';g.beginPath();g.arc(W-28,24,9,0,7);g.fill();for(const[y0,f,q,am]of[[28,c,26,5],[16,d,19,3]]){g.fillStyle=f;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=4)g.lineTo(x,H-y0-Math.sin(x/q+(f===c&&e.id==='ete'?t:0))*am);g.lineTo(W,H);g.fill()}
+ if(!e.isle){g.fillStyle='#fff4d6';g.beginPath();g.arc(W-28,24,9,0,7);g.fill()}for(const[y0,f,q,am]of[[28,c,26,5],[16,d,19,3]]){g.fillStyle=f;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=4)g.lineTo(x,H-y0-Math.sin(x/q+(f===c&&e.id==='ete'?t:0))*am);g.lineTo(W,H);g.fill()}
  for(let i=0;i<14;i++){const x=(i+.5)*W/14,y=4+Math.abs(Math.sin((i+.5)/14*Math.PI*4))*6;g.fillStyle=i%2?'#fff4d6':EV_COL[e.id];g.beginPath();g.moveTo(x-5,y);g.lineTo(x+5,y);g.lineTo(x+Math.sin(t*3+i),y+8);g.fill()}
  e.items.forEach(([k],i)=>{const im=decoThumb(k),s=Math.min(1,38/im.height),x=W*(i+.5)/e.items.length,j=Math.abs(Math.sin(t*2.4+i*1.3))*3;g.drawImage(im,Math.round(x-im.width*s/2),Math.round(H-7-im.height*s-j),Math.round(im.width*s),Math.round(im.height*s))});
  const ti=evIcon(e);for(let i=0;i<7;i++){const y=(i*31+t*(9+i%3*4))%(H+10)-8;g.globalAlpha=.85;g.drawImage(ti,Math.round((i*47+Math.sin(t+i)*6)%W),Math.round(y))}g.globalAlpha=1}
@@ -7680,21 +7689,21 @@ function friShopTab(B,h3,p){const e=curEvent();if(!noelOn()){p('Monsieur Frimas 
  p('Les objets se posent dans ton bourg depuis Inventaire → Sac. Ils ne reviendront pas avant l’hiver prochain !');friQSec(B,1);evLoop()}
 /* ===== L'île du mois : quatrième île de la carte, 100 % évènementielle =====
    Une fête d'EVENTS qui porte isle:1 se joue sur cette île, et seulement là : l'île ouvre et ferme avec elle. Elle occupe la même zone de la carte que l'Île mystère (S.isle vaut 3) : isleSet() repeint la zone quand on passe de l'une à l'autre.
-   Pour ajouter un mois : une ligne dans EVENTS (isle:1), une ligne dans ISLM, ses objets dans DECO et fiParts, ses couleurs dans EV_COL et EV_SKY.
-   S.fi = ce qui est fait aujourd'hui {id, y, day, got: tas ramassés, act: activité du moment, q: défis, met}. La récolte est dans S.ev, comme pour les autres fêtes. */
+   Pour ajouter un mois : une ligne dans EVENTS (isle:1), une ligne dans ISLM (forme, couleurs, mascotte, textes, jeu, mascotte à adopter), ses objets dans DECO et fiParts, ses couleurs dans EV_COL et EV_SKY, et son jeu (celui de février est le bal masqué, balOpen).
+   S.fi = ce qui est fait aujourd'hui {id, y, day, got: tas ramassés, act: [0] quand le jeu du jour est payé, q: défis, met, best}. S.fiS = objets de chaque série déjà obtenus, d'une année sur l'autre. La récolte est dans S.ev, comme pour les autres fêtes. */
 const FI_CX=72,FI_PILES=12,FI_COIN=5;
-/* chaque mois se joue en trois temps : l'activité change le 10 et le 20 */
+/* le jeu du mois devient plus corsé le 10 et le 20 */
 const FI_PH=[[1,9],[10,19],[20,31]],fiPh=()=>{const j=nowD().getDate();return j<10?0:j<20?1:2};
 /* forme du loup de carnaval : creux en haut et en bas, deux étangs à la place des yeux */
 const fiLoup=(X,Z,k=1)=>{X=Math.abs(X/k);Z/=k;if(X>=7.7)return false;const e=Math.sqrt(1-(X/7.7)**2);return Z>-(6.3*e**.7-2.2*Math.exp(-((X/1.9)**2)))&&Z<6.2*e**1.3-1.7*Math.exp(-((X/1.5)**2))},fiEye=(X,Z)=>((Math.abs(X)-3.5)/1.95)**2+((Z+1.3)/1.2)**2<1;
 const ISLM={carnaval:{n:'Île du Carnaval',ins:fiLoup,eye:fiEye,
  pal:{grass:'#b9d58c',grass2:'#a3c47e',sand:'#f6dccb',path:'#e6c0cf',flowers:['#f07aa8','#ffd36b','#9a7ae0','#fff4d6']},
- host:{name:'Jeanne Barret',voice:720,look:{hair:'#8a5236',jacket:'#3f6a8e',pants:'#efe6d2',boots:'#5a3a28',fx:['g:chignon:#8a5236','foulard:#e8609a']}},
- hi:['Bienvenue à bord ! Enfin, à terre. Je suis Jeanne Barret, botaniste.','J’ai fait le tour du monde déguisée en marin. Alors les masques, ça me connaît !','Pendant tout février, cette île fête le carnaval. Ramasse les tas de confettis : il y en a de nouveaux chaque jour.','Rapporte-les-moi, et je te les échange contre des décorations pour ton bourg.'],
- lines:['Un masque, un chapeau, et personne ne t’a reconnue. Crois-moi, ça marche pendant deux ans.','J’ai rapporté des milliers de plantes de mon voyage. Aucune ne faisait de confettis.','L’île a la forme d’un loup de carnaval. Regarde ta carte : les deux étangs sont ses yeux !','J’ai retrouvé un confetti dans mon herbier. Il date de l’an dernier.'],
- ph:[{n:'Les invités masqués',d:'Trois invités se cachent derrière un loup. Parle-leur et devine qui ils sont.',s:'Devine qui se cache derrière 3 masques',w:'Reconnaître des invités masqués',m:3,g:3,q:2},
-  {n:'La pêche du carnaval',d:'Les poissons ont avalé des confettis ! Tes 4 premières prises du jour sur l’île en rapportent.',s:'Pêche 4 poissons sur l’île',w:'Pêcher sur l’île du Carnaval',m:4,g:3,q:2},
-  {n:'La chasse aux lanternes',d:'Cinq lanternes éteintes sont cachées sur l’île. Passe tout près pour les rallumer.',s:'Rallume les 5 lanternes',w:'Rallumer des lanternes',m:5,g:2,q:3}]}};
+ host:{name:'Pampille',voice:1020},set:()=>pieSet(0),pet:'pampille',
+ hi:['Halte-là, beau masque ! Je suis Pampille, la pie la plus élégante de la baie.','Tout le mois de février, je donne un bal sur cette île. J’ai demandé à tout le monde de venir masqué. Et maintenant, je ne reconnais plus personne…','Aide-moi à retrouver trois invités. Je te donne des indices, tu ouvres l’œil. C’est payé en confettis, et il y en a aussi plein l’île !','Contre tes confettis, j’échange les cinq trésors du carnaval. Et si tu les réunis tous… une petite surprise à plumes t’attend.'],
+ lines:['Tout ce qui brille n’est pas à moi. Pas encore, en tout cas.','J’ai compté mes invités : trente-deux. Et mes petites cuillères : zéro. C’est curieux.','Mon île a la forme d’un loup de carnaval. Regarde ta carte : les deux étangs sont ses yeux !','J’ai cousu cent paillettes sur mon jabot. J’en ai perdu une. Je la cherche depuis mardi.','Un bal sans confettis, c’est une crêpe sans sucre.'],
+ game:'Le bal masqué',gd:'Pampille cherche trois invités dans la foule. Suis ses indices et touche les bons danseurs.',gain:9,open:()=>balOpen(),
+ ph:[{n:'Le bal s’ouvre',d:'Peu d’invités, des indices tout simples.'},{n:'Le grand bal',d:'Plus de monde, et les danseurs changent de place.'},{n:'La nuit des lanternes',d:'La foule des grands soirs. La lumière baisse et les indices sont plus malins.'}]}};
+const fiHSC={},fiHS=()=>{const k=fiEv().id;return fiHSC[k]||(fiHSC[k]=ISLM[k].set())};
 const fiEv=()=>{const e=S&&curEvent();return e&&e.isle?e:null},fiM=()=>{const e=fiEv();return e?ISLM[e.id]:null},isleK=()=>S&&S.isle===3&&fiEv()?fiEv().id:'';
 /* la prochaine ouverture, pour la carte */
 const fiNext=()=>{const d=nowD(),at=e=>{const x=new Date(d.getFullYear(),e.m,e.d0);if(x<d)x.setFullYear(x.getFullYear()+1);return x},e=EVENTS.filter(e=>e.isle).reduce((a,b)=>at(b)<at(a)?b:a),x=at(e);return{e,x,t:`${x.getDate()===1?'1ᵉʳ':x.getDate()} ${MOIS[x.getMonth()]}`}};
@@ -7718,7 +7727,7 @@ function isleSet(){if(ISK===isleK())return;for(const o of[...objs.values()])if(o
 const FI_LAMPS=[[66,57],[68,59],[75,59],[77,57]];
 function fiObjs(){const M=ISLM[ISK],B=(t,x,z,w=1,d=1,ex={})=>Object.assign(addBld(t,x,z,w,d),{fi:'deco'},ex);
  B('fi_mat',71,55,2);B('fi_loup',71,51,2);B('fi_stand',68,56,2,1,{fi:'hote'});B('fi_char',74,56,2);for(const[x,z]of FI_LAMPS)B('fi_lamp',x,z);
- fiHo=B('fi_hote',70,57,1,1,{fi:'hote',ch:1});M.set=M.set||heroSet(M.host.look);fiHo.s=M.set.down[0];
+ fiHo=B('fi_hote',70,57,1,1,{fi:'hote',ch:1});fiHo.s=fiHS().down[0];
  const r=rng(4207);for(let z=IZ0;z<=IZ1;z++)for(let x=IX0;x<=IX1;x++){const i=ix(x,z),q=r(),a=r();if(occ[i])continue;const X=x+.5-FI_CX,Z=z+.5-ICZ;
   if(gnd[i]===GR&&!(Math.abs(X)<1.6)&&Z<2.6){let wet=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(gnd[ix(x+dx,z+dz)]===WA)wet=true;if(q<.17&&!wet)addObj('tree',x,z,{alt:a<.5,fr:0});else if(q<.21&&!wet)addObj('bush',x,z);else if(q<.36)addObj('flower',x,z,{v:a*4|0})}}
  for(const[x,z]of[[68,53],[75,53]])addObj('fish',x,z);
@@ -7726,73 +7735,165 @@ function fiObjs(){const M=ISLM[ISK],B=(t,x,z,w=1,d=1,ex={})=>Object.assign(addBl
  fiPut()}
 /* cases où l'on peut vraiment aller à pied depuis le ponton */
 function fiReach(){const Q=[ix(71,60)],ok=new Set(Q);while(Q.length){const i=Q.pop(),x=i%MW,z=(i/MW)|0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=ix(x+dx,z+dz);if(x+dx>=OW&&!ok.has(j)&&!solidAt(x+dx,z+dz)){ok.add(j);Q.push(j)}}}return ok}
-/* ce qui change chaque jour : tas de confettis, puis invités masqués ou lanternes selon le moment du mois */
-function fiPut(){for(const o of[...objs.values()])if(o.fd){objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null}fiGu=[];const f=FIS(),r=rng(S.seed+S.day*97),ph=fiPh();fiD=S.day;
+/* ce qui change chaque jour : les tas de confettis et les invités qui prennent l'air avant le bal */
+function fiPut(){for(const o of[...objs.values()])if(o.fd){objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null}fiGu=[];const f=FIS(),r=rng(S.seed+S.day*97);fiD=S.day;
  const C=[...fiReach()].filter(i=>(gnd[i]===GR||gnd[i]===SA)&&!occ[i]&&!objs.has(i%MW+','+((i/MW)|0))).sort((a,b)=>a-b);for(let i=C.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[C[i],C[j]]=[C[j],C[i]]}
  const used=[],take=(gap,ok)=>{for(let g=gap;g>=1;g--)for(const i of C){const x=i%MW,z=(i/MW)|0;if(ok&&!ok(x,z)||used.some(u=>Math.hypot(u[0]-x,u[1]-z)<g))continue;used.push([x,z]);return[x,z]}return null};
  /* un invité se tient sur une case ouverte : il ne bouche jamais un passage */
  const open=(x,z)=>gnd[ix(x,z)]===GR&&z<60&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].every(([a,b])=>!solidAt(x+a,z+b));
- if(ph===0)fiGuests().forEach((g,i)=>{const p=take(5,open);if(!p)return;const o=Object.assign(addBld('fi_hote',p[0],p[1],1,1),{fi:'inv',fd:1,ch:1,g:g[0],i});fiGu.push(o);fiFace(o,0)});
- if(ph===2)for(let i=0;i<5;i++){const p=take(5);if(p)addObj('lant',p[0],p[1],{fi:'lan',fd:1,i,on:f.act.includes(i)})}
+ balCrowd(4,r).forEach((g,i)=>{const p=take(4,open);if(p)fiGu.push(Object.assign(addBld('fi_hote',p[0],p[1],1,1),{fi:'inv',fd:1,ch:1,g,i,s:balSpr(g,g.S.down[0])}))});
  for(let i=0;i<FI_PILES;i++){const p=take(3);if(p&&!f.got.includes(i))addObj('confet',p[0],p[1],{fi:'conf',fd:1,i,v:i%3})}}
-const fiSpr=o=>o.kind==='confet'?bake('fic'+o.v,()=>fiPile(o.v),{noise:.03}):bake('fil'+(o.on?1:0)+o.i%3,()=>fiLan(['#f07aa8','#ffb84a','#9a7ae0'][o.i%3],o.on));
+const fiSpr=o=>bake('fic'+o.v,()=>fiPile(o.v),{noise:.03});
 function fiTick(){if(!S||S.isle!==3||fading||mode!=='play'||!P)return;
  if(!fiEv()||ISK!==isleK()){if(D.on||sheet||lvOn||phV||dmode)return;fiClose();return travel('bourg',()=>say(SYS,'La fête est terminée : l’île a levé l’ancre. Le bateau te ramène au Bourg.'))}
- if(fiD!==S.day)fiPut();const t=RM?0:performance.now()/1000,k=Math.floor(t*3)%8;if(fiHo)fiHo.s=ISLM[ISK].set.down[k];fiGu.forEach((o,i)=>fiFace(o,(k+i*3)%8))}
+ if(fiD!==S.day)fiPut();const t=RM?0:performance.now()/1000,k=Math.floor(t*3)%8;if(fiHo){const H=fiHS(),near=Math.hypot(P.x-fiHo.x-.5,P.z-fiHo.z-.5)<2.6;fiHo.s=near&&H.fly&&t%4<1?H.fly[Math.floor(t*6)%2]:H.down[k]}fiGu.forEach((o,i)=>{o.s=balSpr(o.g,o.g.S.down[(k+i*3)%8])})}
 
-/* --- les invités masqués : [habitant, sa devinette]. Jamais d'habitant secret ici. --- */
-const FI_WHO=[['cleopatre','Je règne au bord du Nil et je parle neuf langues. On dit aussi que j’ai du nez.'],['einstein','Je tire la langue sur les photos. Et avec moi, même le temps devient relatif.'],['hugo','J’ai raconté l’histoire d’un sonneur de cloches, et celle de la petite Cosette.'],
- ['chaplin','(Il mime un chapeau melon, une petite moustache, puis fait tourner une canne invisible.)'],['baker','J’ai deux amours, mon pays et Paris. Et quand la musique commence, je ne tiens plus en place !'],['mozart','À cinq ans, je composais déjà. Et ma flûte est enchantée.'],['curie','J’ai reçu deux prix Nobel. Ce que j’ai découvert brille dans le noir.'],
- ['eiffel','J’ai bâti une grande dame de fer. Elle voit tout Paris, et elle a parfois froid aux pieds.'],['vinci','J’ai peint un sourire que personne n’arrive à expliquer, et dessiné des machines volantes.'],['lafontaine','Un corbeau, un renard, un fromage : je sais déjà comment ça finit.'],['aurore','J’ai pointé ma lunette vers Jupiter. Et pourtant, elle tourne !'],
- ['griotte','J’ai mis des bottes à un chat, et une pantoufle de verre à une demoiselle pressée.'],['sesame','Attache-moi, enferme-moi, ajoute trois cadenas : je serai sorti avant le dessert.'],['praline','Mes gâteaux ressemblent à des palais. Il faut une échelle pour poser la cerise.'],['boussole','J’ai mis la Terre entière à plat sans la froisser. Les marins me disent merci.'],['cabestan','J’ai planté un drapeau au pôle Sud, avant tout le monde. Il y faisait frais.'],['cerfeuil','Je donne à chaque plante un nom et un prénom, en latin s’il te plaît.']];
-function fiGuests(){const r=rng(S.seed+S.day*53+11),L=FI_WHO.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,3)}
-const fiHab=id=>HAB.find(h=>h.id===id),fiMk=new WeakMap();
-/* le même personnage, un loup posé sur les yeux */
-function fiFace(o,k){const s=habSet(fiHab(o.g)).down[k];if(FIS().act.includes(o.i)){o.s=s;return}let m=fiMk.get(s);if(!m){const[c,g]=mk(s.w,s.h),x=s.ax,y=Math.round(s.ay-FI_EY-(s.bob||0));g.drawImage(s.c,0,0);fiLoupPx(g,x,y,['#8a5ad8','#e04a86','#2f8a8a'][o.i%3]);m={...s,c};fiMk.set(s,m)}o.s=m}
-function fiGuest(o){const h=fiHab(o.g),f=FIS(),W={name:h.n,voice:h.voice||600},M={name:'Invité masqué',voice:h.voice||600};P.goal=null;
- if(f.act.includes(o.i))return say(W,'Tu m’as démasqué du premier coup d’œil, ou presque ! Ne le dis pas aux autres, d’accord ?');
- const q=FI_WHO.find(a=>a[0]===o.g)[1],r=rng(S.day*7+o.i*31+S.seed),L=FI_WHO.filter(a=>a[0]!==o.g&&!fiGuests().some(b=>b[0]===a[0])).map(a=>a[0]),A=[o.g];while(A.length<3)A.push(L.splice(Math.floor(r()*L.length),1)[0]);A.sort((a,b)=>fiHab(a).n.localeCompare(fiHab(b).n,'fr'));
- ask(M,`${q} Qui suis-je ?`,[...A.map(id=>({l:fiHab(id).n,fn:()=>{if(id!==o.g){sfx.no();return say(M,'Raté ! Le masque reste en place. Tu peux essayer encore, autant que tu veux.')}
-  /* reconnaître et être payé se font d'un seul coup */fiDid(o.i,()=>say(W,[`Oui, c’est bien moi, ${h.n} ! Voilà ${fiCf(3)} pour toi.`]));fiFace(o,0);celebrate({x:o.x+.5,z:o.z+.7},['#f07aa8','#ffd36b','#9a7ae0','#8fd8e8'],0)}})),{l:'Je réfléchis encore',fn:null}])}
-/* une étape de l'activité du moment est réussie */
-function fiDid(i,then){const f=FIS(),p=fiM().ph[fiPh()];if(f.act.includes(i)||f.act.length>=p.m)return false;f.act.push(i);sfx.up();fiGain(p.g);stat('fiact');addXP(3);save();if(then)then();return true}
-function fiFish(){if(S.isle!==3||!fiEv()||fiPh()!==1)return;const f=FIS(),n=f.act.length;if(fiDid(n))setTimeout(()=>toast(`Ce poisson avait avalé des confettis ! +${fiCf(3)} (${n+1} / 4 aujourd’hui)`,evIcon(fiEv())),1700)}
+/* --- le bal masqué (jeu de février) : Pampille donne des indices, on touche le bon danseur. Trois invités par bal, jamais de temps limité ; une erreur ne coûte rien (l'invité se démasque et sort de la piste).
+   Un invité = ses traits (h chapeau, j costume, m loup, s moustache, o objet tenu). BAL_T : [valeur, pastille, phrase, pastille contraire, phrase contraire] --- */
+const BAL_T={h:[['haut','Haut-de-forme','Un haut-de-forme, très chic !','Pas de haut-de-forme','Surtout pas de haut-de-forme.'],['tri','Tricorne','Un tricorne, comme les corsaires.','Pas de tricorne','Pas de tricorne, j’en suis sûre.'],['','Sans chapeau','Rien sur la tête : tout est dans la coiffure.','Avec un chapeau','Un chapeau, oui. Mais lequel ?']],
+ j:[['#d8485a','Costume rouge','Un costume rouge, impossible à rater.','Pas en rouge','Son costume n’est pas rouge.'],['#4a86d8','Costume bleu','Un costume bleu, comme un ciel d’été.','Pas en bleu','Son costume n’est pas bleu.'],['#4aa868','Costume vert','Un costume vert, comme un jeune sapin.','Pas en vert','Son costume n’est pas vert.'],['#f0bc3a','Costume jaune','Un costume jaune, comme un citron.','Pas en jaune','Son costume n’est pas jaune.']],
+ m:[['#ff9a3a','Loup orange','Un loup orange sur les yeux.','Pas de loup orange','Son loup n’est pas orange.'],['#8a5ad8','Loup violet','Un loup violet, très mystérieux.','Pas de loup violet','Son loup n’est pas violet.'],['#fffaf0','Loup blanc','Un loup blanc comme une plume.','Pas de loup blanc','Son loup n’est pas blanc.']],
+ s:[[1,'Moustache','Une fière moustache sous le masque.'],[0,'Sans moustache','Pas un poil de moustache.']],
+ o:[['ballon','Un ballon','Un ballon à la main. Il doit être léger.','Pas de ballon','Pas de ballon, il s’est envolé.'],['even','Un éventail','Un éventail turquoise. Il fait chaud, au bal !','Pas d’éventail','Pas d’éventail.'],['','Mains vides','Les mains vides. Mes cuillères sont sauvées !','Tient quelque chose','Il y a quelque chose dans sa main…']]};
+const BAL_N=[[6,8,8],[8,10,12],[10,12,15]],BAL_HAIR=['#5a3a2a','#d8a850','#3e3048','#b8602a','#8a5a3a'];
+const BAL_OUT=['Je suis masqué, tu ne me connais pas. D’ailleurs, bonjour, voisin !','J’ai mis ce loup à l’envers pendant une heure. Je dansais avec un lampadaire.','Le bal, c’est avec Pampille. Compte tes boutons avant d’y aller. Et après.','J’ai des confettis jusque dans les chaussettes. C’est la fête.','Chut ! Je suis déguisé en quelqu’un de très discret.'];
+const BAL_NO=['Ce n’est que moi, le boulanger !','Perdu ! Mais merci pour l’invitation à danser.','Moi ? Je suis venu pour le buffet.','Raté ! Je me suis moi-même confondu avec un autre.','Non, moi c’est Marcel.','Presque ! Enfin, pas du tout.','Tu brûles ! Ah non, c’est la lanterne.'];
+const BAL_YES=['Oui, c’est moi ! Comment as-tu deviné ?','Démasqué ! Et moi qui avais changé de démarche…','Bien vu ! C’est ma façon de danser qui m’a trahi ?','Bravo ! Je peux garder le masque ? Il me va bien.','Trouvé ! Pampille, rends-moi ma montre, maintenant.'];
+const balSC={};
+function balGuest(v,r){const hc=BAL_HAIR[Math.floor(r()*BAL_HAIR.length)],q=Math.floor(r()*3),fx=v.h==='haut'?['g:lisse:'+hc,'st:haut:#4a3a6a:#f07aa8']:v.h==='tri'?['g:lisse:'+hc,'st:tricorne2:#5a4470:#ffd36b']:q===0?['g:chignon:'+hc]:[];if(v.s)fx.push('st:moustache:'+(hc==='#d8a850'?'#a8742a':shade(hc,-.2)));
+ const k=[v.h,v.j,v.s,hc,q].join();return{v,a:r()*7,S:balSC[k]||(balSC[k]=heroSet({hair:hc,jacket:v.j,pants:shade(v.j,-.3),boots:'#4a3a5a',fx}))}}
+/* n invités tous différents */
+function balCrowd(n,r){const L=[],seen=new Set();while(L.length<n){const v={};for(const t in BAL_T)v[t]=BAL_T[t][Math.floor(r()*BAL_T[t].length)][0];const k=Object.values(v).join();if(seen.has(k))continue;seen.add(k);L.push(balGuest(v,r))}return L}
+/* le danseur, son loup sur les yeux */
+const balMk=new WeakMap();
+function balSpr(g,s){let M=balMk.get(s);if(!M)balMk.set(s,M={});if(M[g.v.m])return M[g.v.m];const[c,x]=mk(s.w,s.h);x.drawImage(s.c,0,0);fiLoupPx(x,s.ax,Math.round(s.ay-FI_EY-(s.bob||0)),g.v.m);return M[g.v.m]={...s,c}}
+/* les indices : chacun écarte au moins un invité, et à la fin il n'en reste qu'un. Les indices « pas de… » arrivent au deuxième niveau */
+function balClues(L,g,lv){let rem=L.slice();const out=[],done=new Set();while(rem.length>1){const C=[];for(const t in BAL_T)for(const c of BAL_T[t]){const yes=c[0]===g.v[t];if(!yes&&(!lv||!c[3]))continue;const f=o=>(o.v[t]===c[0])===yes,n=rem.filter(f).length;if(n===rem.length||done.has(t+yes)&&yes)continue;const neg=!yes;C.push({t,yes,f,n,w:Math.abs(n/rem.length-(lv===2?.62:.5))+Math.random()*.22+(neg&&out.length>2?.5:0)+(lv===2&&!neg&&out.length<2?.15:0),c:neg?c[3]:c[1],p:neg?c[4]:c[2]})}
+  C.sort((a,b)=>a.w-b.w);const k=C[0];if(k.yes)done.add(k.t+true);out.push(k);rem=rem.filter(k.f)}return out}
+let BAL=null;
+function balOpen(){if(BAL||!fiEv()||S.isle!==3||stale)return;if(sheet)closeSheet();P.goal=null;P.vx=P.vz=0;for(const k in keys)keys[k]=false;mode='bal';const el=$('bal'),cv=el.querySelector('canvas');BAL={el,cv,g:cv.getContext('2d'),lv:fiPh(),r:0,pl:0,L:[],T:null,cl:[],k:0,err:0,st:'',txt:'',pay:0,t:0,l:0,tk:0,sw:0,P:[],W:0,H:0};el.hidden=false;$('toast').style.opacity=0;sfx.open();balRound();requestAnimationFrame(balTick)}
+function balClose(){if(!BAL||stale)return;BAL=null;$('bal').hidden=true;$('bal').querySelector('.bp').replaceChildren();mode='play';hudKey='';sync();sfx.close();save()}
+function balRound(){const b=BAL;/* sur un petit écran, une rangée de moins pour que chaque visage reste visible */{const w=b.el.clientWidth,h=b.el.clientHeight-248,k=Math.max(2,Math.min(5,Math.floor(Math.min(w/125,(h-50)/125))));b.L=balCrowd(Math.min(BAL_N[b.lv][b.r],4*(1+Math.max(1,Math.floor((h/k-7-52/k-50)/27)))),Math.random)};b.T=b.L[Math.floor(Math.random()*b.L.length)];b.cl=balClues(b.L,b.T,b.lv);b.k=1;b.err=0;b.st='go';b.sw=b.t+3;b.W=0;b.L.forEach((g,i)=>{g.i=i;g.mv=null});balSay(`${b.r?'Au suivant ! ':'Je cherche quelqu’un… '}${b.cl[0].p}`)}
+function balSay(x){BAL.txt=cinTy(x);BAL.tk=BAL.t+1.3;balPanel()}
+/* trois plumes par invité : une de moins par erreur, une de moins par indice au-delà du deuxième, jamais moins d'une */
+const balPl=b=>Math.max(1,3-b.err-Math.max(0,b.k-2));
+function balPanel(){const b=BAL,el=b.el,bp=el.querySelector('.bp'),M=fiM()||ISLM.carnaval,cv=document.createElement('canvas');cv.width=32;cv.height=37;b.pc=cv;el.querySelector('.bt b').textContent=b.st==='end'?'Le bal masqué':`Invité ${b.r+1} / 3 · ${b.pl} plume${b.pl>1?'s':''}`;
+ const m=del('div'),bb=del('div','bb'),bi=del('div','bi');m.append(del('b','n',M.host.name),del('p',null,b.txt));
+ if(b.st==='go'){for(const c of b.cl.slice(0,b.k))bi.append(del('span',c.yes?'':'no',c.c));const all=b.k>=b.cl.length;bb.append(btn(all?'Tu as tous les indices : touche un danseur':'Un autre indice',()=>{if(b.k>=b.cl.length)return;sfx.sel();b.k++;balSay(b.cl[b.k-1].p)},all))}
+ else if(b.st==='ok')bb.append(btn(b.r<2?'Invité suivant':'Voir le résultat',()=>{sfx.sel();if(b.r<2){b.r++;balRound()}else balEnd()}));
+ else{bb.append(btn('Rejouer pour le plaisir',()=>{sfx.sel();b.r=b.pl=b.pay=0;b.lv=fiPh();if(!fiEv())return balClose();balRound()}),btn('Retour sur l’île',balClose));bb.lastChild.className='x'}
+ bp.replaceChildren(cv,m,bi,bb)}
+function balEnd(){const b=BAL,f=FIS(),rec=fiEv()&&b.pl>(f.best||0);if(rec){f.best=b.pl;save()}b.st='end';b.L=b.L.filter(g=>!g.out);
+ balSay(`${b.pl===9?'Neuf plumes sur neuf ! Tu as l’œil d’une pie, et c’est un compliment.':`${b.pl} plumes sur 9.${rec&&b.pl>3?' C’est ton record !':' Mes invités te saluent !'}`} ${b.pay?`Voilà ${fiCf(b.pay)} pour toi.`:'Les confettis du jour sont déjà dans ton sac : c’était pour le plaisir.'}`)}
+/* toucher un danseur : x, y dans la petite image */
+function balTap(x,y){const b=BAL;if(!b||b.st!=='go')return;const g=b.L.filter(g=>!g.out&&Math.abs(x-g.x)<15&&y>g.y-44&&y<g.y+4).sort((p,q)=>Math.hypot(p.x-x,p.y-20-y)-Math.hypot(q.x-x,q.y-20-y))[0];if(!g)return;
+ if(g===b.T){b.pl+=balPl(b);b.st='ok';g.ok=1;sfx.up();/* le dernier invité retrouvé et le paiement se font d'un seul coup */if(b.r===2)b.pay=fiDid();if(!RM)for(let i=0;i<46;i++){const a=Math.random()*6.3,v=20+Math.random()*50;b.P.push({x:g.x,y:g.y-26,vx:Math.cos(a)*v,vy:Math.sin(a)*v-34,t:0,c:i%6})}const p=balPl(b);return balSay(`« ${BAL_YES[Math.floor(Math.random()*BAL_YES.length)]} » +${p} plume${p>1?'s':''} !`)}
+ g.out=b.t||.01;b.err++;sfx.no();const more=b.k<b.cl.length;if(more)b.k++;balSay(`« ${BAL_NO[(b.err+b.r*2+g.i)%BAL_NO.length]} » ${more?'Tiens, un indice de plus :':'Regarde bien tous mes indices :'}`)}
+/* la piste : place de chaque danseur selon la taille de l'écran */
+function balGeo(){const b=BAL,w=b.el.clientWidth,h=b.el.clientHeight,bp=b.el.querySelector('.bp').offsetTop,k=Math.max(2,Math.min(5,Math.floor(Math.min(w/125,(bp-50)/125)))),W=Math.ceil(w/k),H=Math.ceil(h/k);if(b.W===W&&b.H===H&&b.K===k&&b.by===bp)return;Object.assign(b,{W,H,K:k,by:bp});b.cv.width=W;b.cv.height=H;b.cv.style.width=W*k+'px';b.cv.style.height=H*k+'px';b.bg=null;
+ const n=b.L.length,co=n<=6?3:4,ro=Math.ceil(n/co),y1=Math.round(bp/k)-7,y0=Math.round((b.el.querySelector('.bt').offsetTop+44)/k)+50,dy=ro>1?Math.min(58,(y1-y0)/(ro-1)):0,sx=Math.min(38,(W-4)/co),oy=Math.max(0,(y1-y0-dy*(ro-1))/2);b.hz=Math.max(30,y0+oy-30);
+ b.L.forEach((g,i)=>{const r=Math.floor(i/co),m=r===ro-1?n-r*co:co,c=i-r*co;g.x=g.cx=Math.round(W/2+(c-(m-1)/2)*sx+(ro>1&&m===co?(r%2?2:-2)-2:0));g.y=g.cy=Math.round(y0+oy+r*dy);g.mv=null})}
+function balBg(){const b=BAL,{W,H}=b,[c,g]=mk(W,H),hz=Math.round(b.hz),r=rng(77),sk=['#2a1e58','#3a2a74','#533a92','#7a52ac','#a86cb8'];for(let i=0;i<5;i++){g.fillStyle=sk[i];g.fillRect(0,Math.round(hz*i/5),W,Math.ceil(hz/5)+1)}
+ for(let i=0;i<34;i++){g.fillStyle=i%3?'#c8b4f0':'#fff4d6';g.fillRect(Math.floor(r()*W),Math.floor(r()*hz*.8),1,1)}
+ /* les arbres et les toits du bal, en ombre */
+ for(let x=-4;x<W+8;x+=9){const h=9+Math.floor(r()*9);g.fillStyle='#4a3580';g.fillRect(x,hz-h,10,h);g.fillRect(x+2,hz-h-3,6,3);g.fillStyle='#5c4394';g.fillRect(x+2,hz-h+1,3,2)}
+ for(const x of[Math.round(W*.2),Math.round(W*.8)]){for(let i=0;i<13;i++){g.fillStyle=(i>>1)%2?'#d8b8d8':'#b85a94';const u=Math.round(1+i*1.05);g.fillRect(x-u,hz-22+i,u*2,1)}for(let i=0;i<5;i++){g.fillStyle=i%2?'#e8cce0':'#c0609a';g.fillRect(x-12+i*5,hz-9,4,9)}g.fillStyle='#ffd36b';g.fillRect(x-1,hz-25,2,3)}
+ /* le parquet de la place, en damier qui s'élargit */
+ g.fillStyle='#c79ac8';g.fillRect(0,hz,W,H-hz);let y=hz,q=4,j=0;while(y<H){const s=(q*2.3);for(let i=-9;i<9;i++)if((i+j)%2===0){g.fillStyle='#b484bc';g.fillRect(Math.round(W/2+i*s),Math.round(y),Math.ceil(s),Math.ceil(q))}y+=q;q*=1.16;j++}
+ g.fillStyle='#8a5aa8';g.fillRect(0,hz,W,1);g.fillStyle='#dcb4d8';g.fillRect(0,hz+1,W,1);for(let i=0;i<70;i++){g.fillStyle=FI_C[i%6];g.fillRect(Math.floor(r()*W),hz+3+Math.floor(r()*(H-hz-4)),2,1)}b.bg=c}
+function balObj(g,x,y,t){const c=BAL.g;if(g.v.o==='ballon'){const s=RM?0:Math.round(Math.sin(t*2+g.a)*1.4),bx=x+11+s,by=y-38;c.fillStyle='#fff4d6';for(let i=0;i<21;i++)c.fillRect(Math.round(x+9+(bx-x-9)*(i/21)),y-13-i,1,1);for(const[r,k]of[[6,'#3a2c5c'],[5,'#f07aa8']]){c.fillStyle=k;for(let j=-r;j<=r;j++){const q=Math.floor(Math.sqrt((r+.3)**2-j*j)*.86);c.fillRect(bx-q,by+j,q*2+1,1)}}c.fillStyle='#ffd0e2';c.fillRect(bx-3,by-3,2,2)}
+ else if(g.v.o==='even'){const X=x+11,Y=y-7;for(let a=-2;a<=2;a++)for(let i=2;i<=7;i++){const u=a*.36+.35;for(let w=-1;w<=1;w++){c.fillStyle=i===7?'#2a6f86':a%2?'#8ae0d4':'#3fa8a8';c.fillRect(Math.round(X+Math.sin(u)*i+w*.7),Math.round(Y-Math.cos(u)*i),1,1)}}c.fillStyle='#ffd36b';c.fillRect(X-1,Y-1,2,3)}}
+function balTick(now){const b=BAL;if(!b)return;requestAnimationFrame(balTick);if(now-b.l<32||document.hidden)return;const dt=b.l?Math.min(.1,(now-b.l)/1000):0;b.l=now;b.t+=dt;try{balDraw(dt)}catch(e){console.error(e)}}
+function balDraw(dt){const b=BAL,g=b.g,t=b.t,tm=RM?0:t;balGeo();const{W,H}=b;g.imageSmoothingEnabled=false;if(!b.bg)balBg();g.drawImage(b.bg,0,0);
+ /* les danseurs échangent leurs places à partir du deuxième niveau */
+ if(b.lv&&b.st==='go'&&!RM&&t>b.sw){b.sw=t+(b.lv>1?2.6:3.6);for(let q=0;q<b.lv;q++){const F=b.L.filter(o=>!o.out&&!o.mv);if(F.length<2)break;const A=F.splice(Math.floor(Math.random()*F.length),1)[0],Z=F.sort((p,o)=>Math.hypot(p.cx-A.cx,p.cy-A.cy)-Math.hypot(o.cx-A.cx,o.cy-A.cy))[Math.floor(Math.random()*Math.min(3,F.length))];const a=[A.cx,A.cy],z=[Z.cx,Z.cy];A.mv={t,a,z,s:1};Z.mv={t,a:z,z:a,s:-1};[A.cx,A.cy]=z;[Z.cx,Z.cy]=a}}
+ for(const o of b.L)if(o.mv){const u=Math.min(1,(t-o.mv.t)/1.5),e=u*u*(3-2*u),{a,z,s}=o.mv;o.x=a[0]+(z[0]-a[0])*e;o.y=a[1]+(z[1]-a[1])*e+Math.sin(u*Math.PI)*5*s;if(u>=1){o.x=z[0];o.y=z[1];o.mv=null}}
+ for(const o of[...b.L].sort((p,q)=>p.y-q.y)){let x=o.x,y=o.y,s,al=1,face=o.ok||b.st==='end';const f=Math.floor(tm*4+o.a)%8;
+  if(o.out){const u=t-o.out;if(u>2.4)continue;face=true;if(u>1.2){const d=x<W/2?-1:1;x+=d*(u-1.2)*50;s=o.S[d<0?'left':'right'].walk[Math.floor(t*10)%8];al=Math.max(0,1-(u-1.2)/1.1)}}
+  const wd=o.mv&&Math.abs(o.mv.z[0]-o.mv.a[0])>6?(o.mv.z[0]>o.mv.a[0]?'right':'left'):'down';if(!s)s=o.mv?o.S[wd].walk[Math.floor(t*10)%8]:o.S.down[f];
+  const hop=RM||o.mv?0:Math.round(Math.abs(Math.sin(t*(o.ok?7:3.4)+o.a))*(o.ok?4:2));x=Math.round(x+(RM||o.mv?0:Math.sin(t*1.7+o.a)*1.2));y=Math.round(y);
+  g.globalAlpha=.32*al;g.fillStyle='#3a2c5c';g.fillRect(x-9,y-1,18,3);g.fillRect(x-7,y-2,14,5);g.globalAlpha=al;const front=wd==='down',q=face||!front?s:balSpr(o,s);g.drawImage(q.c,x-q.ax,y-hop-q.ay);if(!front&&!face){/* de profil, le bandeau du loup reste visible */g.fillStyle=o.v.m;g.fillRect(wd==='left'?x-9:x+1,y-hop-FI_EY+2,8,3)}balObj(o,x,y-hop,t);g.globalAlpha=1}
+ if(b.lv===2&&b.st==='go'){if(!b.dk||b.dk.width!==W||b.dk.height!==H)[b.dk]=mk(W,H);const d=b.dk.getContext('2d');d.globalCompositeOperation='source-over';d.clearRect(0,0,W,H);d.fillStyle=RM?'rgba(42,30,88,.22)':'rgba(42,30,88,.52)';d.fillRect(0,0,W,H);if(!RM){d.globalCompositeOperation='destination-out';for(let i=0;i<2;i++){const x=W*(.5+.38*Math.sin(t*(.5+i*.17)+i*2.4)),y=b.hz+(b.by/b.K-b.hz)*(.5+.42*Math.cos(t*(.41+i*.2)+i*1.3)),r=W*.26;for(const[k,a]of[[1,.4],[.82,.5],[.62,1]]){d.fillStyle=`rgba(0,0,0,${a})`;d.beginPath();d.arc(x,y,r*k,0,7);d.fill()}}}g.drawImage(b.dk,0,0)}
+ /* deux guirlandes de lampions */
+ for(let j=0;j<2;j++){const y0=Math.round((b.el.querySelector('.bt').offsetTop+46)/b.K)+j*7;for(let x=0;x<W;x++){const u=(x+j*W/4)/(W/2)%1,y=Math.round(y0+Math.sin(u*Math.PI)*7);if(x%2===0){g.fillStyle='#8a6ab0';g.fillRect(x,y,2,1)}if(x%13===6){const on=(Math.floor(tm*1.6)+x)%3,c=FI_C[(x/13|0)%4];if(on){g.globalAlpha=.25;g.fillStyle=c;g.fillRect(x-2,y,7,7);g.globalAlpha=1}g.fillStyle=on?c:shade(c,-.25);g.fillRect(x-1,y+1,4,4);g.fillStyle='#fff4d6';g.fillRect(x,y+2,1,1)}}}
+ if(!RM)for(let i=0;i<16;i++){const x=(i*41+Math.sin(t+i)*6+W)%W,y=(i*29+t*(9+i%4*3))%H;g.fillStyle=FI_C[i%6];g.globalAlpha=.75;g.fillRect(x|0,y|0,1+i%2,1)}g.globalAlpha=1;
+ for(let i=b.P.length-1;i>=0;i--){const p=b.P[i];p.t+=dt;p.vy+=90*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>1.3){b.P.splice(i,1);continue}g.fillStyle=FI_C[p.c];g.fillRect(p.x|0,p.y|0,2,2)}
+ const pg=b.pc.getContext('2d'),A=fiHSC.carnaval||(fiHSC.carnaval=pieSet(0)),s=!RM&&t<b.tk?A.fly[Math.floor(t*7)%2]:A.down[Math.floor(tm*3)%8];pg.clearRect(0,0,32,37);pg.drawImage(s.c,0,0)}
+{const el=$('bal'),stop=e=>e.stopPropagation();for(const n of['pointermove','pointerdown','pointerup','touchstart','touchmove','touchend'])el.addEventListener(n,stop,{passive:true});el.querySelector('canvas').addEventListener('click',e=>{const b=BAL;if(!b)return;const r=b.cv.getBoundingClientRect();balTap((e.clientX-r.left)/r.width*b.W,(e.clientY-r.top)/r.height*b.H)});el.querySelector('.bt button').onclick=balClose;
+ addEventListener('keydown',e=>{if(!BAL)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();balClose()}},true)}
+/* le jeu du jour est réussi : payé une seule fois par jour */
+function fiDid(){const e=fiEv(),f=FIS();if(!e||f.act.length)return 0;const n=fiM().gain;f.act.push(0);fiGain(n);stat('fiact');addXP(6);save();return n}
 /* tout ce qu'on touche sur l'île */
-function fiAct(o){const e=fiEv();if(!e)return;if(o.fi==='deco')return toast({fi_mat:'Le mât du carnaval. Ses rubans tournent avec le vent.',fi_loup:'Un loup géant, comme l’île elle-même.',fi_char:'Le grand char du carnaval. Il peut défiler chez toi !'}[o.type]||'Une lanterne de fête.');
+function fiAct(o){const e=fiEv();if(!e)return;if(o.fi==='deco')return toast({fi_mat:'Le mât du carnaval. Ses rubans tournent avec le vent.',fi_loup:'Un loup géant, comme l’île elle-même.',fi_char:'Le grand char du carnaval. Il peut défiler chez toi !'}[o.type]||'Un lampadaire de fête.');
  face(o.x+.5,o.z+.5);const f=FIS();
- if(o.fi==='hote')return fiTalk();if(o.fi==='inv')return fiGuest(o);
- if(o.fi==='lan'){if(o.on)return;P.actT=.42;if(!fiDid(o.i))return;o.on=true;refreshObj(o);const n=f.act.length;celebrate({x:o.x+.5,z:o.z+.5},['#ffd36b','#fff4d6','#f07aa8'],n===5);return toast(n===5?`Les 5 lanternes brillent ! +${fiCf(2)}`:`Lanterne rallumée ! +${fiCf(2)} (${n} / 5)`,evIcon(e))}
+ if(o.fi==='hote')return fiTalk();if(o.fi==='inv'){P.goal=null;return say({name:'Invité masqué',voice:560+o.i*70},BAL_OUT[(o.i+S.day)%BAL_OUT.length])}
  if(o.fi==='conf'){if(f.got.includes(o.i))return;P.actT=.42;f.got.push(o.i);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;sfx.pick();for(const c of['#f07aa8','#ffd36b','#9a7ae0','#8fd8e8'])puff(o.x+.5,o.z+.5,2,c);fiGain(1);stat('fipile');save();
   toast(f.got.length>=FI_PILES?`Tous les confettis du jour sont ramassés ! (${evState().tok})`:`+1 confetti (${evState().tok}) · ${f.got.length} / ${FI_PILES} aujourd’hui`,evIcon(e))}}
-function fiTalk(){const M=fiM(),f=FIS(),p=M.ph[fiPh()],go=()=>openSheet('noel');P.goal=null;if(!f.met){f.met=1;save();return say(M.host,[...M.hi,`En ce moment : ${p.n.toLowerCase()}. ${p.d}`],go)}
- ask(M.host,`${M.lines[Math.floor(Math.random()*M.lines.length)]} (${fiCf(evState().tok)} pour échanger)`,[{l:'Échanger mes confettis',fn:go},{l:'Que se passe-t-il en ce moment ?',fn:()=>say(M.host,[`${p.n} ! ${p.d}`,f.act.length>=p.m?'Pour aujourd’hui, tu as déjà tout fait. Bravo ! Reviens demain.':`Aujourd’hui : ${f.act.length} / ${p.m}. Chaque réussite rapporte ${fiCf(p.g)}.`])},{l:'Au revoir',fn:null}])}
-function fiBuy(k,c){const st=evState();if(S.isle!==3||!fiEv())return;if(st.tok<c){sfx.no();return toast(`Il te faut ${fiCf(c)}.`)}st.tok-=c;S.dinv[k]=(S.dinv[k]||0)+1;sfx.up();addXP(8);save();goalRe();toast(`${DECO[k][0]} : c’est à toi ! Rangé dans ton Sac.`,decoThumb(k))}
+function fiTalk(){const M=fiM(),f=FIS(),n=evState().tok;P.goal=null;if(!f.met){f.met=1;save();return say(M.host,M.hi,fiTalk)}
+ ask(M.host,`${M.lines[Math.floor(Math.random()*M.lines.length)]} (${fiCf(n)} pour échanger)`,[{l:f.act.length?`${M.game}, pour le plaisir`:`${M.game} (+${fiCf(M.gain)})`,fn:M.open},{l:'Échanger mes confettis',fn:()=>openSheet('noel')},{l:'Au revoir',fn:null}])}
+/* la série : les objets déjà obtenus restent comptés d'une année sur l'autre ; la petite mascotte est offerte avec le dernier */
+const fiSer=e=>e.items.filter(([k])=>((S.fiS||{})[e.id]||[]).includes(k)).length;
+function fiBuy(k,c){const e=fiEv(),st=evState();if(S.isle!==3||!e)return;if(st.tok<c){sfx.no();return toast(`Il te faut ${fiCf(c)}.`)}st.tok-=c;S.dinv[k]=(S.dinv[k]||0)+1;const A=S.fiS||(S.fiS={}),L=A[e.id]||(A[e.id]=[]);if(!L.includes(k))L.push(k);
+ const M=fiM(),d=petDef(M.pet),end=d&&!PS().got[d.id]&&fiSer(e)>=e.items.length;sfx.up();addXP(8);if(end){closeSheet();petAdopt(d.id);celebrate(P,FI_C,1);return say(M.host,['Les cinq trésors du carnaval ! Personne n’avait jamais réuni toute ma série. Même pas moi.','J’ai quelqu’un à te présenter. Elle est toute petite, elle adore ce qui brille, et elle a déjà fait sa valise.',`✦ ${RAR[d.r][0].toUpperCase()} ✦ ${d.n} t’adopte ! ${PS().eq===d.id?'Elle t’attend près de ta tente.':'Pour qu’elle vive près de ta tente : Inventaire → Casier → Mascottes.'} Bonus : ${petPk(d)}.`])}
+ save();goalRe();toast(`${DECO[k][0]} : c’est à toi ! Rangé dans ton Sac.`,decoThumb(k))}
 
 /* --- trois défis par jour, payés en confettis --- */
 const FI_Q=[['fleur',5,'Cueillir des fleurs pour les costumes','Passe tout près d’elles, ici ou au Bourg.'],['talk',2,'Inviter le voisinage au carnaval','Au Bourg : choisis « Discuter » avec deux habitants.'],['bois',10,'Rapporter du bois pour les chars','Approche-toi des arbres.'],['craft',2,'Bricoler des costumes','Fabrique deux objets à ton établi.']];
 const fiRw=o=>({k:o.r,x:5}),fiQList=()=>S&&S.fi&&S.fi.q&&S.fi.q.day===S.day&&fiEv()&&S.fi.id===fiEv().id?S.fi.q.list:[];
 function fiQuests(){fiClose();const q=S.fi&&S.fi.q;if(q&&q.day!==S.day){const same=fiEv()&&S.fi.id===fiEv().id,L=q.list.filter(o=>o.done&&!o.got).map(o=>{o.got=1;return same?fiRw(o):{c:o.r*FI_COIN,x:5}});S.fi.q=null;lateGive(L)}
  if(!fiEv()||!S.daily||!tutoDone())return;const f=FIS();if(f.q)return;const busy=S.daily.list.map(o=>o.k),C=FI_Q.filter(a=>!busy.includes(a[0])),g=C[(((S.day+(S.seed>>>5))%C.length)+C.length)%C.length];
- f.q={day:S.day,list:[{k:'fipile',n:8,r:5},{k:'fiact',n:fiM().ph[fiPh()].q,r:6,p:fiPh()},{k:g[0],n:g[1],r:7}].map(o=>({...o,have:0,done:false}))}}
-const fiQTxt=o=>{const M=fiM();if(o.k==='fipile')return['Ramasser des tas de confettis','Ils sont éparpillés sur l’île.'];if(o.k==='fiact'){const p=M.ph[o.p||0];return[p.w,p.d]}const g=FI_Q.find(a=>a[0]===o.k);return[g[2],g[3]]};
+ f.q={day:S.day,list:[{k:'fipile',n:8,r:5},{k:'fiact',n:1,r:6},{k:g[0],n:g[1],r:7}].map(o=>({...o,have:0,done:false}))}}
+const fiQTxt=o=>{const M=fiM();if(o.k==='fipile')return['Ramasser des tas de confettis','Ils sont éparpillés sur l’île.'];if(o.k==='fiact')return['Retrouver les invités du bal','Parle à Pampille, sur la place de l’île.'];const g=FI_Q.find(a=>a[0]===o.k);return[g[2],g[3]]};
 function fiQStat(k,n){for(const o of fiQList())if(o.k===k&&!o.done){o.have+=n;if(o.have<o.n)continue;o.done=true;sfx.up();goalNews(`Défi du carnaval réussi ! ${fiCf(o.r)} à réclamer dans Défis.`,evIcon(fiEv()))}}
 function fiQSec(B,bare){const L=fiQList();if(!L.length)return;const M=fiM(),w=del('div','frq fiq'),h=del('div','frqh');h.append(evCanvas(28,33,fiHostDraw),del('b',null,`Défis du carnaval · ${L.filter(o=>o.done).length} / ${L.length}`),del('small',null,`Offerts par ${M.host.name}, nouveaux chaque jour`));w.append(h);
  const ix=new Map(L.map((o,i)=>[o,i]));for(const o of[...L].sort(qOrd)){const[t,s]=fiQTxt(o);questCard(w,{ic:o.k.startsWith('fi')?evIcon(fiEv()):IC[QPI[o.k]]||ico(o.k),t,s,o,lv:ix.get(o),rw:fiRw(o)})}
  if(!bare)w.append(btn('Voir la fête et ses décorations',()=>openSheet('noel')));B.append(w);if(!bare)evLoop()}
-function fiHostDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,M=fiM();if(!M)return;g.imageSmoothingEnabled=false;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#5a3f9a');gr.addColorStop(1,'#f0a0c4');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#b9d58c';g.fillRect(0,H-5,W,5);M.set=M.set||heroSet(M.host.look);const s=M.set.down[RM?0:Math.floor(t*3)%8];g.drawImage(s.c,Math.round(W/2-s.ax),Math.round(H-2-s.ay))}
+function fiHostDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,M=fiM();if(!M)return;g.imageSmoothingEnabled=false;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#5a3f9a');gr.addColorStop(1,'#f0a0c4');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#b9d58c';g.fillRect(0,H-5,W,5);const s=fiHS().down[RM?0:Math.floor(t*3)%8];g.drawImage(s.c,Math.round(W/2-s.ax),Math.round(H-2-s.ay))}
 
 /* --- la page de la fête (bouton « Évènement ») : où aller, le moment en cours, les défis et les échanges --- */
 function fiTab(B,h3,p){const e=fiEv(),M=fiM(),st=evState(),f=FIS(),ph=fiPh(),dl=evDaysLeft(e),here=S.isle===3;evTitle(B,e.n,`Jusqu’au ${evEndTxt(e)} · encore ${dl} jour${dl>1?'s':''}`);
  row(B,evIcon(e),fiCf(st.tok),here?`Aujourd’hui : ${f.got.length} / ${FI_PILES} tas ramassés.`:`La fête se passe sur l’${M.n.toLowerCase().replace('carnaval','Carnaval')}. Le voyage est gratuit.`,here?'':btn('Y aller',()=>wmPick('fete',curMap())));
- h3('Le programme du mois');const w=del('div','fiph');M.ph.forEach((q,i)=>{const d=del('div',i===ph?'on':i<ph?'old':''),[a,b]=FI_PH[i],z=evEnd(e).getDate();d.append(del('i',null,`Du ${a===1?'1ᵉʳ':a} au ${Math.min(b,z)}`),del('b',null,q.n),del('small',null,i===ph?`${q.d} Aujourd’hui : ${f.act.length} / ${q.m}.`:q.s+'.'));w.append(d)});B.append(w);
+ h3(M.game);row(B,evIcon(e),f.act.length?'Déjà dansé aujourd’hui ✓':`${fiCf(M.gain)} à gagner aujourd’hui`,M.gd,here?btn(f.act.length?'Rejouer':'Jouer',()=>{closeSheet();M.open()}):'');
+ const w=del('div','fiph');M.ph.forEach((q,i)=>{const d=del('div',i===ph?'on':i<ph?'old':''),[a,b]=FI_PH[i],z=evEnd(e).getDate();d.append(del('i',null,`Du ${a===1?'1ᵉʳ':a} au ${Math.min(b,z)}`),del('b',null,q.n),del('small',null,q.d));w.append(d)});B.append(w);
  fiQSec(B,1);
- h3('Les décorations du carnaval');p(here?'L’échange se fait tout de suite. Tes objets vont dans ton Sac.':`Pour échanger, va voir ${M.host.name} sur l’île.`);const gr=del('div','evgrid buy');for(const[k,c]of e.items){const d=del('div'),n=(S.dinv[k]||0)+decos.filter(o=>o.k===k).length;evRar(d,k);d.append(del('b',null,DECO[k][0]),del('small',null,`+${DECO[k][1]} charme${n?` · ×${n}`:''}`));if(here){const b=btn('',()=>tx(0,()=>fiBuy(k,c)),st.tok<c);b.className='ficf';b.append(pick(evIcon(e)),String(c));b.setAttribute('aria-label',`Échanger contre ${fiCf(c)}`);d.append(b)}else d.append(del('small','fipr',fiCf(c)));gr.append(d)}B.append(gr);
- p(`Pas d’urgence : tout tient en une dizaine de petites visites, et la fête revient chaque année. Les confettis qui restent à la fin deviennent des pièces (${FI_COIN} chacun).`);evLoop()}
+ {const d=petDef(M.pet),n=fiSer(e),z=e.items.length,own=PS().got[d.id];h3('La série du carnaval');const w=del('div','fiser'),c=evCanvas(66,75,petCardDraw),x=del('div');c._pet=d;x.append(del('b',null,own?`${d.n} vit chez toi !`:`${n} / ${z} objets réunis`),del('small',null,own?'Tu as réuni toute la série. Bravo !':`Réunis les ${z} objets : ${d.n} t’adopte et vient vivre près de ta tente.`));const m=del('div','fisb');for(let i=0;i<z;i++)m.append(del('i',i<n?'on':''));x.append(m);w.append(c,x);B.append(w)}
+ p(here?'L’échange se fait tout de suite. Tes objets vont dans ton Sac.':`Pour échanger, va voir ${M.host.name} sur l’île.`);const gr=del('div','evgrid buy');for(const[k,c]of e.items){const d=del('div'),n=(S.dinv[k]||0)+decos.filter(o=>o.k===k).length;evRar(d,k);d.append(del('b',null,DECO[k][0]),del('small',null,`+${DECO[k][1]} charme${n?` · ×${n}`:''}`));if(here){const b=btn('',()=>tx(0,()=>fiBuy(k,c)),st.tok<c);b.className='ficf';b.append(pick(evIcon(e)),String(c));b.setAttribute('aria-label',`Échanger contre ${fiCf(c)}`);d.append(b)}else d.append(del('small','fipr',fiCf(c)));gr.append(d)}B.append(gr);
+ p(`Pas d’urgence : tout tient en une dizaine de petites visites, et la fête revient chaque année. Un objet déjà obtenu reste compté dans ta série. Les confettis qui restent à la fin deviennent des pièces (${FI_COIN} chacun).`);evLoop()}
 
 /* --- dessins --- */
+/* Pampille la pie : dessinée par ellipses éclairées en haut à gauche, puis cernée. mini = la petite à adopter.
+   st = pas (-1, 0, 1), wg = queue levée, bl = yeux fermés, fl = ailes ouvertes, tw = paillettes allumées */
+const PIE={k:'#241f48',b:['#6f74b8','#474884','#332f62'],w:['#fffaf0','#ece4f4','#c9bfe0'],t:['#8ae0d4','#3fa8a8','#2a6f86'],m:['#ffb0cc','#f07aa8','#c04a84'],y:['#ffe9a0','#ffc84a','#d08a2a'],r:['#fff4d6','#f6dcc0','#d8b0b8'],v:['#c0a4f4','#9a7ae0','#6a4cb0']};
+function pieSprite(dir,mini,{st=0,wg=0,bl=0,fl=0,tw=0}={}){const W=mini?26:32,H=mini?25:37,G=Array.from({length:H},()=>Array(W).fill(null)),side=dir==='left'||dir==='right',back=dir==='up',X=mini?12:15,B=H-2;
+ const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(G[y]&&x>=0&&x<W)G[y][x]=c},
+  el=(cx,cy,rx,ry,R,o=.55)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v>1)continue;const l=u*.55+v*.85;px(x,y,l<-.62?R[0]:l>o?R[2]:R[1])}},
+  ln=(x0,y0,x1,y1,w0,w1,R)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*1.6);for(let i=0;i<=n;i++){const u=i/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,w=w0+(w1-w0)*u;for(let b=-w;b<=w;b+=.5)for(let a=-w;a<=w;a+=.5)if(a*a+b*b<=w*w+.1)px(x+a,y+b,a+b<-w*.7?R[0]:a+b>w*.6?R[2]:R[1])}};
+ const hy=mini?10:15,hr=mini?7.4:8.6,hh=mini?6.6:7.6,by=mini?18:26,br=mini?5.6:7.2,bh=mini?4.6:6.6,ty=wg?2:0,u=mini?.72:1;
+ const out=()=>{const O=G.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!O[y][x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>O[y+b]&&O[y+b][x+a]&&O[y+b][x+a]!==PIE.k))G[y][x]=PIE.k};
+ const feet=()=>{for(const s of[-1,1]){const l=st===s?1:0,x=X+s*3*u+(side?st*s*1.5:0);px(x,B-1-l,PIE.y[2]);px(x,B-2-l,PIE.y[2]);px(x-1,B-l,PIE.y[1]);px(x,B-l,PIE.y[1]);px(x+1,B-l,PIE.y[2])}};
+ const tail=()=>{const x=X+(side?-4:4)*u,s=side?-1:1;for(const[d,w]of[[0,1.7],[2.4,1.2]])ln(x,by+1,x+s*(9.5-d)*u,by+(mini?3:6)-ty*2+d*1.3,1,w,d?PIE.t:PIE.b)};
+ feet();if(!back)tail();out();
+ el(X,by,br,bh,PIE.b);if(!back)el(X+(side?2:0),by+.8,br*(side?.55:.66),bh*.8,PIE.w,.5);out();
+ /* ailes : épaule blanche, bout turquoise */
+ for(const s of side?[1]:[-1,1]){const x=side?X-1.5:X+s*(br-.2),y=by-(fl?2.5:0);if(fl){ln(x,by-2,x+s*6*u*(side?-1:1),by-7*u,1.4,2.2,PIE.b);ln(x+s*4*u*(side?-1:1),by-5*u,x+s*7*u*(side?-1:1),by-8.5*u,1,1.2,PIE.t)}else{el(x,y,2.6*u,4.8*u,PIE.b);el(x,y-2.4*u,1.7*u,1.5*u,PIE.w,.9);px(x,y+3*u,PIE.t[0]);px(x+1,y+3*u,PIE.t[1]);px(x,y+4*u,PIE.t[1])}}
+ if(back)tail();out();
+ /* collerette */
+ if(!mini)for(let i=-3;i<=3;i++)el(X+i*2.1+(side?.6:0),hy+hh+.3-Math.abs(i)*.25,1.5,1.7,i%2?PIE.m:PIE.r,.4);else for(let i=-2;i<=2;i++)el(X+i*1.9,hy+hh-.1,1.1,1.1,i%2?PIE.m:PIE.r,.4);out();
+ el(X,hy,hr,hh,PIE.b);out();
+ /* plumes sur la tête */
+ const cx=X+(side?-2:back?0:2);if(!mini){ln(cx-1,hy-hh+1,cx-4,hy-hh-5,.8,1.1,PIE.v);ln(cx,hy-hh+1,cx,hy-hh-6,.8,1.2,PIE.y);ln(cx+1,hy-hh+1,cx+4,hy-hh-4,.8,1.1,PIE.t)}else{ln(cx,hy-hh+1,cx-1,hy-hh-2,.5,.8,PIE.y);ln(cx+1,hy-hh+1,cx+3,hy-hh-1,.4,.7,PIE.m)}out();
+ if(!back){/* loup, yeux, bec */const f=side?X+3:X,my=hy+.5,e=side?[2.6]:[-3.8,3.8].map(v=>v*(mini?.86:1));
+  for(let y=-3;y<=3;y++)for(let x=side?-3:-9;x<=(side?6:9);x++){const k=mini?.86:1,a=Math.abs(x);if(side?((x-1.5)/4.6)**2+(y/3)**2>1:((a-4*k)/(4.3*k))**2+(y/(3*k))**2>1&&!(a<2&&y>-2&&y<1))continue;px(f+x,my+y,y<-1?PIE.m[0]:y>1?PIE.m[2]:PIE.m[1])}
+  for(const q of e){const x=Math.round(f+q),y=Math.round(my);for(let j=-2;j<=1;j++)for(let i=-1;i<=1;i++)px(x+i,y+j,bl?(j===0?PIE.k:PIE.m[1]):PIE.k);if(!bl){px(x-1,y-2,'#ffffff');px(x,y-2,'#ffffff');px(x-1,y-1,'#ffffff');px(x+1,y+1,PIE.v[0])}}
+  if(!side){px(f,my-3,PIE.y[1]);px(f-1,my-2,PIE.y[1]);px(f+1,my-2,PIE.y[2]);px(f,my-2,PIE.y[0])}
+  const bx=side?X+hr:X,Y=hy+(mini?2.6:3);if(side){ln(bx-1,Y-.5,bx+4,Y+1,1.4,.4,PIE.y)}else for(let j=0;j<(mini?3:4);j++)for(let i=-2+Math.ceil(j*.67);i<=2-Math.ceil(j*.67);i++)px(bx+i,Y+j,j===0?PIE.y[0]:i>0?PIE.y[2]:PIE.y[1])}
+ else{for(let x=-Math.floor(hr);x<=hr;x++)for(let j=0;j<2;j++)px(X+x,hy+1+j,PIE.m[j+(x>4?1:0)]);el(X-2,hy+2,1.8,1.4,PIE.m);el(X+2,hy+2,1.8,1.4,PIE.m);px(X,hy+2,PIE.m[2])}
+ /* paillettes */
+ const Q=mini?[[-2,by-1],[2,by+1.5],[-5,hy-3]]:[[-3,by-2],[2,by],[-1,by+3.5],[4,by+3],[-6,hy-4],[6,hy+5]];Q.forEach(([a,y],i)=>{if(back&&i<4&&!mini)return;px(X+a,y,(i+tw)%3?PIE.y[1]:'#ffffff')});
+ out();if(dir==='left')G.forEach(r=>r.reverse());const sp=gridSprite(G);sp.ax=dir==='left'?W-1-X:X;sp.ay=B;sp.mir=dir==='left';sp.back=back;sp.bob=0;return sp}
+function pieSet(mini){const A={walk:{}};for(const d of['down','up','left','right']){const f=o=>pieSprite(d,mini,o),r=f({}),w=f({wg:1,tw:1}),s=f({bl:1});A[d]=[r,r,w,w,f({tw:2}),s,r,w];const a=f({st:1,wg:1}),b=f({st:-1,tw:1});A.walk[d]=[r,a,a,w,r,b,b,w]}A.fly=[pieSprite('down',mini,{fl:1,tw:1}),pieSprite('down',mini,{fl:1,wg:1,tw:2})];return A}
 const FI_C=['#f07aa8','#ffd36b','#9a7ae0','#7ad0e0','#fff4d6','#8ad08a'];
 function fiPile(v){const r=rng(51+v*7),L=[[0,-.03,0,.5,.17,.4,'#f6b8d0',{b:1}],[.1,.05,.02,.28,.12,.24,'#fff4d6',{b:1}]];for(let i=0;i<22;i++){const a=r()*6.3,d=Math.sqrt(r())*.36;L.push([Math.cos(a)*d,Math.max(0,.13-d*.33)+r()*.03,Math.sin(a)*d*.8,.075,.045,.075,FI_C[i%6]])}return L}
-const fiLan=(c,on)=>[[0,0,0,.07,.62,.07,'#7a5040'],[0,.6,0,.3,.05,.24,'#7a5040'],[0,.24,.02,.38,.4,.3,on?c:shade(mix(c,'#8a7a9a',.72),-.12),on?{b:1,m:'glow'}:{b:1}],[0,.2,.02,.18,.05,.16,on?'#fff4d6':'#6a5a7a'],...(on?[[0,.36,.15,.16,.18,.06,'#fff4d6',GL]]:[])];
 /* un loup : deux lobes plats, les yeux percés, des plumes sur le dessus */
 function fiMaskParts(c,k,y,z=0){const L=[],d=shade(c,-.22);for(const s of[-1,1]){L.push([s*.27*k,y,z,.56*k,.4*k,.13,c,{b:1}],[s*.47*k,y+.17*k,z,.22*k,.26*k,.1,c,{rz:-s*.5}],[s*.25*k,y+.1*k,z+.05,.24*k,.17*k,.08,'#3a2c5c',{b:1}],[s*.47*k,y+.03*k,z+.06,.07*k,.07*k,.05,'#ffd36b'])}L.push([0,y+.1*k,z,.2*k,.22*k,.12,d],[0,y+.27*k,z+.07,.13*k,.13*k,.05,'#ffd36b',{rz:.78}]);return L}
 function fiParts(k){switch(k){
@@ -7819,7 +7920,7 @@ function fiBld(type){switch(type){
  case'fi_lamp':return[[0,0,0,.24,.1,.24,'#d8c0d0'],[0,.1,0,.08,1.7,.08,'#8a5a40'],[0,1.78,0,.14,.14,.14,'#ffd36b',{b:1}]];
  case'fi_hote':return[[0,0,0,.1,.1,.1,'#5a3a28']]}return null}
 /* loup en pixels, posé sur le visage d'un invité */
-const FI_EY=21,FI_LP=['k...........k','kckkkkkkkkkck','kcccccyccccck','kckkkcccckkkck','kckkkccckkkck','.kccckkkccck.','..kkk...kkk..'];
+const FI_EY=23,FI_LP=['k...........k','kckkkkkkkkkck','kcccccyccccck','kckkkccckkkck','kckkkccckkkck','.kccckkkccck.','..kkk...kkk..'];
 function fiLoupPx(g,x,y,c){FI_LP.forEach((r,j)=>{for(let i=0;i<13;i++){const q=r[i];if(!q||q==='.')continue;g.fillStyle=q==='k'?'#3a2c5c':q==='y'?'#ffd36b':j<3?shade(c,.14):c;g.fillRect(x-6+i,y+j,1,1)}})}
 /* guirlande entre les lampions, confettis dans l'air, petits éclats sur les tas : par-dessus la nuit */
 function fiAir(W2S,t){const tm=RM?0:t,T=[[72,2.7,55.5],...FI_LAMPS.map(([x,z])=>[x+.5,1.8,z+.5])];for(const[a,b]of[[1,0],[2,0],[3,0],[4,0]]){const[x0,y0]=W2S(...T[a]),[x1,y1]=W2S(...T[b]),n=Math.max(8,Math.round(Math.hypot(x1-x0,y1-y0)/3));for(let i=0;i<=n;i++){const u=i/n,x=Math.round(x0+(x1-x0)*u),y=Math.round(y0+(y1-y0)*u+Math.sin(u*Math.PI)*13);cx.fillStyle='#6a4a68';cx.fillRect(x,y,2,1);if(i%5===2){const on=(Math.floor(tm*1.5)+i)%3,c=FI_C[(i/5|0)%4];if(on){cx.globalAlpha=.28;cx.fillStyle=c;cx.fillRect(x-2,y,6,6);cx.globalAlpha=1}cx.fillStyle=on?c:shade(c,-.2);cx.fillRect(x-1,y+1,4,4);cx.fillStyle='#fff4d6';cx.fillRect(x,y+2,1,1)}}}
@@ -7835,7 +7936,7 @@ function wmFete(st,t,at,px){const{g,is}=st,F=is.fete,open=F.open,b=F.b,X=dx=>F.x
  else{if(!b.veil){const[c,v]=mk(b.c.width,b.c.height);v.drawImage(b.c,0,0);v.globalCompositeOperation='source-in';v.fillStyle='#3a2c5c';v.fillRect(0,0,c.width,c.height);b.veil=c}g.globalAlpha=.3;g.drawImage(b.veil,Math.round(F.x-b.ox),Math.round(F.y-b.oy));g.globalAlpha=1;
   for(let i=0;i<7;i++){const w=16+i%3*8,x=F.x+Math.sin(t*.22+i*1.7)*F.rx*.5,y=F.y-F.ry*.9+i*F.ry*.3;g.fillStyle=`rgba(240,232,250,${.34+i%2*.12})`;g.fillRect(Math.round(x-w/2),Math.round(y),w,2);g.fillRect(Math.round(x-w/2+3),Math.round(y-1),w-7,4)}}}
 Object.assign(DECO,{ev_fanions:['Fanions de carnaval',10],ev_loup:['Loup de carnaval',14],ev_canon:['Canon à confettis',18],ev_lampions:['Arche aux lanternes',25],ev_char:['Char du carnaval',36]});Object.assign(DSIZE,{ev_lampions:[2,1],ev_char:[2,1]});
-for(const t of['fi_mat','fi_loup','fi_lamp','fi_char'])GAL_QUIET.add(t);AUTO.add('confet');AUTO.add('lant');litDecor.add('ev_lampions');litDecor.add('ev_char');Object.assign(OB,{confet:{ic:'hand'},lant:{ic:'hand'}});
+for(const t of['fi_mat','fi_loup','fi_lamp','fi_char'])GAL_QUIET.add(t);AUTO.add('confet');litDecor.add('ev_lampions');litDecor.add('ev_char');Object.assign(OB,{confet:{ic:'hand'}});
 EV_COL.carnaval='#c0487e';EV_SKY.carnaval=['#6a4cae','#f6b4cc','#a884d0','#b9d58c'];
 
 // Lancement : directement l'écran titre (ou l'écran d'installation : iPhone hors app, première visite sur Android).
@@ -8091,7 +8192,7 @@ function vrTxt(){const n=S.tuto,bench=decos.some(d=>d.k==='etabli');
  const can=guideCan();if(!can)return'Il manque du bois : approche-toi d’un arbre.';
  if(sheet==='craft')return can<2?'D’abord des planches, dans « Matériaux ».':craftCat==='deco'?'Choisis ta première décoration et fabrique-la.':'Regarde dans « Décoration » : que veux-tu créer ?';
  return can<2?'Va à ton établi et touche-le pour faire des planches.':'Fabrique une décoration à ton établi : un tabouret, par exemple.'}
-window.__B={guideGoal,startCraft,occAt:i=>occ[i],get CIN(){return CIN},get VR(){return VR},vrLeave,vrTalk,cinPaint,nearGoals,dayNews,colList,joyTick,rankI,friend,addXP,charm,get SHI(){return SHI},HSI,shPath,shDist,hsEnter,hsGo,hsHome,hsKey,shRoom,shTap,inShop,HAB,NPC,FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,fiGuest,fiAct,fiPh,fiReach,FIS,fiEv,wmPick,get ISK(){return ISK},frNew,isleFruit,plantSpot,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,guideGoal,guideTxt,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,checkLogin,tutoShow,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
+window.__B={guideGoal,startCraft,occAt:i=>occ[i],get CIN(){return CIN},get VR(){return VR},vrLeave,vrTalk,cinPaint,nearGoals,dayNews,colList,joyTick,rankI,friend,addXP,charm,get SHI(){return SHI},HSI,shPath,shDist,hsEnter,hsGo,hsHome,hsKey,shRoom,shTap,inShop,HAB,NPC,FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,fiAct,fiBuy,fiTalk,balOpen,balTap,get BAL(){return BAL},fiPh,fiReach,FIS,fiEv,wmPick,get ISK(){return ISK},frNew,isleFruit,plantSpot,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,guideGoal,guideTxt,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,checkLogin,tutoShow,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
 }
 </script>
 </body>
