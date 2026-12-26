@@ -1030,6 +1030,18 @@ button:disabled{cursor:default}
 .shopBudget small,.shopBudget b{display:block;font-size:14px;line-height:1.2;color:inherit}
 .shopBudget b{font-size:17px}
 .shopBudget .cic{width:15px;height:15px;vertical-align:-2px;margin-left:2px}
+/* B17 — Cadeaux et reçus */
+#day.gift.open .dgw{grid-template-columns:minmax(0,1fr)}
+#day.open .dgr .giftList{display:grid;gap:5px;width:100%;text-align:left;animation:none;font-size:19px}
+.giftList .giftLine{display:flex;align-items:center;gap:7px;min-height:37px;padding:4px 7px;background:#ffeac0;border-radius:9px;border-left:5px solid var(--tone)}
+.giftLine canvas{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none}
+.giftLine span{min-width:0}
+#day.open .giftLine small{font-size:14px;display:block}
+#toast .rwReceipt .rws span{animation:none}
+.rwReceipt .rwNum{display:grid;font-style:normal;text-align:right}
+.rwNum::before,.rwNum em{grid-area:1/1;font-style:normal}
+.rwNum::before{content:attr(data-total);visibility:hidden}
+@media(max-height:700px){#day.gift.open .dgc{width:min(155px,24vh)}#day.open .dgr .giftList{font-size:17px}.giftList .giftLine{min-height:31px;padding:2px 6px}.giftLine canvas{width:23px;height:23px}}
 </style>
 </head>
 <body>
@@ -4030,12 +4042,24 @@ function welGem(v,t){const g=v.getContext('2d'),W=v.width,H=v.height,q=g.createL
 function welHero(i){const wk=i<7,c=COSI.k_polaire,r=wk?2:3,left=(wk?7:WEL.length)-i-1,h=del('div','dgh'+(wk?'':' big')),t=del('div'),cv=evCanvas(80,wk?94:70,wk?(v,t)=>shopDraw(v,v._set||(v._set=shopSet(c)),t,c):welGem);
  h.style.setProperty('--rc',COS_RAR[r][1]);h.style.background=wk?COS_BG[r][1]:'#2f5aa8';
  t.append(del('span','rar',wk?COS_RAR[r][0]:'Grande récompense'),del('b',null,wk?c.n:'30 diamants'),del('p',null,left?`${wk?'Skin exclusif au 7e':'Au 30e'} cadeau. Encore ${left} après celui-ci !`:'Ta récompense est dans ce cadeau !'));h.append(cv,t);return h}
+function giftList(got){
+ const list=del('b','giftList');
+ got.forEach(([k,n],i)=>{
+  const skin=COSI[k],deco=DECO[k],wallet=k==='coin'||k==='star',rar=COS_RAR[skin?skin.r:deco?decoR(k):-1];
+  const row=del('span','giftLine'),label=del('span','',loginTxt([k,n])),icon=pick(skin?heroIcon(skin.lk).c:ico(k));
+  icon.setAttribute('aria-hidden','true');row.style.setProperty('--tone',rar?rar[1]:k==='star'?'#65b9ea':wallet?'#dc9228':'#78ad84');
+  if(!wallet)label.append(del('small','',(rar?rar[0]+' · ':'')+(skin?'Casier':'Sac')));
+  row.append(icon,label);list.append(row);
+  if(!RM&&row.animate)row.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180,delay:260+i*85,easing:'ease-out',fill:'backwards'})
+ });
+ return list
+}
 function giftShow(){const W=welOn(),wi=S.wel||0,wk=W&&wi<7,st=W?(wk?wi+1:wi-6):(S.login?.streak||0)%7+1,nb=W&&!wk?30:7,title=W?wk?'Semaine de bienvenue':'Mois de bienvenue':'Cadeau du jour',el=rdvOpen('gift'+(W?' wel':''),title),w=del('div','dgw'),cv=evCanvas(130,124,giftDraw,'dgc'),rw=del('div','dgr'),go=del('button','dgo','Ouvrir !'),bar=W?welGrid(wi):del('div','dgk'),hero=W?welHero(wi):null;cv._c=noelOn()?'#d8404e':GIFT_COL[TH.season]||GIFT_COL.hiver;let opened=0;const t0=performance.now();
  if(!W)LOGIN.forEach((L,i)=>{const d=del('div','dgd'+(i<st-1?' done':i===st-1?' now':'')),k=L[L.length-1][0];d.append(del('small',null,i<st-1?'✓':'J'+(i+1)),pick(k==='?'?IC.chest:ico(k)),del('span',null,k==='?'?'500 +':L.map(a=>a[1]).join('+')));bar.append(d)});
  rw.append(go);w.append(del('h2',null,title),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}${W?'Cadeau':'Jour'} ${st} sur ${nb}`),...(renteN?[del('p','dgs',`Tes habitants t’ont aussi offert ${renteN} pièces.`)]:[]),...(W?[hero,bar,cv,rw]:[cv,rw,bar]));renteN=0;el.append(del('i','lvr0'),w);sfx.open();dayLoop();
- const next=()=>{if(!w.isConnected||!opened)return;const p=opened;dayClose();calmFor(60);if(p===1)pulseHud('cur');if(adDue())adShow();else morning()};
+ const next=()=>{if(!w.isConnected||!opened)return;dayClose();calmFor(60);for(const id of new Set(cv._got.map(([k])=>k==='coin'?'cur':k==='star'?'cst':'b_sac')))pulseHud(id);if(adDue())adShow();else morning()};
  dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=(W?WEL[wi]:LOGIN[st-1])[0][0]==='coin'?1:2;au();cv._got=W?welGive():loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>{if(w.isConnected)sfx.up()},RM?0:320);el.classList.add('open');w.scrollTop=0;
-   const sk=cv._got.map(a=>COSI[a[0]]).find(Boolean),b=del('b',null,cv._got.map(loginTxt).join(st===nb||W?'\n':' et ')),end=W?wi===6?'Semaine complète ! Le mois de bienvenue commence à ta prochaine visite.':wi===WEL.length-1?'Mois complet, merci d’être là ! Les cadeaux du jour continuent.':'Le prochain cadeau t’attend à ta prochaine visite.':st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.';
+   const sk=cv._got.map(a=>COSI[a[0]]).find(Boolean),b=giftList(cv._got),end=W?wi===6?'Semaine complète ! Le mois de bienvenue commence à ta prochaine visite.':wi===WEL.length-1?'Mois complet, merci d’être là ! Les cadeaux du jour continuent.':'Le prochain cadeau t’attend à ta prochaine visite.':st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.';
    rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,end));cv._o=now;
    /* un skin gagné : on laisse le temps de l'admirer, et on peut le porter tout de suite */
    if(sk){const on=del('button','dgo','Le porter !');on.onclick=e=>{e.stopPropagation();if(!w.isConnected||performance.now()-cv._o<250)return;cosEquip(sk);sfx.up();next()};rw.append(on)}
@@ -4076,7 +4100,7 @@ const dayChestRw=()=>({c:300,d:1,b:noelOn()?5:0,x:10}),semChestRw=()=>({c:1000,d
 const rwAdd=L=>L.reduce((a,r)=>{for(const k in r)a[k]=(a[k]||0)+(r[k]||0);return a},{});
 function rwGive(r){S.coins+=r.c||0;S.stars+=r.d||0;if(r.b)friGain(r.b);if(r.k)fiGain(r.k);if(r.x)addXP(r.x)}
 const rwTxt=r=>[r.c&&`${nFr(r.c)} pièces`,r.d&&`${r.d} diamant${r.d>1?'s':''}`,r.b&&`${r.b} boules de neige`,r.k&&fiCf(r.k),r.x&&`${r.x} XP`].filter(Boolean).join(', ');
-function rwChips(r){const w=document.createElement('div');w.className='rws';for(const[k,ic]of[['c',IC.coin],['d',IC.star],['b',ico('neige')],['k',r.k&&evIcon(EVENTS.find(e=>e.isle))],['x',null]]){if(!r[k])continue;const s=document.createElement('span');if(ic)s.append(pick(ic));s.append(nFr(r[k])+(k==='x'?' XP':''));w.append(s)}return w}
+function rwChips(r,receipt=false){const w=document.createElement('div');w.className='rws';for(const[k,ic]of[['c',IC.coin],['d',IC.star],['b',ico('neige')],['k',r.k&&evIcon(EVENTS.find(e=>e.isle))],['x',null]]){if(!r[k])continue;const s=document.createElement('span');if(ic)s.append(pick(ic));const total=nFr(r[k])+(k==='x'?' XP':'');if(receipt&&!RM){const num=del('i','rwNum');num.dataset.total=total;num.dataset.key=k;num.append(del('em','',total));s.append(num)}else s.append(total);w.append(s)}return w}
 /* anciennes parties : tout ce qui était déjà réussi avait été payé sur le moment */
 function claimMig(){if(S.clm)return;S.clm=1;for(const o of[...(S.daily&&S.daily.list||[]),...(S.fri&&S.fri.q&&S.fri.q.list||[])])if(o.done)o.got=1}
 /* oublié de réclamer avant le changement de jour ou de semaine : c'est versé, rien n'est perdu */
@@ -4103,14 +4127,32 @@ function goalTodo(){const day=toClaim(S.daily.list).length+chestReady(S.daily),e
 function goalRe(){const y=$('sbody').scrollTop;openSheet(sheet);$('sbody').scrollTop=y}
 function rwFly(el,r,batch){if(RM||!el)return;const b=el.getBoundingClientRect(),I=[r.c&&IC.coin,r.d&&IC.star,r.b&&ico('neige'),r.k&&evIcon(EVENTS.find(e=>e.isle))].filter(Boolean);if(!I.length)return;const burst=[];for(let i=0;i<(batch?8:4);i++){const c=pick(I[i%I.length]);burst.push(c);c.className='rwf';c.style.cssText=`left:${b.left+b.width*(.2+.6*Math.random())}px;top:${b.top+b.height/2}px;--dx:${Math.round((Math.random()-.5)*130)}px;--dy:${-Math.round(60+Math.random()*90)}px;animation-delay:${i*35}ms`;c.addEventListener('animationend',()=>c.remove());c.addEventListener('animationcancel',()=>c.remove());$('app').append(c)}setTimeout(()=>{for(const c of burst)if(c.isConnected)c.remove()},1250)}
 /* Les totaux restent sur le reçu visible, jamais dans la partie. */
+function countReceipt(box,from){
+ const start=performance.now(),rows=[...box.querySelectorAll('.rwNum')].map((num,i)=>{
+  const k=num.dataset.key,base=from[k]||0,end=box._gain[k],delay=from[k]===end?0:i*65;
+  if(base!==end)num.parentNode.animate?.([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:155,delay,fill:'backwards',easing:'ease-out'});
+  return {el:num.firstChild,k,base,end,delay}
+ });
+ function step(t){
+  if(!box.isConnected||tt<=0)return;let more=false;
+  for(const a of rows){
+   const u=RM?1:clamp((t-start-a.delay)/300,0,1),v=a.end-Math.floor((a.end-a.base)*(1-u)**3);
+   const txt=nFr(v)+(a.k==='x'?' XP':'');if(a.el.textContent!==txt)a.el.textContent=txt;
+   if(u<1&&a.base!==a.end)more=true
+  }
+  if(more)requestAnimationFrame(step)
+ }
+ step(start)
+}
 function rewardReceipt(r,n){
  const el=$('toast'),prev=el.firstElementChild,now=performance.now();
- if(prev?._gain&&tt>0&&now-prev._at<1400){r=rwAdd([prev._gain,r]);n+=prev._count}
+ const from=prev?._gain&&tt>0&&now-prev._at<1400?prev._gain:null;
+ if(from){r=rwAdd([from,r]);n+=prev._count}
  const title=n===1?'Récompense reçue':n+' récompenses reçues',txt=rwTxt(r);
  toast(title+' · '+txt);
- const box=del('div','rwReceipt'),chips=rwChips(r);box._gain=r;box._count=n;box._at=now;
+ const box=del('div','rwReceipt'),chips=rwChips(r,true);box._gain=r;box._count=n;box._at=now;
  box.setAttribute('role','status');box.setAttribute('aria-label',title+' · '+txt);chips.setAttribute('aria-hidden','true');
- box.append(del('b','',title),chips);el.replaceChildren(box)
+ box.append(del('b','',title),chips);el.replaceChildren(box);if(!RM)countReceipt(box,from||{})
 }
 /* verser une ou plusieurs récompenses réclamées */
 function claimDo(el,rs){if(!rs.length)return;clearTimeout(nwT);nwQ=[];const r=rwAdd(rs);rwFly(el,r,rs.length>1);rwGive(r);sfx.coin();setTimeout(()=>sfx.up(),160);if(r.c)pulseHud('cur');if(r.d)pulseHud('cst');save();rewardReceipt(r,rs.length);side2();goalRe()}
