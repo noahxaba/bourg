@@ -24,7 +24,7 @@ Une copie de secours (`bourg2d-v1-secours`) est refaite toutes les minutes. Une 
 Les photos de l'album sont rangées à part (IndexedDB, base `bourg-album`) : elles ne peuvent ni remplir ni abîmer la sauvegarde. Elles restent sur l'appareil, même après « Nouvelle partie ».
 
 ## Mode test (caché)
-Ouvrir le jeu avec `?test` à la fin de l'adresse (ex. `https://…/?test`) : niveau 999, pièces et diamants infinis, et un bloc « Mode test » dans Options (remplir le sac, tous les objets de déco, +5 niveaux, finir les fabrications). La partie test a sa propre sauvegarde (`bourg2d-test`) et ne touche pas à la vraie. Le mode reste actif sur cet appareil jusqu'à « Quitter le mode test » ou `?normal`. Aucun bouton ne le montre aux autres joueurs.
+Ouvrir le jeu avec `?test` à la fin de l'adresse (ex. `https://…/?test`) : niveau 999, un exemplaire de chaque grand objet (légendaire ou épique) dans le Sac, pièces et diamants infinis, et un bloc « Mode test » dans Options (remplir le sac, tous les objets de déco, +5 niveaux, finir les fabrications). La partie test a sa propre sauvegarde (`bourg2d-test`) et ne touche pas à la vraie. Le mode reste actif sur cet appareil jusqu'à « Quitter le mode test » ou `?normal`. Aucun bouton ne le montre aux autres joueurs.
 Dans l'app installée (où `?test` ne passe pas) : Options, puis toucher 7 fois de suite la ligne « Écran d'accueil ». Le même geste permet d'en sortir.
 
 ## Écran d'installation
