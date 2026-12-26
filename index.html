@@ -1056,6 +1056,26 @@ button:disabled{cursor:default}
 #lvup.rm .level .lvn::after{animation:none;opacity:0}
 @media(max-height:650px){#lvup .level .lvn{width:80px;height:80px;margin:10px auto}#lvup .level .lvn small{top:8px}#lvup .level .lvn b{font-size:34px}}
 @media(prefers-reduced-motion:reduce){#hud #lvl,.fbar i{transition:none}}
+/* B19 — Carnet de terrain */
+.dexFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.dexFilters button{min-width:0;min-height:48px;padding:4px 1px;border:2px solid #75455a;border-radius:12px;background:#fff6e2;color:#59354c;box-shadow:0 3px #613a50;font-size:15px;line-height:1.13}
+.dexFilters button[aria-pressed=true]{background:#295e56;color:#fffbea;border-color:#1e443e;box-shadow:0 3px #1e443e}
+.dexFilters small{display:block;font-size:14px;color:inherit}
+.dexFilters button:focus-visible{outline:3px solid #337c97;outline-offset:3px}
+.dexGrid [hidden]{display:none!important}
+.dexEmpty{grid-column:1/-1;text-align:center;padding:12px;border-radius:10px;background:#fff6df;color:#58334b;font-size:16px}
+.dexShelf.done::after{background:#75a384}
+.dexShelf.done{color:#235e48}
+.pocket .dexHero.prized{border-color:var(--rc);background:linear-gradient(115deg,color-mix(in srgb,var(--rc) 22%,#fffaf0),#fffaf0 72%)}
+.dexHero.prized canvas{box-shadow:0 2px #493452,0 0 0 3px var(--rc)}
+.dexHero .lkinfo{min-width:0}
+#toast .dexFirst{display:grid;text-align:left;gap:2px;overflow-wrap:anywhere;border-left:4px solid var(--rc);padding-left:8px}
+#toast .dexFirst small{font-size:14px;color:#68405a}
+#toast .dexFirst b{font-size:17px;color:#412436}
+#lvup .joyCard.finished{--silk:#245e58;--lining:#ffdc89}
+#lvup .finished .jset{background:#e2f1e4;border:2px solid #669879}
+#lvup .finished .jset canvas{background:#fffaf0;border-color:#9bbf97}
+@media(prefers-reduced-motion:no-preference){#toast .dexFirst,.dexHero.firstFind canvas{animation:dexStamp .22s ease-out}#lvup .finished .jstat{animation:lvRow .25s ease-out .12s both}}
 </style>
 </head>
 <body>
@@ -3884,9 +3904,15 @@ const SPI={};
 function beastIcon(s){if(!SPI[s[0]]){const k=beastKit(48,44);BEAST[s[0]](k);SPI[s[0]]=k.end()}return SPI[s[0]]}
 const spIcon=(kind,s,known)=>known?beastIcon(s):dexGrey(s);
 const dexN=()=>Object.keys(S.dex||{}).length,DEX_TOT=FISH.length+BUGS.length;
+function dexFirst(kind,s,n,gain){
+ const title='Nouvelle page · '+RAR[s[5]][0],line=n+' / '+DEX_TOT+' pages · +'+nFr(gain)+' pièces';
+ toast(title+' · '+s[1]+' · '+line,spIcon(kind,s,1));
+ const box=del('div','dexFirst');box.style.setProperty('--rc',RAR[s[5]][1]);box.setAttribute('role','status');
+ box.append(del('small','',title),del('b','',s[1]),del('small','',line));$('toast').lastElementChild.replaceWith(box)
+}
 function dexAdd(kind,s,size){S.dex=S.dex||{};const id=kind+':'+s[0];const e=S.dex[id];const prime=s[5]===2?25:0;if(prime)S.coins+=prime;
  /* une prise = un seul message, qui additionne tout ce qu'elle rapporte */
- if(!e){S.dex[id]={n:1,max:size||0};dexFresh[kind].set(S.dex,id);const st=[0,50,50,120,500][s[5]],n=dexN(),pg=n%5===0?n*20:0;S.coins+=st+pg;addXP(4);sfx.up();setTimeout(()=>{toast(`Nouveau dans le carnet : ${s[1]} !${pg?` ${n} pages remplies !`:''} +${st+pg+prime} pièces`,spIcon(kind,s,1));if(pg)sfx.coin()},900);stat('dex')}
+ if(!e){S.dex[id]={n:1,max:size||0};dexFresh[kind].set(S.dex,id);const st=[0,50,50,120,500][s[5]],n=dexN(),pg=n%5===0?n*20:0;S.coins+=st+pg;addXP(4);sfx.up();setTimeout(()=>{dexFirst(kind,s,n,st+pg+prime);if(pg)sfx.coin()},900);stat('dex')}
  else{e.n++;if(size&&size>e.max){e.max=size;if(e.n>1)return void setTimeout(()=>toast(`Nouveau record : ${s[1]} de ${size} cm !${prime?` +${prime} pièces`:''}`,spIcon(kind,s,1)),700)}
   if(prime)setTimeout(()=>toast(`Prise rare ! Prime de ${prime} pièces`,IC.coin),1500);else if(s[8])setTimeout(()=>toast(`${s[1]} : dans ton sac. Se vend ${nFr(price(beastK(s)))} pièces au Bric-à-Bourg.`,IC.coin),1500)}
  if(s[5]===4)legQ.push([kind,s,size])}
@@ -4054,7 +4080,7 @@ function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s
  function detail(){
  dexSel=sel[0];
  const e=S.dex?.[kind+':'+sel[0]],R=RAR[sel[5]];
- hero.replaceChildren();hero.style.setProperty('--rc',R[1]);
+ hero.replaceChildren();hero.style.setProperty('--rc',R[1]);hero.classList.toggle('prized',!!e&&sel[5]>=3);hero.classList.toggle('firstFind',!!fresh&&sel===last);
  cv.className='lockc px';cv.width=56;cv.height=64;cv._k=kind;cv._s=sel;cv._got=!!e;cv._big=1;cv._draw=dexDraw;cv._off=0;hero.append(cv);
  const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel[1];
  const rt=document.createElement('span');rt.className='rar';rt.textContent=R[0];rt.style.background=R[1];inf.append(b,rt);
@@ -4075,25 +4101,45 @@ function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s
  if(last){
   const btn=del('button','dexLast'+(fresh?' fresh':'')),txt=del('span');btn.type='button';
   txt.append(del('small','','Dernière découverte'),del('b','',last[1]));btn.append(txt);
-  btn.onclick=()=>{select(last,lastCard);B.scrollTop=0};B.append(btn);
+  btn.onclick=()=>{if(lastCard.hidden)filter(0);select(last,lastCard);B.scrollTop=0};B.append(btn);
   if(fresh)dexFresh[kind].delete(S.dex)
  }
  const nx=Math.ceil((n+1)/5)*5,left=DEX_TOT-n,prog=del('div','colb dexpages'+(left<=0?' full':''));
  prog.append(del('b','',left<=0?'Carnet complet !':nx<=DEX_TOT?'Pages du carnet':left===1?'Plus qu’une espèce !':`Encore ${left} espèces !`),qBar(n,DEX_TOT));
  if(nx<=DEX_TOT)prog.append(del('small','',`+${nx*20} pièces à ${nx} pages`));B.append(prog);
  {const se=SEAL[TH.season],L=list.filter(s=>s[3].includes(se)),hv=L.filter(s=>S.dex?.[kind+':'+s[0]]).length,full=cnt(kind,list)>=list.length;colBar(B,full?`Tous les ${kind==='f'?'poissons':'insectes'} sont trouvés`:`${kind==='f'?'Poissons':'Insectes'} de cette saison`,full?list.length:hv,full?list.length:L.length)}
- const g=del('div','lkgrid hbgrid dexGrid');
+ const g=del('div','lkgrid hbgrid dexGrid'),filters=del('div','dexFilters'),cards=[],shelves=[],empty=del('div','dexEmpty');
+ const known=s=>!!S.dex?.[kind+':'+s[0]],missing=list.filter(s=>!known(s)),available=now.filter(s=>!known(s));
+ const modes=[['Tout',list],['À trouver',missing],['De sortie',available]];
+ filters.setAttribute('role','group');filters.setAttribute('aria-label','Filtrer les espèces');
+ function filter(index){
+  const show=modes[index][1];
+  [...filters.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+  for(const [s,d] of cards)d.hidden=!show.includes(s);
+  for(const [head,group] of shelves){
+   const count=group.filter(s=>show.includes(s)).length;head.hidden=!count;
+   head.lastElementChild.textContent=index?String(count):cnt(kind,group)+' / '+group.length
+  }
+  empty.hidden=!!show.length;
+  empty.textContent=missing.length?'Aucune espèce manquante de sortie en ce moment. Consulte « À trouver » pour voir les horaires.':'Toutes les espèces de cette rubrique sont dans ton carnet !';
+  if(show.length&&!show.includes(sel)){const [s,d]=cards.find(([s])=>show.includes(s));select(s,d)}
+ }
+ modes.forEach(([label,group],j)=>{
+  const b=del('button','',label);b.type='button';b.append(del('small','',String(group.length)));
+  b.setAttribute('aria-label',(j===2?'À trouver en ce moment':label)+' · '+group.length);b.onclick=()=>filter(j);filters.append(b)
+ });
+ B.append(filters);
  list.forEach((s,i)=>{
   if(i===0||list[i-1][5]!==s[5]){
    const group=list.filter(x=>x[5]===s[5]),head=del('div','dexShelf',RAR[s[5]][0]);
-   head.style.setProperty('--rc',RAR[s[5]][1]);head.append(del('small','',cnt(kind,group)+' / '+group.length));g.append(head)
+   head.style.setProperty('--rc',RAR[s[5]][1]);head.append(del('small'));head.classList.toggle('done',group.every(known));shelves.push([head,group]);g.append(head)
   }
  const k=kind+':'+s[0],hg=!!S.dex?.[k],d=document.createElement('button');d.type='button';d.setAttribute('aria-label',s[1]+', '+RAR[s[5]][0]+(hg?', trouvé':', à découvrir'));d.setAttribute('aria-pressed',String(s===sel));if(s===sel)chosen=d;d.className='lkcard'+(s===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',RAR[s[5]][1]);
   const c=document.createElement('canvas');c.className='lockc px';c.width=56;c.height=64;c._k=kind;c._s=s;c._got=hg;c._draw=dexDraw;c._off=i*.37;d.append(c);
   if(hg){const mark=del('i','ok','✓');mark.setAttribute('aria-label','Déjà trouvé');d.append(mark)}
   const t=document.createElement('span');t.textContent=s[1];d.append(t);
-  d.onclick=()=>select(s,d);g.append(d);if(s===last)lastCard=d});
- B.append(g);lockLoop()}
+  d.onclick=()=>select(s,d);cards.push([s,d]);g.append(d);if(s===last)lastCard=d});
+ g.append(empty);filter(0);B.append(g);lockLoop()}
 /* Objectifs express : 3 mini-missions renouvelées toutes les 3 heures */
 const EXP_POOL=[['bois','Récolter 5 bois',5],['pierre','Casser 4 pierres',4],['fleur','Cueillir 3 fleurs',3],['poisson','Pêcher 2 poissons',2],['insecte','Attraper 1 insecte',1],['talk','Terminer 2 discussions',2],['fruit','Cueillir 3 fruits',3],['help','Aider 1 habitant',1],['gift','Offrir 1 cadeau',1],['craft','Fabriquer 1 objet',1]];
 const expBlk=()=>S.day*8+Math.floor(S.min/180);
@@ -9762,7 +9808,7 @@ function rankShow(r){const r0=S.rkM;S.rkM=S.lastRank=r;const cv=mk(177,96)[0],V=
 /* un succès Ultra : des années de jeu, une fenêtre rien que pour lui */
 function ultShow(a){const m=pick(achIcon(a,1));m.className='jult';joyShow({kind:'set',t:'Succès Ultra !',art:m,n:a[1],s:`${a[2]} : c’est fait. Presque personne n’ira aussi loin.`,b:[['Voir ce succès',()=>{goalGo='long';achGo=a[8].id;openSheet('objectifs')},'gd']]});celebrate(P,['#ff9ae4','#fff4d6','#7ad8ff','#ffd36b'],1)}
 function colShow(c){S.col[c.id]=1;const L=c.art(),a=del('div','jset'+(L.length>18?' many':''));L.forEach((im,i)=>{const p=pick(im);p.style.setProperty('--i',i%6);a.append(p)});
- joyShow({kind:'set',t:'Collection complète !',art:a,n:c.n,x:[momentStats(c.need+' / '+c.need+' ✓')],s:c.ser?`Les ${c.need} objets de cette série sont à toi.`:c.id==='fr'?'Les cinq fruits de Bourg poussent grâce à toi.':`${c.need} espèces trouvées, une à une. Ton carnet s’en souviendra.`,b:c.id==='f'||c.id==='b'?[['Voir mon carnet',()=>{dexView=c.id;dexSel=null;openSheet('carnet')},'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#ff9ab8','#c8a8ff'],1)}
+ joyShow({kind:'set finished',t:'Collection complète !',art:a,n:c.n,x:[momentStats(c.need+' / '+c.need+' ✓',...(c.id==='f'||c.id==='b'?[nFr(dexN())+' / '+DEX_TOT+' pages']:[]))],s:c.ser?`Les ${c.need} objets de cette série sont à toi.`:c.id==='fr'?'Les cinq fruits de Bourg poussent grâce à toi.':`${c.need} espèces trouvées, une à une. Ton carnet s’en souviendra.`,b:c.id==='f'||c.id==='b'?[['Voir mon carnet',()=>{dexView=c.id;dexSel=null;openSheet('carnet')},'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#ff9ab8','#c8a8ff'],1)}
 
 /* --- nouveautés : [image, titre, détail], aujourd'hui puis demain --- */
 const plantDue=d=>(S.plant||[]).filter(q=>q.d+(q.g||1)===d);
