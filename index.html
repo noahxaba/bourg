@@ -344,6 +344,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .lkcard .ok{position:absolute;top:3px;right:3px;font-style:normal;font-size:13px;line-height:1;background:#3f8a55;color:#fff;border:2px solid #120c14;border-radius:5px;padding:2px 3px}
 /* galerie des personnages (onglet Habitants) */
 .hbhero .lkinfo{gap:4px}.hbhero .lkinfo b{font-size:17px;text-transform:none}.hbhero .lkinfo small{font-size:14px;line-height:1.3}.hbhero .hbtal{color:#c0761a;font-weight:800}.hbbt{display:flex;flex-wrap:wrap;gap:6px;align-self:stretch}.hbhero .hbbt button{flex:1 0 auto;margin:0}.hbhero button.lkeq.out{background:#fffaf0;color:#8a4a3a;border-color:#e8cfa4;box-shadow:0 3px 0 #e8cfa4}
+.dexpages.colb{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 6px;background:#fff0ca}.dexpages .dqb{grid-column:1/-1}.dexpages small{grid-area:1/2;font-size:14px;color:#77421e}.dexpages.full b{color:#326246}
+@media(max-width:360px){.dexpages.colb{grid-template-columns:1fr}.dexpages small{grid-area:auto}}
 .dexfact{margin:0 0 9px;padding:8px 11px;border:2px solid #e2c48e;border-radius:10px;background:#fffaf0;color:#4a2e3a;font-size:15px;line-height:1.3}.lkcard.lock span{color:#c8bcd0}.hbhero .hbhow{font-style:italic}.pocket .lkcats button.hbinv{background:linear-gradient(180deg,#8fe0a0,#3f8a55);color:#fff;border-color:#1e4a2a;box-shadow:0 2px #1e4a2a}.lkgrid.hbgrid .lkcard canvas{aspect-ratio:56/64}
 .lkcard.more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fffaf0;border:3px dashed #e8cfa4;box-shadow:none;min-height:80px}
 .lkcard.more b{font-size:22px;color:#f0b040}.lkcard.more span{background:none;border:0;color:#c0761a;white-space:normal;font-size:13px}
@@ -2962,8 +2964,29 @@ let dexView='f',dexSel=null;const DEX_SRC={f:'dans les fleurs',t:'dans les arbre
 function dexGrey(s){const k='g'+s[0];if(SPI[k])return SPI[k];const o=beastIcon(s),t=document.createElement('canvas');t.width=o.width;t.height=o.height;const g=t.getContext('2d');g.drawImage(o,0,0);
  const d=g.getImageData(0,0,t.width,t.height),q=d.data;for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;const l=q[i]*.3+q[i+1]*.59+q[i+2]*.11;for(let j=0;j<3;j++)q[i+j]=(q[i+j]*.45+l*.55)*.8+20}g.putImageData(d,0,0);return SPI[k]=t}
 /* en vitrine, chaque espèce vit : le poisson nage d'un côté à l'autre, l'insecte volette sur place ; les rares scintillent */
-function dexDraw(cv,t){const{_k:kind,_s:s,_got:got,_big:big}=cv,g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=got?COS_BG[s[5]-1]:['#cfc6d6','#7a6e8c'];
- const gr=g.createRadialGradient(W/2,H*.45,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+/* Deux fonds fixes pour les portraits du Carnet, peints une seule fois à 56 × 64. */
+const dexScenes={};
+function dexScene(kind){
+ if(dexScenes[kind])return dexScenes[kind];
+ const cv=document.createElement('canvas');cv.width=56;cv.height=64;const g=cv.getContext('2d'),sea=kind==='f';
+ const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},sky=g.createLinearGradient(0,0,0,64);
+ sky.addColorStop(0,sea?'#adf5ed':'#9edfee');sky.addColorStop(.68,sea?'#509bbc':'#fff0bf');sky.addColorStop(1,sea?'#374d82':'#89bc77');r(0,0,56,64,sky);
+ if(sea){
+  for(let i=0;i<20;i++){r(11-i,3*i,7,3,'#fff4d629');r(32-i,3*i,3,3,'#fff4d626')}
+  for(let i=0;i<9;i++)r(i*13%56,2+i*7%9,3+i%6,1,'#fff4d6aa')
+ }else{
+  for(const [x,y] of [[5,10],[34,6]]){r(x,y,16,2,'#fff4d6');r(x+3,y-2,9,2,'#fff4d6');r(x+5,y-3,5,1,'#fff4d6')}
+ }
+ for(let i=0;i<14;i++){const y=46+Math.round(4*Math.sin(i*.65));r(i*4,y,4,64-y,sea?'#366890':'#81b879');r(i*4,56+i%3,4,9,sea?'#ceb398':'#4a8869')}
+ for(const [x,y] of [[1,42],[7,50],[46,49],[52,39]]){
+  r(x,y,2,63-y,'#30666a');for(let j=y+4;j<61;j+=5){r(x-2,j,3,2,'#559e77');r(x+1,j-2,3,2,'#92d28b')}
+  if(!sea){r(x-2,y,6,2,'#fff4d6');r(x,y-2,2,6,'#fff4d6');r(x,y,2,2,'#ed9151')}
+ }
+ for(let i=0;i<12;i++)r(i*17%54,58+i*3%5,2,1,'#fff4d693');
+ return dexScenes[kind]=cv
+}
+function dexDraw(cv,t){if(RM)t=0;const{_k:kind,_s:s,_got:got,_big:big}=cv,g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=got?COS_BG[s[5]-1]:['#cfc6d6','#7a6e8c'];
+ if(big&&got)g.drawImage(dexScene(kind),0,0);else{const gr=g.createRadialGradient(W/2,H*.45,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);}
  g.globalAlpha=.16;g.fillStyle='#fff';if(kind==='f')for(let i=0;i<3;i++){const y=(H-((t*8+i*H/3)%H)),x=(i*W*.37+W*.2)%W;g.fillRect(x,y,2,2)}else for(let i=0;i<4;i++){const x=(i*W/3+t*6)%(W+20)-10;g.fillRect(x,0,3,H)}g.globalAlpha=1;
  if(got&&s[5]>=2)for(let i=0;i<(s[5]>=3?4:2);i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
  const ic=got?beastIcon(s):dexGrey(s),sc=Math.max(1,Math.floor(Math.min(W*.88/ic.width,H*.72/ic.height))),w=ic.width*sc,h=ic.height*sc;
@@ -2993,11 +3016,14 @@ function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s
  else sm(now.includes(sel)?'De sortie en ce moment !':'Pas encore dans ton carnet.').className='hbhow';
  if(sel[8])curTxt(sm(''),`Se vend ${nFr(price(beastK(sel)))} p.`);
  hero.append(inf);B.append(hero);B.append(del('p','dexfact',BEAST_T[sel[0]]));
- const cats=document.createElement('div');cats.className='lkcats';const all=document.createElement('button');all.className='on';const nx=Math.ceil((n+1)/5)*5;all.textContent=n>=DEX_TOT?`Carnet complet ${n}/${DEX_TOT}`:`Pages ${n}/${DEX_TOT} · ${nx*20} p. à ${nx}`;cats.append(all);B.append(cats);
+ const nx=Math.ceil((n+1)/5)*5,left=DEX_TOT-n,prog=del('div','colb dexpages'+(left<=0?' full':''));
+ prog.append(del('b','',left<=0?'Carnet complet !':nx<=DEX_TOT?'Pages du carnet':left===1?'Plus qu’une espèce !':`Encore ${left} espèces !`),qBar(n,DEX_TOT));
+ if(nx<=DEX_TOT)prog.append(del('small','',`+${nx*20} pièces à ${nx} pages`));B.append(prog);
  {const se=SEAL[TH.season],L=list.filter(s=>s[3].includes(se)),hv=L.filter(s=>S.dex?.[kind+':'+s[0]]).length,full=cnt(kind,list)>=list.length;colBar(B,full?`Tous les ${kind==='f'?'poissons':'insectes'} sont trouvés`:`${kind==='f'?'Poissons':'Insectes'} de cette saison`,full?list.length:hv,full?list.length:L.length)}
  const g=document.createElement('div');g.className='lkgrid hbgrid';
  list.forEach((s,i)=>{const k=kind+':'+s[0],hg=!!S.dex?.[k],d=document.createElement('div');d.className='lkcard'+(s===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',RAR[s[5]][1]);
   const c=document.createElement('canvas');c.className='lockc px';c.width=56;c.height=64;c._k=kind;c._s=s;c._got=hg;c._draw=dexDraw;c._off=i*.37;d.append(c);
+  if(hg){const mark=del('i','ok','✓');mark.setAttribute('aria-label','Déjà trouvé');d.append(mark)}
   const t=document.createElement('span');t.textContent=s[1];d.append(t);
   d.onclick=()=>{if(dexSel===s[0])return;sfx.pick();dexSel=s[0];re()};g.append(d)});
  B.append(g);lockLoop()}
