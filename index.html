@@ -4013,7 +4013,7 @@ const isGrand=(k,x)=>!!GRAND[k]&&(x===undefined?!S.inside:x<OW);
 const grdOf=d=>d&&d.kind==='deco'&&isGrand(d.k,d.x)?GRAND[d.k]:null;
 /* l'image d'un objet : une par modèle, plus une autre pour celui qui réagit (il ne bouge pas comme ses voisins) */
 function grdSpr(k,mir,on){const G=GRAND[k],id=k+(mir?'~':'')+(on?'!':'');let s=grdC[id];if(s)return s;
- const w=G.f[0]*TW+(G.pad||24)*2,up=G.up+(on&&G.rup||0),h=up+Math.ceil(G.f[1]*TD/2)+10,[c,g]=mk(w,h),[gl,gg]=mk(w,h);s=grdC[id]={c,g,gl:null,_gl:gl,gg,w,h,ax:w/2,ay:up,mask:null,k,mir,on,fr:-1};
+ const F=G.F||G.f,w=F[0]*TW+(G.pad||24)*2,up=G.up+(on&&G.rup||0),h=up+Math.ceil(F[1]*TD/2)+10,[c,g]=mk(w,h),[gl,gg]=mk(w,h);s=grdC[id]={c,g,gl:null,_gl:gl,gg,w,h,ax:w/2,ay:up,mask:null,k,mir,on,fr:-1};
  s.sh=bake('G_sh_'+k,()=>G.sh?G.sh():scaleP(decoParts(k),G.sc),{ty:GTY,outline:false}).sh;grdPaint(s,0);
  const d=g.getImageData(0,0,w,h).data;s.mask=new Uint8Array(w*h);for(let i=0;i<w*h;i++)s.mask[i]=d[i*4+3]?1:0;return s}
 function grdPaint(s,t){if(RM)t=0;const act=s.on?grdA:null,fr=Math.floor(t*GR_FPS),n=dark(),key=fr+'|'+(n>.2?1:0);if(s.fr===key)return s;s.fr=key;const{g,gg,w,h}=s,G=s.G||GRAND[s.k],TV=s.ty||GTY,R=s.r||0,rc=[1,0,-1,0][R],rs=[0,1,0,-1][R],kr=R?'_'+R:'';
@@ -4025,10 +4025,17 @@ function grdPaint(s,t){if(RM)t=0;const act=s.on?grdA:null,fr=Math.floor(t*GR_FPS
   rev(key,P,col,x=0,y=0,z=0,o){const q=BK['G_'+key]||(BK['G_'+key]=grdRev(P,col,o)),[X,Y]=at(x,y,z);put(q,X-q.ax,Y-q.ay)},
   px(X,Y,a,b,c){X=Math.round(X);Y=Math.round(Y);g.fillStyle=c;g.fillRect(X,Y,a,b);if(nt)gg.clearRect(X,Y,a,b)},
   lit(X,Y,a,b,c,gc){X=Math.round(X);Y=Math.round(Y);g.fillStyle=c;g.fillRect(X,Y,a,b);if(nt){gg.fillStyle=gc||c;gg.fillRect(X,Y,a,b)}},
-  pal(x,y,z,cut){if(act)act.eye=[s.mir?-x:x,y+.6];const q=heroAnim(t).s,[X,Y]=at(x,y,z),H=cut?q.h-cut:q.h;for(const e of nt?[g,gg]:[g])e===gg?(e.globalCompositeOperation='destination-out',e.drawImage(q.c,0,0,q.w,H,X-q.ax,Y-q.ay,q.w,H),e.globalCompositeOperation='source-over'):e.drawImage(q.c,0,0,q.w,H,X-q.ax,Y-q.ay,q.w,H)}};
+  pal(x,y,z,cut){const u=1/(G.z||1);if(act)act.eye=[(s.mir?-x:x)/u,(y+.6)/u];const q=heroAnim(t).s,[X,Y]=at(x,y,z),H=cut?q.h-cut:q.h;for(const e of nt?[g,gg]:[g])e===gg?(e.globalCompositeOperation='destination-out',e.drawImage(q.c,0,0,q.w,H,X-q.ax*u,Y-q.ay*u,q.w*u,H*u),e.globalCompositeOperation='source-over'):e.drawImage(q.c,0,0,q.w,H,X-q.ax*u,Y-q.ay*u,q.w*u,H*u)}};
  Object.assign(K,grdFx(K,G));G.draw(K,t);s.gl=nt?s._gl:null;return s}
-const grdBase=d=>grdSpr(d.k,GRAND[d.k].m&&(d.r||0)%2,0);
-const grdNow=(d,t)=>{const s=grdSpr(d.k,GRAND[d.k].m&&(d.r||0)%2,!!grdA&&grdA.d===d);return grdPaint(s,t)};
+/* à l'échelle du bourg : un objet qui a un facteur z (table GR_Z) est peint en grand puis réduit pour le monde, avec un contour net ; la boutique montre l'original */
+function grdOut(s){const z=GRAND[s.k].z;if(!z)return s;let o=s.o;if(!o){const w=Math.ceil(s.w*z/2)*2+2,h=Math.ceil(s.h*z)+2,[c,g]=mk(w,h),[t,tg]=mk(w,h),[gl,gg]=mk(w,h);o=s.o={c,g,t,tg,gl:null,_gl:gl,gg,w,h,ax:w/2,ay:Math.round(s.ay*z)+1,mask:null,k:s.k,fr:null,sh:null};
+  if(s.sh){const q=s.sh,[sc,sg]=mk(Math.ceil(q.c.width*z),Math.ceil(q.c.height*z));sg.drawImage(q.c,0,0,sc.width,sc.height);o.sh={...q,c:sc,ax:Math.round(q.ax*z),ay:Math.round(q.ay*z)}}}
+ if(o.fr===s.fr)return o;o.fr=s.fr;const X=o.ax-s.ax*z,Y=o.ay-s.ay*z,put=(g,c)=>{g.clearRect(0,0,o.w,o.h);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,X,Y,s.w*z,s.h*z)};
+ put(o.tg,s.c);const g=o.g;g.clearRect(0,0,o.w,o.h);g.globalAlpha=.8;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(o.t,a,b);g.globalAlpha=1;g.globalCompositeOperation='source-in';g.fillStyle='#4a2c4c';g.fillRect(0,0,o.w,o.h);/* pas de contour autour des étincelles */g.globalCompositeOperation='destination-in';g.drawImage(g.canvas,0,0);g.globalCompositeOperation='source-over';g.drawImage(o.t,0,0);
+ if(s.gl){put(o.gg,s.gl);o.gl=o._gl}else o.gl=null;
+ if(!o.mask){const d=o.tg.getImageData(0,0,o.w,o.h).data;o.mask=new Uint8Array(o.w*o.h);for(let i=0;i<o.mask.length;i++)o.mask[i]=d[i*4+3]>60?1:0}return o}
+const grdBase=d=>grdOut(grdSpr(d.k,GRAND[d.k].m&&(d.r||0)%2,0));
+const grdNow=(d,t)=>{const s=grdSpr(d.k,GRAND[d.k].m&&(d.r||0)%2,!!grdA&&grdA.d===d);return grdOut(grdPaint(s,t))};
 /* forme ronde vue de haut en biais : P = [[hauteur, rayon]…] en unités, col(quartier 0-1, hauteur 0-1) = couleur ; la lumière vient d'en haut à gauche, 4 nuances */
 function grdRev(P,col,o={}){const y0=P[0][0],y1=P[P.length-1][0],H=Math.round((y1-y0)*GTY),rm=Math.max(...P.map(p=>p[1])),W=Math.ceil(rm*TW)*2+4,E=Math.ceil(rm*TDW)+2,h=H+E*2+2,[c,g]=mk(W,h),im=g.createImageData(W,h),D=im.data,cx0=W/2,by=H+E,gw=o.glow?new Uint8ClampedArray(W*h*4):null;
  const R=v=>{const y=y0+(y1-y0)*v;for(let i=1;i<P.length;i++)if(y<=P[i][0]||i===P.length-1){const[a,ra]=P[i-1],[b,rb]=P[i],q=b>a?clamp((y-a)/(b-a),0,1):1;return[ra+(rb-ra)*q,b>a?(ra-rb)/(b-a):1]}};
@@ -4572,6 +4579,10 @@ function liveSpr(d,b){const r=d.r||0,id='~'+d.k+r;let s=grdC[id];if(s)return s;c
  s=grdC[id]={c,g,gl:null,_gl:gl,gg,w,h,ax:w/2,ay:up,ty:TYW,r,sh:b.sh,mask:null,k:d.k,on:0,G:{k:d.k,draw:LIVE[d.k]},fr:-1};grdPaint(s,0);const D=g.getImageData(0,0,w,h).data;s.mask=new Uint8Array(w*h);for(let i=0;i<w*h;i++)s.mask[i]=D[i*4+3]?1:0;return s}
 const decoNow=(d,t)=>grdOf(d)?grdNow(d,t):LIVE[d.k]&&d.s?grdPaint(liveSpr(d,d.s),t):d.s;
 for(const k in GRAND)if(GRAND[k].c)DECO[k][1]=GRAND[k].c;
+/* à l'échelle des maisons (demande de Noah) : seul ce qui dépasse une maison dans la vraie vie la dépasse ici ; les autres sont réduits par ce facteur, et leur place au sol (f) suit. F garde la place d'origine */
+const GR_Z={sp_coupe:.42,trophee:.42,mu_boite:.42,ca_fontaine:.5,aquarium:.55,mu_orgue:.68,statue:.66,ch_licorne:.62,ch_carrosse:.62,ca_roulotte:.68,kiosque:.66,mo_chalet:.6,jo_bonbons:.58,jo_gonflable:.62,igloo:.62,ev_tonnelle:.68,ev_traineau:.7,ev_char:.66,ev_sapin:.72,lampion:.8,co_portail:.75,sp_tribune:.8,fe_moulin_eau:.8,
+ cabane:.6,fontaine:.72,arche:.85,rocaille:.72,bocal:.5,ev_bonhomme:.58,ev_chateau:.55,ev_epouv:.62,lampe_etoile:.68,mobile_etoile:.65,horloge_rue:.7,glacier:.6,gramophone:.45,horloge:.58,globe:.48,sp_but:.72,sp_podium:.62,ca_comptoir:.6,ca_triporteur:.62,fe_charrette:.7,ch_dragon:.8,mu_scene:.75,mu_queue:.52,jo_tipi:.68,jo_robot:.7,mo_bain:.62,mo_coucou:.55,j_cloche:.78,ma_ponton:.8,ev_cadeaux:.6,ev_chocolat:.55,ev_boulesapin:.62,ev_globe:.6,ev_canon:.65,ev_lampions:.78};
+for(const k in GR_Z){const G=GRAND[k];G.z=GR_Z[k];G.F=G.f;G.f=G.f.map(v=>Math.max(1,Math.ceil(v*G.z-.4)))}
 
 /* --- réagir : on touche l'objet (ou le bouton) et il s'anime plus fort ; dans certains, on monte --- */
 const grdRide=()=>!!(grdA&&GRAND[grdA.d.k].ride);
@@ -4585,7 +4596,10 @@ function grdCam(){const{d,eye}=grdA,G=GRAND[d.k],[ex,ey]=eye||[0,1];return[clamp
 /* un grand objet dépasse largement ses cases : on l'affiche dès que son image touche l'écran */
 function grdSeen(d,X,Y){const G=grdOf(d);if(!G||d.lift)return false;const x=(d.x+G.f[0]/2)*TW-X,z=(d.z+G.f[1]/2)*TD-Y,w=G.f[0]*TW/2+(G.pad||24);return x+w>0&&x-w<VW&&z+40>0&&z-G.up-(G.rup||0)<VH}
 /* anciennes parties : un objet déjà posé dehors grandit sur place, sinon au plus près ; sans place, il retourne dans le sac. Une seule fois par modèle (S.grk) */
-function grdGrow(){const K=S.grk=S.grk||{},N=Object.keys(GRAND).filter(k=>!K[k]);if(!N.length)return;for(const k of N)K[k]=1;const old=(S.dc||[]).filter(d=>N.includes(d.k)&&d.x<OW);if(!old.length)return;
+function grdGrow(){const K=S.grk=S.grk||{},N=Object.keys(GRAND).filter(k=>!K[k]);
+ /* remis à l'échelle des maisons (S.grk passe de 1 à 2, une seule fois) : l'objet rétrécit sur place, son devant ne bouge pas */
+ for(const d of S.dc||[])if(d.x<OW&&K[d.k]===1&&GR_Z[d.k]){const{F,f}=GRAND[d.k];d.x+=Math.floor((F[0]-f[0])/2);d.z+=F[1]-f[1]}for(const k in GRAND)if(K[k]===1&&GR_Z[k])K[k]=2;
+ if(!N.length)return;for(const k of N)K[k]=GR_Z[k]?2:1;const old=(S.dc||[]).filter(d=>N.includes(d.k)&&d.x<OW);if(!old.length)return;
  S.dc=S.dc.filter(d=>!old.includes(d));const no=new Uint8Array(MW*MH);for(const d of S.dc)if(d.x<OW){const[w,e]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+e;z++)for(let x=d.x;x<d.x+w;x++)if(inb(x,z))no[ix(x,z)]=1}
  const free=(x,z)=>{if(!inb(x,z)||x>=OW||no[ix(x,z)]||STAIR.has(ix(x,z)))return false;const g=gnd[ix(x,z)];if(g!==GR&&g!==SA)return false;const o=occ[ix(x,z)];if(o&&!['tree','rock','bush','flower','champi','shell','boule'].includes(o.kind)||o&&o.pd!==undefined)return false;/* laisser les portes libres */for(const e of[1,2]){const b=inb(x,z-e)&&occ[ix(x,z-e)];if(b&&b.kind==='bld')return false}return true};
  let bag=0;/* ceux qui ne prennent pas plus de place d'abord : ils ne bougent pas */const more=d=>GRAND[d.k].f[0]*GRAND[d.k].f[1]-dsz(d.k)[0]*dsz(d.k)[1];old.sort((a,b)=>more(a)-more(b));for(const d of old){const[w,e]=GRAND[d.k].f;if(more(d)===0&&w===1){d.r=(d.r||0)%2;no[ix(d.x,d.z)]=1;S.dc.push(d);continue}const[ow,oe]=dsz(d.k),cx=Math.round(d.x+ow/2-w/2),cz=d.z+oe-e;let b=null;for(let r=0;r<=10&&!b;r++)for(let j=-r;j<=r&&!b;j++)for(let i=-r;i<=r&&!b;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;let ok=true;for(let z=0;z<e&&ok;z++)for(let x=0;x<w&&ok;x++)ok=free(cx+i+x,cz+j+z);if(ok)b=[cx+i,cz+j]}
