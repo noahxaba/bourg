@@ -781,16 +781,14 @@ button:disabled{cursor:default}
 .pocket .wardrobeGrid .lkcard.sel:not(.more) span{background:#ffdf92;color:#4a2e3a}
 .pocket .wardrobeGrid .ok{background:#26654a;border-color:#fff6e2;box-shadow:0 1px #392337}
 @media(max-width:360px){.pocket .wardrobe canvas{width:92px;height:105px;align-self:center}.pocket .wardrobeGrid button.lkcard{font-size:13px}}
-/* B5 — la même marque sur la fiche, la vignette et le titre du groupe. */
-:is(.pocket,.shopx) [data-tier="0"]{--foil:#f1ece5;--rim:#776478;--cut:inset(14% round 16%)}
-:is(.pocket,.shopx) [data-tier="1"]{--foil:#c6efff;--rim:#285788;--cut:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-:is(.pocket,.shopx) [data-tier="2"]{--foil:#ecd7ff;--rim:#67398c;--cut:polygon(50% 0,66% 33%,100% 50%,66% 67%,50% 100%,34% 67%,0 50%,34% 33%)}
-:is(.pocket,.shopx) [data-tier="3"]{--foil:#fff1a8;--rim:#8e471b;--cut:polygon(0 18%,28% 42%,50% 0,72% 42%,100% 18%,85% 90%,15% 90%)}
-:is(.pocket,.shopx) [data-tier="4"]{--foil:#ffdaf5;--rim:#85386d;--cut:polygon(50% 0,63% 28%,95% 17%,78% 50%,95% 83%,63% 72%,50% 100%,37% 72%,5% 83%,22% 50%,5% 17%,37% 28%)}
+/* B5 — les mêmes couleurs de rareté sur la fiche, la vignette et le titre du groupe : le mot suffit, jamais de petit logo à côté (choix de Noah). */
+:is(.pocket,.shopx) [data-tier="0"]{--foil:#f1ece5;--rim:#776478}
+:is(.pocket,.shopx) [data-tier="1"]{--foil:#c6efff;--rim:#285788}
+:is(.pocket,.shopx) [data-tier="2"]{--foil:#ecd7ff;--rim:#67398c}
+:is(.pocket,.shopx) [data-tier="3"]{--foil:#fff1a8;--rim:#8e471b}
+:is(.pocket,.shopx) [data-tier="4"]{--foil:#ffdaf5;--rim:#85386d}
 :is(.pocket .wardrobe,.pocket .rarh,.shopx .sdt)[data-tier] .rar{display:inline-flex;align-items:center;gap:4px;position:relative;overflow:hidden;border-color:var(--rim);background:linear-gradient(var(--foil) 48%,var(--rc) 49%)!important;color:#392337;box-shadow:inset 0 1px #fff9e9,0 1px var(--rim)}
-:is(.pocket .wardrobe,.pocket .rarh,.shopx .sdt)[data-tier] .rar::before,.wardrobeGrid [data-tier]::before{content:'';flex:none;width:13px;height:13px;background:var(--rim);clip-path:var(--cut);pointer-events:none}
-.wardrobeGrid [data-tier]::before{position:absolute;top:4px;left:4px;z-index:1;background:var(--foil)}
-.wardrobeGrid [data-tier]::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:8px;background:linear-gradient(135deg,#402942 24px,transparent 24px);box-shadow:inset 0 2px #fff4d680}
+.wardrobeGrid [data-tier]::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:8px;box-shadow:inset 0 2px #fff4d680}
 .pocket .wardrobe .lkeq:not(:disabled){color:#173e30;background:linear-gradient(#a7ecaf 48%,#78cf8d 49%);text-shadow:0 1px #e6f9d1}
 .pocket .wardrobe[data-tier] canvas{border-color:var(--rim);border-bottom-color:var(--rc);box-shadow:0 2px var(--rim),0 0 0 2px var(--foil)}
 .pocket .bagTile[data-tier]{background:linear-gradient(150deg,var(--foil),#fffaf0 55%);border-color:var(--rim);box-shadow:inset 0 2px #fffdf6,inset 0 -5px var(--rc),0 2px #5a3a2833}
@@ -810,8 +808,7 @@ button:disabled{cursor:default}
 .shopx .scard .spr .currentPrice{white-space:nowrap;overflow:visible}
 .shopx .scard .spr s{font-size:13px;color:#e4cddd;font-weight:400;margin-right:4px}
 .shopx .scard .rband{background:linear-gradient(var(--foil) 48%,var(--rc) 49%);font-weight:400;letter-spacing:0;font-size:13px}
-.shopx .scard.big .rband{font-size:15px;display:flex;align-items:center;justify-content:center;gap:5px}
-.shopx .scard.big .rband::before,.shopx .scard.big .rband::after{content:'';width:12px;height:12px;clip-path:var(--cut);background:var(--rim)}
+.shopx .scard.big .rband{font-size:15px}
 .shopx .scard .shopTags{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
 .shopx .scard .shopTags .stag{position:static;transform:none;font-size:13px;line-height:16px;padding:1px 4px;border:0;border-radius:5px;background:#ffdb94;color:#54301a}
 .shopx .scard .shopTags .own{background:#b4edc4;color:#214534}
@@ -5516,11 +5513,9 @@ function rarTag(c){const s=document.createElement('span');s.className='rar';s.te
 const COS_DESC={skin:'Skin complet'};
 const COS_BG=[['#d8dee6','#8a96a8'],['#8fd0ff','#2f6fc0'],['#d6a8ff','#6a34b0'],['#ffe08a','#d06a10'],['#8af4ff','#4a1490']];
 function shopKey(){const d=nowD();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
-/* rafraîchir une boutique : nouveau stock tout de suite, contre des pièces ou des étoiles */
-const RF_COST={etoile:[3,'◆'],bric:[300,'p.'],maison:[400,'p.']};
+/* les rayons ne changent qu'à minuit (choix de Noah : plus de bouton Rafraîchir). S.rf : qui avait payé ce jour-là garde ses articles jusqu'au soir */
 function rfN(s){const r=(S.rf||{})[s];return r&&r.k===shopKey()?r.n:0}
 const shopK=s=>shopKey()+rfN(s)*100003;
-function rfRow(B,s){const[c,u]=RF_COST[s],st=u==='◆',have=st?S.stars:S.coins;row(B,null,'↻ Rafraîchir la boutique','De nouveaux articles tout de suite, sans attendre minuit.',btn(`${c} ${u}`,()=>tx(0,()=>{if(have<c){sfx.no();return toast(st?'Pas assez de diamants':'Pas assez de pièces')}if(st)S.stars-=c;else S.coins-=c;S.rf=S.rf||{};S.rf[s]={k:shopKey(),n:rfN(s)+1};sfx.up();save();openSheet(s);toast('Boutique rafraîchie : nouveaux articles !')}),have<c))}
 function shopDay(){const k=shopK('etoile'),R=rng((S.seed^k)*7+k),take=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length)o.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return o};
  const all=COS.filter(c=>c.cat==='skin'&&c.r>=0&&!c.lk.ev&&!c.lk.old&&!c.lk.off),leg=take(all.filter(c=>c.r===3),2),feat=[...leg,...take(all.filter(c=>c.r===2),2-leg.length)]/* un épique complète les vedettes s'il manque un légendaire */,day=take(all.filter(c=>c.r<3&&!feat.includes(c)),6);const pr=day.filter(c=>c.r>=1),promo=pr.length?pr[Math.floor(R()*pr.length)]:null;
  const pf=[...take(PETS.filter(a=>a.r===4&&!a.ev),1),...take(PETS.filter(a=>a.r===3&&!a.ev),1)],pd=take(PETS.filter(a=>a.r<4&&!a.ev&&!pf.includes(a)),6);return{feat,day,promo,pf,pd}}
@@ -5611,7 +5606,7 @@ function starTab(B,h3,p){const D=shopDay();
  const pf=document.createElement('div');pf.className='sgrid feat';D.pf.forEach((a,i)=>petShopCard(pf,a,D,1,i+8));B.append(pf);
  {const m=document.createElement('div');m.className='shd';const b=document.createElement('b');b.textContent='Mascottes du jour';const s=document.createElement('small');curTxt(s,`${S.stars} ◆`);m.append(b,s);B.append(m)}
  const pg=document.createElement('div');pg.className='sgrid';D.pd.forEach((a,i)=>petShopCard(pg,a,D,0,i+10));B.append(pg);
- p('Touche un article pour l’essayer sur ton personnage. Chaque jour à minuit, la boutique change. Ce que tu achètes est à toi pour toujours.');rfRow(B,'etoile');shopLoop()}
+ p('Touche un article pour l’essayer sur ton personnage. Chaque jour à minuit, la boutique change. Ce que tu achètes est à toi pour toujours.');shopLoop()}
 function codeEd(B,h3){h3('Code secret');const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=20;i.placeholder='Entre un code';i.setAttribute('aria-label','Code secret');i.autocapitalize='characters';w.append(i,btn('OK',()=>{if(codeTry(i.value))openSheet('opt')}));B.append(w)}
 function lookTab(B,h3,p){const re=()=>openSheet('look');lookPreview(B,null);
  h3('Skins');{const ch=document.createElement('div');ch.className='wr';for(const c of COS.filter(c=>c.cat==='skin'&&cosHas(c))){const b=btn(c.n,()=>{cosEquip(c);sfx.sel();re()});if(cosOn(c))b.className='on';if(c.r>=0)b.style.borderColor=COS_RAR[c.r][1];ch.append(b)}B.append(ch)}
@@ -5685,7 +5680,7 @@ function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day
    const g=document.createElement('div');g.className='cgrid';B.append(g);for(const k of ds){const v=decoSell(k),al=btn(`Vendre · ${v} p.`,()=>sell(k,1,v,1));al.className='all';card(g,decoThumb(k),decoR(k),DECO[k][0],S.dinv[k],v,[al])}}
   return}
  shopHead(B,'Vedettes','',1);{const g=shopGrid(B,1);D.feat.forEach((k,i)=>itemCard(g,bricItem(k,D),1,i))}
- shopHead(B,'Nouveautés du jour',`${S.coins} p.`);{const g=shopGrid(B);D.day.forEach((k,i)=>itemCard(g,bricItem(k,D),0,i+8))}rfRow(B,'bric');
+ shopHead(B,'Nouveautés du jour',`${S.coins} p.`);{const g=shopGrid(B);D.day.forEach((k,i)=>itemCard(g,bricItem(k,D),0,i+8))}
  p(`Touche un objet pour le voir de près. Vedettes et nouveautés changent à minuit : une pièce de chaque par jour. La rareté suit le prix : plus c’est rare, plus ça donne de charme.${nightPrice()?' 🌙 Tarif de nuit : +25 %.':''}`);
  shopHead(B,'Les classiques','Toujours en rayon');p('Les objets communs, à volonté, tous les jours et à toute heure. Choisis une série :');
  {const sr=document.createElement('div');sr.className='sers';for(const[id,n]of[['tout','Tout'],...SER.map(x=>[x[0],x[1]]),['bourg','Le bourg']]){const b=btn(n,()=>{bricSer=id;sfx.sel();const B2=$('sbody'),y=B2.scrollTop;openSheet('bric');B2.scrollTop=y});if(bricSer===id)b.className='on';sr.append(b)}B.append(sr);requestAnimationFrame(()=>{const o=sr.querySelector('.on');if(o)sr.scrollLeft=o.offsetLeft-sr.offsetLeft-12});
@@ -5751,7 +5746,6 @@ function maisonTab(B,h3,p){const h=H();h.own=h.own||{};
   return shopDetail(B,it,back,lines,[b])}
  shopHead(B,'Vedette',`${S.coins} p.`);{const g=shopGrid(B,1);g.classList.add('solo');const u=upgItem();if(u){const c=itemCard(g,u,1,0);const cv=c.querySelector('canvas');cv.width=160;cv.height=96;cv._draw=upgDraw}
   else itemCard(g,{n:'Manoir terminé',r:4,imgF:()=>homeImg(h.lv,h.wall,h.roof),price:'✓',sub:'Plus grande maison',own:'Chez toi',sel:()=>toast('Tu as la plus belle maison du bourg !')},1,0)}
- rfRow(B,'maison');
  p(`Ta maison : ${HOMES[h.lv][0].toLowerCase()}. Touche un article pour voir à quoi il ressemble chez toi.`);
  shopHead(B,'Les 8 maisons',`${h.lv+1} / ${HOMES.length}`);{const g=shopGrid(B);HOMES.forEach((e,l)=>{const done=l<h.lv,cur=l===h.lv,nxt=l===h.lv+1;
   itemCard(g,{n:e[0],r:homeR(l),imgF:()=>homeImg(l,h.wall,h.roof),price:cur?'Chez toi':done?'✓':l?`${e[1]} p.`:'Offerte',own:cur?(h.pend?'Travaux':'Chez toi'):null,tag:nxt&&!h.pend?'Suivante':null,
@@ -7662,7 +7656,12 @@ const awakeV=v=>{const h=hour();if(v.night)return h>=19||h<5;const L=v.id?lifeOf
 function vilHome(v){return v.res&&(hour()<12||hour()>=18||v.id==='noisette')?[v.res.x,v.res.z]:v.home}
 function unlockedFor(v){return!v.lock||(v.zone==='carriere'?S.bridge:S.logCut)}
 function free(x,z,e){if(inShop())return shFree(x,z,e);for(const[a,b]of[[x-.2,z-.15],[x+.2,z-.15],[x-.2,z+.15],[x+.2,z+.15]])if(solidAt(Math.floor(a),Math.floor(b)))return false;return true}
-function mv(e,dx,dz){let ok=false;if(dx&&free(e.x+dx,e.z,e)&&!bump(e,e.x+dx,e.z)){e.x+=dx;ok=true}if(dz&&free(e.x,e.z+dz,e)&&!bump(e,e.x,e.z+dz)){e.z+=dz;ok=true}return ok}
+/* les troncs sont solides : un rond de TRK case autour du pied, qu'on contourne en glissant. Il tient dans la case de l'arbre, donc aucun passage voisin ne se ferme ; qui se trouve déjà dedans (arbre qui vient de grandir, ancienne partie) peut toujours en sortir */
+const TRK=.4;
+function trunkOut(e,x0,z0){if(inShop())return true;const x=Math.floor(e.x),z=Math.floor(e.z),o=inb(x,z)&&occ[ix(x,z)];if(!o||o.kind!=='tree'||treeYoung(o))return true;
+ const cx=x+.5,cz=z+.5,d=Math.hypot(e.x-cx,e.z-cz),d0=Math.hypot(x0-cx,z0-cz);if(d>=TRK||d>=d0)return true;const r=Math.min(TRK,d0),nx=cx+(e.x-cx)/(d||1)*r,nz=cz+(e.z-cz)/(d||1)*r;
+ if(d&&free(nx,nz,e)&&!bump(e,nx,nz)){e.x=nx;e.z=nz}else{e.x=x0;e.z=z0}return Math.hypot(e.x-x0,e.z-z0)>.002}
+function mv(e,dx,dz){const x0=e.x,z0=e.z;let ok=false;if(dx&&free(e.x+dx,e.z,e)&&!bump(e,e.x+dx,e.z)){e.x+=dx;ok=true}if(dz&&free(e.x,e.z+dz,e)&&!bump(e,e.x,e.z+dz)){e.z+=dz;ok=true}return ok&&trunkOut(e,x0,z0)}
 function bump(e,nx,nz){for(const o of[P,...vils.filter(v=>v.out)]){if(o===e||e===P&&P.goal?.o?.npc!==o)continue;/* les habitants ne barrent jamais la route : ils s'écartent (lifeYield) */const d=Math.hypot(o.x-nx,(o.z-nz)*1.4);if(d<.5&&d<Math.hypot(o.x-e.x,(o.z-e.z)*1.4))return true}return false}
 const dirOf=a=>{const s=Math.sin(a),c=Math.cos(a);return Math.abs(s)>Math.abs(c)?(s>0?'right':'left'):(c>0?'down':'up')};
 
