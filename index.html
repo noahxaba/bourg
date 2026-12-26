@@ -914,6 +914,36 @@ button:disabled{cursor:default}
 .dexGrid .lkcard:focus-visible,.dexLast:focus-visible{outline:3px solid #337c97;outline-offset:2px}
 @media(max-width:360px){.pocket .dexpages.colb{grid-template-columns:1fr}.pocket .dexpages small{grid-area:auto}.dexHero .lkinfo b{font-size:16px}}
 @media(prefers-reduced-motion:no-preference){.dexLast.fresh::before{animation:dexStamp .22s ease-out}@keyframes dexStamp{from{opacity:.3;transform:scale(.6) rotate(-20deg)}}}
+/* B13 — les grands moments restent lisibles dès le premier appui. */
+#lvup,#day.gift{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#lvup .joyCard{animation:momentIn .2s ease-out both;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere}
+@keyframes momentIn{from{transform:translateY(8px) scale(.98);opacity:.7}}
+#lvup .level{--silk:#724024;--lining:#ffdb83}
+#lvup .level .lvn{margin:12px auto;border-color:#82491b;box-shadow:0 3px #82491b,inset 0 0 0 4px #fff3bb}
+#lvup .level .lvn .o{animation:lvOut .16s ease-in both}
+#lvup .level .lvn .n{animation:lvIn .2s ease-out .12s both}
+#lvup .level .lvn::after{animation:lvSh .42s ease-out .24s both}
+#lvup .level .lvi{border-radius:11px;background:#fffaf0;animation:lvRow .16s ease-out both;animation-delay:calc(min(var(--i),4)*35ms)}
+#lvup .level .lvi small,#lvup .level .lvs{color:#714458}
+#lvup .level .lvx{animation:none}
+#lvup .level button,#day .dgr button.again{background:#ffda82;color:#543122;border:2px solid #77431e;border-radius:13px;box-shadow:0 3px #77431e;min-height:44px;font-size:17px}
+#lvup .level button{position:sticky;bottom:0;box-shadow:0 3px #77431e,0 0 0 6px #fff6e2}
+#lvup .joyCard .jset{gap:4px;padding:7px;border-radius:12px;background:#f4e4fa}
+#lvup .joyCard .jset canvas{animation:lvRow .18s ease-out both;animation-delay:calc(var(--i)*12ms);background:#fffaf0}
+#lvup .joyCard .jset.many{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#lvup .joyCard .jset.many canvas{width:100%;height:auto;aspect-ratio:1;min-width:0}
+#lvup .joyCard .jstat{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:9px auto 4px}
+#lvup .jstat b{padding:4px 10px;border-radius:10px;font-size:16px;background:var(--lining);color:#4a2e3a}
+#lvup .joyCard .lvx{margin-top:5px}
+#day.gift .dgw{max-height:100%;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;grid-auto-rows:max-content;padding:6px 4px 10px}
+#day.open .dgr{min-height:0;padding:10px 12px 12px;gap:7px;border-radius:16px;background:#fff6e2;border:3px solid #684266;box-shadow:0 4px #392337;overflow-wrap:anywhere;width:100%}
+#day.open .dgr b{color:#53344b;text-shadow:none;font-size:23px;animation:momentIn .18s ease-out}
+#day.open .dgr small{color:#714458;animation:none;line-height:1.2}
+#day .dgr button.again{min-width:150px;padding:6px 18px}
+#day.gift.open .dgc{width:min(215px,27vh)}
+#day.gift:not(.open) .dgr{position:sticky;bottom:5px}
+@media(max-height:650px){#lvup .joyCard{padding:10px}#lvup .joyCard .lvt{margin-bottom:7px}#day.gift h2{font-size:25px}#day.gift .dgc{width:min(180px,29vh)}#day.open .dgr b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){#lvup,#lvup *,#day.gift,#day.gift *{animation:none!important}#lvup .lvn .o{display:none}}
 </style>
 </head>
 <body>
@@ -3119,7 +3149,7 @@ const lvBig=q=>q.from===1||q.un.some(k=>REC[k])||q.ls.some(l=>{const r=LVR[l];re
 function lvSmall(q){let c=0,d=0;for(const l of q.ls){c+=LVR[l].c;d+=LVR[l].s}toast(`Niveau ${q.to} ! ${c||d?`Tu gagnes ${rwTxt({c,d})}.`:'Continue comme ça !'}`,IC.coin)}
 function lvTick(dt){if(!lvQ||lvOn||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&performance.now()<joyHold)return;const q=lvQ;lvQ=null;big?lvShow(q):lvSmall(q)}
 function lvShow(q){calmFor(45);const el=$('lvup');el.setAttribute('aria-label','Niveau supérieur');el.replaceChildren();el.classList.toggle('rm',RM);lvOn=1;P.vx=P.vz=0;P.goal=null;
- const ray=document.createElement('i');ray.className='lvr0';const c=document.createElement('div');c.className='lvc';el.append(ray,c);
+ const ray=document.createElement('i');ray.className='lvr0';const c=document.createElement('div');c.className='lvc joyCard level';el.append(ray,c);
  const t=document.createElement('div');t.className='lvt';t.textContent=q.to-q.from>1?`+${q.to-q.from} niveaux !`:'Niveau supérieur !';
  const n=document.createElement('div');n.className='lvn';const sm=document.createElement('small');sm.textContent='NIVEAU';const o=document.createElement('b');o.className='o';o.textContent=q.from;const nw=document.createElement('b');nw.className='n';nw.textContent=q.to;n.append(sm,o,nw);c.append(t,n);
  let co=0,di=0;const dc={},sk=[];for(const l of q.ls){const r=LVR[l];co+=r.c;di+=r.s;if(r.d)dc[r.d]=(dc[r.d]||0)+(r.n||1);if(r.out)sk.push(OLD_OUT[r.out]);if(r.hair)sk.push(OLD_HAIR[r.hair])}
@@ -3130,14 +3160,18 @@ function lvShow(q){calmFor(45);const el=$('lvup');el.setAttribute('aria-label','
  const seen=new Set();for(const k of q.un){if(seen.has(k))continue;seen.add(k);const r=REC[k];add(ico(r.out?r.out[0]:k),r.n,'Nouvelle recette à l’établi')}
  for(const[ic,x]of q.ex)add(ic,x,'','tip');
  if(!i)add(IC.heart,'Continue comme ça !');
- const s0=document.createElement('div');s0.className='lvs';s0.textContent='Tu viens de gagner';c.append(s0,L);
+ const s0=document.createElement('div');s0.className='lvs';s0.textContent=co||di||sk.length||q.un.length||Object.keys(dc).length?'Tes récompenses':'Bravo !';c.append(s0,L);
  const nx=LVR[q.to+1];if(nx){const p=document.createElement('p');p.className='lvx';p.style.setProperty('--i',i);p.textContent=`Au niveau ${q.to+1} : ${lvrTxt(nx)}`;c.append(p)}
- const bt=document.createElement('button');bt.type='button';bt.textContent='Super !';bt.style.setProperty('--i',i);bt.onclick=lvClose;c.append(bt);el.hidden=false;
- sfx.lvl();for(let k=0;k<i;k++)tone(1320+k*90,.07,'square',.018,RM?.3:.8+k*.12);
- if(sks.length){const t0=performance.now();const step=()=>{if(!lvOn)return;for(const cv of sks){if(!cv._set)cv._set=shopSet(cv._c);shopDraw(cv,cv._set,(performance.now()-t0)/1000,cv._c,false)}lvRaf=requestAnimationFrame(step)};step()}
- setTimeout(()=>{if(lvOn)bt.focus({preventScroll:true})},50);save()}
+ const bt=document.createElement('button');bt.type='button';bt.textContent='Continuer';bt.style.setProperty('--i',i);bt.onclick=lvClose;c.append(bt);el.hidden=false;
+ sfx.lvl();for(let k=0;k<Math.min(i,4);k++)setTimeout(()=>{if(bt.isConnected&&lvOn)tone(1320+k*90,.07,'square',.018)},120+k*80);
+ if(sks.length){const t0=performance.now();const step=()=>{if(!lvOn)return;for(const cv of sks){if(!cv._set)cv._set=shopSet(cv._c);shopDraw(cv,cv._set,RM?0:(performance.now()-t0)/1000,cv._c,false)}if(!RM)lvRaf=requestAnimationFrame(step)};step()}
+ setTimeout(()=>{if(lvOn&&bt.isConnected)bt.focus({preventScroll:true})},50);save()}
 function lvClose(){if(!lvOn)return;lvOn=0;cancelAnimationFrame(lvRaf);$('lvup').hidden=true;$('lvup').replaceChildren();sfx.sel();sync()}
-addEventListener('keydown',e=>{if(!lvOn)return;e.stopImmediatePropagation();e.preventDefault();if(!e.repeat&&['Enter',' ','Escape','e','E'].includes(e.key))dayTap?dayTap(e.key):lvClose()},true);
+addEventListener('keydown',e=>{if(!lvOn)return;e.stopImmediatePropagation();
+ const panel=$('day').hidden?$('lvup'):$('day'),active=document.activeElement;
+ if(e.key==='Tab'){const buttons=Array.from(panel.querySelectorAll('button:not(:disabled)'));if(buttons.length){e.preventDefault();const i=buttons.indexOf(active);buttons[i<0?0:(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}return}
+ if(!['Enter',' ','Escape','e','E'].includes(e.key))return;e.preventDefault();if(e.repeat)return;
+ if((e.key==='Enter'||e.key===' ')&&active?.tagName==='BUTTON'&&panel.contains(active))active.click();else if(dayTap)dayTap(e.key);else lvClose()},true);
 function friend(v,n){const before=flvl(v);v.fp+=n;if(n>0)S.stats.amitie=(S.stats.amitie||0)+n;const after=flvl(v);if(n>0&&(v.out||v.hin)&&!RM){fly.push({ic:IC.heart,x:v.x,z:v.z,t:0,heart:true,n})}if(after>before){sfx.up();celebrate(v,['#ff9ab8','#fff4d6','#ffd36b'],0);const rw=after*15;S.coins+=rw;if(after%2===0)S.coins+=100;
  const msgs=[`Amitié avec ${v.name} : niveau ${after} ! +${rw} pièces${after%2===0?' et 100 pièces bonus':''}.`];if(before<3&&after>=3&&!v.qd)msgs.push(`${v.name} a une demande personnelle pour toi. Parle-lui !`);if(before<5&&after>=5&&!v.res&&!v.hab)msgs.push(`${v.name} aimerait peut-être vivre au bourg. Fabrique une cabane, pose-la et invite-la !`);if(tierOf(after)>tierOf(before))msgs.push(`${v.name} et toi : ${TIERS[tierOf(after)]} !`);
  setTimeout(()=>{if(!D.on&&msgs.length>1)say(SYS,msgs);else toast(msgs[0],IC.heart)},200);checkAch()}}
@@ -3818,13 +3852,14 @@ function welHero(i){const wk=i<7,c=COSI.k_polaire,r=wk?2:3,left=(wk?7:WEL.length
 function giftShow(){const W=welOn(),wi=S.wel||0,wk=W&&wi<7,st=W?(wk?wi+1:wi-6):(S.login?.streak||0)%7+1,nb=W&&!wk?30:7,title=W?wk?'Semaine de bienvenue':'Mois de bienvenue':'Cadeau du jour',el=rdvOpen('gift'+(W?' wel':''),title),w=del('div','dgw'),cv=evCanvas(130,124,giftDraw,'dgc'),rw=del('div','dgr'),go=del('button','dgo','Ouvrir !'),bar=W?welGrid(wi):del('div','dgk'),hero=W?welHero(wi):null;cv._c=noelOn()?'#d8404e':GIFT_COL[TH.season]||GIFT_COL.hiver;let opened=0;const t0=performance.now();
  if(!W)LOGIN.forEach((L,i)=>{const d=del('div','dgd'+(i<st-1?' done':i===st-1?' now':'')),k=L[L.length-1][0];d.append(del('small',null,i<st-1?'✓':'J'+(i+1)),pick(k==='?'?IC.chest:ico(k)),del('span',null,k==='?'?'500 +':L.map(a=>a[1]).join('+')));bar.append(d)});
  rw.append(go);w.append(del('h2',null,title),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}${W?'Cadeau':'Jour'} ${st} sur ${nb}`),...(renteN?[del('p','dgs',`Tes habitants t’ont aussi offert ${renteN} pièces.`)]:[]),...(W?[hero,bar,cv,rw]:[cv,rw,bar]));renteN=0;el.append(del('i','lvr0'),w);sfx.open();dayLoop();
- const next=()=>{const p=opened;dayClose();calmFor(60);if(p===1)pulseHud('cur');if(adDue())adShow();else morning()};
- dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=(W?WEL[wi]:LOGIN[st-1])[0][0]==='coin'?1:2;au();cv._got=W?welGive():loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>sfx.up(),RM?0:320);el.classList.add('open');
+ const next=()=>{if(!w.isConnected||!opened)return;const p=opened;dayClose();calmFor(60);if(p===1)pulseHud('cur');if(adDue())adShow();else morning()};
+ dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=(W?WEL[wi]:LOGIN[st-1])[0][0]==='coin'?1:2;au();cv._got=W?welGive():loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>{if(w.isConnected)sfx.up()},RM?0:320);el.classList.add('open');w.scrollTop=0;
    const sk=cv._got.map(a=>COSI[a[0]]).find(Boolean),b=del('b',null,cv._got.map(loginTxt).join(st===nb||W?'\n':' et ')),end=W?wi===6?'Semaine complète ! Le mois de bienvenue commence à ta prochaine visite.':wi===WEL.length-1?'Mois complet, merci d’être là ! Les cadeaux du jour continuent.':'Le prochain cadeau t’attend à ta prochaine visite.':st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.';
    rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,end));cv._o=now;
    /* un skin gagné : on laisse le temps de l'admirer, et on peut le porter tout de suite */
-   if(sk){const on=del('button','dgo','Le porter !');on.onclick=e=>{e.stopPropagation();if(performance.now()-cv._o<700)return;cosEquip(sk);sfx.up();next()};rw.append(on,del('small',null,'Ou touche l’écran : il t’attend dans ton Casier.'))}
-   else dayTm=setTimeout(next,st===nb||W&&cv._got.length>1?4600:3400)}
+   if(sk){const on=del('button','dgo','Le porter !');on.onclick=e=>{e.stopPropagation();if(!w.isConnected||performance.now()-cv._o<250)return;cosEquip(sk);sfx.up();next()};rw.append(on)}
+   else dayTm=setTimeout(next,st===nb||W&&cv._got.length>1?4600:3400);
+   const done=del('button','again',sk?'Garder au Casier':'Continuer');done.type='button';done.onclick=e=>{e.stopPropagation();next()};rw.append(done);done.focus({preventScroll:true})}
   else if(now-cv._o>700)next()};
  el.onclick=()=>dayTap&&dayTap();go.focus({preventScroll:true})}
 /* --- l'annonce : elle suit EVENTS, sans rien à changer quand l'évènement change --- */
@@ -9227,8 +9262,9 @@ function joyInit(){if(S.rkM===undefined)S.rkM=Math.max(S.lastRank||0,rankI());if
  /* des espèces se sont ajoutées : une collection fêtée avant pourra l'être de nouveau */for(const c of colList())if((c.id==='f'||c.id==='b')&&c.have<c.need)delete S.col[c.id]}
 /* une prise légendaire a droit à sa fenêtre, à chaque fois */
 let legQ=[];
-function legShow([kind,s,size]){const cv=mk(120,62)[0];cv.className='jart';Object.assign(cv,{_k:kind,_s:s,_got:1});dexDraw(cv,0);let last=0;const step=now=>{if(!lvOn||!cv.isConnected)return;if(now-last>40){last=now;dexDraw(cv,now/1000)}requestAnimationFrame(step)};if(!RM)requestAnimationFrame(step);
- joyShow({kind:'catch',t:kind==='f'?'Pêche légendaire !':'Capture légendaire !',art:cv,n:s[1],s:BEAST_T[s[0]],x:[del('p','lvx',`${size?`${size} cm. `:''}Dans ton sac : se vend ${nFr(price(beastK(s)))} pièces au Bric-à-Bourg.`)],b:[['Voir mon carnet',()=>{dexView=carLast=kind;dexSel=s[0];openSheet('carnet')},'gd']]});celebrate(P,['#ffd36b','#fff4d6','#f0a040'],1)}
+function momentStats(...labels){const row=del('div','jstat');for(const l of labels)if(l)row.append(del('b','',l));return row}
+function legShow([kind,s,size]){const cv=mk(120,62)[0];cv.className='jart';Object.assign(cv,{_k:kind,_s:s,_got:1});dexDraw(cv,0);let last=0;const step=now=>{if(!lvOn||!cv.isConnected||RM)return;if(now-last>40){last=now;dexDraw(cv,now/1000)}requestAnimationFrame(step)};if(!RM)requestAnimationFrame(step);
+ joyShow({kind:'catch',t:kind==='f'?'Pêche légendaire !':'Capture légendaire !',art:cv,n:s[1],s:BEAST_T[s[0]],x:[momentStats(size&&size+' cm',nFr(price(beastK(s)))+' pièces'),del('p','lvx','Dans ton sac · Prix de vente au Bric-à-Bourg')],b:[['Voir mon carnet',()=>{dexView=carLast=kind;dexSel=s[0];openSheet('carnet')},'gd']]});celebrate(P,['#ffd36b','#fff4d6','#f0a040'],1)}
 function joyTick(){if(!S||!P||mode!=='play')return;const n=performance.now();if(lvOn){joyHold=n+20000;return}if(!dayFree()){joyHold=Math.max(joyHold,n+700);return}if(n<joyHold||!tutoDone()||!calm()||loginDue())return;if(legQ.length)return legShow(legQ.shift());if(ultQ){const a=ultQ;ultQ=null;return ultShow(a)}
  const r=rankI();if(r>S.rkM)return rankShow(r);
  if(++joyC%3)return;const c=colList().find(c=>c.have>=c.need&&!S.col[c.id]);if(c)colShow(c)}
@@ -9243,8 +9279,8 @@ function rankShow(r){const r0=S.rkM;S.rkM=S.lastRank=r;const cv=mk(177,96)[0],V=
   b:pathsHere()?[['Prendre une photo souvenir',phoStart,'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#f0a040','#8fd8a0'],1)}
 /* un succès Ultra : des années de jeu, une fenêtre rien que pour lui */
 function ultShow(a){const m=pick(achIcon(a,1));m.className='jult';joyShow({kind:'set',t:'Succès Ultra !',art:m,n:a[1],s:`${a[2]} : c’est fait. Presque personne n’ira aussi loin.`,b:[['Voir ce succès',()=>{goalGo='long';achGo=a[8].id;openSheet('objectifs')},'gd']]});celebrate(P,['#ff9ae4','#fff4d6','#7ad8ff','#ffd36b'],1)}
-function colShow(c){S.col[c.id]=1;const L=c.art(),a=del('div','jset'+(L.length>18?' many':''));L.forEach((im,i)=>{const p=pick(im);p.style.setProperty('--i',i);a.append(p)});
- joyShow({kind:'set',t:'Collection complète !',art:a,n:c.n,s:c.ser?`Les ${c.need} objets de cette série sont à toi.`:c.id==='fr'?'Les cinq fruits de Bourg poussent grâce à toi.':`${c.need} espèces trouvées, une à une. Ton carnet s’en souviendra.`,b:c.id==='f'||c.id==='b'?[['Voir mon carnet',()=>{dexView=c.id;dexSel=null;openSheet('carnet')},'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#ff9ab8','#c8a8ff'],1)}
+function colShow(c){S.col[c.id]=1;const L=c.art(),a=del('div','jset'+(L.length>18?' many':''));L.forEach((im,i)=>{const p=pick(im);p.style.setProperty('--i',i%6);a.append(p)});
+ joyShow({kind:'set',t:'Collection complète !',art:a,n:c.n,x:[momentStats(c.need+' / '+c.need+' ✓')],s:c.ser?`Les ${c.need} objets de cette série sont à toi.`:c.id==='fr'?'Les cinq fruits de Bourg poussent grâce à toi.':`${c.need} espèces trouvées, une à une. Ton carnet s’en souviendra.`,b:c.id==='f'||c.id==='b'?[['Voir mon carnet',()=>{dexView=c.id;dexSel=null;openSheet('carnet')},'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#ff9ab8','#c8a8ff'],1)}
 
 /* --- nouveautés : [image, titre, détail], aujourd'hui puis demain --- */
 const plantDue=d=>(S.plant||[]).filter(q=>q.d+(q.g||1)===d);
