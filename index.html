@@ -942,7 +942,7 @@ const REC={
  lanterne:{n:'Lanterne',need:{bois:1,fer:1},deco:1},cabane:{n:'Cabane',need:{bois:10,pierre:5},deco:1},dalles:{n:'Dalles ×4',need:{pierre:2},deco:4},fanion:{n:'Guirlande de fanions',need:{bois:1,fleur:3},deco:1},
  balancoire:{n:'Balançoire',need:{bois:5},deco:1},arche:{n:'Arche fleurie',need:{bois:4,fleur:6},deco:1},bassin:{n:'Bassin à poissons',need:{pierre:4,coquille:2},deco:1},rocaille:{n:'Rocaille',need:{pierre:6},deco:1},hamac:{n:'Hamac de plage',need:{bois:3,coquille:4},deco:1},bocal:{n:'Bocal à lucioles',need:{luciole:3,fer:1},deco:1}};
 const DECO={tabouret:['Tabouret',3],cloture:['Clôture',2],feu:['Feu de camp',6],banc:['Banc',6],table:['Table',6],pot:['Pot de fleurs',5],panier:['Panier de fruits',5],lanterne:['Lanterne',8],cabane:['Cabane',20],dalles:['Dalle',1],fanion:['Guirlande',6],fontaine:['Fontaine',25],balancoire:['Balançoire',14],statue:['Statue',35],kiosque:['Kiosque',45],arche:['Arche fleurie',18],bassin:['Bassin',18],rocaille:['Rocaille',18],hamac:['Hamac',14],bocal:['Bocal à lucioles',16],lampion:['Arbre à lampions',30],ballon:['Ballons',8]};
-const RANKS=[['Campement',0,8],['Hameau',30,9],['Village',90,11],['Bourgade',250,13],['Ville',700,15],['Cité',1600,17],['Empire',3500,20]];
+const RANKS=[['Campement',0],['Hameau',30],['Village',90],['Bourgade',250],['Ville',700],['Cité',1600],['Empire',3500]];
 const NPC=[
  {id:'noisette',name:'Antoine Parmentier',role:'marchand de primeurs',pers:'enjoué',zone:'village',home:[33.5,33],body:'#e8a25a',belly:'#fff1dc',hat:'laine',hatC:'#d0607a',voice:640,fav:'fruit',likes:['fleur','coquille'],need:['fruit','fleur','bois'],
   quest:{need:{fruit:6,coquille:3},txt:'J’ai fait aimer la pomme de terre à tout Paris. Maintenant, je rêve d’un étal de fruits ET de mer. Tu m’apportes 6 fruits et 3 coquillages ?',rec:'hamac'},
@@ -2451,7 +2451,7 @@ function decoSprite(d){const k=d.k;if(isGrand(k,d.x))return grdBase(d);return ba
 /* x : où est l'objet (sans x : là où l'on décore). Dehors, un grand objet légendaire a sa vraie taille ; dedans, c'est une maquette */
 function decoFootOf(k,r,x){if(isGrand(k,x))return GRAND[k].f;const[w,d]=dsz(k);return r%2?[d,w]:[w,d]}
 function placeDeco(d){d.s=decoSprite(d);d.kind=d.k==='dalles'?'floor':'deco';const[sw,sd]=decoFootOf(d.k,d.r||0,d.x);if(d.k!=='dalles')for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++)occ[ix(x,z)]=d}
-function removeDeco(d){const[sw,sd]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++)if(occ[ix(x,z)]===d)occ[ix(x,z)]=null;decos.splice(decos.indexOf(d),1)}
+function removeDeco(d){const[sw,sd]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++)if(occ[ix(x,z)]===d)occ[ix(x,z)]=null;decos.splice(decos.indexOf(d),1);edNatOn(d)}
 const charm=()=>decos.reduce((s,d)=>s+(DECO[d.k]?DECO[d.k][1]:0),0)+vils.filter(v=>v.res).length*25;
 /* Paliers d'avant la V0.33 : une ancienne partie garde le rang (S.eco.r), les étoiles (S.eco.n) et les niveaux d'amitié qu'elle avait déjà */
 const RANK_V1=[0,30,90,180,320,520,800],NOTE_V1=[0,40,110,200,320,480],FLV_V1=[0,10,25,45,70,100,140,190,250,320];
@@ -2461,7 +2461,6 @@ function ecoFp(f){let i=0;FLV_V1.forEach((t,j)=>{if(f>=t)i=j});return i===9?FLV[
 /* une seule fois par partie : l'amitié est convertie avant la création des habitants, le rang et la note sont retenus après */
 function ecoFriends(){if(!S.eco)for(const v of S.vs||[])if(v.fp>0)v.fp=ecoFp(v.fp)}
 function ecoKeep(){if(S.eco)return;S.eco={r:Math.max(S.lastRank||0,palier(charm(),RANK_V1,RANK_V1,0)),n:Math.max(S.note||0,palier(noteBourg().sc,NOTE_V1,NOTE_V1,0))}}
-const vRad=()=>RANKS[rankI()][2];
 
 /* ================= ÉTAT ================= */
 // Mode test caché : ouvrir le jeu avec ?test (ressources infinies, sauvegarde séparée). ?normal pour en sortir.
@@ -2938,7 +2937,7 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
  if(tab==='craft')craftTab(B,h3,p);if(tab==='planter')plantTab(B,h3,p);
  if(tab==='deco'){const ks=Object.keys(S.dinv).filter(k=>S.dinv[k]>0);h3(`Charme du bourg : ${charm()} · ${RANKS[rankI()][0]}`);if(!ks.length)p('Tu n’as aucune décoration. Fabrique-en à ton établi !');
   const gr=document.createElement('div');gr.className='grid';for(const k of ks){const c=document.createElement('div');c.className='cell';c.append(pick(decoThumb(k)));const b=document.createElement('b');b.textContent='×'+S.dinv[k];c.append(b,document.createTextNode(DECO[k][0]));c.onclick=()=>{closeSheet();startDeco(k)};gr.append(c)}B.append(gr);
-  p(`Les décorations se posent dans le bourg (rayon ${vRad()} cases autour de la place). Plus de charme agrandit le bourg.`);row(B,IC.brush,'Modification','Déplace, tourne ou range les objets posés. Astuce : un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}))}
+  p('Les décorations se posent partout sur ton île.');row(B,IC.brush,'Modification','Déplace, tourne ou range les objets posés. Astuce : un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}))}
  if(tab==='look')lookTab(B,h3,p);if(tab==='maison')maisonTab(B,h3,p);
  if(tab==='date'){const d=nowD(),bk=btn('← Options',()=>openSheet('opt'));bk.className='sback';B.append(bk);const ex='Par défaut, Bourg vit à l’heure de ton téléphone : jour, nuit, météo et saisons suivent le vrai calendrier. Tu peux choisir une autre date et une autre heure, le temps continuera de s’écouler normalement.';
   h3('Date et heure du jeu');p(ex);const wr=document.createElement('div');wr.className='dtw';const di=document.createElement('input');di.type='date';di.value=ymd(d);di.setAttribute('aria-label','Date');const ti=document.createElement('input');ti.type='time';ti.value=hmS(d);ti.setAttribute('aria-label','Heure');wr.append(di,ti);B.append(wr);
@@ -5658,7 +5657,7 @@ function sacTab(B,h3,p,view='all'){
  const fill=()=>{if(sheet!=='sac'||!lazy.length||!lazy[0][0].isConnected)return;const t=performance.now();while(lazy.length&&performance.now()-t<8){const[ph,k]=lazy.shift();if(ph.isConnected)ph.replaceWith(pick(decoThumb(k)))}if(lazy.length)setTimeout(fill,30)};if(lazy.length)setTimeout(fill,60);
  if(ps.length){h3('Pousses d’arbres');p('Place-toi devant un coin d’herbe libre, puis « Planter ».');for(const f of ps)row(B,fruitSpr(f),`Pousse de ${FRN[f][2].toLowerCase()} ×${S.pousse[f]}`,`Donne des ${FRN[f][1]} chaque jour.`,btn('Planter',()=>{closeSheet();plantTree(f)}))}
  row(B,IC.brush,'Modification','Déplace, tourne ou range ce qui est posé. Un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}));
- p('Tu peux poser tes décorations jusqu’à '+vRad()+' cases autour de la place.');
+ p('Tu peux poser tes décorations partout sur ton île.');
  }
  if(res){
  part('garde','Ressources','Selon la ressource, tu peux fabriquer, offrir ou vendre au Bric-à-Bourg. Une pelle permet de planter les fruits.');
@@ -6635,21 +6634,28 @@ function stopDeco(){if(phoOn())phoStop();if(edOn()){fcClose();edBack();save();if
 function edSync(){const on=edOn();app.classList.toggle('edm',on);const h=!on||D.on||!!sheet;$('dpan').hidden=h;$('dtop').hidden=h}
 
 /* --- règles de pose --- */
-function edDoor(x,z){if(S.inside){if(H().fl)return false;const[w,d]=roomWD();return x===RX+(w>>1)&&z===RZ+d-1}if(!S.ha)return false;const[hx,hz,hw,hd]=homeFoot();return z===hz+hd&&(x===Math.floor(hx+hw/2-.2)||x===Math.floor(hx+hw/2+.2))}
-function edCell(k,x,z,vr){if(!inb(x,z))return'Hors de la carte';if(!edIn(x,z))return'Pas ici';const i=ix(x,z);
- if(!S.inside&&k!=='etabli'&&Math.hypot(x+.5-VX,z+.5-VZ)>vr)return`Hors du bourg (rayon ${vr}). Gagne du charme pour l’agrandir !`;
+function edDoor(x,z){if(S.inside){if(H().fl)return false;const[w,d]=roomWD();return x===RX+(w>>1)&&z===RZ+d-1}
+ /* devant la porte de chaque habitant aussi */for(const t of[S.npcH,S.hab&&S.hab.plot])for(const k in t||{}){const[a,b]=t[k];if(z===b+2&&(x===a||x===a+1))return true}
+ if(!S.ha)return false;const[hx,hz,hw,hd]=homeFoot();return z===hz+hd&&(x===Math.floor(hx+hw/2-.2)||x===Math.floor(hx+hw/2+.2))}
+/* passages à garder libres : l'entrée des ponts et celle de la clairière */
+function edPass(x,z){if(S.inside)return false;if(z>=8&&z<=9&&x>=14&&x<=17)return true;return[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>inb(x+a,z+b)&&(gnd[ix(x+a,z+b)]===BR||isQB(x+a,z+b)))}
+/* toute l'île se décore dès le début : seuls l'eau, les bâtiments, les arbres, les rochers, les buissons et les passages arrêtent un objet */
+function edCell(k,x,z){if(!inb(x,z))return'Hors de la carte';if(!edIn(x,z))return'Pas ici';const i=ix(x,z);
  const g=gnd[i];if(g===WA||g===CL||g===BR||g===VO||g===IW||PART.has(i))return'Impossible ici';if(STAIR.has(i))return'Laisse l’escalier libre';
- if(occ[i]&&occ[i].kind!=='boule')return'La place est prise';if(k==='dalles')return decos.some(o=>o.k==='dalles'&&!o.lift&&onFl(o)&&o.x===x&&o.z===z)?'Déjà une dalle':null;
- if(Math.floor(P.x)===x&&Math.floor(P.z)===z)return'Ton personnage est ici';if(edDoor(x,z))return'Laisse la porte libre';return null}
-function edCheck(h=dmode.hand){h.bad=new Set();h.err=null;const vr=vRad();for(const o of h.it){const[w,d]=decoFootOf(o.k,o.r);for(let z=0;z<d;z++)for(let x=0;x<w;x++){const X=h.x+o.x+x,Z=h.z+o.z+z,e=edCell(o.k,X,Z,vr);if(e){h.err=h.err||e;h.bad.add(o.k+X+','+Z)}}}return!h.err}
+ if(occ[i]&&!edSoft(occ[i]))return{tree:'Un arbre est planté ici',rock:'Un rocher est dans le passage',bush:'Un buisson est dans le passage',fly:'Les lucioles vivent ici'}[occ[i].kind]||'La place est prise';if(k==='dalles')return decos.some(o=>o.k==='dalles'&&!o.lift&&onFl(o)&&o.x===x&&o.z===z)?'Déjà une dalle':null;
+ if(Math.floor(P.x)===x&&Math.floor(P.z)===z)return'Ton personnage est ici';if(edDoor(x,z))return'Laisse la porte libre';if(edPass(x,z))return'Laisse le passage libre';return null}
+function edCheck(h=dmode.hand){h.bad=new Set();h.err=null;for(const o of h.it){const[w,d]=decoFootOf(o.k,o.r);for(let z=0;z<d;z++)for(let x=0;x<w;x++){const X=h.x+o.x+x,Z=h.z+o.z+z,e=edCell(o.k,X,Z);if(e){h.err=h.err||e;h.bad.add(o.k+X+','+Z)}}}return!h.err}
 /* cases interdites autour de l'objet tenu (dessinées avec la grille) */
-function edMap(){const h=dmode.hand;if(!h)return;const k=h.it.every(o=>o.k==='dalles')?'dalles':h.it.length===1?h.it[0].k:'banc',vr=vRad(),m=h.map=new Uint8Array(MW*MH);const x0=S.inside?RX:0,x1=S.inside?RX+roomWD()[0]:OW,z1=S.inside?RZ+roomWD()[1]:MH;for(let z=S.inside?RZ:0;z<z1;z++)for(let x=x0;x<x1;x++)if(edCell(k,x,z,vr))m[ix(x,z)]=1}
+function edMap(){const h=dmode.hand;if(!h)return;const k=h.it.every(o=>o.k==='dalles')?'dalles':h.it.length===1?h.it[0].k:'banc',m=h.map=new Uint8Array(MW*MH);const x0=S.inside?RX:0,x1=S.inside?RX+roomWD()[0]:OW,z1=S.inside?RZ+roomWD()[1]:MH;for(let z=S.inside?RZ:0;z<z1;z++)for(let x=x0;x<x1;x++)if(edCell(k,x,z))m[ix(x,z)]=1}
 /* place libre la plus proche ; les essais partent dans l'ordre des cercles autour du départ */
 function edFind(h,x0,z0,R=9){for(let r=0;r<=R;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;h.x=x0+i;h.z=z0+j;if(edCheck(h))return true}h.x=x0;h.z=z0;edCheck(h);return false}
 
 /* --- prendre, reposer, poser --- */
-/* une boule de neige tombée là fond sous le meuble */
-function edOcc(d,v){if(d.k==='dalles')return;const[w,e]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+e;z++)for(let x=d.x;x<d.x+w;x++){const i=ix(x,z),o=occ[i];if(v){if(o&&o.kind==='boule')objs.delete(o.key);occ[i]=d}else if(occ[i]===d)occ[i]=null}}
+/* une boule de neige tombée là fond sous le meuble ; une fleur, un champignon ou un coquillage s'efface, et revient quand on retire le meuble (edNat : case → plante) */
+const EDN=new Set(['flower','champi','shell']),edNat=new Map(),edSoft=o=>o.kind==='boule'||EDN.has(o.kind);
+function edNatOff(i){const o=occ[i];if(o&&EDN.has(o.kind)){edNat.set(i,o);objs.delete(o.key);occ[i]=null}}
+function edNatOn(d){if(S.inside||!edNat.size)return;const[w,e]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+e;z++)for(let x=d.x;x<d.x+w;x++){const i=ix(x,z),o=edNat.get(i);if(!o||occ[i]||objs.has(o.key)||gnd[i]!==GR&&gnd[i]!==SA||decos.some(q=>q!==d&&q.k==='dalles'&&!q.lift&&q.x===x&&q.z===z))continue;edNat.delete(i);objs.set(o.key,o);occ[i]=o;refreshObj(o)}}
+function edOcc(d,v){if(d.k==='dalles')return v?edNatOff(ix(d.x,d.z)):edNatOn(d);const[w,e]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+e;z++)for(let x=d.x;x<d.x+w;x++){const i=ix(x,z),o=occ[i];if(v){if(o&&o.kind==='boule')objs.delete(o.key);else edNatOff(i);occ[i]=d}else if(occ[i]===d)occ[i]=null}if(!v)edNatOn(d)}
 function edLift(L){const x=Math.min(...L.map(d=>d.x)),z=Math.min(...L.map(d=>d.z));for(const d of L){d.lift=1;edOcc(d,0)}dmode.hand={x,z,it:L.map(d=>({d,k:d.k,r:d.r||0,x:d.x-x,z:d.z-z}))};edCheck();edMap()}
 function edBack(){const h=dmode.hand;if(!h)return;dmode.hand=null;for(const o of h.it)if(o.d){o.d.lift=0;edOcc(o.d,1)}}
 function edPush(ops){if(!ops.length)return;dmode.un.push(ops);if(dmode.un.length>80)dmode.un.shift();dmode.re=[]}
@@ -6692,7 +6698,7 @@ function edRun(ops,undo){const on=o=>o.t==='mv'||(o.t==='add')!==undo,obj=ops.fi
  for(const o of obj)if(o.t!=='mv'){if(on(o))need[o.d.k]=(need[o.d.k]||0)+1;else if(o.d.k==='cabane'&&vils.some(v=>v.res&&v.res.id===o.d.id))return'Quelqu’un habite dans cette cabane.'}
  for(const k in need)if((S.dinv[k]||0)<need[k])return'Cet objet n’est plus dans ton sac.';
  const L=obj.map(o=>({o,on:on(o),to:o.t==='mv'?(undo?o.a:o.b):[o.d.x,o.d.z,o.d.r||0]}));for(const e of L)if(decos.includes(e.o.d))edOcc(e.o.d,0);
- const bad=L.some(e=>{if(!e.on)return false;const[w,d]=decoFootOf(e.o.d.k,e.to[2]);for(let z=e.to[1];z<e.to[1]+d;z++)for(let x=e.to[0];x<e.to[0]+w;x++){const q=occ[ix(x,z)];if(q&&q.kind!=='boule'||e.o.d.k!=='dalles'&&!S.inside===(P.x<OW)&&Math.floor(P.x)===x&&Math.floor(P.z)===z)return true}return false});
+ const bad=L.some(e=>{if(!e.on)return false;const[w,d]=decoFootOf(e.o.d.k,e.to[2]);for(let z=e.to[1];z<e.to[1]+d;z++)for(let x=e.to[0];x<e.to[0]+w;x++){const q=occ[ix(x,z)];if(q&&!edSoft(q)||e.o.d.k!=='dalles'&&!S.inside===(P.x<OW)&&Math.floor(P.x)===x&&Math.floor(P.z)===z)return true}return false});
  if(bad){for(const e of L)if(decos.includes(e.o.d))edOcc(e.o.d,1);return'La place n’est plus libre.'}
  for(const e of L){const d=e.o.d;if(!e.on){decos.splice(decos.indexOf(d),1);S.dinv[d.k]=(S.dinv[d.k]||0)+1;dmode.back++;continue}
   if(e.o.t!=='mv'){S.dinv[d.k]--;if(dmode.back>0)dmode.back--;decos.push(d)}d.x=e.to[0];d.z=e.to[1];d.r=e.to[2];edOcc(d,1);placeDeco(d)}
@@ -6718,6 +6724,8 @@ function edPanOver(y){const r=$('dpan').getBoundingClientRect();return y>r.top+6
 /* la caméra se recentre si l'objet tenu sort de la partie visible */
 function edSee(){const h=dmode.hand;if(!h)return;const r=fcR(),x=(h.x+.5)*TW,y=(h.z+.5)*TD,mx=(r.width/2-50)/FC.z,up=(r.height/2-110)/FC.z,dn=(r.height/2-190)/FC.z;FC.x=clamp(FC.x,x-mx,x+mx);FC.y=clamp(FC.y,y-dn,y+up)}
 const edHook={
+ /* le panneau du bas ne doit jamais cacher la plage du sud */
+ pad(){return[0,S.inside?0:40,0,S.inside||dmode&&dmode.clean?0:Math.max(0,$('dpan').offsetHeight-SEA_S)]},
  tap(x,y){if(dmode.clean)return edClean(false);const[wx,wz]=edW(x,y),X=Math.floor(wx),Z=Math.floor(wz);
   if(dmode.tab==='path'){const L=[],c=edCode(),k=X+','+Z;if(inb(X,Z)&&!(c===null&&(S.paths||{})[k]===undefined&&gnd[ix(X,Z)]!==PA))edPath(X,Z,c!==null&&gnd[ix(X,Z)]===c&&S.paths&&S.paths[k]!==undefined?null:c,L,true);if(L.length){edPush(L);sfx.pick();save();edTop()}return}
   const h=dmode.hand;if(h){if(edOver(x,y))return;const[w,d]=decoFootOf(h.it[0].k,h.it[0].r);h.x=Math.floor(wx-(w-1)/2);h.z=Math.floor(wz-(d-1)/2);edCheck();sfx.sel();return edMsg()}
@@ -7783,7 +7791,7 @@ function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';con
  const sq=!RM&&!TT&&P._sq&&t-P._sq<.2?Math.round(Math.sin((t-P._sq)/.2*Math.PI)*2):0;return{key:P.z,s:sp||an.s,an,wx:P.x,wz:P.z,pl:1,ch:1,bob,sq}}
 function drawW(t,dt){const TT=mode==='title';
  const[tx,ty]=TT?titleCam(t):FC.on?fcTarget():camTarget();if(TT||FC.on){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const k=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;shk=Math.max(0,shk-dt);const sj=shk>0?shk*16:0,CXr=Math.round(cam.x+(Math.random()-.5)*sj),CYr=Math.round(cam.y+(Math.random()-.5)*sj);
- if(!S.inside)airTick(t);const dk=dark(),sky=S.inside?null:bourgSky(t);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);/* sous la maison, rien d'autre : la Galerie est juste en dessous dans la carte */const inB=S.inside?RZ+roomWD()[1]+2:0;if(inB)cx.fillRect(0,inB*TD-CYr,VW,VH);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
+ if(!S.inside)airTick(t);const dk=dark(),sky=S.inside?null:bourgSky(t);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);/* sous la maison, rien d'autre : la Galerie est juste en dessous dans la carte */const inB=S.inside?RZ+roomWD()[1]+2:0;if(inB)cx.fillRect(0,inB*TD-CYr,VW,VH);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr);if(!S.inside&&!S.city&&!S.isle&&CYr<0)seaNorth(CXr,CYr);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
  const roomSky=S.inside?roomSun():null;if(roomSky)windowLight(CXr,CYr,roomSky);ventTick(t);/* sol mouillé : un peu plus sombre et plus froid */if(sky&&AIR.wet>.02){cx.fillStyle=`rgba(58,54,120,${(.15*AIR.wet).toFixed(3)})`;cx.fillRect(0,0,VW,VH)}if(!GBk&&!S.inside)grassDraw(CXr,CYr,t);
  // eau qui scintille
  const x0=Math.max(0,Math.floor(CXr/TW)-1),x1=Math.min(MW-1,Math.ceil((CXr+VW)/TW)+1),z0=Math.max(ISO?IZ0:0,Math.floor(CYr/TD)-1),z1=Math.min(inB?inB-1:MH-1,Math.ceil((CYr+VH)/TD)+4);
@@ -7932,10 +7940,10 @@ function matRefund(){const M={planche:'bois',brique:'pierre'},got={};for(const k
  for(const v of S.vs||[]){const q=v.req&&v.req.need;if(q)for(const k in M)if(q[k]){q[M[k]]=(q[M[k]]||0)+q[k];delete q[k]}}
  if(Object.keys(got).length){for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];setTimeout(()=>toast(`L’établi est plus simple : tes planches et tes briques sont devenues ${needTxt(got).replace(', ',' et ')}.`,IC.ham),4600)}}
 /* ================= DÉMARRAGE ================= */
-function buildWorld(){if(S.isle===3&&!fiEv())S.isle=0;VF();VR=null;if(S.isl&&!S.vr)S.vr={s:S.tuto>=9?9:0};prints.length=0;gemRefund();matRefund();preyRefund();bulbRefund();pathGrant();snowRefund();friMerge();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];for(const k in BK)delete BK[k];grdC={};grdA=null;for(const k in thumbC)delete thumbC[k];
+function buildWorld(){if(S.isle===3&&!fiEv())S.isle=0;VF();VR=null;if(S.isl&&!S.vr)S.vr={s:S.tuto>=9?9:0};prints.length=0;edNat.clear();gemRefund();matRefund();preyRefund();bulbRefund();pathGrant();snowRefund();friMerge();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];for(const k in BK)delete BK[k];grdC={};grdA=null;for(const k in thumbC)delete thumbC[k];
  genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);addNpcHouses();habMigrate();for(const id of HS().on)addHabHouse(id);grdGrow();
- for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){objs.delete(o.key);occ[ix(x,z)]=null}}}
- {let back=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;ecoFriends();vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
+ for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){edNatOff(ix(x,z));objs.delete(o.key);occ[ix(x,z)]=null}}}
+ {let back=0,ice=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;else ice++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800);/* la glace a fondu dessous, ou une maison s'est agrandie */if(ice)setTimeout(()=>toast(`La place n’est plus libre : ${ice} décoration${ice>1?'s':''} rangée${ice>1?'s':''} dans ton Sac`),2200)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;ecoFriends();vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
  P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;visObj=null;if(S.isle===2)visPut();if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;ecoKeep();S.lastRank=S.lastRank??rankI();joyInit();setTimeout(galWarm,1500)}
 function preview(ck){const save0=TH;TH=themeFor(ck,seasonOf(new Date(),ck));const[c,g]=mk(60,60);g.fillStyle=TH.grass;g.fillRect(0,0,60,60);g.fillStyle=TH.water;g.fillRect(0,50,60,10);const tr=bakeParts(treeParts(TH.tree,true,false),{shadow:false});g.drawImage(tr.c,Math.round(46-tr.ax),Math.round(44-tr.ay));const hs=bakeParts(houseParts(1,.8,.6,(TH.walls||[TH.wall])[0],{wins:[-.25,.25]}),{shadow:false});g.drawImage(hs.c,Math.round(20-hs.ax),Math.round(42-hs.ay));TH=save0;return c}
 function showTitle(){return start(freshState('france'));mode='title';$('load').hidden=true;$('title').hidden=false;$('hud').hidden=true;sync();const sv=loadSave();$('cont').hidden=!sv;if(sv)$('cont').textContent=`Continuer · ${C[sv.ck].n}`;
@@ -8204,6 +8212,8 @@ function oceanAround(CXr,CYr){const PW=SPW,PH=SPH;seaPat(ISK?{...TH,...ISLM[ISK]
  /* fondu sur les bords de la zone : l'eau de l'île et celle du large se mélangent */
  const B=3*TD,BX=3*TW,N=8;for(let i=0;i<N;i++){cx.globalAlpha=1-(i+.5)/N;F(x0,y0+B*i/N,x1,y0+B*(i+1)/N);F(x0,y1-B*(i+1)/N,x1,y1-B*i/N);F(x0+BX*i/N,y0,x0+BX*(i+1)/N,y1);F(x1-BX*(i+1)/N,y0,x1-BX*i/N,y1)}cx.globalAlpha=1;cx.restore()}
 /* la mer au sud du Bourg, sous la dernière ligne de la carte : même eau, raccord fondu ; seaDraw y ajoute vaguelettes et reflets */
+/* au nord, une bande de mer au-dessus de la première rangée, au lieu du vide */
+function seaNorth(CXr,CYr){const ox=-(((CXr%SPW)+SPW)%SPW),oy=-(((CYr%SPH)+SPH)%SPH);cx.save();cx.translate(ox,oy);cx.fillStyle=seaPat();cx.fillRect(-ox,-oy,Math.min(VW,OW*TW-CXr),-CYr);cx.restore()}
 function seaSouth(CXr,CYr){const y1=MH*TD-CYr,w=Math.min(VW,OW*TW-CXr),ox=-(((CXr%SPW)+SPW)%SPW),oy=-(((CYr%SPH)+SPH)%SPH),N=8;cx.save();cx.translate(ox,oy);cx.fillStyle=seaPat();
  for(let i=0;i<N;i++){cx.globalAlpha=(i+.5)/N;const a=Math.round(y1-TD+TD*i/N),b=Math.round(y1-TD+TD*(i+1)/N);cx.fillRect(-ox,a-oy,w,b-a)}cx.globalAlpha=1;if(VH>y1)cx.fillRect(-ox,y1-oy,w,VH-y1);cx.restore()}
 /* Île mystère : brume violette au loin et lucioles magiques */
@@ -8895,7 +8905,7 @@ function joyShow(o){calmFor(45);const el=$('lvup');el.replaceChildren();el.class
 function rankShow(r){const r0=S.rkM;S.rkM=S.lastRank=r;const cv=mk(177,96)[0],V=cielView(177,96,.62),O=townPan(Math.max(noteBourg().n,Math.min(4,r)));cv.className='jart';V.gy=66;const g=cv.getContext('2d'),dr=t=>cielDraw(g,V,{...O,h:hour(),wx:S.wx,ph:moonPh(nowD()),nu:1},t);
  dr(0);let last=0;const step=now=>{if(!lvOn||!cv.isConnected)return;if(now-last>66){last=now;dr(now/1000)}requestAnimationFrame(step)};if(!RM)requestAnimationFrame(step);
  const k=del('div','jrk');RANKS.forEach((_,i)=>k.append(del('i',i<=r?'on':'')));const nx=RANKS[r+1],res=vils.some(v=>v.res);
- joyShow({kind:'rank',t:'Ton bourg grandit !',art:cv,n:RANKS[r][0],s:`Tu peux maintenant décorer jusqu’à ${RANKS[r][2]} cases autour de la place, au lieu de ${RANKS[r0][2]}.${res?` Chaque habitant de cabane t’offre ${20*(r+1)} pièces par jour.`:''}`,x:[k,del('p','lvx',nx?`Prochain rang : ${nx[0]}, à ${nFr(rankNeed(r+1))} de charme.`:'C’est le plus haut rang. Quel chemin parcouru !')],
+ joyShow({kind:'rank',t:'Ton bourg grandit !',art:cv,n:RANKS[r][0],s:`Tes décorations ont transformé ton île : elle passe de ${RANKS[r0][0]} à ${RANKS[r][0]}.${res?` Chaque habitant de cabane t’offre ${20*(r+1)} pièces par jour.`:''}`,x:[k,del('p','lvx',nx?`Prochain rang : ${nx[0]}, à ${nFr(rankNeed(r+1))} de charme.`:'C’est le plus haut rang. Quel chemin parcouru !')],
   b:pathsHere()?[['Prendre une photo souvenir',phoStart,'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#f0a040','#8fd8a0'],1)}
 function colShow(c){S.col[c.id]=1;const L=c.art(),a=del('div','jset'+(L.length>18?' many':''));L.forEach((im,i)=>{const p=pick(im);p.style.setProperty('--i',i);a.append(p)});
  joyShow({kind:'set',t:'Collection complète !',art:a,n:c.n,s:c.ser?`Les ${c.need} objets de cette série sont à toi.`:c.id==='fr'?'Les cinq fruits de Bourg poussent grâce à toi.':`${c.need} espèces trouvées, une à une. Ton carnet s’en souviendra.`,b:c.id==='f'||c.id==='b'?[['Voir mon carnet',()=>{dexView=c.id;dexSel=null;openSheet('carnet')},'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#ff9ab8','#c8a8ff'],1)}
