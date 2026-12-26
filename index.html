@@ -1061,7 +1061,7 @@ function achUltra(a,done){const[c,g]=mk(30,36),k=done?'#4a2e3a':'#1e1640',C=done
    Buts réglés par simulation pour 15 minutes par jour : commun = premiers jours, rare = deux semaines, épique = deux mois, légendaire = quatre à huit mois, ultra = environ trois ans. */
 const ACH_CAT=[['nature','Nature','fleur'],['peche','Pêche','poisson'],['voisins','Voisins','heart'],['atelier','Atelier','ham'],['maison','Maison','house'],['commerce','Commerce','coin'],['aventure','Aventure','sun']];
 /* pièces et diamants par rareté (un diamant dès le commun : sur un mois, les succès en donnent à peu près autant qu'avant les paliers) */
-const ACH_RW=[[250,1],[500,1],[1000,3],[2500,8],[7500,25]];
+const ACH_RW=[[250,1],[500,1],[1000,3],[2500,8],[25000,100]];
 let ACHL=[];
 function achInit(){const n=nFr,pz=HOMES.length-1,sk=COS.filter(c=>c.r>=0&&c.r<4&&!c.lk.old&&!c.lk.off).length+PETS.filter(x=>!x.secret).length,hb=HAB.filter(h=>!h.secret).length,L={
  nature:[['bois','Bûcheron','L’âme de la forêt','bois','bois',q=>`Récolte ${q} bois`,[100,700,3000,10000,60000]],['pierre','Casseur de cailloux','Le cœur de la montagne','pierre','pierre',q=>`Récolte ${q} pierres`,[75,500,2000,6000,40000]],
