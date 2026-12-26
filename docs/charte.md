@@ -11,6 +11,8 @@ Règles à suivre pour tout nouveau graphisme ou écran.
 - **Teintes** : pastel, saturation moyenne. Pas plus de 4 nuances par matière.
 - **Variété** : un même objet existe en plusieurs silhouettes (ex. 3 variantes d'arbres) pour casser la répétition.
 
+- **Végétation** : feuillage en touffes rondes, claires en haut à gauche, qui portent leur ombre sur celles de derrière ; neige en petits coussins au bord bleuté. Au vent, les bouts bougent d'un ou deux pixels, chacun à son tour ; le tronc reste droit.
+
 ## Palette de base
 | Rôle | Couleurs |
 | --- | --- |

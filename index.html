@@ -1900,18 +1900,134 @@ const FR_PAL={pomme:{o:'#8a1c2a',R:'#e83a3a',w:'#ffb4b0',y:'#e0b030',s:'#7a4a20'
 const FRSP={};
 function fruitSpr(f,gold){f=FR_ROWS[f]?f:'pomme';const k=f+(gold?'g':'');if(FRSP[k])return FRSP[k];let pal=FR_PAL[f];
  if(gold){pal={...pal};for(const c of'RGPO')if(pal[c])pal[c]='#ffd23a';pal.w='#fffbe6';if(pal.y)pal.y='#e8a820';if(pal.r)pal.r='#e8a820';pal.o='#9a6010'}return FRSP[k]=spr(FR_ROWS[f],pal)}
-/* l'arbre et ses trois fruits bien visibles, posés sur le devant du feuillage */
-function treeFruit(base,st,f,gold){const key='tf'+(base.key||'')+f+(gold?1:0);if(BK[key])return BK[key];const{c,w,h}=base;const[c2,g]=mk(w,h);g.drawImage(c,0,0);
- const d=c.getContext('2d').getImageData(0,0,w,h).data,yl=Math.round(base.ay-(st==='palm'?44:20));let x0=w,x1=0,y0=h,y1=0;
- for(let y=0;y<Math.min(h,yl);y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- const bw=x1-x0,bh=y1-y0,spot=st==='palm'?[[.34,.86],[.66,.86],[.5,1.04]]:st==='pine'?[[.28,.8],[.72,.76],[.5,.98]]:[[.22,.76],[.76,.7],[.49,.96]],fs=fruitSpr(f,gold),fp=[];
- for(const[u,v]of spot){const X=Math.round(x0+bw*u-fs.width/2),Y=Math.round(y0+bh*v-fs.height/2);g.drawImage(fs,X,Y);fp.push([X+fs.width/2,Y+fs.height/2])}
- const im=g.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h);for(let i=0;i<w*h;i++)mask[i]=im[i*4+3]?1:0;
- return BK[key]={...base,c:c2,mask,fp,key}}
 /* Variantes d'arbres : silhouette et teinte légèrement différentes selon l'emplacement */
 const TVAR=[[1,1,0],[.9,1.16,-.06],[1.1,.9,.06]];
 const treeVar=(L,v)=>{if(!v)return L;const[kx,ky,dl]=TVAR[v];return L.map(([x,y,z,w,h,d,c,op])=>{const leaf=op&&op.b&&c!=='#f4f6fc'&&c!=='#eef2fb'&&c!=='#ffffff'&&w>.25;return[x*kx,y*ky,z*kx,w*kx,h*ky,d*kx,leaf?shade(c,dl):c,op]})};
-const treeS=(st,fr,alt,v=0)=>{const k='tr'+st+(fr||0)+(alt?1:0)+'v'+v;const s=bake(k,()=>{if(fr!==2)return scaleP(treeVar(treeParts(st,!!fr,alt),v),1.55);const sv=TH.fruitC;TH.fruitC='#ffd23a';const L=treeParts(st,true,alt);TH.fruitC=sv;L.push([.35,1.25,.4,.07,.07,.07,'#fff6c0',GL],[-.35,1.05,.42,.06,.06,.06,'#fff6c0',GL],[.05,1.55,.3,.06,.06,.06,'#ffffff',GL]);return scaleP(treeVar(L,v),1.55)},{noise:.04});s.key=k;return s};
+/* ===== Végétation et vent =====
+   Un feuillage est peint touffe par touffe (4 nuances, neige posée sur chaque touffe) au lieu d'être « cuit » en volume. Chaque touffe garde son numéro : le vent la décale d'un pixel à son tour, le tronc ne bouge jamais.
+   Un sprite de végétal porte en plus : px (ses pixels), id (numéro de touffe par pixel, 0 = fixe), am (souplesse), th (tour de la touffe), sd (côté). `vegPose` en tire les images penchées, gardées dans une seule planche.
+   VENT COMMUN, réutilisable (météo, objets, sons) : `ventF(x,z,t)` = force à cet endroit (0 à 1,6 environ, les rafales traversent le bourg), `VENT.d` = sens (1 vers la droite, -1 vers la gauche), `ventPli(x,z,t)` = inclinaison d'une plante. Rien n'est sauvegardé. */
+/* tirage bien mélangé pour les petits nombres (hash3 y laisse des diagonales) */
+const vegR=(a,b,c)=>{let h=Math.imul(a+101,0x9E3779B1)^Math.imul(b+977,0x85EBCA6B)^Math.imul(c+31,0xC2B2AE35);h=Math.imul(h^h>>>15,0x2C1B3C6D);h=Math.imul(h^h>>>12,0x297A2D39);return((h^h>>>15)>>>0)/4294967296};
+const VENT={f:.4,d:1,t:0},VENT_F={Soleil:.42,Nuages:.5,Pluie:.66,Neige:.5,Orage:1.15,Feuilles:.75,'Pétales':.62,Sable:1};
+/* la neige et la pluie tombent vers la gauche, le reste part vers la droite ; force et sens changent en douceur avec la météo */
+function ventTick(t){const dt=clamp(t-VENT.t,0,.1),k=1-Math.exp(-dt*.7),w=S.wx;VENT.t=t;VENT.f+=((VENT_F[w]||.42)-VENT.f)*k;VENT.d+=((w==='Neige'||w==='Pluie'||w==='Orage'||TH.snow?-1:1)-VENT.d)*k}
+const VENT_N=Float32Array.from({length:256},(_,i)=>vegR(i,7,3)),ventN=u=>{const i=Math.floor(u),f=u-i,a=VENT_N[i&255];return a+(VENT_N[i+1&255]-a)*f*f*(3-2*f)};
+/* le front de la rafale avance dans le sens du vent, un peu de biais ; deux longueurs d'onde pour qu'il ne revienne jamais pareil */
+function ventF(x,z,t){if(RM)return 0;const u=(x*.92+z*.38)*(VENT.d<0?-1:1),g=ventN(u*.115-t*.36+40)*.72+ventN(u*.31-t*.8+90)*.28,r=clamp((g-.5)/.32,0,1);return VENT.f*(.32+1.05*r*r*(3-2*r))}
+/* inclinaison : la force pousse, la plante revient ; chacune a son rythme */
+function ventPli(x,z,t){const f=ventF(x,z,t),h=vegR(Math.floor(x*2),Math.floor(z*2),5),w=1.5+h*.9;return VENT.d*f*(.95+.42*Math.sin(t*w+h*40))+.12*Math.sin(t*(.7+h*.5)+h*17)}
+
+const vegU=c=>{const[r,g,b]=hex(c);return(255<<24|b<<16|g<<8|r)>>>0},vegH=u=>[u&255,u>>8&255,u>>16&255];
+const VEG_SN=['#a9b9dc','#d3ddf2','#f0f4fc','#ffffff'];
+/* image finie : contour, touffes prolongées de 3 pixels autour (pour pencher sans trou), masque, planche des poses */
+function vegSpr(px,w,h,ax,ay,id,am,th,sd,o={}){const A=Uint8Array.from(px,v=>v?1:0);
+ if(o.line!==false)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i])continue;const n=y<h-1&&A[i+w]?i+w:x>0&&A[i-1]?i-1:x<w-1&&A[i+1]?i+1:y>0&&A[i-w]?i-w:-1;if(n<0)continue;const c=shadeH(vegH(px[n]),-.6);px[i]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;id[i]=id[n]}
+ const mask=Uint8Array.from(px,v=>v?1:0);let F=mask.slice();
+ for(let k=0;k<4;k++){const N=F.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(F[i])continue;const n=x>0&&F[i-1]?i-1:x<w-1&&F[i+1]?i+1:y<h-1&&F[i+w]?i+w:y>0&&F[i-w]?i-w:-1;if(n>=0){N[i]=1;id[i]=id[n]}}F=N}
+ const[c,g]=mk(w,h);g.putImageData(new ImageData(new Uint8ClampedArray(px.buffer),w,h),0,0);return{c,w,h,ax,ay,mask,px,id,am,th,sd,sh:o.sh}}
+/* pose penchée n (en huitièmes) : chaque touffe attend son tour (th), les bouts bougent les premiers (am) ; peinte une seule fois */
+const VEG_N0=-14,VEG_N1=14;
+function vegPose(s,n){let A=s.at;if(!A){const[c,g]=mk(s.w*(VEG_N1-VEG_N0+1),s.h);A=s.at={c,g,ok:{}}}const X=(n-VEG_N0)*s.w;
+ if(!A.ok[n]){A.ok[n]=1;const{w,h,px,id,am,th,sd}=s,q=n/8,K=am.length,DX=new Int8Array(K),DY=new Int8Array(K);for(let k=1;k<K;k++){DX[k]=Math.floor(am[k]*q+th[k]);DY[k]=sd[k]?Math.floor(am[k]*q*sd[k]*.45+th[k]):0}
+  const im=A.g.createImageData(w,h),D=new Uint32Array(im.data.buffer);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=id[i],a=x-DX[k],b=y-DY[k];if(a>=0&&a<w&&b>=0&&b<h)D[i]=px[b*w+a]}A.g.putImageData(im,X,0)}
+ return X}
+function vegDraw(g,s,X,Y,pli){const n=Math.round(clamp(pli*8,VEG_N0,VEG_N1));if(!n)return g.drawImage(s.c,X,Y);const q=vegPose(s,n);g.drawImage(s.at.c,q,0,s.w,s.h,X,Y,s.w,s.h)}
+/* ombre au sol des formes E (rondes) : même balayage que les volumes cuits */
+function vegShade(L){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const Q=L.map(([x,y,z,w,h,d])=>({x:x*TW,z:z*TDW,a:w/2*TW,b:d/2*TDW,t:y+h*.86}));for(const q of Q){x0=Math.min(x0,q.x-q.a);y0=Math.min(y0,q.z-q.b);x1=Math.max(x1,q.x+q.a+q.t*.45*TW);y1=Math.max(y1,q.z+q.b+q.t*.3*TDW)}
+ x0=Math.floor(x0)-1;y0=Math.floor(y0)-1;const w=Math.ceil(x1-x0)+2,h=Math.ceil(y1-y0)+2,[c,g]=mk(w,h);g.fillStyle='#000';for(const q of Q){const n=Math.ceil(q.t*8);for(let i=0;i<=n;i++){const t=q.t*i/n,X=q.x+t*.45*TW-x0,Y=q.z+t*.3*TDW-y0;for(let r=Math.ceil(-q.b);r<=q.b;r++){const e=Math.sqrt(Math.max(0,1-(r/q.b)**2))*q.a;g.fillRect(Math.round(X-e),Math.round(Y+r),Math.round(e*2),1)}}}
+ return{c,ax:-x0,ay:-y0}}
+/* E = formes [cx, cy, rx, ry] autour du pied ; o : c [ombre, sombre, clair, reflet], sp taille des touffes, pin, neige, tr tronc [couleur, demi-largeur, haut], am souplesse, seed, dots */
+function vegLeaf(E,o){let x0=-12,x1=12,y0=0,y1=6;for(const[a,b,r,q]of E){x0=Math.min(x0,a-r);x1=Math.max(x1,a+r);y0=Math.min(y0,b-q);y1=Math.max(y1,b+q)}
+ const pad=7,ax=Math.ceil(-x0)+pad,ay=Math.ceil(-y0)+pad,w=ax+Math.ceil(x1)+pad,h=ay+Math.ceil(y1)+pad,px=new Uint32Array(w*h),id=new Uint8Array(w*h),V=new Float32Array(w*h),SN=new Uint8Array(w*h),H=(a,b)=>vegR(a,b,o.seed||1),am=[0],th=[0],sd=[0];
+ const ly0=Math.min(...E.map(e=>e[1]-e[3])),ly1=Math.max(...E.map(e=>e[1]+e[3])),lx=(x0+x1)/2,lw=Math.max(1,(x1-x0)/2),lh=(ly1-ly0)/2,cy=(ly0+ly1)/2;
+ /* tronc : évasé au pied, écorce en fils verticaux, dans l'ombre sous le feuillage */
+ if(o.tr){const[tc,tw,tu]=o.tr,R=[shadeH(hex(tc),-.42),shadeH(hex(tc),-.2),hex(tc),shadeH(hex(tc),.24)].map(c=>(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0),b=o.foot===undefined?4:o.foot;
+  for(let y=-tu;y<=b;y++){const u=(b-y),fl=u<5?(5-u)*(5-u)*.03*tw-(u<1?.12*tw:0):0,q=tw+fl;for(let x=Math.ceil(-q);x<q;x++){const e=x/q,g=H(x*3+7,Math.floor((y+Math.abs(x))/5)),i=(y+ay)*w+x+ax;let k=e<-.55?3:e<.15?2:e<.6?1:0;if(g<.24)k=Math.max(0,k-1);if(u<2&&k>0&&Math.abs(e)<.35)k--;if(y<ly1+6)k=Math.max(0,k-1);px[i]=R[k]}}}
+ /* centres des touffes : quinconce dérangé, serré dans la forme */
+ const T=[],sp=o.sp;const add=(x,y,e,n)=>{if(T.length<250)T.push({x,y,e,n,r:sp*(.86+H(T.length,3)*.3)})};
+ if(o.pin)E.forEach((e,n)=>{/* un étage : une rangée haute, puis la frange du bas, bien ronde */const m=Math.max(3,Math.round(e[2]*1.75/sp));for(let r=0;r<3;r++){const q=m-(r===1?1:0);for(let i=0;i<q;i++){const u=(i+.5)/q*2-1,X=u*(e[2]-sp*(r===2?.45:.8))*(r?1:.72);add(e[0]+X+(H(i,n*3+r)-.5)*1.6,e[1]+(r-1)*e[3]*.42+(r===2?(1-u*u)*e[3]*.3-1:0),e,n)}}});
+ else{/* une couronne régulière sur le bord, puis l'intérieur en quinconce */const at=(x,y)=>{let m=-9;for(const e of E)m=Math.max(m,1-Math.hypot((x-e[0])/e[2],(y-e[1])/e[3]));return m},X0=(x0+x1)/2;let q=9e9,la=null;for(let a=0;a<Math.PI*2-.12;a+=.02){let r=lw+lh;const c=Math.cos(a+1.6),n=Math.sin(a+1.6);while(r>0&&at(X0+c*r,cy+n*r)<0)r-=.5;r-=sp*.62;const X=X0+c*r,Y=cy+n*r;if(la&&Math.hypot(X-la[0],Y-la[1])<sp*(1.12+H(T.length,5)*.35))continue;if(T.length>3&&Math.hypot(X-T[0].x,Y-T[0].y)<sp*.75)break;la=[X,Y];add(X,Y,null,0)}
+  const rim=T.length;let j=0;for(let y=ly0+sp;y<ly1;y+=sp*.95,j++)for(let x=x0+(j%2)*sp*.65;x<=x1;x+=sp*1.3){const X=x+(H(j*31,Math.round(x))-.5)*sp*.6,Y=y+(H(Math.round(x),j*17)-.5)*sp*.5;if(at(X,Y)<0)continue;let ok=1;for(let i=0;i<T.length&&ok;i++)if(Math.hypot(X-T[i].x,Y-T[i].y)<sp*(i<rim?.85:.7))ok=0;if(ok)add(X,Y,null,0)}
+  /* rien de creux au milieu */E.forEach(e=>{T.push({x:e[0],y:e[1],e:null,n:-1,r:Math.min(e[2],e[3])*.8})})}
+ T.sort((a,b)=>a.n-b.n||a.y-b.y);
+ T.forEach((q,j)=>{const k=j+1,e=q.e,nx=e?(q.x-e[0])/e[2]:(q.x-lx)/lw,ny=e?(q.y-e[1])/e[3]:(q.y-cy)/lh,g=-nx*.3-ny*(e?.5:.62)+(H(k,9)-.5)*.2,up=clamp((ly1-q.y)/(ly1-ly0),0,1),side=(q.x-lx)/lw;
+  am.push((o.am||1)*(.3+up*.75+Math.abs(side)*.45));th.push(.12+H(k,21)*.8);sd.push(side);
+  const r=q.r,X=q.x+ax,Y=q.y+ay,cap=o.snow?clamp(.5-ny*.72+(H(k,33)-.5)*.5,0,1.1)*(e?.85:1):0;
+  for(let y=Math.floor(Y-r);y<=Y+r*(o.pin?1.35:1);y++)for(let x=Math.floor(X-r*1.2);x<=X+r*1.2;x++){const dx=(x-X)/(r*1.12),dy=(y-Y)/r;
+   if(o.pin){if(dy>0?Math.abs(dx)>1-dy*.72+(H(x,k)-.5)*.3:dx*dx+dy*dy>1)continue}else if(dx*dx+dy*dy+(H((x>>1)+k*5,(y>>1)+k)-.5)*(k&1?.26:.16)>1)continue;
+   const i=y*w+x;if(x<2||y<2||x>w-3||y>h-3)continue;id[i]=k;V[i]=g-dx*.3-dy*.66+(H(x*3+k,y*5)-.5)*.2;px[i]=1;SN[i]=cap&&dy+dx*dx*.35+(H(x>>1,k+50)-.5)*.3<-1+cap*1.15?(dy+dx*.3<-.45?3:2):0}});
+ /* couleurs : la touffe de devant porte son ombre sur celle de derrière */
+ const C=o.c.map(vegU),N=VEG_SN.map(vegU);
+ for(let y=h-2;y>0;y--)for(let x=1;x<w-1;x++){const i=y*w+x;if(px[i]!==1)continue;const v=V[i];let k=v<-.46?0:v<.02?1:v<.52?2:3;const b=id[i+w],r=id[i+1];if(b&&b!==id[i]&&b>id[i])k=Math.max(0,k-1);else if(r>id[i]&&V[i]<.3)k=Math.max(0,k-1);
+  if(SN[i]){let q=SN[i];if(!SN[i+w]||id[i+w]!==id[i])q=1;else if(q===3&&SN[i+1]===0)q=2;px[i]=N[q]}else px[i]=SN[i-w]&&k>1?C[1]:C[k]}
+ /* petites fleurs ou baies : [couleur, reflet, nombre, taille] */
+ if(o.dots){const[c1,c2,n,z]=o.dots,a=vegU(c1),b=vegU(c2),d=vegU(mix(c1,'#3a2c5c',.42));let m=0;for(let j=0;j<400&&m<n;j++){const x=Math.floor(H(j,71)*(w-8))+4,y=Math.floor(H(j,72)*(h-8))+4,i=y*w+x;let ok=id[i];for(let v=-1;v<=z&&ok;v++)for(let u=-1;u<=z;u++)if(!id[i+v*w+u]||px[i+v*w+u]===a||px[i+v*w+u]===d)ok=0;if(!ok)continue;m++;const k=id[i];for(let v=0;v<z;v++)for(let u=0;u<z;u++){const e=i+v*w+u;if(z>3&&(u===0||u===z-1)&&(v===0||v===z-1))continue;id[e]=k;px[e]=(z>3?u===1&&v===1:u+v===0)?b:u+v>=2*z-3&&z>2?d:a}if(z>2)for(let u=1;u<=z;u++){const e=i+z*w+u;if(id[e])px[e]=C[0]}}}
+ return vegSpr(px,w,h,ax,ay,id,am,th,sd,{sh:o.sh})}
+const vegEl=([x,y,z,w,h,d])=>[x*TW,z*TDW-(y+h/2)*TYW,w/2*TW,Math.hypot(h/2*TYW,d/2*TDW)];
+const vegRamp=(a,b)=>[mix(b,'#3a2c5c',.33),mix(b,'#3a2c5c',.05),a,mix(a,'#fff4d6',.36)];
+/* arbre rond, sapin ou cerisier : la silhouette vient de treeParts ; k = taille, o.dots = fleurs d'un jeune arbre */
+function vegTree(st,alt,v,k,o={}){const sn=TH.snow,P=scaleP(treeVar(treeParts(st,false,alt),v),k),L=P.filter(p=>p[7]&&p[7].b&&p[6]!=='#f4f6fc'&&p[6]!=='#eef2fb'&&p[6]!=='#ffffff'),dl=TVAR[v][2],pin=st==='pine';
+ let a=TH.leaf,b=TH.leaf2;if(st==='round'&&alt){a=sn?'#6aa06a':'#6aae54';b=sn?'#4a8058':'#418746'}if(pin&&TH.season==='automne'&&TH.tree!=='pine'){/* un sapin ne roussit pas */a='#76a07c';b='#527e66'}if(dl){a=shade(a,dl);b=shade(b,dl)}
+ const c=vegRamp(a,b);return vegLeaf(L.map(vegEl).map(pin?e=>e:([x,y,p,q])=>[x*.94,y+1,p*.91,q*.93]),{c,sp:o.sp||(pin?6.2:7.4),pin,snow:sn,tr:[TH.trunk,o.tw||(pin?5:5.6)*k/1.55*TVAR[v][0],Math.round((pin?14:30)*k/1.55)],foot:Math.round(4*k/1.55),seed:v*7+(alt?3:1)+(pin?11:0),dots:o.dots||(st==='blossom'?['#ffffff','#fff4d6',9,2]:null),sh:vegShade([[0,0,0,.3*k,.5,.3*k],...L])})}
+/* palmier : volume cuit, une palme par secteur autour du cœur */
+function vegPalm(s){const{w,h}=s,px=new Uint32Array(s.c.getContext('2d').getImageData(0,0,w,h).data.buffer),P=6,W=w+P*2,H=h+P*2,q=new Uint32Array(W*H),id=new Uint8Array(W*H),am=[0],th=[0],sd=[0],X=s.ax+P+4,Y=s.ay+P-62;for(let k=0;k<30;k++){am.push(.4+Math.floor(k/10)*.55);th.push(.1+vegR(k%10,4,2)*.8);sd.push(Math.cos((k%10)/10*Math.PI*2))}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+P)*W+x+P;q[i]=px[y*w+x];if(q[i]&&y+P<Y+24){const a=Math.floor(((Math.atan2(y+P-Y,x+P-X)/(Math.PI*2)+1)%1)*10),r=Math.min(2,Math.floor(Math.hypot(x+P-X,y+P-Y)/15));id[i]=1+r*10+a}}
+ return vegSpr(q,W,H,s.ax+P,s.ay+P,id,am,th,sd,{sh:s.sh,line:false})}
+/* fleurs : quatre espèces dessinées, trois tiges par touffe. C couleur, D ombre, L reflet, Y cœur */
+const FLW=[['.CLC.','CCYCC','.CYC.','.DCD.'],['L.C.C','LCCCC','LCCCD','.CCD.'],['.LCC.','LCCCD','LCCDD','C.D.C'],['.LC.','LCYC','CYCD','.CD.']],FLW_AT=[[-6,1,11],[3,4,8],[6,-3,9]];
+function vegFlower(v){const w=30,h=30,ax=15,ay=22,px=new Uint32Array(w*h),id=new Uint8Array(w*h),am=[0],th=[0],sd=[0],st=['#2f6a44','#4f9a4e','#86c46a'].map(c=>vegU(TH.snow?mix(c,'#7a9e94',.25):c)),put=(x,y,c,k)=>{const i=(y+ay)*w+x+ax;px[i]=c;id[i]=k};
+ FLW_AT.map((q,i)=>[...q,i]).sort((a,b)=>a[1]-b[1]).forEach(([x0,y0,n,i])=>{const x=v%2?-x0:x0,q=(vegR(v,i,8)*3|0)-1,H=n+q,F=FLW[(v+(i===1?1:0))%4],c=TH.flowers[(i+v)%4],P={C:vegU(mix(c,'#3a2c5c',c==='#ffffff'?.04:0)),D:vegU(mix(c,'#3a2c5c',.26)),L:vegU(mix(c,'#fffaf0',.6)),Y:vegU(c==='#f6dc8a'?'#d8863a':'#ffc94a')},b=am.length;
+  for(let j=0;j<=4;j++){am.push(j*.42);th.push(.2+vegR(v,i,2)*.6);sd.push(0)}
+  const K=y=>b+Math.min(3,Math.floor(y/H*4));for(let y=0;y<H;y++)put(x,y0-y,st[y<2?0:1],K(y));
+  const g=i%2?-1:1;put(x+g,y0-2,st[1],K(2));put(x+g*2,y0-3,st[2],K(2));put(x+g*2,y0-2,st[1],K(2));put(x-g,y0-4,st[2],K(4));put(x-g*2,y0-5,st[2],K(4));
+  if(TH.snow){const s=VEG_SN.map(vegU);for(let u=-3;u<=3;u++)put(x+u,y0+1,s[Math.abs(u)>2?1:2],0);for(let u=-1;u<=1;u++)put(x+u,y0,s[3],0)}
+  F.forEach((r,y)=>[...r].forEach((e,u)=>{if(e!=='.')put(x+u-2,y0-H-3+y,P[e],b+4)}))});
+ return vegSpr(px,w,h,ax,ay,id,am,th,sd,{sh:vegShade([[-.18,0,.02,.22,.3,.2],[.14,0,.1,.22,.26,.2],[.2,0,-.12,.2,.26,.18]])})}
+/* deux champignons : chapeau rond à pois crème, pied clair ; trop ras pour bouger au vent */
+const CHMP=['...oooo...','..oRLRRo..','.oRLRRwRo.','oRwRRRRRDo','oRRRRwRRDo','oDRRRRRwDo','.ooSssdoo.','...osso...','...osSo...','...ossdo..'],CHMP2=['..ooo..','.oRLRo.','oRwRRDo','oDRRwDo','.oosoo.','..oso..'];
+function vegChampi(){const w=26,h=22,px=new Uint32Array(w*h),q={R:'#d2604f',L:'#f09a80',D:'#a84450',w:'#fff4d6',s:'#f4e8d2',S:'#fffaf0',d:'#c8b0a4',o:'#5e2c42'},id=new Uint8Array(w*h),put=(R,x,y)=>R.forEach((r,b)=>[...r].forEach((c,a)=>{if(c!=='.')px[(y+b)*w+x+a]=vegU(q[c])}));put(CHMP2,14,9);put(CHMP,4,4);
+ if(TH.snow){const s=VEG_SN.map(vegU);for(const[x,y,n]of[[8,4,3],[7,5,4],[17,9,2]])for(let u=0;u<n;u++)px[y*w+x+u]=s[u?3:2];for(let u=5;u<20;u++)if(!px[14*w+u])px[14*w+u]=s[u%5?2:1]}
+ return{...vegSpr(px,w,h,11,13,id,[0],[0],[0],{line:false,sh:vegShade([[-.05,0,0,.34,.3,.26],[.2,0,-.02,.22,.2,.2]])}),am:null}}
+/* jeune arbre fruitier : pousse, puis scion tenu par un tuteur, puis jeune arbre en fleurs (couleur des fleurs de l'espèce) */
+/* au printemps et l'été ; le reste de l'année, de petits fruits encore verts */
+const FR_BLOOM={pomme:['#fbd0dc','#ffffff'],poire:['#fff8f0','#ffffff'],peche:['#f59ab8','#ffe0ea'],cerise:['#fbe0ea','#ffffff'],orange:['#fffdf2','#ffe9a0']};
+function vegYoung(g,st,alt,f){if(g>=2)return st==='palm'?vegPalm(bake('_yp',()=>scaleP(treeParts(st,false,alt),.85),{noise:.04})):vegTree(st,alt,1,1.02,{sp:6.2,tw:3.4,dots:TH.snow||TH.season==='automne'||TH.season==='hiver'?[mix({poire:'#a8d060',peche:'#ffb088',orange:'#f8a040'}[f]||'#e84848','#8cc050',.25),'#fff4d6',7,3]:[...(FR_BLOOM[f]||FR_BLOOM.pomme),13,2]});
+ const sn=TH.snow,w=44,h=56,ax=22,ay=46,px=new Uint32Array(w*h),id=new Uint8Array(w*h),am=[0],th=[0],sd=[0],R=(x,y,a,b,c,k=0)=>{for(let v=0;v<b;v++)for(let u=0;u<a;u++){const i=(y+v+ay)*w+x+u+ax;px[i]=vegU(c);id[i]=k}},T=(m,s)=>{am.push(m);th.push(.2+vegR(am.length,g,6)*.6);sd.push(s||0);return am.length-1};
+ /* la motte : terre fraîche, un creux d'arrosage, un peu de neige autour en hiver */
+ [[-6,-3,12],[-8,-2,16],[-9,-1,18],[-10,0,20],[-10,1,20],[-9,2,18],[-7,3,14]].forEach(([x,y,n],j)=>{R(x,y,n,1,j<2?'#c08a66':j<5?'#a36b4e':'#83503f');if(j>1)R(x+n-4,y,4,1,'#83503f')});R(-4,-1,9,2,'#744539');R(-3,-1,7,1,'#8a5546');for(const[x,y]of[[-7,0],[5,2],[-3,3],[7,0]])R(x,y,2,1,'#cf9c76');
+ if(sn)for(const[x,y,n]of[[-10,1,4],[-9,2,6],[-6,3,5],[5,-2,3],[6,-1,3]]){R(x,y,n,1,'#f0f4fc');R(x,y+1,n-1,1,'#d3ddf2')}
+ const L=['#3f7f4a','#5fae56','#93d070','#d3f0a0'],leaf=(x,y,d,k)=>{R(d>0?x:x-3,y,4,1,L[2],k);R(d>0?x+1:x-4,y-1,4,1,L[2],k);R(d>0?x+2:x-4,y-2,3,1,L[3],k);R(d>0?x+1:x-3,y+1,3,1,L[1],k);R(d>0?x+1:x-2,y,2,1,L[1],k)};
+ if(!g){const a=T(.5),b=T(1.1,-1),c=T(1.1,1);R(0,-5,1,5,L[0]);R(0,-10,1,5,L[1],a);leaf(-1,-9,-1,b);leaf(1,-11,1,c);R(0,-12,1,2,L[3],c)}
+ else{/* tuteur et son lien */R(5,-21,2,21,'#a8744e');R(5,-21,1,21,'#d09a6c');R(5,-22,2,1,'#e6c096');const t=[.2,.55,.9].map(m=>T(m));for(let y=0;y<27;y++)R(-1,-y-1,2,1,y%5===3?'#7a5444':y<14?'#94694f':'#7f9a56',y<9?0:t[y<15?0:y<21?1:2]);for(let y=0;y<27;y++)if(y%5!==3)R(-1,-y-1,1,1,y<14?'#b98a68':'#a4ba70',y<9?0:t[y<15?0:y<21?1:2]);R(-2,-15,8,1,'#f0dcb4',t[0]);R(-2,-14,3,1,'#c8a878',t[0]);
+  for(const[x,y,d]of[[-2,-12,-1],[1,-16,1],[-2,-19,-1],[1,-22,1],[-2,-25,-1],[1,-27,1]])leaf(x,y,d,T(.5-y*.03,d));const k=T(1.4);R(-1,-30,2,3,L[2],k);R(-1,-31,1,2,L[3],k);if(sn)for(const[x,y]of[[-6,-22],[3,-25],[-6,-28],[-1,-32]])R(x,y,3,1,'#ffffff',T(1.2))}
+ return vegSpr(px,w,h,ax,ay,id,am,th,sd,{sh:vegShade(g?[[0,0,0,.6,.06,.4],[0,.3,0,.4,.7,.3]]:[[0,0,0,.6,.1,.4],[0,.1,0,.3,.3,.2]])})}
+/* deux brins d'herbe sur cinq sont vivants (les autres restent peints au sol, pour la fluidité) : leurs pointes bougent d'un ou deux pixels et s'écartent sous les pas */
+function grassDraw(X,Y,t){if(!GP)return;const{TC,tf,tx,ty,tc}=GP,R=tf.length/TC,i0=Math.max(0,Math.floor(X/24)-1),i1=Math.min(TC-1,Math.floor((X+VW)/24)),j0=Math.max(0,Math.floor(Y/18)-1),j1=Math.min(R-1,Math.floor((Y+VH)/18)+1),px=P.x*TW,py=P.z*TD+GP.PAD,oy=Y+GP.PAD,go=P.mv&&!RM&&!phoNo();cx.fillStyle=tc[TH.snow?1:0];
+ for(let j=j0;j<=j1;j++){let f=0,fx=-99;for(let i=i0;i<=i1;i++){const k=j*TC+i,h=tf[k];if(!h)continue;const x=tx[k],y=ty[k];if(i-fx>3){f=RM?0:ventPli(x/TW,j*18/TD,t);fx=i}
+  let b=Math.round(f*1.5+(k%5-2)*.14);if(go){const dx=x-px,dy=y-py;if(dx*dx+dy*dy*2<190)b=dx<0?-2:2}const a=x-X,c=y-oy,m=b>0?b+1>>1:-(1-b>>1);
+  if(h===9){cx.fillRect(a-2+m,c-1,1,1);cx.fillRect(a+b,c-2,1,1);cx.fillRect(a+2+m,c-1,1,1)}else{cx.fillRect(a-1+m,c-1,1,1);cx.fillRect(a+1+m,c-2,1,1);cx.fillRect(a+b,c-h,1,1)}}}}
+/* rares chutes : un peu de neige, une feuille ou un pétale se détache quand une rafale passe, qu'on frôle un arbre ou qu'on le secoue. 24 au plus */
+const CHUTE=[];
+function vegDrop(o,n){if(RM||CHUTE.length>23)return;const sn=TH.snow,au=TH.season==='automne',C=sn?VEG_SN.slice(1):au?['#e6a46a','#d07a5e','#ffd58a']:TH.tree==='blossom'||TH.season==='printemps'?['#f6b8cc','#ffe4ec']:[TH.leaf,mix(TH.leaf,'#fff4d6',.36)];
+ for(let i=0;i<n&&CHUTE.length<24;i++){const y=1.5+Math.random()*1.1,x=o.x+.5+(Math.random()-.5)*1.3;CHUTE.push({x,y,z:o.z+.75,t:0,l:sn?1.1:2.6+Math.random(),w:Math.random()*6,sn,c:C[i%C.length],b:sn&&!i?2:1})}}
+function chuteDraw(W2S,t){const dt=clamp(t-(CHUTE.t||t),0,.05);CHUTE.t=t;for(let i=CHUTE.length-1;i>=0;i--){const q=CHUTE[i];q.t+=dt;if(q.sn){q.v=(q.v||.3)+dt*(q.b>1?7:3.2);q.y-=q.v*dt;q.x+=VENT.d*VENT.f*dt*.5}else{q.y-=(.5+.25*Math.sin(t*3+q.w))*dt;q.x+=(VENT.d*(.35+VENT.f)+Math.sin(t*2.6+q.w)*.5)*dt}
+  if(q.y<=0){if(q.b>1)for(let k=0;k<3;k++)dust.push({x:q.x+(k-1)*.12,z:q.z,t:k*.03,dx:(k-1)*.5});if(q.sn||(q.g=(q.g||0)+dt)>1){CHUTE.splice(i,1);continue}q.y=0;q.x-=0}if(q.t>q.l+1.5){CHUTE.splice(i,1);continue}
+  const[sx,sy]=W2S(q.x,q.y,q.z);cx.globalAlpha=q.g?1-q.g:q.sn&&q.b<2?.85:1;cx.fillStyle=q.c;if(q.sn)cx.fillRect(sx,sy,q.b,q.b);else if(Math.sin(t*4+q.w)>0||q.g)cx.fillRect(sx-1,sy,3,1);else{cx.fillRect(sx,sy-1,1,2);cx.fillRect(sx+1,sy,1,1)}}cx.globalAlpha=1}
+/* arbre à l'écran : chute quand une rafale passe ou qu'on le secoue, et de temps en temps un fruit accroche le soleil */
+function treeLife(e,X,Y,t,dt,dk){const o=e.o;if(treeYoung(o))return;if(o.sh>.2){if(!(t-o._sk<1)){o._sk=t;vegDrop(o,TH.snow?6:3)}}else if(Math.random()<dt*.05&&ventF(e.wx,e.wz,t)>VENT.f*1.05)vegDrop(o,TH.snow?2:1);
+ if(!e.s.fp||o.fr!==1||dk>.3||S.wx==='Pluie'||S.wx==='Orage')return;const h=vegR(o.x,o.z,4),q=t/9+h*7,n=Math.floor(q),u=(q-n)*9;if(u>.5||(S.wx!=='Soleil'&&n%2))return;const p=e.s.fp[Math.floor(vegR(n,o.x,o.z)*3)],x=Math.round(X+p[0]-2),y=Math.round(Y+p[1]-2),a=u<.12||u>.38?0:1;cx.fillStyle='#fffaf0';cx.fillRect(x-a,y,1+a*2,1);cx.fillRect(x,y-a,1,1+a*2)}
+const vegKeep=(k,f)=>BK[k]||(BK[k]=Object.assign(f(),{key:k}));
+const treeS=(st,fr,alt,v=0)=>vegKeep('tr'+st+(alt?1:0)+'v'+v,()=>st==='palm'?vegPalm(bakeParts(scaleP(treeVar(treeParts(st,false,alt),v),1.55),{noise:.04})):vegTree(st,alt,v,1.55));
+/* l'arbre et ses trois fruits bien visibles : ombre sur les feuilles, reflet crème, une feuille par-dessus ; chaque fruit se balance avec sa branche */
+function treeFruit(base,st,f,gold){return vegKeep('tf'+base.key+f+(gold?1:0),()=>{const{w,h}=base,px=base.px.slice(),id=base.id.slice(),am=[...base.am],th=[...base.th],sd=[...base.sd],yl=Math.round(base.ay-(st==='palm'?44:20));let x0=w,x1=0,y0=h,y1=0;
+ for(let y=0;y<Math.min(h,yl);y++)for(let x=0;x<w;x++)if(px[y*w+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const bw=x1-x0,bh=y1-y0,spot=st==='palm'?[[.34,.86],[.66,.86],[.5,1.04]]:st==='pine'?[[.28,.8],[.72,.76],[.5,.98]]:[[.22,.7],[.76,.64],[.49,.88]],fs=fruitSpr(f,gold),W=fs.width,H=fs.height,F=new Uint32Array(fs.getContext('2d').getImageData(0,0,W,H).data.buffer),fp=[],dk=c=>{const q=shadeH(vegH(c),-.34);return(255<<24|q[2]<<16|q[1]<<8|q[0])>>>0},lt=c=>{const q=shadeH(vegH(c),.3);return(255<<24|q[2]<<16|q[1]<<8|q[0])>>>0};
+ for(const[u,v]of spot){const X=Math.round(x0+bw*u-W/2),Y=Math.round(y0+bh*v-H/2),k=am.length;am.push(1);th.push(.2+.25*fp.length);sd.push(0);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!F[y*W+x])continue;const i=(Y+y+2)*w+X+x+1;if(px[i]&&id[i]&&id[i]<k)px[i]=dk(px[i])}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=F[y*W+x];if(!c)continue;const i=(Y+y)*w+X+x;/* lumière renvoyée sous le fruit, à droite */px[i]=y>H*.55&&x>W*.55&&x<W-2&&y<H-2&&(x+y)%2?lt(c):c;id[i]=k}
+  fp.push([X+W/2,Y+H/2])}
+ return{...vegSpr(px,w,h,base.ax,base.ay,id,am,th,sd,{sh:base.sh,line:false}),fp,nk:base.am.length}})}
 const decoS=k=>bake('d_'+k,()=>decoParts(k),{});
 const thumbC={};function decoThumb(k){if(thumbC[k])return thumbC[k];const s=decoS(k);return thumbC[k]=s.c}
 
@@ -2017,7 +2133,7 @@ function paintGround(){const PAD=40,W=MW*TW,H=MH*TD;
  if(!GC||GC.width!==W||GC.height!==H+PAD)[GC,gcx]=mk(W,H+PAD);
  else gcx.clearRect(0,0,W,PAD);
  const t=TH;
- GP={W,H,PAD,nA:vnoise(S.seed+1,40),nB:vnoise(S.seed+2,40),nT:vnoise(S.seed+3,64),nD:vnoise(S.seed+4,11),cls:GP&&GP.W===W&&GP.H===H?GP.cls:new Uint8Array(W*H)};
+ GP={W,H,PAD,nA:vnoise(S.seed+1,40),nB:vnoise(S.seed+2,40),nT:vnoise(S.seed+3,64),nD:vnoise(S.seed+4,11),cls:GP&&GP.W===W&&GP.H===H?GP.cls:new Uint8Array(W*H),TC:Math.ceil(W/24),tf:new Uint8Array(Math.ceil(W/24)*Math.ceil(H/18)),tx:new Uint16Array(Math.ceil(W/24)*Math.ceil(H/18)),ty:new Uint16Array(Math.ceil(W/24)*Math.ceil(H/18)),tc:[mix(t.grass,'#fff8c4',.47),shade(t.grass2,-.18)]};
  gpCls(0,0,W,H);gpPix(0,0,W,H);gpDetails(0,0,W,H);if(ISK)islePaint();const cls=GP.cls;
  // glace : reflets obliques et fines fissures
  {const ri=rng(S.seed+91);for(let k=0;k<900;k++){const x=Math.floor(ri()*W),y=Math.floor(ri()*H);if(cls[y*W+x]!==ICE)continue;const py=y+PAD;if(ri()<.55){gcx.fillStyle='#ffffff';for(let j=0;j<4;j++)if(cls[Math.min(H-1,y+j)*W+Math.min(W-1,x+j*2)]===ICE)gcx.fillRect(x+j*2,py+j,2,1)}else{gcx.fillStyle='#9cc4e2';let cx0=x,cy0=py;for(let j=0;j<5;j++){gcx.fillRect(cx0,cy0,1,1);cx0+=ri()<.5?1:-1;cy0+=ri()<.6?1:0;if(cls[Math.min(H-1,cy0-PAD)*W+Math.max(0,Math.min(W-1,cx0))]!==ICE)break}}}}
@@ -2094,11 +2210,13 @@ function gpDetails(X0,Y0,X1,Y1){
  function tuft(u,v,h){
   run(u-2,v,5,root);run(u-2,v-1,1,root);run(u+2,v-1,1,root);
   for(let j=1;j<h;j++)run(u,v-j,1,root);
-  run(u-1,v-1,1,tip);run(u+1,v-2,1,tip);run(u,v-h,1,tip)
+  if(!u&&!v&&live)tuf=h;/* pointes dessinées à chaque image, pour suivre le vent (grassDraw) */
+  else{run(u-1,v-1,1,tip);run(u+1,v-2,1,tip);run(u,v-h,1,tip)}
  }
+ let tuf=0,live=false;
  for(let j=Math.max(0,Math.floor((Y0-8)/18));j*18<Math.min(H,Y1+8);j++)for(let i=Math.max(0,Math.floor((X0-12)/24));i*24<Math.min(W,X1+12);i++){
   x=i*24+Math.floor(hash3(i,j,s+41)*24);y=j*18+Math.floor(hash3(i,j,s+42)*18);
-  if(x>=W||y>=H)continue;g=cls[y*W+x];
+  const ti=j*GP.TC+i;GP.tf[ti]=tuf=0;if(x>=W||y>=H)continue;g=cls[y*W+x];live=hash3(i,j,s+47)<.4&&!(t.snow&&hash3(i,j,s+44)>=.74)&&y>5&&x>3&&x+4<W&&cls[(y-5)*W+x-3]===GR&&cls[(y-5)*W+x+3]===GR;
   const q=hash3(i,j,s+43),p=hash3(i,j,s+44);
   if(g===GR){
    if(q>.35+.43*hash3(i>>1,j>>1,s+45))continue;
@@ -2114,7 +2232,7 @@ function gpDetails(X0,Y0,X1,Y1){
     }
    }else if(t.snow){
     if(p<.44){run(-4,1,9,snowLo);run(-2,2,5,snowLo);run(-4,0,8,snowHi);run(-2,-1,5,snowHi);run(6,0,2,snowHi)}
-    else if(p<.74){run(-3,0,6,snowLo);run(-2,-1,1,root);run(0,-2,1,root);run(2,-1,1,root);run(-1,-1,3,snowHi);run(-3,1,5,snowHi)}
+    else if(p<.74){run(-3,0,6,snowLo);if(!live){run(-2,-1,1,root);run(0,-2,1,root);run(2,-1,1,root)}run(-1,-1,3,snowHi);run(-3,1,5,snowHi);if(live)tuf=9}
     else{run(-1,0,3,snowHi);run(0,-1,1,snowHi);run(0,1,1,snowHi);run(4,2,2,snowLo)}
    }else if(aut&&p<.52){
     const c=p<.24?'#ce7342':'#edaa48';run(-2,1,4,root);run(-2,0,4,c);run(0,-1,3,c);run(0,0,1,'#ffde84');run(-3,2,1,root);run(5,-3,2,c)
@@ -2125,6 +2243,7 @@ function gpDetails(X0,Y0,X1,Y1){
     run(-1,1,3,root);run(0,0,1,root);run(-1,-2,3,c);run(0,-3,1,c);run(0,-1,1,c);run(0,-2,1,'#fff7c0');run(4,0,2,c);run(5,-1,1,'#fff7c0');
     if(spring){run(-5,2,2,root);run(-5,1,2,'#fffce7');run(-4,0,1,c);run(2,-5,2,c);run(3,-6,1,'#fffce7')}
    }else{tuft(0,0,2+Math.floor(p*3));if(p>.77)tuft(6,3,2)}
+   if(tuf){GP.tf[ti]=tuf;GP.tx[ti]=x;GP.ty[ti]=y+PAD}
   }else if(g===SA&&q<.48){
    if(p>.72&&y>8&&y+8<H&&x>8&&x+8<W&&cls[y*W+x-8]===SA&&cls[y*W+x+8]===SA&&cls[(y-8)*W+x]===SA&&cls[(y+8)*W+x]===SA){
     run(-6,1,7,sandLo);run(1,0,5,sandLo);run(-5,0,6,sandHi);run(1,-1,4,sandHi);run(6,-2,2,sandHi);continue
@@ -2179,12 +2298,11 @@ function addObj(kind,x,z,extra={}){if(kind==='tree'&&S&&S.cut&&S.cut.includes(x+
 const gt=()=>S?S.day*1440+S.min:0;
 function objSprite(o){const t=TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt();
  switch(o.kind){
- case'tree':{const st=o.alt?(t.tree2||t.tree):t.tree;if(treeYoung(o)){const g=o.pg?Math.max(0,S.day-o.pd):2;if(!g)return bake('tp',()=>[[0,0,0,.62,.1,.5,'#8a5a44',{b:1}],[0,.07,0,.4,.07,.32,'#a8745a',{b:1}],[0,.1,0,.07,.36,.07,'#5a8a3a'],[-.15,.38,0,.28,.1,.16,'#7ac05a',{b:1,rz:.4}],[.15,.42,0,.28,.1,.16,'#8cd06a',{b:1,rz:-.4}]]);
-  return bake('ty'+st+(o.alt?1:0)+(g===1?'p':''),()=>scaleP(treeParts(st,false,o.alt),g===1?.55:.85),{noise:.04})}const b=treeS(st,0,o.alt,((Math.floor(o.x)*7+Math.floor(o.z)*13)%3+3)%3);return fruitOk(o)?treeFruit(b,st,o.ft,o.fr===2):b}
+ case'tree':{const st=o.alt?(t.tree2||t.tree):t.tree;if(treeYoung(o)){const g=o.pg?clamp(S.day-o.pd,0,2):2;return vegKeep('ty'+st+(o.alt?1:0)+g+o.ft,()=>vegYoung(g,st,o.alt,o.ft))}const b=treeS(st,0,o.alt,((Math.floor(o.x)*7+Math.floor(o.z)*13)%3+3)%3);return fruitOk(o)?treeFruit(b,st,o.ft,o.fr===2):b}
  case'rock':{const rv=((Math.floor(o.x)*5+Math.floor(o.z)*11)%3+3)%3;return bake('rk'+(o.ore?1:0)+ready+'v'+rv+(TH.snow?'s':''),()=>{const B={b:1},L=ready?(rv===1?[[0,-.08,0,1.0,.46,.74,t.rock,B],[-.18,.16,-.04,.56,.3,.46,shade(t.rock,.1),B],[.36,-.04,.28,.26,.2,.22,t.rock2,B]]:rv===2?[[-.06,-.06,0,.66,.78,.6,t.rock,B],[.06,.36,-.04,.38,.36,.34,shade(t.rock,.1),B],[.36,-.04,.24,.3,.26,.26,t.rock2,B],[-.38,-.06,.3,.18,.14,.16,t.rock2,B]]:[[0,-.06,0,.86,.62,.7,t.rock,B],[.12,.3,-.06,.5,.36,.44,shade(t.rock,.1),B],[-.28,-.04,.26,.34,.3,.26,t.rock2,B]]):[[0,-.04,0,.52,.26,.44,t.rock2,B],[.2,-.02,.16,.22,.16,.2,t.rock,B]];if(ready&&o.ore)L.push([.22,.28,.32,.12,.12,.03,'#d8e2f0'],[-.2,.18,.32,.1,.1,.03,'#7fe0ff',GL]);if(ready&&TH.snow){const top=rv===1?.32:rv===2?.62:.5;L.push([rv===2?0:.06,top,-.04,rv===1?.7:.5,.1,rv===1?.5:.4,'#f4f6fc',B])}return L},{noise:.05})}
- case'bush':return bake('bu'+ready,()=>{const B={b:1},L=[[0,-.04,0,.8,.56,.7,shade(t.leaf2,-.05),B],[.05,.22,0,.52,.36,.46,t.leaf2,B]];if(ready)for(const[x,y,z]of[[.25,.28,.34],[-.2,.32,.34],[.05,.5,.22],[-.3,.14,.3]])L.push([x,y,z,.13,.13,.06,t.fruitC]);return L},{noise:.06});
- case'flower':if(!ready)return null;return bake('fl'+(o.v||0),()=>{const L=[];for(let i=0;i<3;i++){const a=i*2.1+(o.v||0),x=Math.cos(a)*.22,z=Math.sin(a)*.2;L.push([x,0,z,.04,.22,.04,'#3f8a3a'],[x+.06,.06,z,.08,.03,.06,'#4f9a42'],[x,.22,z,.15,.08,.15,t.flowers[(i+(o.v||0))%4]],[x,.27,z+.02,.06,.04,.06,'#ffd36b'])}return L});
- case'champi':if(!ready)return null;return bake('ch',()=>[[0,0,0,.1,.2,.1,'#efe3cf'],[0,.2,0,.32,.1,.32,'#c9584b'],[.06,.3,.06,.07,.03,.07,'#fff'],[-.08,.27,.12,.05,.03,.05,'#fff'],[.25,0,.15,.07,.13,.07,'#efe3cf'],[.25,.13,.15,.2,.07,.2,'#c9584b']]);
+ case'bush':return vegKeep('bu'+ready,()=>{const L=[[0,-.02,0,.96,.56,.66],[-.13,.2,0,.56,.4,.44],[.2,.12,.04,.54,.36,.42]];return vegLeaf(L.map(vegEl),{c:vegRamp(mix(t.leaf,t.leaf2,.5),shade(t.leaf2,-.06)),sp:5,am:.8,snow:t.snow,seed:23,dots:ready?[t.season==='automne'?shade(t.fruitC,-.2):t.fruitC,'#fff4e6',6,4]:null,sh:vegShade(L)})});
+ case'flower':return ready?vegKeep('fl'+(o.v||0),()=>vegFlower(o.v||0)):null;
+ case'champi':return ready?vegKeep('ch',vegChampi):null;
  case'shell':if(!ready)return null;return bake('sh',()=>[[0,0,0,.28,.08,.22,'#f2c6d4'],[0,.08,0,.18,.05,.14,'#d590aa'],[.3,0,-.2,.18,.06,.14,'#fff4e0']]);
  case'boule':return bake('boule'+(o.big?1:0),()=>o.big?[[0,0,0,.5,.42,.5,'#ffffff',{b:1}],[.08,.3,.05,.22,.1,.22,'#eef4ff',{b:1}]]:[[0,0,0,.32,.26,.32,'#ffffff',{b:1}],[.04,.18,0,.14,.06,.14,'#eef4ff',{b:1}]],{noise:.03});
  case'fish':return null;case'confet':return fiSpr(o);
@@ -7303,7 +7421,7 @@ function noahGalaxy(W2S,o,t){if(RM)t=0;const[gx,gy]=W2S(o.x+1,3.4,o.z+1),k=.82+.
  cx.restore()}
 function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;if(inShop()){shDraw(t,dt);return hudDraw()}drawW(t,dt)}
 /* fumée douce qui monte des cheminées : quelques bouffées lavande qui grossissent, dérivent avec le vent et s'effacent */
-function drawSmoke(L,t){for(const[ch,X,Y,wx]of L)for(let j=0;j<ch.length;j++){const[cx0,cy0]=ch[j];for(let i=0;i<4;i++){const u=(t*.32+i/4+wx*.137+j*.31)%1,r=Math.round(1.5+u*3.5),a=.9*Math.pow(1-u,.7)*Math.min(1,u*6);if(a<=.02)continue;const x=Math.round(X+cx0+u*10+Math.sin(t*1.3+i*2+wx)*1.5),y=Math.round(Y+cy0-4-u*26);cx.globalAlpha=a;cx.fillStyle=u<.25?'#9f90b8':'#a99bc4';cx.fillRect(x-r,y-r+1,r*2,r*2-2);cx.fillRect(x-r+1,y-r,r*2-2,r*2);cx.fillStyle='#ece4f6';cx.fillRect(x-r+1,y-r+1,Math.max(1,r-1),Math.max(1,r-1))}}cx.globalAlpha=1}
+function drawSmoke(L,t){for(const[ch,X,Y,wx]of L)for(let j=0;j<ch.length;j++){const[cx0,cy0]=ch[j];for(let i=0;i<4;i++){const u=(t*.32+i/4+wx*.137+j*.31)%1,r=Math.round(1.5+u*3.5),a=.9*Math.pow(1-u,.7)*Math.min(1,u*6);if(a<=.02)continue;const x=Math.round(X+cx0+u*10*VENT.d+Math.sin(t*1.3+i*2+wx)*1.5),y=Math.round(Y+cy0-4-u*26);cx.globalAlpha=a;cx.fillStyle=u<.25?'#9f90b8':'#a99bc4';cx.fillRect(x-r,y-r+1,r*2,r*2-2);cx.fillRect(x-r+1,y-r,r*2-2,r*2);cx.fillStyle='#ece4f6';cx.fillRect(x-r+1,y-r+1,Math.max(1,r-1),Math.max(1,r-1))}}cx.globalAlpha=1}
 /* fête des grands moments : gerbe d'étincelles et cercle de lumière autour du personnage (attend que les fenêtres soient fermées) */
 const feteQ=[],feteP=[];function celebrate(who,cols,big){if(RM||!who)return;feteQ.push({who,cols,big})}
 function feteDraw(W2S,t,dt){dt=Math.min(dt||0,.05);if(feteQ.length&&!sheet&&!fading&&mode==='play'){for(const q of feteQ.splice(0)){const w=q.who.out===false&&!q.who.hin?P:q.who,n=q.big?34:14;if(!w)continue;feteP.push({ring:1,x:w.x,z:w.z,t:0,l:q.big?.7:.5,c:q.cols[0]});for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.4,v=1.2+Math.random()*(q.big?1.8:1.1);feteP.push({x:w.x,z:w.z,y:.8,vx:Math.cos(a)*v,vz:Math.sin(a)*v*.5,vy:3+Math.random()*3,t:-Math.random()*.1,l:.8+Math.random()*.6,c:q.cols[i%q.cols.length],st:i%3===0?(q.big&&i%2===0?2:1):0})}}}
@@ -7311,29 +7429,26 @@ function feteDraw(W2S,t,dt){dt=Math.min(dt||0,.05);if(feteQ.length&&!sheet&&!fad
  for(let i=feteP.length-1;i>=0;i--)if(feteP[i].t>=feteP[i].l)feteP.splice(i,1);
  for(const f of feteP){if(f.t<0)continue;const k=f.t/f.l;if(f.ring){const[sx,sy]=W2S(f.x,0,f.z),r=6+k*36;cx.globalAlpha=.8*(1-k);cx.strokeStyle=f.c;cx.lineWidth=3;cx.beginPath();cx.ellipse(sx,sy,r,r*.45,0,0,7);cx.stroke();cx.lineWidth=1;continue}const[sx,sy]=W2S(f.x,f.y,f.z);if(f.st)twinkle(cx,Math.round(sx),Math.round(sy),f.st,1-k*k,f.c);else{cx.globalAlpha=1-k;cx.fillStyle=f.c;cx.fillRect(Math.round(sx)-1,Math.round(sy)-1,2,2)}}cx.globalAlpha=1}
 /* Réaction locale des tiges. Aucun état de mouvement dans la sauvegarde. */
-const bentPlants=new WeakMap();
+const bentPlants=new WeakMap();/* branches et tiges frôlées */
 function brushPlant(e,t){
- if(!P||mode!=='play'||S.isle||fading)return 0;
- const x=e.wx-P.x,z=e.wz-P.z,d=x*x+z*z;
- let b=bentPlants.get(e.o);
- if(P.mv&&d<.94){
-  if(!b||t-b.at>.46||t<b.at){b={dir:x<0?-1:1,at:t,power:0};bentPlants.set(e.o,b)}
-  b.at=t;b.power=Math.max(b.power,Math.min(1,(.94-d)*1.6)*(P.run?3:2))
+ if(!P||mode!=='play'||fading||phoNo())return 0;
+ const o=e.o,tr=o.kind==='tree'||o.type==='arbre_v',x=e.wx-P.x,z=e.wz-P.z,d=tr?x*x+(z-.5)*(z-.5)*.7:x*x+z*z,R=tr?1.3:.94,T=tr?1.1:.6;
+ let b=bentPlants.get(o);
+ if(P.mv&&d<R){
+  /* un arbre frémit quand on arrive dessous, puis se calme : il ne s'agite pas tant qu'on tourne autour */
+  if(!b||!tr&&t-b.at>.46||t<b.at){b={dir:x<0?-1:1,at:t,power:0};bentPlants.set(o,b);if(tr&&!treeYoung(o)&&t-(o._ch||-99)>14){o._ch=t;vegDrop(o,TH.snow?3:1)}}
+  if(tr)b.near=t;else b.at=t;b.power=Math.max(b.power,Math.min(1,(R-d)*1.6)*(P.run?1.7:1.15)*(tr?.6:1))
  }
  if(!b)return 0;
- const u=(t-b.at)/.46;
- if(u>=1||u<0){bentPlants.delete(e.o);return 0}
- return b.dir*b.power*(1-u)*Math.cos(5*u)
+ const u=(t-b.at)/T;
+ if(u<0||u>=1){if(!(tr&&t-b.near<.6))bentPlants.delete(o);return 0}
+ return b.dir*b.power*(1-u)*Math.cos((tr?13:7)*u)
 }
 function breeze(e,X,Y,t){
  if(e.an)return anDraw(e.s,e.an,X,Y,t,e.sq);
- const s=e.s,k=e.o?.kind;
+ const s=e.s;
  if(e.sq){const h=Math.floor(s.ay*.7);cx.drawImage(s.c,0,h,s.w,s.h-h,X,Y+h,s.w,s.h-h);cx.drawImage(s.c,0,0,s.w,h,X,Y+e.sq,s.w,h);return}
- if(!RM&&!S.inside&&!S.city&&!e.sh&&(k==='tree'||k==='flower'||k==='bush')){
-  const phase=t*1.7-e.wx*.31+e.wz*.19,wind=Math.sin(phase)*(.65+.35*Math.sin(phase*.51));
-  const bend=k==='tree'?0:brushPlant(e,t),shift=Math.round(wind*(S.wx==='Orage'?2:1)+bend);
-  if(shift){const h=Math.max(1,Math.floor(s.ay*.62));cx.drawImage(s.c,0,0,s.w,h,X+shift,Y,s.w,h);cx.drawImage(s.c,0,h,s.w,s.h-h,X,Y+h,s.w,s.h-h);return}
- }
+ if(s.am&&!RM&&!S.inside)return vegDraw(cx,s,X,Y,e.pl8=ventPli(e.wx,e.wz,t)+(e.o?brushPlant(e,t):0));
  cx.drawImage(s.c,X,Y)
 }
 /* lueurs des portes et fenêtres : un calque à part, où ce qui se tient devant (personnage, habitants, arbres) efface la lueur qu'il cache */
@@ -7436,7 +7551,7 @@ function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';con
 function drawW(t,dt){const TT=mode==='title';
  const[tx,ty]=TT?titleCam(t):FC.on?fcTarget():camTarget();if(TT||FC.on){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const k=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;shk=Math.max(0,shk-dt);const sj=shk>0?shk*16:0,CXr=Math.round(cam.x+(Math.random()-.5)*sj),CYr=Math.round(cam.y+(Math.random()-.5)*sj);
  const dk=dark(),sky=S.inside||S.city?null:bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);/* sous la maison, rien d'autre : la Galerie est juste en dessous dans la carte */const inB=S.inside?RZ+roomWD()[1]+2:0;if(inB)cx.fillRect(0,inB*TD-CYr,VW,VH);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr,t);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
- const roomSky=S.inside?roomSun():null;if(roomSky)windowLight(CXr,CYr,roomSky);
+ const roomSky=S.inside?roomSun():null;if(roomSky)windowLight(CXr,CYr,roomSky);ventTick(t);if(!GBk&&!S.inside)grassDraw(CXr,CYr,t);
  // eau qui scintille
  const x0=Math.max(0,Math.floor(CXr/TW)-1),x1=Math.min(MW-1,Math.ceil((CXr+VW)/TW)+1),z0=Math.max(ISO?IZ0:0,Math.floor(CYr/TD)-1),z1=Math.min(inB?inB-1:MH-1,Math.ceil((CYr+VH)/TD)+4);
  cx.fillStyle='rgba(255,255,255,.55)';if(!GBk)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const g=gnd[ix(x,z)];if(g!==WA)continue;if(!S.inside)surf(x,z,CXr,CYr,t);const ph=Math.floor(t*1.5+hash3(x,z,1)*8)%8;if(ph<3){const sx=Math.round(x*TW+4+hash3(x,z,2)*14-CXr),sy=Math.round(z*TD+6+hash3(x,z,3)*6+TD*.6-CYr);cx.fillRect(sx+ph*2,sy,3,1)}}
@@ -7465,7 +7580,7 @@ function drawW(t,dt){const TT=mode==='title';
  cx.fillStyle='rgba(60,40,80,.24)';for(const e of L){if(!e.ch)continue;const[sx,sy]=W2S(e.wx,0,e.wz);cx.beginPath();cx.ellipse(sx,sy,Math.max(2,(e.pet?6:9)-(e.bob||0)*(e.pet?.4:1)),e.pet?2:3,0,0,7);cx.fill()}
  for(const d of dust){if(d.t<0)continue;const[sx,sy]=W2S(d.x,0,d.z);const a=1-d.t/.45;cx.fillStyle=d.c?d.c+Math.round(a*200).toString(16).padStart(2,'0'):TH.snow?`rgba(255,255,255,${.8*a})`:`rgba(250,240,225,${.7*a})`;const r=1.5+d.t*7;cx.beginPath();cx.arc(sx+d.dx*d.t*14,sy-d.t*6,r,0,7);cx.fill()}
  visMark(W2S,t,0); hits=[];const glows=[],smokes=[];const XM=noelOn()&&!S.inside;
- let pv=null;const pvH=[];for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);if(e.pl){if(!TT&&!phoOn())pv=[e.s,X,Y]}else if(pv&&!e.ch&&!e.pet&&e.s.c&&veilHit(pv,e.s,X,Y))pvH.push([e.s.c,X,Y]);breeze(e,X,Y,t);if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(dk>.25){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl)glows.push([e.s.gl,X,Y])}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
+ let pv=null;const pvH=[];for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);if(e.pl){if(!TT&&!phoOn())pv=[e.s,X,Y]}else if(pv&&!e.ch&&!e.pet&&e.s.c&&veilHit(pv,e.s,X,Y))pvH.push([e.s.c,X,Y]);breeze(e,X,Y,t);if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(dk>.25){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl)glows.push([e.s.gl,X,Y])}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t,e.pl8||0);if(e.o&&e.o.kind==='tree'&&!RM)treeLife(e,X,Y,t,dt,dk);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
   if(e.pet)hits.push({x:X,y:Y,s:e.s,t:{pet:1}});else if(e.fri)hits.push({x:X,y:Y,s:e.s,t:{fri:1}});else if(e.vr)hits.push({x:X,y:Y,s:e.s,t:{vr:1}});else if(e.npc)hits.push({x:X,y:Y,s:e.s,t:{npc:e.npc,x:e.npc.x,z:e.npc.z}});else if(e.gn)hits.push({x:X,y:Y,s:e.s,t:{gn:e.gn,x:e.gn.x-.5,z:e.gn.z-.5}});else if(e.o)hits.push({x:X,y:Y,s:e.s,t:e.o})}
  if(pv)veil(...pv,pvH);
  visMark(W2S,t,1); cineFx(W2S,t);fishDraw(W2S,t);bugDraw(W2S);if(stard.length&&!phoNo())cosDraw(W2S,t);
@@ -7473,7 +7588,7 @@ function drawW(t,dt){const TT=mode==='title';
  // fantôme de décoration
  if(dmode&&dmode.k){const[w,d]=decoFootOf(dmode.k,dmode.r);const[sx,sy]=W2S(dmode.x,0,dmode.z);cx.fillStyle=dmode.err?'rgba(255,60,80,.35)':'rgba(120,255,150,.35)';cx.fillRect(sx,sy,w*TW,d*TD);cx.strokeStyle='#fff';cx.strokeRect(sx+.5,sy+.5,w*TW-1,d*TD-1);const s=dmode.k==='__tent'?bake('hghost',()=>bldParts('tente'),{noise:.02}):habHouseS(dmode.id);const[gx,gy]=W2S(dmode.x+w/2,0,dmode.z+d/2);cx.globalAlpha=.7;cx.drawImage(s.c,gx-s.ax,gy-s.ay);cx.globalAlpha=1}
  // objets ramassés qui s'envolent
- drawSmoke(smokes,t);feteDraw(W2S,t,dt);drawGains(W2S);
+ if(!S.inside)chuteDraw(W2S,t);drawSmoke(smokes,t);feteDraw(W2S,t,dt);drawGains(W2S);
  // météo
  const w=S.inside?'':S.wx;const SI=snowI();snowDraw(t,dt);
  if(w==='Pluie'||w==='Orage'){cx.fillStyle='rgba(20,30,70,.12)';cx.fillRect(0,0,VW,VH);cx.fillStyle='rgba(200,220,255,.55)';const n=(w==='Orage'?220:140)*(RM?.35:1);for(let i=0;i<n;i++){const p=parts[i];p.y+=(320+p.v*160)*dt;p.x-=40*dt;wrap(p);cx.fillRect(p.x|0,p.y|0,1,6)}if(w==='Orage')storm(dt)}
@@ -8159,7 +8274,9 @@ function advToday(){if(!noelOn()||nowD().getMonth()!==11)return 0;const d=nowD()
 function advGot(d){const y=nowD().getFullYear();if(!S.adv||S.adv.y!==y)S.adv={y,got:[]};return S.adv.got.includes(d)}
 function advTxt(r){const[k,n]=r;return k==='coin'?`${n} pièces`:k==='star'?`${n} diamant`:k==='neige'?`${n} boules de neige`:`${DECO[k][0]}${r[2]?' '+r[2]:''}`}
 function advOpen(d){if(advGot(d)||d!==advToday())return;const r=ADV(d);const[k,n]=r;if(DECO[k]){S.dinv[k]=(S.dinv[k]||0)+n;if(d===25)S.stars+=3}else if(k==='coin')S.coins+=n;else if(k==='star')S.stars+=n;else if(k==='neige')friGain(n);S.adv.got.push(d);sfx.up();save();closeSheet();say({name:'Calendrier de l’Avent',voice:900},[`Case du ${d} décembre…`,`Tu trouves : ${advTxt(r)} !`],()=>openSheet('noel'))}
-function treeLights(o,X,Y,s,t){if(RM)t=0;const h=((Math.imul(o.x,73856093)^Math.imul(o.z,19349663))>>>0);const C=['#ff5a5a','#ffe060','#70c8ff','#8af08a','#ffffff'];for(let i=0;i<7;i++){const f=i/6;const px=Math.round(X+s.w*(.3+.4*((i%2)?f:1-f))),py=Math.round(Y+s.h*(.16+.5*f));const on=Math.sin(t*3+i*1.7+h%7)>-.2;cx.fillStyle=C[(i+(h>>3))%5];if(on){cx.globalAlpha=.35;cx.fillRect(px-2,py-2,5,5);cx.globalAlpha=1;cx.fillRect(px-1,py-1,3,3)}else{cx.globalAlpha=.6;cx.fillRect(px,py,1,1);cx.globalAlpha=1}}}
+/* sept ampoules accrochées au feuillage (jamais sur un fruit ni dans le vide) : elles suivent leur touffe au vent */
+function lightsAt(s){const L=[],h=s.id?s.nk||s.am.length:0;for(let i=0;i<7;i++){const f=i/6;let x=Math.round(s.w*(.3+.4*((i%2)?f:1-f))),y=Math.round(s.h*(.16+.5*f));if(h)for(let n=0;n<40;n++){const k=s.id[y*s.w+x];if(s.mask[y*s.w+x]&&k&&k<h)break;x+=Math.sign(s.ax-x)*(n%2);y+=y<s.ay-50?1:-1}L.push([x,y,h?s.id[y*s.w+x]:0])}return L}
+function treeLights(o,X,Y,s,t,pl){if(RM)t=0;const h=((Math.imul(o.x,73856093)^Math.imul(o.z,19349663))>>>0),LT=s.lt||(s.lt=lightsAt(s)),q=RM||!s.am?0:Math.round(clamp(pl*8,VEG_N0,VEG_N1))/8;const C=['#ff5a5a','#ffe060','#70c8ff','#8af08a','#ffffff'];for(let i=0;i<7;i++){const[a,b,k]=LT[i],px=X+a+(k?Math.floor(s.am[k]*q+s.th[k]):0),py=Y+b;const on=Math.sin(t*3+i*1.7+h%7)>-.2;cx.fillStyle=C[(i+(h>>3))%5];if(on){cx.globalAlpha=.35;cx.fillRect(px-2,py-2,5,5);cx.globalAlpha=1;cx.fillRect(px-1,py-1,3,3)}else{cx.globalAlpha=.6;cx.fillRect(px,py,1,1);cx.globalAlpha=1}}}
 /* jauge de récolte */
 let hv={o:null,t:0,need:1};
 function drawGauge(W2S){if(!hv.o||hv.t<.05)return;const c=tcenter(hv.o);const[sx,sy]=W2S(c[0],hv.o.kind==='tree'?2.9:1.4,c[1]);const f=Math.min(1,hv.t/hv.need);cx.fillStyle='rgba(42,30,48,.85)';cx.beginPath();cx.arc(sx,sy,8,0,7);cx.fill();cx.strokeStyle='#ffd34a';cx.lineWidth=3;cx.beginPath();cx.arc(sx,sy,5.5,-Math.PI/2,-Math.PI/2+f*Math.PI*2);cx.stroke();cx.lineWidth=1}
