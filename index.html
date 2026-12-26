@@ -576,8 +576,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .pocket .goalsub button{min-height:44px;font-size:15px;border-radius:12px}.pocket .goalsub button.on{background:#ffdf92;border-color:#805128;color:#522e23;box-shadow:0 2px #805128}
 .gpip{flex:none;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0505a;color:#fff;font-style:normal;font-size:14.5px;line-height:20px;text-align:center}
 .clall{display:flex;align-items:center;gap:10px;margin:0 0 12px}.clall b{flex:1;font-size:17px;color:#2f7a48}#sheet .clall .clm{width:auto;flex:none;padding:5px 16px}
-/* succès : quatre paliers par ligne, par catégorie */
-.acsum{display:grid;grid-template-columns:1fr .9fr 1.15fr .95fr;gap:4px;margin:2px 0 11px}.acsum div{border:2px solid #3a2438;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--rc) 24%,#fffaf0);text-align:center;color:#4a2e3a}.acsum b{display:block;font-size:16px;line-height:25px}.acsum .rband{border-bottom:0;font-size:clamp(9.5px,2.75vw,11px);letter-spacing:0}.acsum div{min-width:0}
+/* succès : cinq paliers par ligne, par catégorie */
+.acsum{display:grid;grid-template-columns:1fr .85fr .9fr 1.2fr .85fr;gap:4px;margin:2px 0 11px}.acsum div{border:2px solid #3a2438;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--rc) 24%,#fffaf0);text-align:center;color:#4a2e3a}.acsum b{display:block;white-space:nowrap;font-size:clamp(13px,4vw,16px);line-height:25px}.acsum .rband{border-bottom:0;font-size:clamp(9.5px,2.75vw,11px);letter-spacing:0}.acsum div{min-width:0}
 .accat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}#sheet .accat button{position:relative;min-width:0;min-height:56px;padding:5px 1px 4px;display:grid;justify-items:center;align-content:center;gap:3px;border:2px solid #d5b68b;border-radius:13px;background:#fffbef;box-shadow:0 2px #dfc79e;color:#714735;font-size:14.5px;line-height:1}#sheet .accat button.on{background:#ffdf92;border-color:#805128;color:#522e23;box-shadow:0 2px #805128}.accat canvas{width:22px;height:22px;object-fit:contain;image-rendering:pixelated}.accat .gpip{position:absolute;top:3px;right:3px;min-width:18px;height:18px;line-height:18px;font-size:13.5px}
 .achgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
 .ach{--rc:#b8c0cc;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:0 0 9px;overflow:hidden;border:3px solid color-mix(in srgb,var(--rc) 78%,#3a2c5c);border-radius:15px;background:linear-gradient(color-mix(in srgb,var(--rc) 20%,#fffdf6),#fffaf0 60%);box-shadow:0 3px color-mix(in srgb,var(--rc) 55%,#fff0d8);color:#4a2e3a}
@@ -1042,40 +1042,40 @@ function achUltra(a,done){const[c,g]=mk(30,36),k=done?'#4a2e3a':'#1e1640',C=done
  g.fillStyle=k;g.fillRect(8,1,3,9);g.fillRect(19,1,3,9);g.fillRect(13,0,4,9);g.fillRect(8,6,14,5);g.fillStyle=C[3];g.fillRect(9,2,1,7);g.fillRect(20,2,1,7);g.fillRect(14,1,2,7);g.fillRect(9,7,12,2);g.fillStyle=C[5];g.fillRect(9,9,12,1);g.fillStyle=C[4];g.fillRect(9,2,1,2);g.fillRect(14,1,1,3);g.fillRect(10,7,4,1);
  const e=IC[a[6]]||IC.star,q=Math.min(11/e.width,11/e.height,1),w=Math.round(e.width*q),h=Math.round(e.height*q),[t,tg]=mk(e.width,e.height);tg.drawImage(e,0,0);if(!done){tg.globalCompositeOperation='source-in';tg.fillStyle='#a890e8';tg.fillRect(0,0,e.width,e.height)}
  g.imageSmoothingEnabled=false;g.drawImage(t,15-(w>>1),22-(h>>1),w,h);return c}
-/* Succès : une ligne par sujet, quatre paliers à franchir dans l'ordre (commun, rare, légendaire, ultra : ACH_R donne leur rareté).
-   Une ligne = [id, titre, titre du palier Ultra, image, compteur, consigne, [quatre buts], {palier : [but, compteur, consigne]} pour un palier qui compte autre chose].
-   ACH = tous les paliers à plat : [id du palier, titre, consigne, but, compteur, rareté, image, catégorie, ligne]. L'id d'une ligne ne change jamais (S.ach garde id_0 … id_3).
-   Buts réglés par simulation pour 15 minutes par jour : commun = premiers jours, rare = environ un mois, légendaire = quatre à huit mois, ultra = environ trois ans. */
-const ACH_R=[0,1,3,4];
+/* Succès : une ligne par sujet, cinq paliers à franchir dans l'ordre (commun, rare, épique, légendaire, ultra : le rang du palier est sa rareté).
+   Une ligne = [id, titre, titre du palier Ultra, image, compteur, consigne, [cinq buts], {palier : [but, compteur, consigne]} pour un palier qui compte autre chose].
+   ACH = tous les paliers à plat : [id du palier, titre, consigne, but, compteur, rareté, image, catégorie, ligne]. L'id d'une ligne ne change jamais (S.ach garde id_0 … id_4).
+   Buts réglés par simulation pour 15 minutes par jour : commun = premiers jours, rare = deux semaines, épique = deux mois, légendaire = quatre à huit mois, ultra = environ trois ans. */
 const ACH_CAT=[['nature','Nature','fleur'],['peche','Pêche','poisson'],['voisins','Voisins','heart'],['atelier','Atelier','ham'],['maison','Maison','house'],['commerce','Commerce','coin'],['aventure','Aventure','sun']];
-/* pièces et diamants par rareté (l’épique ne sert plus : ce qu’il donnait est réparti entre le commun et le rare, pour des diamants proches d’avant sur un mois) */
-const ACH_RW=[[250,1],[1000,2],[1000,3],[2500,8],[7500,25]];
+/* pièces et diamants par rareté (un diamant dès le commun : sur un mois, les succès en donnent à peu près autant qu'avant les paliers) */
+const ACH_RW=[[250,1],[500,1],[1000,3],[2500,8],[7500,25]];
 let ACHL=[];
 function achInit(){const n=nFr,pz=HOMES.length-1,sk=COS.filter(c=>c.r>=0&&c.r<4&&!c.lk.old&&!c.lk.off).length+PETS.filter(x=>!x.secret).length,hb=HAB.filter(h=>!h.secret).length,L={
- nature:[['bois','Bûcheron','L’âme de la forêt','bois','bois',q=>`Récolte ${q} bois`,[100,1500,10000,60000]],['pierre','Casseur de cailloux','Le cœur de la montagne','pierre','pierre',q=>`Récolte ${q} pierres`,[75,1000,6000,40000]],
-  ['fleur','Bouquet champêtre','Le jardin infini','fleur','fleur',q=>`Cueille ${q} fleurs`,[50,1000,7500,50000]],['fruit','Panier garni','Le verger sans fin','fruit','fruit',q=>`Cueille ${q} fruits`,[100,2500,15000,100000]],
-  ['fruitor','Cueilleur d’or','Les mains de Midas','fruitor','fruitor',q=>`Trouve ${q} fruits dorés`,[3,30,250,1500]],['plante','Main verte','Le père des arbres','bois','plante',q=>`Plante ${q} arbres fruitiers`,[3,25,150,1000]],
-  ['nature','Grande récolte','Force de la nature','trophy','nature',q=>`Récolte ${q} bois, pierres, fruits et fleurs`,[500,6000,40000,250000]]],
- peche:[['poisson','Loup de mer','Légende des mers','poisson','poisson',q=>`Pêche ${q} poissons`,[20,250,1500,10000]],['insecte','Filet agile','Le murmure des ailes','insecte','insecte',q=>`Attrape ${q} insectes`,[20,400,2500,15000]],
-  ['parfait','Coup de maître','Le geste absolu','rod','parfait',q=>`Réussis ${q} prises « Parfait ! »`,[10,100,600,4000]],['serie','Main sûre','La ligne éternelle','rod','serie',q=>`Enchaîne ${q} poissons sans en rater un`,[8,25,75,300]],
-  ['dex','Naturaliste','Encyclopédie vivante','book','dex',q=>`Remplis ${q} pages du carnet`,[8,20,DEX_TOT-8,DEX_TOT],{3:[DEX_TOT,'dex','Complète tout le carnet, prises légendaires comprises']}]],
- voisins:[['talk','Belle causette','La mémoire du bourg','talk','talk',q=>`Termine ${q} discussions`,[20,350,2000,15000]],['help','Bon voisin','L’ange gardien','heart','help',q=>`Accomplis ${q} demandes`,[10,150,1000,6000]],
-  ['gift','Cœur sur la main','Générosité sans fin','gift','gift',q=>`Offre ${q} cadeaux`,[10,150,1000,10000]],
-  ['ami','Âme sœur','Le cœur du bourg','heart','fmax',q=>`Atteins le niveau d’amitié ${q}`,[5,10,5,200000],{2:[5,'f10','Atteins le niveau d’amitié 10 avec 5 voisins'],3:[200000,'amitie',`Gagne ${n(200000)} points d’amitié avec tes voisins`]}],
-  ['hab','Terre d’accueil','Tous les grands noms','hab','habg',q=>`Rencontre ${q} habitants différents`,[3,6,15,hb],{3:[hb,'habg',`Rencontre les ${hb} habitants, jusqu’aux légendaires`]}]],
- atelier:[['craft','Artisan du bourg','Le génie de l’établi','ham','craft',q=>`Fabrique ${q} objets à l’établi`,[5,50,500,5000]],['deco','Sens du décor','Architecte d’un monde','brush','deco',q=>`Pose ${q} décorations`,[20,100,750,5000]]],
- maison:[['home','Belle demeure','Un palais dans un jardin','house','home',q=>`Agrandis ta maison ${q} fois`,[2,5,pz,20000],{2:[pz,'home','Habite le Manoir, la plus grande maison'],3:[20000,'charme',`Habite le Manoir et atteins ${n(20000)} de charme`]}],
-  ['casier','Collectionneur','Le Casier de légende','hero','casier',q=>`Réunis ${q} skins et mascottes`,[3,10,22,sk],{3:[sk,'casier',`Réunis ${sk} skins et mascottes, légendaires compris`]}]],
- commerce:[['achat','Bon client','L’ami de Barnabé','bag','achat',q=>`Fais ${q} achats au Bric-à-Bourg`,[5,100,1000,6000]],['vente','Commerçant','Magnat du Bric-à-Bourg','coin','vente',q=>`Vends ${q} objets`,[50,5000,40000,250000]],['ile','Cap sur le mystère','Le dernier explorateur','map','ticket',q=>`Voyage ${q} fois vers l’Île mystère`,[3,15,75,500]]],
- aventure:[['niv','Bien installé','Légende de Bourg','eclat','lv',q=>`Atteins le niveau ${q}`,[10,30,75,200]],['jours','Habitué','Mille et un matins','sun','days',q=>`Joue ${q} jours différents`,[7,60,365,1001]],
-  ['coffre','Toujours au rendez-vous','Le gardien des coffres','chest','dfull',q=>`Ouvre ${q} coffres du jour`,[7,50,250,1000]],['semaine','Semaines parfaites','Trois années parfaites','chest','mfull',q=>`Ouvre ${q} coffres de la semaine`,[2,10,40,150]]]};
- ACHL=ACH_CAT.flatMap(([cat])=>L[cat].map(([id,t,u,img,k,d,G,X={}])=>{const l={id,cat,t};l.T=G.map((g,i)=>{const[q,kk,txt]=X[i]||[g,k,d(n(g))];return[id+'_'+i,i===3?u:t,txt,q,kk,ACH_R[i],img,cat,l]});return l}));ACH=ACHL.flatMap(l=>l.T)}
-/* paliers franchis d'une ligne (0 à 4), et le palier en cours (undefined quand les quatre sont franchis) */
-const achLv=l=>{const i=l.T.findIndex(a=>!S.ach[a[0]]);return i<0?4:i},achCur=l=>l.T[achLv(l)];
-/* anciens succès (avant les paliers) : 'ligne:id.rareté…'. Le rang obtenu reste acquis (l'épique devient rare) et n'est jamais payé deux fois ; ce qui attendait d'être réclamé est versé à l'ancien tarif */
+ nature:[['bois','Bûcheron','L’âme de la forêt','bois','bois',q=>`Récolte ${q} bois`,[100,700,3000,10000,60000]],['pierre','Casseur de cailloux','Le cœur de la montagne','pierre','pierre',q=>`Récolte ${q} pierres`,[75,500,2000,6000,40000]],
+  ['fleur','Bouquet champêtre','Le jardin infini','fleur','fleur',q=>`Cueille ${q} fleurs`,[50,500,2000,7500,50000]],['fruit','Panier garni','Le verger sans fin','fruit','fruit',q=>`Cueille ${q} fruits`,[100,1000,4000,15000,100000]],
+  ['fruitor','Cueilleur d’or','Les mains de Midas','fruitor','fruitor',q=>`Trouve ${q} fruits dorés`,[3,15,60,250,1500]],['plante','Main verte','Le père des arbres','bois','plante',q=>`Plante ${q} arbres fruitiers`,[3,10,40,150,1000]],
+  ['nature','Grande récolte','Force de la nature','trophy','nature',q=>`Récolte ${q} bois, pierres, fruits et fleurs`,[500,3000,12000,40000,250000]]],
+ peche:[['poisson','Loup de mer','Légende des mers','poisson','poisson',q=>`Pêche ${q} poissons`,[20,120,500,1500,10000]],['insecte','Filet agile','Le murmure des ailes','insecte','insecte',q=>`Attrape ${q} insectes`,[20,200,800,2500,15000]],
+  ['parfait','Coup de maître','Le geste absolu','rod','parfait',q=>`Réussis ${q} prises « Parfait ! »`,[10,50,200,600,4000]],['serie','Main sûre','La ligne éternelle','rod','serie',q=>`Enchaîne ${q} poissons sans en rater un`,[8,15,30,75,300]],
+  ['dex','Naturaliste','Encyclopédie vivante','book','dex',q=>`Remplis ${q} pages du carnet`,[8,16,28,DEX_TOT-8,DEX_TOT],{4:[DEX_TOT,'dex','Complète tout le carnet, prises légendaires comprises']}]],
+ voisins:[['talk','Belle causette','La mémoire du bourg','talk','talk',q=>`Termine ${q} discussions`,[20,150,600,2000,15000]],['help','Bon voisin','L’ange gardien','heart','help',q=>`Accomplis ${q} demandes`,[10,60,250,1000,6000]],
+  ['gift','Cœur sur la main','Générosité sans fin','gift','gift',q=>`Offre ${q} cadeaux`,[10,60,250,1000,10000]],
+  ['ami','Âme sœur','Le cœur du bourg','heart','fmax',q=>`Atteins le niveau d’amitié ${q}`,[5,8,10,5,200000],{3:[5,'f10','Atteins le niveau d’amitié 10 avec 5 voisins'],4:[200000,'amitie',`Gagne ${n(200000)} points d’amitié avec tes voisins`]}],
+  ['hab','Terre d’accueil','Tous les grands noms','hab','habg',q=>`Rencontre ${q} habitants différents`,[3,6,10,15,hb],{4:[hb,'habg',`Rencontre les ${hb} habitants, jusqu’aux légendaires`]}]],
+ atelier:[['craft','Artisan du bourg','Le génie de l’établi','ham','craft',q=>`Fabrique ${q} objets à l’établi`,[5,25,120,500,5000]],['deco','Sens du décor','Architecte d’un monde','brush','deco',q=>`Pose ${q} décorations`,[20,60,200,750,5000]]],
+ maison:[['home','Belle demeure','Un palais dans un jardin','house','home',q=>`Agrandis ta maison ${q} fois`,[2,4,6,pz,20000],{3:[pz,'home','Habite le Manoir, la plus grande maison'],4:[20000,'charme',`Habite le Manoir et atteins ${n(20000)} de charme`]}],
+  ['casier','Collectionneur','Le Casier de légende','hero','casier',q=>`Réunis ${q} skins et mascottes`,[3,7,12,22,sk],{4:[sk,'casier',`Réunis ${sk} skins et mascottes, légendaires compris`]}]],
+ commerce:[['achat','Bon client','L’ami de Barnabé','bag','achat',q=>`Fais ${q} achats au Bric-à-Bourg`,[5,50,250,1000,6000]],['vente','Commerçant','Magnat du Bric-à-Bourg','coin','vente',q=>`Vends ${q} objets`,[50,2000,10000,40000,250000]],['ile','Cap sur le mystère','Le dernier explorateur','map','ticket',q=>`Voyage ${q} fois vers l’Île mystère`,[3,10,25,75,500]]],
+ aventure:[['niv','Bien installé','Légende de Bourg','eclat','lv',q=>`Atteins le niveau ${q}`,[10,20,40,75,200]],['jours','Habitué','Mille et un matins','sun','days',q=>`Joue ${q} jours différents`,[7,30,100,365,1001]],
+  ['coffre','Toujours au rendez-vous','Le gardien des coffres','chest','dfull',q=>`Ouvre ${q} coffres du jour`,[7,25,80,250,1000]],['semaine','Semaines parfaites','Trois années parfaites','chest','mfull',q=>`Ouvre ${q} coffres de la semaine`,[2,6,15,40,150]]]};
+ ACHL=ACH_CAT.flatMap(([cat])=>L[cat].map(([id,t,u,img,k,d,G,X={}])=>{const l={id,cat,t};l.T=G.map((g,i)=>{const[q,kk,txt]=X[i]||[g,k,d(n(g))];return[id+'_'+i,i===4?u:t,txt,q,kk,i,img,cat,l]});return l}));ACH=ACHL.flatMap(l=>l.T)}
+/* paliers franchis d'une ligne (0 à 5), et le palier en cours (undefined quand les cinq sont franchis) */
+const achLv=l=>{const i=l.T.findIndex(a=>!S.ach[a[0]]);return i<0?5:i},achCur=l=>l.T[achLv(l)];
+/* anciens succès (avant les paliers) : 'ligne:id.rareté…'. Le rang obtenu reste acquis et n'est jamais payé deux fois ; ce qui attendait d'être réclamé est versé à l'ancien tarif */
 const ACH_V1='bois:bois100.0 bois1000.2,pierre:pierre100.0,fleur:fleur50.0 fleur500.2,fruit:fruit50.1 fruit1500.3,fruitor:fruitor25.3,plante:plante10.1,nature:nature20000.4,poisson:fish20.0 fish100.2 fish2500.4,insecte:bug20.1 bug300.3,parfait:parf10.1,serie:serie15.2,dex:dex10.1 dex34.3,talk:talk20.0 talk500.3,help:help10.0 help50.2,gift:gift10.1,ami:friend5.2 friend10.3 friends5.4,hab:res3.1 res6.2,craft:craft1.0 craft25.1 craft150.2 craft750.3 craft4000.4,deco:deco20.0 deco75.1 deco400.3,home:home2.0 home5.2 home7.3,casier:skin1.0 skin5.1 pet3.1 pet8.2 skin12.3 skin20.4,achat:achat5.0 achat60.2,vente:vente50.0 vente500.1 vente4000.3 vente20000.4,ile:ile10.1,niv:niv5.0 niv15.1 niv30.2 niv50.3 niv100.4,jours:days7.0 days30.1 days365.4,coffre:dfull7.2 dfull100.3,semaine:mois1.2,-:paves.2';
-function achMig(){if(S.achV)return;S.achV=2;const st=S.stats,due=[];st.amitie=Math.max(st.amitie||0,vils.reduce((a,v)=>a+(v.fp||0),0));
- for(const x of ACH_V1.split(',')){const[l,ids]=x.split(':');for(const y of ids.split(' ')){const[id,r]=y.split('.');if(!S.ach[id])continue;if(S.ach[id]===2){S.ach[id]=1;const w=[[250,0],[500,0],[1000,3],[2500,8],[7500,25]][r];due.push({c:w[0],d:w[1]})}if(l!=='-')for(let i=0;i<=[0,1,1,2,3][r];i++)S.ach[l+'_'+i]=1}}
+/* achV 2 = parties ouvertes sur l'aperçu à quatre paliers : le palier épique s'y glisse, déjà acquis si le suivant l'était */
+function achMig(){if(S.achV===3)return;if(S.achV===2){S.achV=3;for(const l of ACHL){const k=l.id+'_',v=S.ach[k+2],u=S.ach[k+3];delete S.ach[k+3];if(u)S.ach[k+4]=u;if(v){S.ach[k+3]=v;S.ach[k+2]=1}}return}S.achV=3;const st=S.stats,due=[];st.amitie=Math.max(st.amitie||0,vils.reduce((a,v)=>a+(v.fp||0),0));
+ for(const x of ACH_V1.split(',')){const[l,ids]=x.split(':');for(const y of ids.split(' ')){const[id,r]=y.split('.');if(!S.ach[id])continue;if(S.ach[id]===2){S.ach[id]=1;const w=[[250,0],[500,0],[1000,3],[2500,8],[7500,25]][r];due.push({c:w[0],d:w[1]})}if(l!=='-')for(let i=0;i<=+r;i++)S.ach[l+'_'+i]=1}}
  lateGive(due)}
 const ico=k=>IC[k]||(k.startsWith('f_')&&FR_ROWS[k.slice(2)]?fruitSpr(k.slice(2)):0)||(BEASTZ[k]&&beastIcon(BEASTZ[k]))||(k==='bulbe'&&IC.bulbe?IC.bulbe:DECO[k]?decoThumb(k):IC.list);
 
@@ -3760,30 +3760,30 @@ function goalEv(B,h3,p){const L=friQList();if(L.length){claimAll(B,toClaim(L).le
  {const F=fiQList();if(F.length){claimAll(B,toClaim(F).length,()=>F.flatMap(o=>questTake(o,fiRw(o))));return fiQSec(B)}}
  if(!curEvent()){const d=nowD(),at=e=>{const x=new Date(d.getFullYear(),e.m,e.d0);if(x<d)x.setFullYear(x.getFullYear()+1);return x},e=EVENTS.reduce((a,b)=>at(b)<at(a)?b:a),x=at(e);h3('Pas de fête en ce moment');row(B,evIcon(e),`Bientôt : ${e.n}`,`À partir du ${x.getDate()===1?'1ᵉʳ':x.getDate()} ${MOIS[x.getMonth()]}.`,'')}
  evTab(B,h3,p)}
-/* une ligne de succès : sa médaille du moment, ses quatre rangs et le palier en cours. Un appui montre tous les paliers */
+/* une ligne de succès : sa médaille du moment, ses cinq rangs et le palier en cours. Un appui montre tous les paliers */
 const achPc=(v,g)=>{const p=v/g*100;return(p<10?(Math.floor(p*10)/10).toLocaleString('fr-FR'):Math.min(99,Math.floor(p)))+' %'};
-function achCard(B,l,val){const n=achLv(l),a=l.T[n],r=n?ACH_R[n-1]:-1,todo=l.T.filter(x=>S.ach[x[0]]===2),c=del('div',`ach r${r}${todo.length?' ready':n===4?' done':''}${n===3&&!todo.length?' top':''}`),rb=r<0?del('i','rband','À débuter'):rBand(r),pp=del('span','acp');
- c.style.setProperty('--rc',r<0?'#dccbb0':COS_RAR[r][1]);l.T.forEach((x,i)=>{const d=del('i',i<n?'on':i===n?'nx':'');d.style.setProperty('--pc',COS_RAR[ACH_R[i]][1]);pp.append(d)});
- c.append(rb,pick(achIcon(n?l.T[n-1]:a,n)),del('b','',n===4?l.T[3][1]:l.t),pp);
+function achCard(B,l,val){const n=achLv(l),a=l.T[n],r=n?n-1:-1,todo=l.T.filter(x=>S.ach[x[0]]===2),c=del('div',`ach r${r}${todo.length?' ready':n===5?' done':''}${n===4&&!todo.length?' top':''}`),rb=r<0?del('i','rband','À débuter'):rBand(r),pp=del('span','acp');
+ c.style.setProperty('--rc',r<0?'#dccbb0':COS_RAR[r][1]);l.T.forEach((x,i)=>{const d=del('i',i<n?'on':i===n?'nx':'');d.style.setProperty('--pc',COS_RAR[i][1]);pp.append(d)});
+ c.append(rb,pick(achIcon(n?l.T[n-1]:a,n)),del('b','',n===5?l.T[4][1]:l.t),pp);
  if(todo.length){c.append(rwChips(rwAdd(todo.map(achRw))),claimBtn('Réclamer',()=>todo.flatMap(achTake)))}
  else if(a)c.append(del('small','',a[2]),qBar(val[a[4]],a[3]));else c.append(del('i','ok','✓ Tous les paliers'));
- const go=()=>{achSel=l.id;sfx.sel();openSheet('objectifs')};c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',`${l.t}, ${n} palier${n>1?'s':''} sur 4. Voir les paliers`);c.onclick=go;c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();go()}};B.append(c)}
-/* la fiche : les quatre paliers l'un sous l'autre, du premier pas au sommet */
+ const go=()=>{achSel=l.id;sfx.sel();openSheet('objectifs')};c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',`${l.t}, ${n} palier${n>1?'s':''} sur 5. Voir les paliers`);c.onclick=go;c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();go()}};B.append(c)}
+/* la fiche : les cinq paliers l'un sous l'autre, du premier pas au sommet */
 function achPage(B,l,val){const n=achLv(l),bk=btn('← Succès',()=>{achSel=null;openSheet('objectifs')});bk.className='sback';B.append(bk);
- const r=n?ACH_R[n-1]:-1,h=del('div','achh'+(n===4?' u':'')),m=del('div'),a0=l.T[Math.min(n,3)];h.style.setProperty('--rc',r<0?'#dccbb0':COS_RAR[r][1]);m.append(del('b','',n===4?l.T[3][1]:l.t),del('small','',n===4?'Les quatre paliers sont franchis. Quel chemin parcouru !':n?`Rang ${COS_RAR[r][0].toLowerCase()} atteint. Prochain palier : ${COS_RAR[a0[5]][0].toLowerCase()}.`:'Quatre paliers à franchir, l’un après l’autre.'));h.append(pick(achIcon(n?l.T[n-1]:a0,n)),m);B.append(h);
+ const r=n?n-1:-1,h=del('div','achh'+(n===5?' u':'')),m=del('div'),a0=l.T[Math.min(n,4)];h.style.setProperty('--rc',r<0?'#dccbb0':COS_RAR[r][1]);m.append(del('b','',n===5?l.T[4][1]:l.t),del('small','',n===5?'Les cinq paliers sont franchis. Quel chemin parcouru !':n?`Rang ${COS_RAR[r][0].toLowerCase()} atteint. Prochain palier : ${COS_RAR[a0[5]][0].toLowerCase()}.`:'Cinq paliers à franchir, l’un après l’autre.'));h.append(pick(achIcon(n?l.T[n-1]:a0,n)),m);B.append(h);
  const T=l.T.filter(a=>S.ach[a[0]]===2);claimAll(B,T.length,()=>T.flatMap(achTake));
- const L=del('div','achl');l.T.forEach((a,i)=>{const st=S.ach[a[0]],u=i===3,v=val[a[4]]||0,d=del('div','acs'+(st===2?' ready':st?' done':i===n?' cur':' far')+(u?' ult':'')),t=del('div','act');d.style.setProperty('--rc',COS_RAR[a[5]][1]);
+ const L=del('div','achl');l.T.forEach((a,i)=>{const st=S.ach[a[0]],u=i===4,v=val[a[4]]||0,d=del('div','acs'+(st===2?' ready':st?' done':i===n?' cur':' far')+(u?' ult':'')),t=del('div','act');d.style.setProperty('--rc',COS_RAR[a[5]][1]);
   const hd=del('div','ach1');hd.append(rBand(a[5]));if(st===1)hd.append(del('em','','✓ Obtenu'));else if(!st&&u)hd.append(del('em','',achPc(v,a[3])));
   t.append(hd);if(u)t.append(del('b','',a[1]));t.append(del('small','',a[2]));if(!st&&(i===n||u))t.append(qBar(v,a[3]));if(st!==1)t.append(rwChips(achRw(a)));
   if(u&&!st)t.append(del('small','acu','Le sommet, tout là-haut. Un très long voyage : rien ne presse.'));if(st===2)t.append(claimBtn('Réclamer',()=>achTake(a)));d.append(pick(achIcon(a,!!st)),t);L.append(d)});B.append(L)}
 function achTab(B,h3,p){const val=achievementValues(),todo=achTodo(),sel=achSel&&ACHL.find(l=>l.id===achSel);if(sel)return achPage(B,sel,val);
  const grid=L=>{const g=del('div','achgrid');for(const l of L)achCard(g,l,val);B.append(g)};
- const sm=del('div','acsum');ACH_R.forEach((r,i)=>{const d=del('div',i===3?'u':'');d.style.setProperty('--rc',COS_RAR[r][1]);d.append(rBand(r),del('b','',ACHL.filter(l=>S.ach[l.T[i][0]]).length+' / '+ACHL.length));sm.append(d)});B.append(sm);
+ const sm=del('div','acsum');COS_RAR.forEach((_,r)=>{const d=del('div',r===4?'u':'');d.style.setProperty('--rc',COS_RAR[r][1]);d.append(rBand(r),del('b','',ACHL.filter(l=>S.ach[l.T[r][0]]).length+' / '+ACHL.length));sm.append(d)});B.append(sm);
  const ct=document.createElement('div');ct.className='accat';for(const[k,l,ic]of[['tous','Tous','trophy'],...ACH_CAT]){const b=document.createElement('button');b.append(pick(IC[ic]),l);if(k===achCat)b.className='on';b.setAttribute('aria-pressed',String(k===achCat));gPip(b,todo.filter(a=>k==='tous'||a[7]===k).length);b.onclick=()=>{if(k===achCat)return;achCat=k;sfx.sel();goalRe()};ct.append(b)}B.append(ct);
  const T=todo.filter(a=>achCat==='tous'||a[7]===achCat),TL=[...new Set(T.map(a=>a[8]))];if(T.length){claimAll(B,T.length,()=>T.flatMap(achTake));grid(TL)}
  /* les plus proches d'abord : au moins la moitié du palier est faite */
  const nr=achCat==='tous'?achNear(val).map(a=>a[8]).filter(l=>!TL.includes(l)).slice(0,4):[];if(nr.length){h3('Bientôt franchis');grid(nr)}
- for(const[k,n]of ACH_CAT){if(achCat!=='tous'&&achCat!==k)continue;const L=ACHL.filter(l=>l.cat===k),R=L.filter(l=>!TL.includes(l)&&!nr.includes(l));h3(`${n} · ${L.reduce((q,l)=>q+achLv(l),0)} palier${L.reduce((q,l)=>q+achLv(l),0)>1?'s':''} sur ${L.length*4}`);if(R.length)grid(R)}}
+ for(const[k,n]of ACH_CAT){if(achCat!=='tous'&&achCat!==k)continue;const L=ACHL.filter(l=>l.cat===k),R=L.filter(l=>!TL.includes(l)&&!nr.includes(l));h3(`${n} · ${L.reduce((q,l)=>q+achLv(l),0)} palier${L.reduce((q,l)=>q+achLv(l),0)>1?'s':''} sur ${L.length*5}`);if(R.length)grid(R)}}
 /* La Bourse aux bulbes a été retirée : les bulbes encore en poche sont remboursés au prix d’achat */
 const dow=()=>nowD().getDay(),wkOf=()=>S.day-dow();
 function bulbRefund(){if(S&&S.inv&&S.inv.bulbe>0){const v=S.inv.bulbe*(S.bulbPaid||100);S.coins+=v;S.inv.bulbe=0;setTimeout(()=>toast(`La Bourse ferme : tes bulbes t’ont été rachetés ${v} pièces.`),2500)}}
