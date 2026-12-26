@@ -1,4 +1,4 @@
-const V='bourg-v203';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png','polices/tiny5.woff2','polices/tiny5-ext.woff2','polices/pixelify-sans.woff2'];
+const V='bourg-v206';const F=['./','index.html','Snowfall.mid','Galerie.mid','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png','polices/tiny5.woff2','polices/tiny5-ext.woff2','polices/pixelify-sans.woff2'];
 const files=new Set(F.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(V);
@@ -19,15 +19,19 @@ self.addEventListener('fetch',e=>{
  const q=e.request;if(q.method!=='GET')return;
  const url=new URL(q.url);url.search='';url.hash='';
  if(!files.has(url.href))return;
+ const page=q.mode==='navigate';
  const local=()=>caches.open(V).then(c=>c.match(url.href)).catch(()=>null);
- const net=fetch(q.mode==='navigate'?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):new Request(q,{cache:'no-cache'}))
+ const net=()=>fetch(page?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):new Request(q,{cache:'no-cache'}))
   // On attend le fichier entier : une connexion coupée en route ne doit jamais donner une page à moitié chargée.
   .then(async r=>r.ok?new Response(await r.blob(),{status:r.status,headers:{'content-type':r.headers.get('content-type')||''}}):r).catch(()=>null);
+ // Polices, images et musiques : la copie installée, tout de suite (une nouvelle version remplace tout le cache).
+ if(!page){e.respondWith(local().then(async r=>r||await net()||Response.error()));return}
+ // La page : la plus récente si le réseau répond vite, sinon la copie installée.
  e.respondWith(new Promise(resolve=>{
   let done=false;
   const give=r=>{if(!done&&r){done=true;resolve(r)}};
-  const timer=setTimeout(()=>local().then(give),2500);
-  net.then(async r=>{
+  const timer=setTimeout(()=>local().then(give),900);
+  net().then(async r=>{
    clearTimeout(timer);
    if(done)return;
    if(r&&r.ok)return give(r);
