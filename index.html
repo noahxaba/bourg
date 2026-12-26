@@ -887,6 +887,31 @@ button:disabled{cursor:default}
  #app.stroll #side .ev,#app.stroll #side .ev::before,#app.stroll #side .ev::after,#app.stroll #side .ev canvas{animation-play-state:paused}
 }
 @media(prefers-reduced-motion:reduce){#zone,#toast{transition:none}}
+/* B12 — Carnet des espèces */
+.booknav.dexNav button{display:grid;place-content:center;gap:1px;line-height:16px}
+.dexNav small{font-size:13px;line-height:14px;color:#77421e}
+.dexNav .on small{color:#ffdf92}
+.pocket .dexHero{align-items:center;padding:8px;gap:9px;border:2px solid #dcb987;border-bottom:4px solid var(--rc);border-radius:14px;background:#fffaf0;margin-bottom:6px}
+.dexHero canvas{width:clamp(72px,24vw,110px);height:auto;aspect-ratio:56/64;border:2px solid #493452;box-shadow:0 2px #493452}
+.dexHero .lkinfo small{color:#6b4850;overflow-wrap:anywhere}
+.dexHero .lkinfo .hbtal{color:#23624c}
+.dexHero .lkinfo .hbhow{color:#7a4125}
+.dexLast{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#ffedbe;border:2px solid #ce9140;box-shadow:0 2px #ad7434;border-radius:12px;padding:6px 10px;margin:0 0 10px;color:#56304a}
+.dexLast small,.dexLast b{display:block;overflow-wrap:anywhere}
+.dexLast small{font-size:13px;color:#75421e}
+.dexLast b{font-size:16px}
+.dexLast::before{content:'✦';font-size:22px;color:#95501e}
+.dexLast::after{content:'›';margin-left:auto;font-size:22px}
+.dexShelf{display:flex;align-items:center;gap:6px;grid-column:1/-1;font-size:15px;margin:6px 0 2px;color:#59354c}
+.dexShelf::before{content:'';width:11px;height:11px;border:2px solid #54354a;border-radius:4px;background:var(--rc)}
+.dexShelf::after{content:'';height:2px;flex:1;background:#e4c69c}
+.dexShelf small{font-size:14px}
+.dexGrid .lkcard{min-width:0;padding:0;display:flex;flex-direction:column;align-items:stretch;border-radius:10px}
+.dexGrid .lkcard span{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;font-size:14px}
+.dexGrid .lkcard canvas{height:auto}
+.dexGrid .lkcard:focus-visible,.dexLast:focus-visible{outline:3px solid #337c97;outline-offset:2px}
+@media(max-width:360px){.pocket .dexpages.colb{grid-template-columns:1fr}.pocket .dexpages small{grid-area:auto}.dexHero .lkinfo b{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.dexLast.fresh::before{animation:dexStamp .22s ease-out}@keyframes dexStamp{from{opacity:.3;transform:scale(.6) rotate(-20deg)}}}
 </style>
 </head>
 <body>
@@ -3567,7 +3592,7 @@ const spIcon=(kind,s,known)=>known?beastIcon(s):dexGrey(s);
 const dexN=()=>Object.keys(S.dex||{}).length,DEX_TOT=FISH.length+BUGS.length;
 function dexAdd(kind,s,size){S.dex=S.dex||{};const id=kind+':'+s[0];const e=S.dex[id];const prime=s[5]===2?25:0;if(prime)S.coins+=prime;
  /* une prise = un seul message, qui additionne tout ce qu'elle rapporte */
- if(!e){S.dex[id]={n:1,max:size||0};const st=[0,50,50,120,500][s[5]],n=dexN(),pg=n%5===0?n*20:0;S.coins+=st+pg;addXP(4);sfx.up();setTimeout(()=>{toast(`Nouveau dans le carnet : ${s[1]} !${pg?` ${n} pages remplies !`:''} +${st+pg+prime} pièces`,spIcon(kind,s,1));if(pg)sfx.coin()},900);stat('dex')}
+ if(!e){S.dex[id]={n:1,max:size||0};dexFresh[kind].set(S.dex,id);const st=[0,50,50,120,500][s[5]],n=dexN(),pg=n%5===0?n*20:0;S.coins+=st+pg;addXP(4);sfx.up();setTimeout(()=>{toast(`Nouveau dans le carnet : ${s[1]} !${pg?` ${n} pages remplies !`:''} +${st+pg+prime} pièces`,spIcon(kind,s,1));if(pg)sfx.coin()},900);stat('dex')}
  else{e.n++;if(size&&size>e.max){e.max=size;if(e.n>1)return void setTimeout(()=>toast(`Nouveau record : ${s[1]} de ${size} cm !${prime?` +${prime} pièces`:''}`,spIcon(kind,s,1)),700)}
   if(prime)setTimeout(()=>toast(`Prise rare ! Prime de ${prime} pièces`,IC.coin),1500);else if(s[8])setTimeout(()=>toast(`${s[1]} : dans ton sac. Se vend ${nFr(price(beastK(s)))} pièces au Bric-à-Bourg.`,IC.coin),1500)}
  if(s[5]===4)legQ.push([kind,s,size])}
@@ -3626,7 +3651,7 @@ function tryBug(src){const ch={t:.18,f:.15,r:.12}[src]||0;if(Math.random()>ch)re
  setTimeout(()=>{beastBag('b',s);bugGot={s,t:performance.now()};P.joyT=Math.max(P.joyT||0,.6);toast(`Tu attrapes : ${s[1]} !`,beastIcon(s));s[5]>2?sfx.up():sfx.pick();addXP(1);dexAdd('b',s)},450)}
 /* Carnet : rangé comme le Casier et les Habitants. Poissons / Insectes, du plus rare au plus commun ; tout est visible,
    les espèces jamais vues restent en case grise avec leur sprite un peu passé ; on touche une case pour voir sa fiche en haut. */
-let dexView='f',dexSel=null;const DEX_SRC={f:'dans les fleurs',t:'dans les arbres',r:'sous les rochers',n:'la nuit, dans l’herbe'};
+const dexFresh={f:new WeakMap(),b:new WeakMap()};let dexView='f',dexSel=null;const DEX_SRC={f:'dans les fleurs',t:'dans les arbres',r:'sous les rochers',n:'la nuit, dans l’herbe'};
 function dexGrey(s){const k='g'+s[0];if(SPI[k])return SPI[k];const o=beastIcon(s),t=document.createElement('canvas');t.width=o.width;t.height=o.height;const g=t.getContext('2d');g.drawImage(o,0,0);
  const d=g.getImageData(0,0,t.width,t.height),q=d.data;for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;const l=q[i]*.3+q[i+1]*.59+q[i+2]*.11;for(let j=0;j<3;j++)q[i+j]=(q[i+j]*.45+l*.55)*.8+20}g.putImageData(d,0,0);return SPI[k]=t}
 /* en vitrine, chaque espèce vit : le poisson nage d'un côté à l'autre, l'insecte volette sur place ; les rares scintillent */
@@ -3663,35 +3688,59 @@ function dexDraw(cv,t){if(RM)t=0;const{_k:kind,_s:s,_got:got,_big:big}=cv,g=cv.g
  if(kind==='f'&&!RM&&s[0]!=='hippocampe'&&s[0]!=='lune'){const n=Math.round(ic.width*.4);for(let i=0;i<n;i++)g.drawImage(ic,i,0,1,ic.height,X+i*sc,Y+Math.round(Math.sin(t*5+i*.16)*1.6*(1-i/n))*sc,sc,h);g.drawImage(ic,n,0,ic.width-n,ic.height,X+n*sc,Y,w-n*sc,h)}
  else{const q=BEAST_FLAP.includes(s[0])&&!RM?[1,1,1,1,1,.8,.56,.8][Math.floor(t*7)%8]:1,z=Math.round(w*q/2)*2;g.drawImage(ic,X+Math.round((w-z)/2),Y,z,h)}g.restore()}
 /* les trois pages du carnet : Habitants (page `hab`), Poissons et Insectes (page `carnet`). Le bouton rouvre la dernière page vue, ou les Habitants si une invitation attend */
-let carLast='h';function carnetNav(B,on){carLast=on;bookNav(B,[['h','Habitants'],['f','Poissons'],['b','Insectes']],on,k=>{if(k==='h'){habView='h';return openSheet('hab')}dexView=k;dexSel=null;openSheet('carnet')})}
+let carLast='h';function carnetNav(B,on){carLast=on;bookNav(B,[['h','Habitants'],['f','Poissons'],['b','Insectes']],on,k=>{if(k==='h'){habView='h';return openSheet('hab')}dexView=k;dexSel=null;openSheet('carnet')});
+ const nav=B.lastElementChild;nav.classList.add('dexNav');for(const [i,k,L] of [[1,'f',FISH],[2,'b',BUGS]]){const n=L.filter(s=>S.dex?.[k+':'+s[0]]).length;nav.children[i].append(del('small','',n+' / '+L.length))}}
 function carnetOpen(){if((S.invit||0)+(S.invitR||0)||carLast==='h'){habView='h';openSheet('hab')}else{dexView=carLast;openSheet('carnet')}}
 function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s[0]]).length;
  carnetNav(B,dexView);
  const kind=dexView,list=[...(kind==='f'?FISH:BUGS)].sort((a,b)=>b[5]-a[5]||a[1].localeCompare(b[1],'fr')),now=activeNow(list);
- const sel=list.find(s=>s[0]===dexSel)||list.find(s=>now.includes(s)&&!S.dex?.[kind+':'+s[0]])||list.find(s=>S.dex?.[kind+':'+s[0]])||list[0];dexSel=sel[0];
- const re=()=>{const y=$('sbody').scrollTop;openSheet('carnet');$('sbody').scrollTop=y};
+ // Les clés non numériques suivent l’ordre des premières prises, même après rechargement.
+ const ids=Object.keys(S.dex||{}).reverse(),lastId=ids.find(id=>id.startsWith(kind+':')&&list.some(x=>id===kind+':'+x[0])),last=list.find(x=>kind+':'+x[0]===lastId);
+ const fresh=last&&dexFresh[kind].get(S.dex)===lastId;
+ let sel=(fresh&&last)||list.find(s=>s[0]===dexSel)||list.find(s=>now.includes(s)&&!S.dex?.[kind+':'+s[0]])||last||list[0],chosen,lastCard;
+ const hero=del('div','lkhero hbhero dexHero'),fact=del('p','dexfact'),cv=document.createElement('canvas');
+ function detail(){
+ dexSel=sel[0];
  const e=S.dex?.[kind+':'+sel[0]],R=RAR[sel[5]];
- const hero=document.createElement('div');hero.className='lkhero hbhero';hero.style.setProperty('--rc',R[1]);
- const cv=document.createElement('canvas');cv.className='lockc px';cv.width=56;cv.height=64;cv._k=kind;cv._s=sel;cv._got=!!e;cv._big=1;cv._draw=dexDraw;cv._off=0;hero.append(cv);
+ hero.replaceChildren();hero.style.setProperty('--rc',R[1]);
+ cv.className='lockc px';cv.width=56;cv.height=64;cv._k=kind;cv._s=sel;cv._got=!!e;cv._big=1;cv._draw=dexDraw;cv._off=0;hero.append(cv);
  const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel[1];
  const rt=document.createElement('span');rt.className='rar';rt.textContent=R[0];rt.style.background=R[1];inf.append(b,rt);
  const sm=t=>{const x=document.createElement('small');x.textContent=t;inf.append(x);return x};
  sm(`${[...sel[3]].map(x=>SEAN[x]).join(', ').replace(/^./,c=>c.toUpperCase())} · ${hTxt(sel[4])}${sel[7]?' · sous la pluie':''}`);
  if(kind==='b')sm(`Se cache ${DEX_SRC[sel[6]]}.`);
- if(e)sm(kind==='f'?`Record : ${e.max} cm · pêché ×${e.n}`:`Attrapé ×${e.n}`).className='hbtal';
+ if(e)sm(kind==='f'?`Record de ${e.max} cm · ×${e.n}`:`Captures ×${e.n}`).className='hbtal';
  else sm(now.includes(sel)?'De sortie en ce moment !':'Pas encore dans ton carnet.').className='hbhow';
  if(sel[8])curTxt(sm(''),`Se vend ${nFr(price(beastK(sel)))} p.`);
- hero.append(inf);B.append(hero);B.append(del('p','dexfact',BEAST_T[sel[0]]));
+ hero.append(inf);dexDraw(cv,0);fact.textContent=BEAST_T[sel[0]];
+ }
+ function select(s,d){
+  if(chosen===d)return;
+  sfx.pick();chosen.classList.remove('sel');chosen.setAttribute('aria-pressed','false');
+  chosen=d;sel=s;d.classList.add('sel');d.setAttribute('aria-pressed','true');detail()
+ }
+ detail();B.append(hero,fact);
+ if(last){
+  const btn=del('button','dexLast'+(fresh?' fresh':'')),txt=del('span');btn.type='button';
+  txt.append(del('small','','Dernière découverte'),del('b','',last[1]));btn.append(txt);
+  btn.onclick=()=>{select(last,lastCard);B.scrollTop=0};B.append(btn);
+  if(fresh)dexFresh[kind].delete(S.dex)
+ }
  const nx=Math.ceil((n+1)/5)*5,left=DEX_TOT-n,prog=del('div','colb dexpages'+(left<=0?' full':''));
  prog.append(del('b','',left<=0?'Carnet complet !':nx<=DEX_TOT?'Pages du carnet':left===1?'Plus qu’une espèce !':`Encore ${left} espèces !`),qBar(n,DEX_TOT));
  if(nx<=DEX_TOT)prog.append(del('small','',`+${nx*20} pièces à ${nx} pages`));B.append(prog);
  {const se=SEAL[TH.season],L=list.filter(s=>s[3].includes(se)),hv=L.filter(s=>S.dex?.[kind+':'+s[0]]).length,full=cnt(kind,list)>=list.length;colBar(B,full?`Tous les ${kind==='f'?'poissons':'insectes'} sont trouvés`:`${kind==='f'?'Poissons':'Insectes'} de cette saison`,full?list.length:hv,full?list.length:L.length)}
- const g=document.createElement('div');g.className='lkgrid hbgrid';
- list.forEach((s,i)=>{const k=kind+':'+s[0],hg=!!S.dex?.[k],d=document.createElement('div');d.className='lkcard'+(s===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',RAR[s[5]][1]);
+ const g=del('div','lkgrid hbgrid dexGrid');
+ list.forEach((s,i)=>{
+  if(i===0||list[i-1][5]!==s[5]){
+   const group=list.filter(x=>x[5]===s[5]),head=del('div','dexShelf',RAR[s[5]][0]);
+   head.style.setProperty('--rc',RAR[s[5]][1]);head.append(del('small','',cnt(kind,group)+' / '+group.length));g.append(head)
+  }
+ const k=kind+':'+s[0],hg=!!S.dex?.[k],d=document.createElement('button');d.type='button';d.setAttribute('aria-label',s[1]+', '+RAR[s[5]][0]+(hg?', trouvé':', à découvrir'));d.setAttribute('aria-pressed',String(s===sel));if(s===sel)chosen=d;d.className='lkcard'+(s===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',RAR[s[5]][1]);
   const c=document.createElement('canvas');c.className='lockc px';c.width=56;c.height=64;c._k=kind;c._s=s;c._got=hg;c._draw=dexDraw;c._off=i*.37;d.append(c);
   if(hg){const mark=del('i','ok','✓');mark.setAttribute('aria-label','Déjà trouvé');d.append(mark)}
   const t=document.createElement('span');t.textContent=s[1];d.append(t);
-  d.onclick=()=>{if(dexSel===s[0])return;sfx.pick();dexSel=s[0];re()};g.append(d)});
+  d.onclick=()=>select(s,d);g.append(d);if(s===last)lastCard=d});
  B.append(g);lockLoop()}
 /* Objectifs express : 3 mini-missions renouvelées toutes les 3 heures */
 const EXP_POOL=[['bois','Récolter 5 bois',5],['pierre','Casser 4 pierres',4],['fleur','Cueillir 3 fleurs',3],['poisson','Pêcher 2 poissons',2],['insecte','Attraper 1 insecte',1],['talk','Terminer 2 discussions',2],['fruit','Cueillir 3 fruits',3],['help','Aider 1 habitant',1],['gift','Offrir 1 cadeau',1],['craft','Fabriquer 1 objet',1]];
