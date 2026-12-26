@@ -757,24 +757,49 @@ button:disabled{cursor:default}
 .pocket .wardrobeGrid .ok{background:#26654a;border-color:#fff6e2;box-shadow:0 1px #392337}
 @media(max-width:360px){.pocket .wardrobe canvas{width:92px;height:105px;align-self:center}.pocket .wardrobeGrid button.lkcard{font-size:13px}}
 /* B5 — la même marque sur la fiche, la vignette et le titre du groupe. */
-.pocket [data-tier="0"]{--foil:#f1ece5;--rim:#776478;--cut:inset(14% round 16%)}
-.pocket [data-tier="1"]{--foil:#c6efff;--rim:#285788;--cut:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.pocket [data-tier="2"]{--foil:#ecd7ff;--rim:#67398c;--cut:polygon(50% 0,66% 33%,100% 50%,66% 67%,50% 100%,34% 67%,0 50%,34% 33%)}
-.pocket [data-tier="3"]{--foil:#fff1a8;--rim:#8e471b;--cut:polygon(0 18%,28% 42%,50% 0,72% 42%,100% 18%,85% 90%,15% 90%)}
-.pocket [data-tier="4"]{--foil:#ffdaf5;--rim:#85386d;--cut:polygon(50% 0,63% 28%,95% 17%,78% 50%,95% 83%,63% 72%,50% 100%,37% 72%,5% 83%,22% 50%,5% 17%,37% 28%)}
-.pocket :is(.wardrobe,.rarh)[data-tier] .rar{display:inline-flex;align-items:center;gap:4px;position:relative;overflow:hidden;border-color:var(--rim);background:linear-gradient(var(--foil) 48%,var(--rc) 49%)!important;color:#392337;box-shadow:inset 0 1px #fff9e9,0 1px var(--rim)}
-.pocket :is(.wardrobe,.rarh)[data-tier] .rar::before,.wardrobeGrid [data-tier]::before{content:'';flex:none;width:13px;height:13px;background:var(--rim);clip-path:var(--cut);pointer-events:none}
+:is(.pocket,.shopx) [data-tier="0"]{--foil:#f1ece5;--rim:#776478;--cut:inset(14% round 16%)}
+:is(.pocket,.shopx) [data-tier="1"]{--foil:#c6efff;--rim:#285788;--cut:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+:is(.pocket,.shopx) [data-tier="2"]{--foil:#ecd7ff;--rim:#67398c;--cut:polygon(50% 0,66% 33%,100% 50%,66% 67%,50% 100%,34% 67%,0 50%,34% 33%)}
+:is(.pocket,.shopx) [data-tier="3"]{--foil:#fff1a8;--rim:#8e471b;--cut:polygon(0 18%,28% 42%,50% 0,72% 42%,100% 18%,85% 90%,15% 90%)}
+:is(.pocket,.shopx) [data-tier="4"]{--foil:#ffdaf5;--rim:#85386d;--cut:polygon(50% 0,63% 28%,95% 17%,78% 50%,95% 83%,63% 72%,50% 100%,37% 72%,5% 83%,22% 50%,5% 17%,37% 28%)}
+:is(.pocket .wardrobe,.pocket .rarh,.shopx .sdt)[data-tier] .rar{display:inline-flex;align-items:center;gap:4px;position:relative;overflow:hidden;border-color:var(--rim);background:linear-gradient(var(--foil) 48%,var(--rc) 49%)!important;color:#392337;box-shadow:inset 0 1px #fff9e9,0 1px var(--rim)}
+:is(.pocket .wardrobe,.pocket .rarh,.shopx .sdt)[data-tier] .rar::before,.wardrobeGrid [data-tier]::before{content:'';flex:none;width:13px;height:13px;background:var(--rim);clip-path:var(--cut);pointer-events:none}
 .wardrobeGrid [data-tier]::before{position:absolute;top:4px;left:4px;z-index:1;background:var(--foil)}
 .wardrobeGrid [data-tier]::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:8px;background:linear-gradient(135deg,#402942 24px,transparent 24px);box-shadow:inset 0 2px #fff4d680}
 .pocket .wardrobe .lkeq:not(:disabled){color:#173e30;background:linear-gradient(#a7ecaf 48%,#78cf8d 49%);text-shadow:0 1px #e6f9d1}
 .pocket .wardrobe[data-tier] canvas{border-color:var(--rim);border-bottom-color:var(--rc);box-shadow:0 2px var(--rim),0 0 0 2px var(--foil)}
 .pocket .bagTile[data-tier]{background:linear-gradient(150deg,var(--foil),#fffaf0 55%);border-color:var(--rim);box-shadow:inset 0 2px #fffdf6,inset 0 -5px var(--rc),0 2px #5a3a2833}
 .pocket .bagTile[data-tier] b{order:-1;background:var(--rim);color:#fffdf6}
-.pocket [data-tier="4"] .rar{background:linear-gradient(115deg,#9eefff,#ffdaf5 55%,#ffda91)!important}
+:is(.pocket,.shopx) [data-tier="4"] .rar{background:linear-gradient(115deg,#9eefff,#ffdaf5 55%,#ffda91)!important}
 @media(prefers-reduced-motion:no-preference){
  .wardrobe:is([data-tier="2"],[data-tier="3"],[data-tier="4"]) .rar::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 37%,#fffdf688 42% 52%,transparent 55%);animation:foilPass .52s ease-out both}
 }
 @keyframes foilPass{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* B6 — les étiquettes restent à l'extérieur de la zone de dessin. */
+.shopx .scard[data-tier]{border-radius:13px;background:#392337;color:#fff6e2;padding:0;text-align:left;line-height:1.15;white-space:normal;align-items:stretch}
+.shopx .scard .snm{padding:5px 5px 6px;gap:4px;background:linear-gradient(#51344b,#392337)}
+.shopx .scard .snm b{font-size:14px;text-transform:none;overflow-wrap:anywhere}
+.shopx .scard.big .snm b{font-size:17px}
+.shopx .scard .snm small{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.shopx .scard .snm .spr{display:flex;align-items:center;gap:2px;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere;color:#ffdf89}
+.shopx .scard .spr s{font-size:13px;color:#e4cddd;font-weight:400;margin-right:4px}
+.shopx .scard .rband{background:linear-gradient(var(--foil) 48%,var(--rc) 49%);font-weight:400;letter-spacing:0;font-size:13px}
+.shopx .scard.big .rband{font-size:15px;display:flex;align-items:center;justify-content:center;gap:5px}
+.shopx .scard.big .rband::before,.shopx .scard.big .rband::after{content:'';width:12px;height:12px;clip-path:var(--cut);background:var(--rim)}
+.shopx .scard .shopTags{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.shopx .scard .shopTags .stag{position:static;transform:none;font-size:13px;line-height:16px;padding:1px 4px;border:0;border-radius:5px;background:#ffdb94;color:#54301a}
+.shopx .scard .shopTags .own{background:#b4edc4;color:#214534}
+.shopx .sdt[data-tier]{border-left:4px solid var(--rc);padding:2px 0 2px 9px}
+.shopx .sdt b{text-transform:none;overflow-wrap:anywhere}
+.shopx .sdt small{font-size:15px;line-height:1.25}
+.shopx .sdet{border-radius:16px}
+.shopx .scard:focus-visible{outline:3px solid #228d90;outline-offset:3px}
+#toast .bought{display:flex;align-items:center;gap:9px;text-align:left}
+#toast .bought::before{content:'✓';background:#28604c;color:#fff6e2;border-radius:50%;font-size:17px;line-height:25px;text-align:center;flex:none;width:25px}
+#toast .bought b,#toast .bought small{display:block;overflow-wrap:anywhere}
+#toast .bought small{font-size:14px;color:#34614e}
+@media(prefers-reduced-motion:no-preference){#toast .bought::before{animation:shopCheck .2s ease-out}}
+@keyframes shopCheck{from{transform:scale(.6)}70%{transform:scale(1.09)}to{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -4587,43 +4612,51 @@ function watchCards(kind,cards){
 }
 function visibleCards(cards){const box=$('sbody').getBoundingClientRect();return Array.from(cards).filter(c=>{const b=c.getBoundingClientRect();return b.bottom>=box.top-48&&b.top<=box.bottom+48})}
 function shopLoop(){cancelAnimationFrame(shopRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.shopc');const near=watchCards('shop',cards);if(!cards.length)return;let last=-Infinity;const step=now=>{if(!SHOPX.includes(sheet)||!cards[0].isConnected)return;if(now-last<32){shopRaf=requestAnimationFrame(step);return}last=now;const cvs=near();const t=(performance.now()-t0)/1000;
- let lz=performance.now();for(const cv of cvs){if(!cv._set&&cv._setF&&performance.now()-lz<5)cv._set=cv._setF();if(!cv._img&&cv._imgF&&performance.now()-lz<5)cv._img=cv._imgF();if(cv._set)shopDraw(cv,cv._set,t+cv._off,cv._c,cv._big);else if(cv._draw)cv._draw(cv,t+cv._off)}const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));if(cd._seconds!==s){cd._seconds=s;cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}}
+ let lz=performance.now();for(const cv of cvs){if(!cv._set&&cv._setF&&performance.now()-lz<5)cv._set=cv._setF();if(!cv._img&&cv._imgF&&performance.now()-lz<5)cv._img=cv._imgF();const phase=RM?0:t+cv._off;if(cv._set)shopDraw(cv,cv._set,phase,cv._c,cv._big);else if(cv._draw)cv._draw(cv,phase)}const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));if(cd._seconds!==s){cd._seconds=s;cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}}
  shopRaf=requestAnimationFrame(step)};shopRaf=requestAnimationFrame(step)}
-function shopCard(B,c,D,big,i){const has=cosHas(c),price=shopPrice(c,D);const d=document.createElement('div');d.className='scard r'+c.r+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[c.r][1]);
+function shopLabel(d,n,r){
+ tierFrame(d,r);const tags=d.querySelectorAll('.stag');
+ if(tags.length){const line=del('span','shopTags');line.append(...tags);const price=n.lastChild;if(price.textContent==='✓')price.replaceWith(line);else n.insertBefore(line,price)}
+}
+function shopBought(name,where){
+ toast(name+' · '+where);const t=$('toast'),box=del('div','bought'),info=del('div');
+ info.append(del('b','',name),del('small','',where));box.append(info);t.replaceChildren(box)
+}
+function shopCard(B,c,D,big,i){const has=cosHas(c),price=shopPrice(c,D);const d=document.createElement('button');d.type='button';d.className='scard r'+c.r+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[c.r][1]);
  const cv=document.createElement('canvas');cv.className='shopc px';cv.width=big?72:56;cv.height=big?84:62;cv._setF=()=>shopSet(c);cv._c=c;cv._off=i*1.3;d.append(cv);
  if(c===D.promo){const p=document.createElement('i');p.className='stag';p.textContent='−30 %';d.append(p)}
  if(has){const p=document.createElement('i');p.className='stag own';p.textContent='Possédé';d.append(p)}
- const n=document.createElement('div');n.className='snm';const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('small');s.innerHTML='';
+ const n=document.createElement('span');n.className='snm';const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('small');s.innerHTML='';
  const pr=document.createElement('span');pr.className='spr';curTxt(pr,has?'✓':`${price} ◆`);if(c===D.promo&&!has){const x=document.createElement('s');x.textContent=cosPrice(c);pr.prepend(x,' ')}s.append(pr);n.append(b,s);d.append(rBand(c.r),n);
- d.onclick=()=>{sfx.pick();shopSel=c;openSheet('etoile')};B.append(d)}
+ shopLabel(d,n,c.r);d.onclick=()=>{sfx.pick();shopSel=c;openSheet('etoile')};B.append(d)}
 /* mascottes en vitrine : même carte que les skins, fond de rareté, animées */
 /* bandeau de la Boutique : gros diamant animé, reflet qui glisse */
 function premBan(B){const d=document.createElement('div');d.className='pban';const i=document.createElement('img');i.className='px';i.alt='';i.dataset.cur='d';i.src=icoURL(IC.star);const t=document.createElement('div');const b=document.createElement('b');b.textContent='Boutique premium';const s=document.createElement('small');curTxt(s,`Tu as ${S.stars} ◆`);t.append(b,s);d.append(i,t);B.append(d)}
 function shopSec(B,t){const d=document.createElement('div');d.className='ssec';d.textContent=t;B.append(d)}
-function petShopCard(B,a,D,big,i){const has=!!PS().got[a.id],price=petPrice(a);const d=document.createElement('div');d.className='scard r'+petR(a)+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
+function petShopCard(B,a,D,big,i){const has=!!PS().got[a.id],price=petPrice(a);const d=document.createElement('button');d.type='button';d.className='scard r'+petR(a)+(big?' big':'')+(has?' own':'');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
  const cv=document.createElement('canvas');cv.className='shopc px';cv.width=big?72:56;cv.height=big?84:62;cv._pet=a;cv._draw=petCardDraw;cv._off=i*1.3;d.append(cv);
  if(has){const p=document.createElement('i');p.className='stag own';p.textContent='Possédée';d.append(p)}
- const n=document.createElement('div');n.className='snm';const b=document.createElement('b');b.textContent=a.n;const s=document.createElement('small');
+ const n=document.createElement('span');n.className='snm';const b=document.createElement('b');b.textContent=a.n;const s=document.createElement('small');
  const pr=document.createElement('span');pr.className='spr';curTxt(pr,has?'✓':`${price} ◆`);s.append(pr);n.append(b,s);d.append(rBand(petR(a)),n);
- d.onclick=()=>{sfx.pick();shopSel={pet:a};openSheet('etoile')};B.append(d)}
+ shopLabel(d,n,petR(a));d.onclick=()=>{sfx.pick();shopSel={pet:a};openSheet('etoile')};B.append(d)}
 function petShopDetail(B,a,D,p){const ps=PS(),has=!!ps.got[a.id],price=petPrice(a),on=ps.eq===a.id,inShop=D.pf.includes(a)||D.pd.includes(a);const back=btn('← Boutique',()=>{shopSel=null;openSheet('etoile')});back.className='sback';B.append(back);
  const d=document.createElement('div');d.className='sdet r'+petR(a);d.style.setProperty('--rc',COS_RAR[petR(a)][1]);const cv=document.createElement('canvas');cv.className='shopc px';cv.width=96;cv.height=104;cv._pet=a;cv._draw=petCardDraw;cv._off=0;d.append(cv);B.append(d);
- const t=document.createElement('div');t.className='sdt';const b=document.createElement('b');b.textContent=a.n;const s=document.createElement('small');s.append(petTag(a),` Mascotte · ${a.desc}`);t.append(b,s);B.append(t);
+ const t=document.createElement('div');t.className='sdt';tierFrame(t,petR(a));t.style.setProperty('--rc',COS_RAR[petR(a)][1]);const b=document.createElement('b');b.textContent=a.n;const s=document.createElement('small');s.append(petTag(a),` Mascotte · ${a.desc}`);t.append(b,s);B.append(t);
  p(`Bonus quand elle vit autour de ta tente : ${petPk(a)}.`);
  p(has?(on?'Elle vit déjà autour de ta tente.':'Elle est à toi : installe-la quand tu veux (Inventaire → Casier → Mascottes).'):`${['','Une petite boule de poils toute simple.','Elle sautille et laisse quelques étincelles.','Un halo doux, des reflets, et elle accourt quand tu passes !','Elle flotte, brille de mille feux et te fait la fête.'][a.r]} Une fois achetée, elle est à toi pour toujours.${inShop?'':' Elle n’est pas en boutique aujourd’hui.'}`);
  const row2=document.createElement('div');row2.className='sbuy';
  if(has)row2.append(on?btn('Autour de ta tente ✓',()=>{},true):btn('Installer autour de ma tente',()=>{petEquip(a.id);sfx.up();toast(`${a.n} s’installe autour de ta tente !`);openSheet('etoile')}));
- else if(inShop)row2.append(btn(`Acheter · ${price} ◆`,()=>tx(0,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de diamants')}S.stars-=price;ps.got[a.id]=1;petEquip(a.id);sfx.up();stat('cosmetique');toast(`${a.n} : à toi pour toujours ! Elle t’attend autour de ta tente.`);save();shopSel=null;openSheet('etoile')}),S.stars<price),...(S.stars<price?[lack(S.stars,price,'diamant','diamants')]:[]));
+ else if(inShop)row2.append(btn(`Acheter · ${price} ◆`,()=>tx(0,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de diamants')}S.stars-=price;ps.got[a.id]=1;petEquip(a.id);sfx.up();stat('cosmetique');shopBought(a.n,'Installée autour de ta tente');save();shopSel=null;openSheet('etoile')}),S.stars<price),...(S.stars<price?[lack(S.stars,price,'diamant','diamants')]:[]));
  B.append(row2);shopLoop()}
 function starTab(B,h3,p){const D=shopDay();
  if(shopSel&&shopSel.pet)return petShopDetail(B,shopSel.pet,D,p);
  if(shopSel){const c=shopSel,has=cosHas(c),price=shopPrice(c,D),on=has&&cosOn(c);const back=btn('← Boutique',()=>{shopSel=null;openSheet('etoile')});back.className='sback';B.append(back);
   const d=document.createElement('div');d.className='sdet r'+c.r;d.style.setProperty('--rc',COS_RAR[c.r][1]);const cv=document.createElement('canvas');cv.className='shopc px';cv.width=96;cv.height=104;cv._set=shopSet(c);cv._c=c;cv._off=0;cv._big=1;d.append(cv);B.append(d);
-  const t=document.createElement('div');t.className='sdt';const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('small');s.append(rarTag(c),` ${COS_DESC[c.cat]||''}`);t.append(b,s);B.append(t);
+  const t=document.createElement('div');t.className='sdt';tierFrame(t,c.r);t.style.setProperty('--rc',COS_RAR[c.r][1]);const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('small');s.append(rarTag(c),` ${COS_DESC[c.cat]||''}`);t.append(b,s);B.append(t);
   p(has?'Il est à toi : porte-le quand tu veux depuis Inventaire → Casier.':`Essayé sur ton personnage. Une fois acheté, il est à toi pour toujours.${D.feat.includes(c)||D.day.includes(c)?'':' Il n’est pas en boutique aujourd’hui.'}`);
   const row2=document.createElement('div');row2.className='sbuy';
   if(has)row2.append(on?btn('Porté ✓',()=>{},true):btn('Porter',()=>{cosEquip(c);sfx.sel();openSheet('etoile')}));
-  else if(D.feat.includes(c)||D.day.includes(c))row2.append(btn(`Acheter · ${price} ◆`,()=>tx(0,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de diamants')}S.stars-=price;cosGive(c.id);cosEquip(c);sfx.up();stat('cosmetique');toast(`${c.n} : à toi pour toujours !`);save();shopSel=null;openSheet('etoile')}),S.stars<price),...(S.stars<price?[lack(S.stars,price,'diamant','diamants')]:[]));
+  else if(D.feat.includes(c)||D.day.includes(c))row2.append(btn(`Acheter · ${price} ◆`,()=>tx(0,()=>{if(S.stars<price){sfx.no();return toast('Pas assez de diamants')}S.stars-=price;cosGive(c.id);cosEquip(c);sfx.up();stat('cosmetique');shopBought(c.n,'Tenue équipée · Casier');save();shopSel=null;openSheet('etoile')}),S.stars<price),...(S.stars<price?[lack(S.stars,price,'diamant','diamants')]:[]));
   B.append(row2);shopLoop();return}
  premBan(B);shopSec(B,'◆ Skins');const hd=document.createElement('div');hd.className='shd';hd.innerHTML='';const h=document.createElement('b');h.textContent='Vedettes';const cd=document.createElement('small');cd.append('Nouvelle boutique dans ');const sp=document.createElement('span');sp.id='shopcd';cd.append(sp);hd.append(h,cd);B.append(hd);
  const f=document.createElement('div');f.className='sgrid feat';D.feat.forEach((c,i)=>shopCard(f,c,D,1,i));B.append(f);
@@ -4653,17 +4686,17 @@ function itemDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.ima
  const sc=Math.min((W-8)/c.width,(H-14)/c.height),k=sc>=1?Math.floor(sc):sc,w=c.width*k,h=c.height*k,bob=Math.round(Math.sin(t*2.2)*1.5);
  g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(W/2,H-6,Math.min(W*.4,w*.45),3,0,0,7);g.fill();g.drawImage(c,Math.round(W/2-w/2),Math.round(H-6-h+bob-2),Math.round(w),Math.round(h))}
 /* carte d'article générique : it = {n, r, sub, price, img, tag, own, sel} */
-function itemCard(B,it,big,i){const d=document.createElement('div');d.className='scard r'+it.r+(big?' big':'')+(it.own?' own':'');d.style.setProperty('--rc',COS_RAR[it.r][1]);
+function itemCard(B,it,big,i){const d=document.createElement('button');d.type='button';d.className='scard r'+it.r+(big?' big':'')+(it.own?' own':'');d.style.setProperty('--rc',COS_RAR[it.r][1]);
  const cv=document.createElement('canvas');cv.className='shopc px';cv.width=big?72:56;cv.height=big?84:62;cv._img=it.img;cv._imgF=it.imgF;cv._r=it.r;cv._off=i*1.3;cv._draw=it.draw||itemDraw;d.append(cv);
  if(it.tag){const p=document.createElement('i');p.className='stag';p.textContent=it.tag;d.append(p)}
- if(it.own){const p=document.createElement('i');p.className='stag own';p.textContent=it.own;d.append(p)}
- const n=document.createElement('div');n.className='snm';const b=document.createElement('b');b.textContent=it.n;const s=document.createElement('small');const pr=document.createElement('span');pr.className='spr';curTxt(pr,it.price);if(it.old){const x=document.createElement('s');x.textContent=it.old;pr.prepend(x,' ')}if(it.sub){const r=document.createElement('span');r.textContent=it.sub;s.append(r)}s.append(pr);n.append(b,s);d.append(rBand(it.r),n);
- d.onclick=()=>{sfx.pick();it.sel()};B.append(d);return d}
+ if(it.own&&it.own!==it.price){const p=document.createElement('i');p.className='stag own';p.textContent=it.own;d.append(p)}
+ const n=document.createElement('span');n.className='snm';const b=document.createElement('b');b.textContent=it.n;const s=document.createElement('small');const pr=document.createElement('span');pr.className='spr';curTxt(pr,it.price);if(it.old){const x=document.createElement('s');x.textContent=it.old;pr.prepend(x,' ')}if(it.sub){const r=document.createElement('span');r.textContent=it.sub;s.append(r)}s.append(pr);n.append(b,s);d.append(rBand(it.r),n);
+ shopLabel(d,n,it.r);d.onclick=()=>{sfx.pick();it.sel()};B.append(d);return d}
 function shopHead(B,title,right,cd){const hd=document.createElement('div');hd.className='shd';const h=document.createElement('b');h.textContent=title;const s=document.createElement('small');if(cd){s.append('Nouvelle boutique dans ');const sp=document.createElement('span');sp.id='shopcd';s.append(sp)}else curTxt(s,right||'');hd.append(h,s);B.append(hd)}
 function shopGrid(B,feat){const g=document.createElement('div');g.className='sgrid'+(feat?' feat':'');B.append(g);return g}
 function shopDetail(B,it,back,lines,buy){const bk=btn('← '+back[0],back[1]);bk.className='sback';B.append(bk);
  const d=document.createElement('div');d.className='sdet r'+it.r;d.style.setProperty('--rc',COS_RAR[it.r][1]);const cv=document.createElement('canvas');cv.className='shopc px';cv.width=it.wide?160:96;cv.height=104;if(it.big){cv.width=250;cv.height=270;cv._k=it.big;it.draw=grdCard;d.classList.add('big')}cv._img=it.detImg?it.detImg():it.img||(it.imgF&&it.imgF());cv._r=it.r;cv._off=0;cv._draw=it.draw||itemDraw;d.append(cv);B.append(d);
- const t=document.createElement('div');t.className='sdt';const b=document.createElement('b');b.textContent=it.n;const s=document.createElement('small');s.append(rarTag({r:it.r}),' '+(it.kind||''));t.append(b,s);B.append(t);
+ const t=document.createElement('div');t.className='sdt';tierFrame(t,it.r);t.style.setProperty('--rc',COS_RAR[it.r][1]);const b=document.createElement('b');b.textContent=it.n;const s=document.createElement('small');s.append(rarTag({r:it.r}),' '+(it.kind||''));t.append(b,s);B.append(t);
  for(const l of lines)if(l){const q=document.createElement('p');q.textContent=l;B.append(q)}const row2=document.createElement('div');row2.className='sbuy';for(const x of buy)row2.append(x);B.append(row2);shopLoop()}
 const coinBtn=(label,cost,fn)=>{const b=btn(label,()=>tx(0,()=>{if(S.coins<cost){sfx.no();return toast('Pas assez de pièces')}fn();save()}),S.coins<cost);if(S.coins<cost){const f=document.createDocumentFragment();f.append(b,lack(S.coins,cost,'pièce','pièces'));return f}return b};
 
@@ -4694,7 +4727,7 @@ function bricTab(B,h3,p){const D=bricDay();S.bb=S.bb&&S.bb.day===D.key?S.bb:{day
  if(bricView==='chemins'&&pathSel!==null)return bricPaths(B,h3,p);
  if(bricSel){const k=bricSel,it=bricItem(k,D),cl=decoR(k)===0,sold=!cl&&S.bb.b.includes(k),c=bricPrice(k,D),inShop=cl||D.feat.includes(k)||D.day.includes(k);it.kind='Décoration · '+serName(k);if(GRAND[k])it.big=k;
   return shopDetail(B,it,['Boutique',()=>{bricSel=null;openSheet('bric')}],[`+${DECO[k][1]} charme pour ton bourg${SIZE_TXT(k)}.`,S.dinv[k]>0?`Tu en as déjà ${S.dinv[k]} dans ton inventaire.`:'',cl?'Un classique : toujours en rayon, achète-en autant que tu veux.':'Pièce du jour : un seul exemplaire, le stock change à minuit.',nightPrice()?'🌙 Tarif de nuit : +25 % jusqu’à 6 h du matin.':''],
-   [sold||!inShop?btn(sold?'Vendu ! Nouveau stock demain.':'Pas en boutique aujourd’hui',()=>{},true):coinBtn(`Acheter · ${c} p.`,c,()=>{S.coins-=c;S.dinv[k]=(S.dinv[k]||0)+1;if(!cl)S.bb.b.push(k);sfx.coin();stat('achat');toast(`${DECO[k][0]} : dans ton inventaire, onglet Sac !`);save();bricSel=null;openSheet('bric')})])}
+   [sold||!inShop?btn(sold?'Vendu ! Nouveau stock demain.':'Pas en boutique aujourd’hui',()=>{},true):coinBtn(`Acheter · ${c} p.`,c,()=>{S.coins-=c;S.dinv[k]=(S.dinv[k]||0)+1;if(!cl)S.bb.b.push(k);sfx.coin();stat('achat');shopBought(DECO[k][0],'Ajouté au sac · ×'+S.dinv[k]);save();bricSel=null;openSheet('bric')})])}
  {const sg=document.createElement('div');sg.className='seg';for(const[k,l]of[['acheter','Acheter'],['chemins','Chemins'],['vendre','Vendre']]){const b=btn(l,()=>{bricView=k;sfx.sel();openSheet('bric')});if(bricView===k)b.className='on';sg.append(b)}B.append(sg)}
  if(bricView==='chemins')return bricPaths(B,h3,p);
  if(bricView==='vendre'){shopHead(B,'Vendre',`${S.coins} p.`);p('Plus c’est rare, plus ça rapporte.');
