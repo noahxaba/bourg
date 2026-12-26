@@ -12,6 +12,7 @@ Règles à suivre pour tout nouveau graphisme ou écran.
 - **Variété** : un même objet existe en plusieurs silhouettes (ex. 3 variantes d'arbres) pour casser la répétition.
 
 - **Végétation** : feuillage en touffes rondes, claires en haut à gauche, qui portent leur ombre sur celles de derrière ; neige en petits coussins au bord bleuté. Au vent, les bouts bougent d'un ou deux pixels, chacun à son tour ; le tronc reste droit.
+- **Eau** : sable vu à travers l'eau, eau claire, puis large plus bleu, en bandes tramées (jamais de dégradé lisse). Rives arrondies ; talus de terre et son ombre là où l'herbe surplombe l'eau. Écume d'un pixel, irrégulière, qui avance vite et se retire lentement ; le ciel teinte l'eau à l'aube et au couchant.
 
 ## Palette de base
 | Rôle | Couleurs |
