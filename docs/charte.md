@@ -16,6 +16,7 @@ Règles à suivre pour tout nouveau graphisme ou écran.
 - **Bâtiments** : une matière reconnaissable par toit et par mur (tuiles, écailles, ardoises, chaume, brique, pierre, rondins), 4 nuances au plus, joints d'un pixel. Ombre nette sous chaque rebord ; neige en coussins arrondis depuis le faîte, au bord bleuté, sans cacher la couleur du toit ; un peu d'herbe ou de neige au pied des murs. Fenêtres : reflet de ciel le jour, rideaux et lampe ambrée le soir.
 - **Lumière du jour** : aube rose poudré et pêche avec une brume basse ; matin frais ; midi clair, à peine chaud ; après-midi ambré aux ombres plus présentes ; coucher orange et lavande avec des reflets dorés dans les vitres ; crépuscule violet où les lampes s'allument une à une ; nuit bleu profond, fenêtres ambrées. Halos petits, en paliers tramés, jamais blancs.
 - **Météo** : trois plans (loin derrière les maisons, au milieu, tout près), tailles et vitesses différentes, poussés par le vent commun. Flocons blancs avec une ombre bleutée d'un pixel pour se lire sur la neige ; pluie en traits d'un pixel inclinés par marches ; flaques plates bleu ardoise à reflet clair. Voiles légers, tramés en haut de l'écran seulement : le premier plan reste net.
+- **Personnages** : le pied posé ne quitte pas le sol, les bras balancent à l'inverse des jambes, le corps descend quand le pied se pose et remonte au milieu du pas. Un geste a toujours un élan, une action et un retour. L'ombre rétrécit quand il saute.
 
 ## Palette de base
 | Rôle | Couleurs |
