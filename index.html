@@ -2297,7 +2297,9 @@ const VENT={f:.4,d:1,t:0},VENT_F={Soleil:.42,Nuages:.5,Pluie:.66,Neige:.5,Orage:
 function ventTick(t){const dt=clamp(t-VENT.t,0,.1),k=1-Math.exp(-dt*.7),w=S.wx;VENT.t=t;VENT.f+=((VENT_F[w]||.42)-VENT.f)*k;VENT.d+=((w==='Neige'||w==='Pluie'||w==='Orage'||TH.snow?-1:1)-VENT.d)*k}
 const VENT_N=Float32Array.from({length:256},(_,i)=>vegR(i,7,3)),ventN=u=>{const i=Math.floor(u),f=u-i,a=VENT_N[i&255];return a+(VENT_N[i+1&255]-a)*f*f*(3-2*f)};
 /* le front de la rafale avance dans le sens du vent, un peu de biais ; deux longueurs d'onde pour qu'il ne revienne jamais pareil */
-function ventF(x,z,t){if(RM)return 0;const u=(x*.92+z*.38)*(VENT.d<0?-1:1),g=ventN(u*.115-t*.36+40)*.72+ventN(u*.31-t*.8+90)*.28,r=clamp((g-.5)/.32,0,1);return VENT.f*(.32+1.05*r*r*(3-2*r))}
+function ventF(x,z,t){return RM?0:ventG(x,z,t)}
+/* la même rafale, même quand les animations sont réduites : le son, lui, continue */
+function ventG(x,z,t){const u=(x*.92+z*.38)*(VENT.d<0?-1:1),g=ventN(u*.115-t*.36+40)*.72+ventN(u*.31-t*.8+90)*.28,r=clamp((g-.5)/.32,0,1);return VENT.f*(.32+1.05*r*r*(3-2*r))}
 /* inclinaison : la force pousse, la plante revient ; chacune a son rythme */
 function ventPli(x,z,t){const f=ventF(x,z,t),h=vegR(Math.floor(x*2),Math.floor(z*2),5),w=1.5+h*.9;return VENT.d*f*(.95+.42*Math.sin(t*w+h*40))+.12*Math.sin(t*(.7+h*.5)+h*17)}
 
@@ -2958,7 +2960,7 @@ sfx.door=()=>{nz(420,.09,.05,2);nz(260,.11,.045,1.6,.1);tone(180,.05,'triangle',
 /* deux actions au même instant ne jouent pas deux fois le même bruitage (il sortait deux fois plus fort) */
 const sfxOnce=()=>{for(const k in sfx){const f=sfx[k];let at=-1e9;sfx[k]=()=>{const n=performance.now();if(n-at<60)return;at=n;f()}}};
 /* Pas, menus et oiseaux : des sons très discrets, toujours coupés avec le reste */
-let nzB=null;function nz(f,d,v,q=1.2,w=0,soft=0){if(!ac||muted||ac.state!=='running')return;if(!nzB){nzB=ac.createBuffer(1,ac.sampleRate*.2|0,ac.sampleRate);const a=nzB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=ac.currentTime+Math.max(0,w),src=ac.createBufferSource(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=nzB;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;lp.type='lowpass';lp.frequency.value=soft?2200:20000;if(soft){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.018)}else g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(bp).connect(lp).connect(g).connect(mixer()[2]);src.start(t,Math.random()*.1);src.stop(t+d+.03)}
+let nzB=null;function nz(f,d,v,q=1.2,w=0,soft=0){if(!ac||muted||ac.state!=='running')return;if(!nzB){nzB=ac.createBuffer(1,ac.sampleRate*.4|0,ac.sampleRate);const a=nzB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=ac.currentTime+Math.max(0,w),src=ac.createBufferSource(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=nzB;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;lp.type='lowpass';lp.frequency.value=soft?2200:20000;if(soft){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.018)}else g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(bp).connect(lp).connect(g).connect(mixer()[2]);src.start(t,Math.random()*.2);src.stop(t+d+.03)}
 const prints=[];
 function trackSoil(x,z){
  if(!GP||x<0||z<0||x>=OW||z>=MH)return -1;
@@ -2992,10 +2994,24 @@ function drawTracks(dt,W2S){
  }
  cx.globalAlpha=1
 }
-function stepSnd(){if(!S)return;const ins=S.inside||S.city||inShop();if(!ins&&!S.isle&&P)footMark();if(ins){nz(520+Math.random()*80,.05,.05,2);return}const r=Math.random();nz(900+r*250,.14,.016,.7,0,1);nz(1300+r*300,.09,.007,.8,.035,1)}
+/* bruit de pas : quelques grains par sol, [hauteur, durée, force, finesse, retard, doux]. Un pied sonne un peu plus grave que l'autre, et aucun pas ne ressort pareil. Volume Bruitages. */
+const STEP={
+ neige:[[1000,.14,.016,.7,0,1],[1450,.09,.007,.8,.035,1],[2700,.05,.0035,2,.05,1]],
+ herbe:[[2100,.07,.0136,.6,0,1],[620,.06,.0153,1,0,1],[3200,.05,.0051,.8,.03,1]],
+ sable:[[1500,.15,.010,.45,0,1],[2600,.10,.004,.6,.04,1]],
+ terre:[[430,.06,.039,1.1,0,1],[1700,.05,.0075,.8,.015,1]],
+ pierre:[[1050,.035,.034,1.8],[2300,.022,.0119,1.6,.008]],
+ bois:[[300,.07,.084,2.4],[640,.04,.036,2.6,.004]],
+ pont:[[215,.11,.121,3.2],[520,.06,.0528,3,.006],[1500,.02,.011,1.5,.002]],
+ glace:[[1900,.045,.024,3.6],[3300,.03,.008,4,.012]],
+ carreau:[[820,.03,.0456,2.2],[2600,.018,.0114,2,.006]],
+ tapis:[[340,.07,.0308,1,0,1]],
+ flaque:[[1250,.09,.012,.9,.01,1],[2500,.07,.006,1.2,.035,1]]};
+const STEP_G={[SA]:'sable',[PA]:'terre',[BR]:'pont',[WA]:'pont',[ICE]:'glace',[G_BRI]:'pierre',[G_PLA]:'bois',[G_PAV]:'pierre',10:'pierre'},STEP_H={damier:'carreau',tomettes:'carreau',dalles:'pierre',moquette:'tapis'};
+function stepSoil(){if(inShop())return SHI.h&&STEP_H[(HSI[SHI.k.slice(2)]?.fl||[])[0]]||'bois';if(S.inside)return'bois';const x=Math.floor(P.x),z=Math.floor(P.z);if(!inb(x,z))return'terre';if(isQB(x,z))return'pont';return STEP_G[gnd[ix(x,z)]]||(TH.snow?'neige':'herbe')}
+function stepSnd(){if(!S||!P)return;const out=!S.inside&&!inShop();if(out&&!S.city&&!S.isle)footMark();const k=stepSoil(),go=(L,v)=>{const p=(P.stp&1?.94:1.03)+Math.random()*.1-.05,w=v*(P.run?1.2:1)*(.8+Math.random()*.3);for(const[f,d,a,q,at=0,soft=0]of L)nz(f*p*(.95+Math.random()*.1),d,a*w,q,at,soft)};
+ go(STEP[k],1);if(out&&AIR.wet>.25&&k!=='pont'&&k!=='bois'&&k!=='sable')go(STEP.flaque,AIR.wet*(k==='terre'?1:.7))}
 sfx.open=()=>{tone(520,.05,'sine',.025);tone(780,.08,'sine',.02,.045)};sfx.close=()=>{tone(620,.05,'sine',.02);tone(440,.08,'sine',.016,.045)};sfxOnce();
-function chirp(){const b=2300+Math.random()*900,n=2+(Math.random()*3|0);for(let i=0;i<n;i++){if(!ac||muted||ac.state!=='running')return;const t=ac.currentTime+i*.13,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*1.35,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(mixer()[1]);o.start(t);o.stop(t+.12)}}
-setInterval(()=>{if(!S||mode!=='play'||S.inside||S.city||inShop()||dark()>.25||S.wx==='Neige'||S.wx==='Pluie'||S.wx==='Orage')return;if(!document.hidden&&Math.random()<(hour()<11?.095:TH.snow?.03:.06))chirp()},1000);
 const SCALES={france:[0,2,4,5,7,9,11],japon:[0,1,5,7,8],islande:[0,2,3,5,7,8,10],maroc:[0,1,4,5,7,8,10],bresil:[0,2,4,7,9]};
 /* Thème du bourg : huit mesures en degrés de la gamme locale. */
 let MEL=[],step=0,nextT=0;
@@ -3059,7 +3075,7 @@ function readBourgMidi(buf){
 }
 const musicBook={},mixLevels=[.15,.58,.75];
 try{const u=JSON.parse(localStorage.getItem('bourg-mix'));mixLevels.forEach((v,i)=>{if(u&&Number.isFinite(u[i]))mixLevels[i]=clamp(u[i],0,1)})}catch{}
-let soundBus,scoreVoice,scoreStart=0,scoreIndex=0,airNoise,airAt=0;
+let soundBus,scoreVoice,scoreStart=0,scoreIndex=0,airNoise;
 function mixer(){
  if(!soundBus)soundBus=mixLevels.map(v=>{const g=ac.createGain();g.gain.value=muted||document.hidden?0:v;g.connect(ac.destination);return g});
  return soundBus}
@@ -3098,24 +3114,99 @@ function soundDust(bus,t,len,hz,vol,rise){
  const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=airNoise;src.loop=true;bp.type='bandpass';bp.frequency.value=hz;bp.Q.value=.85;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.00001,t+len);
  src.connect(bp).connect(g).connect(bus);src.start(t,Math.random()*2.9);src.stop(t+len+.01)}
-function villageAir(t){
- if(t<airAt)return;airAt=t+.65;if(!mixLevels[1]||S.city||!P)return;
- const dust=(len,hz,v,r,delay=0)=>soundDust(mixer()[1],t+delay,len,hz,v,r);
- if(S.inside||inShop()){dust(2,240,.018,.5);for(let i=0;i<3;i++)dust(.04+Math.random()*.09,700+Math.random()*1800,.009+Math.random()*.021,.003,Math.random()*.62);return}
- let sea=0,river=0,tree=0;
- for(let z=Math.floor(P.z)-5;z<=P.z+5;z++)for(let x=Math.floor(P.x)-5;x<=P.x+5;x++){
- if(!inb(x,z))continue;const k=ix(x,z),g=gnd[k],a=1-Math.hypot(P.x-x-.5,P.z-z-.5)/5;if(a<=0)continue;
- if(occ[k]?.kind==='tree')tree=Math.max(tree,a);
- if(g===WA||g===IW){if(x<OW&&hasRiver()&&Math.abs(x-riverX(z)-1)<=1)river=Math.max(river,a);else sea=Math.max(sea,a)}}
- if(sea)dust(2.8,490,.06*sea*(.63+.37*Math.sin(t*1.26)),.82);
- if(river){dust(1.7,1250,.026*river,.45);dust(.22,630+Math.random()*370,.025*river,.032,Math.random()*.5)}
- if(tree)dust(2.4,1950,.013*tree*(.7+.3*Math.sin(t)),.65);
- if(dark()>.3)dust(3,330+55*Math.sin(t),.016,.9)}
+/* ===== Ambiances naturelles =====
+   Des nappes continues (vent, feuillages, vagues, eau, pluie, feu, pièce) et des sons isolés (oiseaux, grillons, chouette, tonnerre, gouttes, bois qui craque), tous sur le volume Ambiance.
+   Rien n'est enregistré : quatre matières (AMB_T) sont fabriquées une fois par le code, par petits morceaux, puis lues en boucle à une vitesse qui dérive un peu : la boucle ne s'entend pas.
+   Tout suit l'image : `ventG` au pied du joueur (la rafale qu'on voit arriver est celle qu'on entend), la phase du ressac de `seaBake` sur la rive la plus proche, AIR (pluie, sol mouillé), `dark()`, les arbres, foyers et fontaines autour.
+   `ambScan` écoute les alentours 2,5 fois par seconde, `ambTick` règle les nappes 7 fois par seconde ; une nappe muette s'arrête. Pour qu'un objet s'entende : une ligne dans AMB_D. Rien n'est sauvegardé. */
+const AMB={v:{},b:{},mk:null,at:0,sc:0,key:'',sea:[null,null],tree:0,tp:0,eau:null,feu:null,duck:1,wet:0,bird:6,hoo:30,crk:9,drip:3,thu:4,bl:-1,cri:[0,1,2].map(i=>({at:0,p:[-.7,.55,.1][i],f:[4150,4620,3820][i]}))};
+/* objets qui s'entendent : [matière, force, portée en cases] */
+const AMB_D={fontaine:['eau',.8,5],ca_fontaine:['eau',.55,4.5],j_cascade:['eau',1,6],fe_moulin_eau:['eau',1,6],j_shishi:['eau',.4,3.5],j_tsukubai:['eau',.35,3],mo_bain:['eau',.5,3.5],feu:['feu',1,5],mo_poele:['feu',.75,4.5]};
+const AMB_T={
+ /* souffle : bruit rose de onze secondes, la fin fondue dans le début */
+ *souffle(d,sr){yield*ambPink(d,sr,1)},
+ /* eau vive : des centaines de petites bulles, chacune une note brève qui monte */
+ *eau(d,sr){const n=d.length;yield*ambPink(d,sr,.05);for(let i=0;i<760;i++){const f=340*2**(Math.random()*2.25),dc=.010+Math.random()*.04,v=Math.random()**2.4*(700/f)**.4,up=.5+Math.random()*2.4,at=Math.random()*n|0,L=Math.min(n,dc*6*sr|0);let ph=0;for(let j=0;j<L;j++){const u=j/sr;ph+=6.2832*f*(1+up*u)/sr;d[(at+j)%n]+=v*Math.sin(ph)*Math.exp(-u/dc)*Math.min(1,j/40)}if(!(i&7))yield}},
+ /* pluie : beaucoup de gouttes fines, quelques grosses qui font « ploc » */
+ *pluie(d,sr){const n=d.length;for(let i=0;i<2600;i++){const big=i%11===0,f=big?480+Math.random()*900:1500+Math.random()*3600,dc=big?.005+Math.random()*.012:.0012+Math.random()*.0035,v=(big?.55:1)*Math.random()**3,at=Math.random()*n|0,L=dc*6*sr|0;for(let j=0;j<L;j++){const u=j/sr;d[(at+j)%n]+=v*(Math.sin(6.2832*f*u)+(big?0:Math.random()-.5))*Math.exp(-u/dc)*Math.min(1,j/6)}if(!(i&31))yield}},
+ /* feu : crépitements par petites grappes sur un souffle bas */
+ *feu(d,sr){const n=d.length;yield*ambPink(d,sr,.035);let t=0;const tic=(at,v)=>{const dc=.0006+Math.random()**2*.004,f=700+Math.random()*2600,L=dc*7*sr|0;for(let j=0;j<L;j++){const u=j/sr;d[((at*sr|0)+j)%n]+=v*(Math.sin(6.2832*f*u)*.6+Math.random()-.5)*Math.exp(-u/dc)}};
+  while(t<n/sr){t+=-Math.log(1-Math.random())*.21;const k=Math.random();if(k<.16)for(let i=0,m=3+Math.random()*7;i<m;i++)tic(t+Math.random()*.09,.3+Math.random()*.5);else tic(t,k>.96?1.3:Math.random()**2);yield}}};
+function*ambPink(d,sr,v){const n=d.length,f=sr*.6|0,H=new Float32Array(f);const h=1-Math.exp(-6.2832*110/sr);let a=0,b=0,c=0,o=0;for(let i=0;i<n+f;i++){const w=Math.random()*2-1;a=.99765*a+w*.099;b=.963*b+w*.2965;c=.57*c+w*1.0527;let y=(a+b+c+w*.1848)*.2*v;/* sans l'infragrave, qui ne ferait que fatiguer au casque */o+=(y-o)*h;y-=o;if(i<f)H[i]=y;else if(i<n)d[i]+=y;else{const k=(i-n)/f;d[i-n]+=H[i-n]*Math.sqrt(k)+y*Math.sqrt(1-k)}if(!(i&8191))yield}}
+/* fabrique une matière sans bloquer le jeu : 3 ms au plus par passage */
+function ambBake(){const M=AMB.mk;if(!M)return;const t0=performance.now();while(performance.now()-t0<3)if(M.g.next().done){const d=M.d;let e=0,p=0;for(let i=0;i<d.length;i++){e+=d[i]*d[i];p=Math.max(p,Math.abs(d[i]))}const k=Math.min(.12/Math.sqrt(e/d.length),.98/p);for(let i=0;i<d.length;i++)d[i]*=k;AMB.b[M.n]=M.b;AMB.mk=null;return}}
+function ambBuf(n){if(AMB.b[n])return AMB.b[n];if(!AMB.mk){const sr=Math.max(22050,Math.round(ac.sampleRate/2)),b=ac.createBuffer(1,sr*(n==='souffle'?11:9),sr),d=b.getChannelData(0);AMB.mk={n,b,d,g:AMB_T[n](d,sr)}}return null}
+/* nappes : matière, filtre, finesse */
+const AMB_V={vent:['souffle','bandpass',.55],feuilles:['souffle','bandpass',.5],vague:['souffle','lowpass',.3],vague2:['souffle','lowpass',.3],eau:['eau','lowpass',.4],averse:['souffle','bandpass',.35],pluie:['pluie','lowpass',.4],feu:['feu','lowpass',.4],piece:['souffle','lowpass',.3]};
+/* v = volume visé, f = hauteur du filtre, p = côté (-1 à 1), r = vitesse, tc = douceur */
+function ambSet(k,v,f,p=0,r=1,tc=.22){const t=ac.currentTime;let o=AMB.v[k];if(v<.0004){v=0;if(!o)return}
+ if(!o){const D=AMB_V[k],b=ambBuf(D[0]);if(!b)return;const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),pn=ac.createStereoPanner?ac.createStereoPanner():null;s.buffer=b;s.loop=true;s.playbackRate.value=r;fl.type=D[1];fl.Q.value=D[2];fl.frequency.value=f;g.gain.value=0;s.connect(fl).connect(g);if(pn){pn.pan.value=p;g.connect(pn).connect(mixer()[1])}else g.connect(mixer()[1]);s.start(t,Math.random()*b.duration);o=AMB.v[k]={s,fl,g,pn,out:pn||g,l:{},z:t}}
+ if(v)o.z=t;else if(t-o.z>4){o.s.stop();o.out.disconnect();delete AMB.v[k];return}
+ const go=(n,q,x,e)=>{if(q&&!(Math.abs(x-(o.l[n]??1e9))<e)){o.l[n]=x;q.setTargetAtTime(x,t,tc)}};go('v',o.g.gain,v,v?v*.03:0);if(v){go('f',o.fl.frequency,f,f*.02);go('p',o.pn&&o.pn.pan,p,.03);go('r',o.s.playbackRate,r*(1+.035*Math.sin(t*.13+k.length*2)),.006)}}
+/* un son bref : f = hauteurs [départ, arrivée], posé à côté p et adouci par lp */
+function ambNote(t,f0,f1,len,v,p=0,at=.02,shape='sine',lp=0){const o=ac.createOscillator(),g=ac.createGain();o.type=shape;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,t+Math.max(at,len*.45));g.gain.exponentialRampToValueAtTime(.00001,t+len);let e=o;if(lp){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;e=o.connect(l)}e=e.connect(g);if(ac.createStereoPanner){const n=ac.createStereoPanner();n.pan.value=clamp(p,-1,1);e=e.connect(n)}e.connect(mixer()[1]);o.start(t);o.stop(t+len+.02)}
+/* cinq oiseaux, jamais deux fois le même à la suite ; chacun tire ses notes à chaque chant */
+const BIRDS=[
+ /* mésange : deux notes qui se balancent */(t,v,p)=>{const f=3500+Math.random()*700,n=2+(Math.random()*3|0),d=.2+Math.random()*.05;for(let i=0;i<n;i++){ambNote(t+i*d*2,f*1.22,f*1.2,.13,v*.8,p);ambNote(t+i*d*2+d,f,f*.98,.15,v*.7,p)}return n*d*2},
+ /* moineau : quelques « tchip » */(t,v,p)=>{const n=1+(Math.random()*4|0);let a=0;for(let i=0;i<n;i++){const f=2500+Math.random()*700;ambNote(t+a,f,f*1.35,.08,v,p,.012);a+=.17+Math.random()*.3}return a},
+ /* rouge-gorge : un filet d'eau qui descend */(t,v,p)=>{let f=4600+Math.random()*900,a=0;for(let i=0,n=7+(Math.random()*6|0);i<n;i++){const g=f*(.9+Math.random()*.24);ambNote(t+a,g,g*(.88+Math.random()*.2),.06+Math.random()*.07,v*(.35+Math.random()*.45),p,.012);a+=.06+Math.random()*.1;f*=.955}return a},
+ /* merle : une phrase flûtée, plus grave */(t,v,p)=>{let a=0;for(let i=0,n=4+(Math.random()*3|0);i<n;i++){const f=1650+Math.random()*950,l=.13+Math.random()*.17;ambNote(t+a,f,f*(.82+Math.random()*.38),l,v*.9,p,.03);a+=l+.03+Math.random()*.09}for(let i=0;i<3;i++)ambNote(t+a+i*.055,3600+Math.random()*900,3300,.05,v*.25,p,.01);return a+.2},
+ /* tourterelle : trois souffles ronds */(t,v,p)=>{const f=505+Math.random()*50;ambNote(t,f*.94,f,.26,v*1.1,p,.08,'triangle',900);ambNote(t+.32,f*1.06,f,.52,v*1.5,p,.1,'triangle',900);ambNote(t+.96,f*.97,f*.92,.3,v,p,.09,'triangle',900);return 1.3}];
+function ambBird(t,v){const L=TH.snow?[0,1,2]:TH.season==='hiver'?[0,1,2,4]:[0,1,2,3,3,4];let k;do k=L[Math.random()*L.length|0];while(k===AMB.bl);AMB.bl=k;const far=.3+Math.random()*.7,p=Math.random()*1.5-.75,l=BIRDS[k](t+.05,v*far,p);/* un autre lui répond parfois, plus loin */if(Math.random()<.3)BIRDS[k](t+l+.5+Math.random()*.9,v*far*.45,-p)}
+/* chouette hulotte, au loin : un appel, un silence, puis la réponse tremblée */
+function ambOwl(t,v){const f=455+Math.random()*45,p=Math.random()*1.4-.7;ambNote(t,f*.95,f,.62,v,p,.12,'triangle',1000);if(Math.random()<.35)return;const a=1.9+Math.random()*.9;ambNote(t+a,f*.93,f*.95,.13,v*.6,p,.04,'triangle',1000);for(let i=0;i<7;i++)ambNote(t+a+.34+i*.115,f*(1.02-i*.008),f*(.99-i*.008),.15,v*(.95-i*.09),p,.05,'triangle',1000)}
+/* tonnerre : plusieurs roulements qui se couvrent ; w = secondes après l'éclair, plus il tarde plus il est loin et sourd ; q = 1 dehors, moins à l'intérieur */
+function thunder(w,q=1){if(!ac||muted||ac.state!=='running'||document.hidden)return;const b=ambBuf('souffle');if(!b)return;const t=ac.currentTime+w,near=clamp(1.5-w,.25,1)*q,len=2.6+Math.random()*2.2,s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;s.playbackRate.value=.62+Math.random()*.16;l.type='lowpass';l.frequency.setValueAtTime(320+900*near*q,t);l.frequency.exponentialRampToValueAtTime(130,t+len);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.27*(.5+.5*near)*q,t+.05+.25*(1-near));let a=.35;while(a<len-.7){g.gain.linearRampToValueAtTime(.06*q,t+a);a+=.12+Math.random()*.3;g.gain.linearRampToValueAtTime((.10+Math.random()*.16)*q*(1-a/len*.6),t+a);a+=.2+Math.random()*.35}g.gain.setTargetAtTime(0,t+a,.32);s.connect(l).connect(g).connect(mixer()[1]);s.start(t,Math.random()*9);s.stop(t+a+2.2)}
+/* où est-on ? dedans, Galerie, île, bourg : on n'écoute jamais le lieu voisin, qui n'est pas loin dans la carte */
+const ambHere=(x,z)=>inb(x,z)&&(S.city?x>=OW&&z>=GZ0-1&&z<=GZ1:S.isle?x>=OW&&z>=IZ0:x<OW);
+function ambScan(){const px=P.x,pz=P.z,near=(x,z,r)=>1-Math.hypot(px-x,(pz-z)*.7)/r,/* de côté */side=x=>clamp((x-px)/6,-.8,.8);let eau=null,feu=null,tr=0,tx=0;
+ const put=(ty,v,x,z,r,q=0)=>{const a=near(x,z,r);if(a<=0)return;const w=v*a*Math.sqrt(a),o=ty==='feu'?feu:eau;if(!o||w>o.v){const n={v:w,p:side(x),q};if(ty==='feu')feu=n;else eau=n}};
+ if(inShop()){for(const[x,z]of SHI.R.feux||[])put('feu',.8,SHX+x,SHZ+z,8)}
+ else{const y=S.inside;for(const d of decos){const D=AMB_D[d.k];if(D&&(y?d.x>=OW&&onFl(d):d.x<OW&&!S.city&&!S.isle))put(D[0],D[1],d.x+.5,d.z+.5,D[2],1)}
+  if(!y){const sh=[];
+   for(let z=Math.floor(pz)-10;z<=pz+10;z++)for(let x=Math.floor(px)-8;x<=px+8;x++){if(!ambHere(x,z))continue;const i=ix(x,z),o=occ[i],g=gnd[i];
+    if(o&&(o.kind==='tree'||o.type==='arbre_v')){const a=near(x+.5,z+.5,6);if(a>0){tr+=a*a;tx+=a*a*(x+.5-px)}}else if(o&&o.type==='fontaine_v'&&o.x===x&&o.z===z)put('eau',.8,x+o.w/2,z+o.d/2,7,1);
+    if(g!==WA)continue;let sa=0,gr=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(ambHere(x+a,z+b)){const h=gnd[ix(x+a,z+b)];if(h===SA)sa=[x+.5+a/2,z+.5+b/2];else if(h===GR||h===PA||h===BR)gr=1}
+    if(sa){const a=near(sa[0],sa[1],9);if(a>0)sh.push([a,...sa])}
+    else if(gr){const rv=!S.isle&&!S.city&&hasRiver()&&z>STZ+1&&Math.abs(x-riverX(z)-1)<=1;put('eau',rv?.8:.22,x+.5,z+.5,rv?7:5,rv?0:-1)}}
+   if(S.city){const x=GX1+5.4,a=near(x,pz,14);if(a>0)sh.push([a*.8,x,pz])}
+   /* deux rives, une de chaque côté si possible ; on garde la même tant qu'une autre n'est pas nettement plus proche, pour ne pas couper une vague en deux */
+   sh.sort((a,b)=>b[0]-a[0]);const A=AMB.sea,keep=(o,ok)=>{const c=sh.find(ok);if(!c)return null;const cur=o&&sh.find(q=>q[1]===o.x&&q[2]===o.z);const b=cur&&ok(cur)&&cur[0]>c[0]-.13?cur:c;return{x:b[1],z:b[2],a:b[0],p:side(b[1]),n:ambPhase(b[1],b[2])}};
+   A[0]=keep(A[0],()=>1);const q=A[0];A[1]=q&&keep(A[1],c=>Math.abs(c[1]-q.x)+Math.abs(c[2]-q.z)>4.5)}}
+ if(S.inside||inShop())AMB.sea[0]=AMB.sea[1]=null;
+ AMB.eau=eau;AMB.feu=feu;AMB.tree=1-Math.exp(-tr*.55);AMB.tp=tr?clamp(tx/tr/6,-.7,.7):0}
+/* le décalage de la vague à cet endroit, exactement celui de l'écume dessinée par seaBake */
+function ambPhase(x,z){const s=S.city?GBG&&GBG.sea:seaIn(x*TW,z*TD);if(!s)return 0;const ox=S.city?GB.x0*TW:s.x0,oy=S.city?GB.z0*TD:s.y0;return s.N.a(Math.round(x*TW-ox),Math.round(z*TD-oy))*1.7}
+/* une vague : elle monte en 42 % du temps, se retire en chuintant ; aucune n'a la même force que la précédente */
+function ambWave(k,o,t,m){if(!o)return ambSet(k,0,700);const w=t*.19+.06*Math.sin(t*.23)+o.n,i=Math.floor(w),u=w-i,h=.5+.5*vegR(i&1023,o.x|0,45),go=u<.42,s=go?Math.sin(u/.42*Math.PI/2)**2:(1-(u-.42)/.58)**1.7;ambSet(k,m*o.a**1.4*(.16+.84*h*s),go?420+1150*s*h:900+1500*(1-u),o.p,1,.16)}
+function ambTick(t,on){const E=!on||!P||CIN||!mixLevels[1];if(E){for(const k in AMB.v)ambSet(k,0,700,0,1,.15);return}ambBake();if(t<AMB.at)return;const dt=Math.min(.5,t-AMB.at+.14);AMB.at=t+.14;
+ const T=performance.now()/1000,ins=S.inside||inShop(),key=(S.inside?'m'+H().fl:inShop()?SHI.k:S.city?'g':S.isle?'i'+S.isle:'b');if(T>AMB.sc||AMB.key!==key){if(AMB.key!==key)AMB.sea=[null,null];AMB.sc=T+.4;AMB.key=key;ambScan()}
+ /* une page ouverte ou un dialogue : la nature recule un peu */AMB.duck+=((sheet||lvOn?.55:D.on?.75:1)-AMB.duck)*.2;/* n = niveau des sons isolés, m = celui des nappes */const n=AMB.duck,m=n*.6,dk=dark(),snow=TH.snow,hush=snow?.8:1;
+ AMB.wet+=((ins?AIR_W.pluie(S.wx):AIR.pluie)-AMB.wet)*.16;const R=AMB.wet,f=ventG(P.x,P.z,T),f2=f*f,wd=VENT.d*.25;
+ if(ins){/* dedans : la pièce, le vent et la pluie derrière les murs */
+  ambSet('piece',m*.05,230);ambSet('vent',m*.075*f2/(f+.5),300+120*f,wd);ambSet('feuilles',0,3000);ambSet('averse',m*.06*R,620);ambSet('pluie',m*.17*R,1250,0,.85);
+  if((AMB.crk-=dt)<0){AMB.crk=22+Math.random()*40;/* le bois travaille */const p=Math.random()*1.2-.6,v=.010*n,a=t+.05;ambNote(a,190+Math.random()*60,150,.07,v,p,.004,'triangle',900);if(Math.random()<.5)ambNote(a+.12+Math.random()*.1,240,180,.05,v*.6,p,.004,'triangle',900)}
+  if(S.wx==='Orage'&&(AMB.thu-=dt)<0){AMB.thu=9+Math.random()*14;thunder(.2,.4)}}
+ else{
+  ambSet('piece',0,230);ambSet('vent',m*(.018+.105*f2/(f+.45))*(1-.25*dk),(snow?250:300)+330*f,wd);
+  /* sous la neige les branches se taisent presque ; sèches en automne, elles crissent */
+  ambSet('feuilles',m*.085*AMB.tree*f**1.6*(snow?.35:TH.season==='hiver'?.55:1),(snow?1900:TH.season==='automne'?3900:2900)+700*f,AMB.tp);
+  ambSet('averse',m*.075*R*hush,1500+700*R);ambSet('pluie',m*.15*R*hush,3000+1200*AMB.tree);
+  /* après l'averse, les gouttes tombent encore des branches et des toits */
+  if(!snow&&AIR.wet>.12&&R<.15&&(AMB.drip-=dt)<0){AMB.drip=(.5+Math.random()*2.2)/AIR.wet;const q=700+Math.random()*900;ambNote(t+.03,q,q*1.5,.07,.011*n*(.4+Math.random()*.6),Math.random()*1.4-.7,.003)}
+  if((AMB.bird-=dt)<0){const h=hour(),am=h>=TH.day[0]-.7&&h<TH.day[0]+3;AMB.bird=(snow?16:am?5:9)+Math.random()*(snow?34:am?13:22);if(dk<.45&&R<.12&&AIR.neige<.7&&AIR.sable<.4)ambBird(t,.0115*n*(snow?.8:1))}
+  if((AMB.hoo-=dt)<0){AMB.hoo=50+Math.random()*80;if(dk>.6&&R<.2&&!S.city)ambOwl(t+.1,.010*n)}
+  /* grillons des nuits douces, de mai à octobre (toute l'année au Brésil et au Maroc) : trois, chacun son coin et ses pauses ; ils se taisent quand on court près d'eux ou qu'il pleut */
+  if((TH.season==='ete'||TH.ck==='bresil'||TH.ck==='maroc'||[4,8,9].includes(nowD().getMonth()))&&dk>.4&&R<.1&&!P.run)for(const c of AMB.cri)if(t>c.at){const v=.0034*n*(dk-.2)*(.45+Math.random()*.55),N=2+(Math.random()*5|0),g=.34+Math.random()*.12;if(c.at)for(let i=0;i<N;i++)for(let j=0;j<3;j++)ambNote(t+.05+i*g+j*.042,c.f,c.f*1.01,.034,v*(.7+j*.15),c.p,.01);c.at=t+N*g+1.2+Math.random()*(c.at?6:3)}}
+ for(let i=0;i<2;i++)ambWave(i?'vague2':'vague',AMB.sea[i],T,m*(i?.11:.17)*hush);
+ const W=AMB.eau;ambSet('eau',W?m*.12*W.v:0,W&&W.q<0?800:W&&W.q?2600:1900,W?W.p:0,W&&W.q<0?.62:W&&W.q?1.18:1);
+ const F=AMB.feu;ambSet('feu',F?m*.13*F.v:0,3600,F?F.p:0)}
 function musicTick(){
  if(!ac||ac.state!=='running')return;
  const t=ac.currentTime,active=(mode==='play'||mode==='bal'||!!CIN&&!!CIN.mus)&&S&&!document.hidden&&!muted;
  if(musicDuck!==!!D.on){musicDuck=!!D.on;setMix()}
- if(active)villageAir(t);
+ ambTick(t,active);
  const key=active&&mixLevels[0]?(S.city?'Galerie':noelOn()?'Snowfall':'Bourg'):'';
  const score=musicBook[key];
  if(scoreVoice&&scoreVoice.key!==key){const old=scoreVoice.bus,ok=scoreVoice.key,vol=old.gain.value;if(musicBook[ok])musicPos[ok]=[scoreIndex,t-scoreStart];old.gain.cancelScheduledValues(t);old.gain.setValueAtTime(vol,t);old.gain.setTargetAtTime(0,t,.28);setTimeout(()=>old.disconnect(),1700);scoreVoice=null}
@@ -6816,7 +6907,7 @@ function hsQ(R,g,nt,D){const W=R.w*TW,wh=R.wh,q={R,g,nt,W,wh,ax:R.w};
  q.Q=[];q.put=(k,p,x,z,w,d,o={})=>q.Q.push(()=>{const K='H'+D+'_'+k,s=p?shB(K,()=>p,o.bk):SHB[K]||(k.startsWith('d:')?decoS(k.slice(2)):shF(k));const it=mot(o.m,{x,z,w:w||.8,dd:d||.6,top:Math.min(3.4,s.ay/TY+(o.up||0)/TY+.35)});R.put(s,x,z,{w,d,up:o.up,kz:o.kz,osc:o.osc,it})});
  q.mur=(x,y,w,h,m,zz=.1)=>mot(m,{x:(x+w/2)/TW,z:0,rc:[x/TW,-.6,(x+w)/TW,zz],hr:[SHM+x,y,w,h],top:Math.min(3.2,(wh-y)/TY+.2)});
  q.lum=(x,y,z)=>R.lum.push([x,y,z]);q.anim=(x,z,key,fn)=>R.ent.push({fn,x,z,key,up:0});q.ani0=fn=>R.fx.push({t:'c',fn});
- q.feu=(x,y,z,n=1)=>{q.lum(x,y+.3,z);q.anim(x,z,z+.62,(X,Y,t)=>{const T=RM?0:t;for(let i=-3;i<=3;i++){const h=Math.round((10-Math.abs(i)*2.4+Math.sin(T*9+i*2.1)*2.4)*n);cx.fillStyle='#e8603a';cx.fillRect(X+i*3-1,Y-Math.round(y*TY)-h,3,h);cx.fillStyle='#ffb04a';cx.fillRect(X+i*3-1,Y-Math.round(y*TY)-Math.round(h*.66),3,Math.round(h*.66));if(Math.abs(i)<2){cx.fillStyle='#fff0a0';cx.fillRect(X+i*3-1,Y-Math.round(y*TY)-Math.round(h*.3),3,Math.round(h*.3))}}})};
+ q.feu=(x,y,z,n=1)=>{q.lum(x,y+.3,z);(R.feux=R.feux||[]).push([x,z]);q.anim(x,z,z+.62,(X,Y,t)=>{const T=RM?0:t;for(let i=-3;i<=3;i++){const h=Math.round((10-Math.abs(i)*2.4+Math.sin(T*9+i*2.1)*2.4)*n);cx.fillStyle='#e8603a';cx.fillRect(X+i*3-1,Y-Math.round(y*TY)-h,3,h);cx.fillStyle='#ffb04a';cx.fillRect(X+i*3-1,Y-Math.round(y*TY)-Math.round(h*.66),3,Math.round(h*.66));if(Math.abs(i)<2){cx.fillStyle='#fff0a0';cx.fillRect(X+i*3-1,Y-Math.round(y*TY)-Math.round(h*.3),3,Math.round(h*.3))}}})};
  q.chem=(x,c,m)=>{q.put('chem'+c,[[0,0,0,2,.12,.9,shade(c,-.2)],[-.78,.1,-.1,.4,1.1,.6,c],[.78,.1,-.1,.4,1.1,.6,c],[0,.1,-.34,1.3,1.1,.1,'#4a3040'],[0,1.1,-.08,2.1,.34,.7,shade(c,.08)],[0,1.42,-.05,2.3,.1,.8,NOY],[0,1.5,-.2,1.2,1.4,.46,c],[-.3,.12,.02,.7,.12,.14,'#7a4a30',{ry:.2}],[.2,.12,.06,.7,.12,.14,'#8a5636',{ry:-.25}],...[-.78,.78].flatMap(s=>[[s,.34,.21,.36,.04,.02,shade(c,-.18)],[s,.72,.21,.36,.04,.02,shade(c,-.18)]])],x,.52,2,.9,{m});q.feu(x,.22,.62)};
  return q}
 /* meubles communs, à la couleur de chacun */
@@ -8348,7 +8439,7 @@ function breeze(e,X,Y,t){
 let VEL,vel;function veil(s,X,Y,H){const w=s.w,h=s.h;if(!H.length)return;if(!VEL||VEL.width<w||VEL.height<h)[VEL,vel]=mk(w,h);vel.globalCompositeOperation='source-over';vel.clearRect(0,0,VEL.width,VEL.height);for(const[c,x,y]of H)vel.drawImage(c,x-X,y-Y);vel.globalCompositeOperation='source-in';vel.drawImage(s.c,0,0);cx.globalAlpha=.62;cx.drawImage(VEL,0,0,w,h,X,Y,w,h);cx.globalAlpha=1}
 /* ne compte que ce qui monte plus haut que le visage : une fleur ou un banc devant les pieds ne change rien */
 const veilHit=(p,s,X,Y)=>Y<p[2]+p[0].ay-24&&X<p[1]+p[0].w&&X+s.w>p[1]&&Y+s.h>p[2];
-let stormT=3,stormF=0;function storm(dt){stormT-=dt;if(stormT<=0){stormT=5+Math.random()*7;stormF=1;const d=.45+Math.random()*.8;tone(60,.6,'sawtooth',.03,d);tone(46,1.1,'triangle',.05,d+.12)}if(stormF<=0)return;if(!RM){cx.fillStyle=`rgba(255,250,236,${(.42*stormF).toFixed(3)})`;cx.fillRect(0,0,VW,VH)}stormF-=dt*4.5}
+let stormT=3,stormF=0;function storm(dt){stormT-=dt;if(stormT<=0){stormT=5+Math.random()*7;stormF=1;thunder(.45+Math.random()*.8)}if(stormF<=0)return;if(!RM){cx.fillStyle=`rgba(255,250,236,${(.42*stormF).toFixed(3)})`;cx.fillRect(0,0,VW,VH)}stormF-=dt*4.5}
 let GLW,glw;function glowLayer(G){if(!GLW||GLW.width!==VW||GLW.height!==VH)[GLW,glw]=mk(VW,VH);glw.globalCompositeOperation='source-over';glw.clearRect(0,0,VW,VH);const R=[];
  for(const[c,X,Y,er,a]of G){if(!er){glw.globalCompositeOperation='source-over';glw.globalAlpha=a;glw.drawImage(c,X,Y);glw.globalAlpha=1;R.push([X,Y,X+c.width,Y+c.height]);continue}if(!R.some(r=>X<r[2]&&X+c.width>r[0]&&Y<r[3]&&Y+c.height>r[1]))continue;glw.globalCompositeOperation='destination-out';glw.drawImage(c,X,Y)}
  glw.globalCompositeOperation='source-over';return GLW}
