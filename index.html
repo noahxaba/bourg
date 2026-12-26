@@ -738,6 +738,24 @@ button:disabled{cursor:default}
  #sheet :is(.lkcard,button.cell,.booknav button,.lkcats button,.clm,.sback):active{transform:none}
  #sheet .lkcard.sel:active{transform:translateY(-3px)}
 }
+/* B4 — Casier et sac. Les quantités gardent leur propre ligne au-dessus du dessin. */
+.pocket .cell.bagTile{justify-content:flex-start;background:#fff9ea;padding:4px 4px 10px;gap:3px;line-height:1.15}
+.pocket .bagTile b{position:static;align-self:flex-end;max-width:100%;overflow-wrap:anywhere;font-weight:400;border-radius:6px;box-shadow:0 1px #fff}
+.pocket .bagTile canvas{margin:0 auto 3px;width:50px;height:50px;max-width:100%;background:radial-gradient(ellipse at 50% 91%,#70537633 0 23%,transparent 25%) center bottom/100% 32% no-repeat}
+.pocket .bagTile span{width:100%;margin:auto 0;overflow-wrap:anywhere}
+.pocket .wardrobe canvas{border-color:#54354a;border-bottom-color:var(--rc);border-radius:16px;box-shadow:0 2px #54354a}
+.pocket .wardrobe .lkinfo small{color:#705044}.pocket .wardrobe .lkeq{min-height:44px}
+.pocket .wardrobeGrid .lkcard{scroll-margin-block:225px 10px}
+@media(max-height:650px){.pocket .wardrobeGrid .lkcard{scroll-margin-block:10px}}
+.pocket .lockTabs button{position:relative;padding-bottom:9px;overflow:hidden}
+.lockTabs button::after{content:'';position:absolute;inset:auto 9px 4px;height:4px;border-radius:3px;background:linear-gradient(to right,#b9752d var(--have),#e5d1b3 var(--have))}
+.lockTabs button.on::after{background:linear-gradient(to right,#ffda76 var(--have),#856077 var(--have))}
+.pocket .wardrobeGrid{gap:10px 8px;padding:4px 1px}
+.pocket .wardrobeGrid button.lkcard{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:0;border-radius:12px;line-height:1.15;white-space:normal}
+.pocket .wardrobeGrid .lkcard:not(.more) span{display:grid;place-items:center;flex:1;background:#4a2e3a;padding:5px 3px;overflow-wrap:anywhere}
+.pocket .wardrobeGrid .lkcard.sel:not(.more) span{background:#ffdf92;color:#4a2e3a}
+.pocket .wardrobeGrid .ok{background:#26654a;border-color:#fff6e2;box-shadow:0 1px #392337}
+@media(max-width:360px){.pocket .wardrobe canvas{width:92px;height:105px;align-self:center}.pocket .wardrobeGrid button.lkcard{font-size:13px}}
 </style>
 </head>
 <body>
@@ -4584,46 +4602,50 @@ function invTab(B,h3,p,view='all'){
 /* les plus rares d'abord (une future rareté plus haute passe donc en tête toute seule) */
 const lockSet=c=>shopSet(c);
 function lockItems(cat){const L=COS.filter(c=>c.cat===cat&&cosHas(c)).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));return L}
-function lockCats(B){const cats=document.createElement('div');cats.className='lkcats';
- for(const[k,l]of COS_CAT){const all=COS.filter(c=>c.cat===k&&(!c.lk.old||cosHas(c))),n=all.filter(cosHas).length;const x=document.createElement('button');x.textContent=`${l} ${n}/${all.length}`;if(k===lockCat)x.className='on';x.onclick=()=>{if(k===lockCat)return;sfx.sel();lockCat=k;lockSel=null;openSheet('sac')};cats.append(x)}
- {const ps=PS(),n=PETS.filter(a=>ps.got[a.id]).length,x=document.createElement('button');x.textContent=`Mascottes ${n}/${PETS.length}`;if(lockCat==='pet')x.className='on';x.onclick=()=>{if(lockCat==='pet')return;sfx.sel();lockCat='pet';lockSel=null;openSheet('sac')};cats.append(x)}
- B.append(cats)}
-function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.scrollTop=y};if(lockCat==='pet')return petLocker(B,p,re);
+/* Les pièces retirées ou secrètes comptent dès qu'on les possède. */
+const lockListed=c=>!c.lk.old&&!c.lk.off&&!c.lk.cosmos;
+function lockCats(B){const cats=del('div','lkcats lockTabs');
+ const tab=(k,l,n,total)=>{const x=del('button',k===lockCat?'on':'',l+' '+n+'/'+total);x.type='button';x.setAttribute('aria-pressed',String(k===lockCat));x.style.setProperty('--have',(total?n/total*100:0)+'%');
+  x.onclick=()=>{if(k===lockCat)return;sfx.sel();lockCat=k;lockSel=null;openSheet('sac');B.querySelector('.lockTabs .on')?.focus({preventScroll:true})};cats.append(x)};
+ for(const[k,l]of COS_CAT){const all=COS.filter(c=>c.cat===k&&(lockListed(c)||cosHas(c)));tab(k,l,all.filter(cosHas).length,all.length)}
+ const ps=PS(),all=PETS.filter(a=>!a.secret||ps.got[a.id]);tab('pet','Mascottes',all.filter(a=>ps.got[a.id]).length,all.length);B.append(cats)}
+function lockButton(name,sel,on){const d=del('button','lkcard'+(sel?' sel':''));d.type='button';d.setAttribute('aria-pressed',String(sel));d.setAttribute('aria-label',name+(on?' · en cours d’utilisation':''));return d}
+function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.scrollTop=y;B.querySelector('.wardrobeGrid .sel')?.focus({preventScroll:true})};if(lockCat==='pet')return petLocker(B,p,re);
  const items=lockItems(lockCat),sel=lockSel&&items.includes(lockSel)?lockSel:items.find(cosOn)||items[0];lockSel=sel;
  /* aperçu en grand, qui reste en haut quand on fait défiler la grille */
- const hero=document.createElement('div');hero.className='lkhero';hero.style.setProperty('--rc',lockCol(sel));
+ const hero=document.createElement('div');hero.className='lkhero wardrobe';hero.style.setProperty('--rc',lockCol(sel));
  const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._set=lockSet(sel);cv._c=sel;cv._off=0;hero.append(cv);
  const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;const t=document.createElement('small');
  t.textContent=COS_DESC[sel.cat];
  const on=cosOn(sel),eb=btn(on?'Équipé ✓':'Équiper',()=>{cosEquip(sel);sfx.up();toast(`${sel.n} : équipé !`);re()},on);eb.className='lkeq'+(on?' on':'');
  inf.append(b,rarTag(sel),t,eb);hero.append(inf);B.append(hero);
  lockCats(B);
- const g=document.createElement('div');g.className='lkgrid';
- items.forEach((c,i)=>{const d=document.createElement('div');d.className='lkcard'+(c===sel?' sel':'');d.style.setProperty('--rc',lockCol(c));
+ const g=document.createElement('div');g.className='lkgrid wardrobeGrid';
+ items.forEach((c,i)=>{const d=lockButton(c.n,c===sel,cosOn(c));d.style.setProperty('--rc',lockCol(c));
   const k=document.createElement('canvas');k.className='lockc px';k.width=44;k.height=52;k._c=c;k._off=i*.37;k._mini=1;d.append(k);
   if(cosOn(c)){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
   const n=document.createElement('span');n.textContent=c.n;d.append(n);
   d.onclick=()=>{if(lockSel===c)return;sfx.pick();lockSel=c;re()};g.append(d)});
- if(S.intro&&COS.some(c=>c.cat===lockCat&&!c.lk.old&&!cosHas(c))){const m=document.createElement('div');m.className='lkcard more';const s=document.createElement('span');s.textContent='Plus de looks';const i=document.createElement('b');i.textContent='★';m.append(i,s);
+ if(S.intro&&COS.some(c=>c.cat===lockCat&&lockListed(c)&&!c.lk.ev&&!cosHas(c))){const m=del('button','lkcard more');m.type='button';const s=document.createElement('span');s.textContent='Plus de looks';const i=document.createElement('b');i.textContent='★';m.append(i,s);
   m.onclick=()=>{sfx.sel();openSheet('etoile')};g.append(m)}
  B.append(g);
  p(lockCat==='skin'?'Touche une carte pour voir le skin en grand, puis « Équiper ». La couleur du fond montre la rareté.':'Un skin avec casque ou chapeau garde le sien.');
  lockLoop()}
 /* petite carte : le personnage respire face à nous, sur le même fond de rareté que la Boutique */
-function lockDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv._c;g.imageSmoothingEnabled=false;const bg=COS_BG[Math.min(COS_BG.length-1,Math.max(0,c.r))];
+function lockDraw(cv,t){if(RM)t=0;const g=cv.getContext('2d'),W=cv.width,H=cv.height,c=cv._c;g.imageSmoothingEnabled=false;const bg=COS_BG[Math.min(COS_BG.length-1,Math.max(0,c.r))];
  const gr=g.createRadialGradient(W/2,H*.4,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.globalAlpha=.16;g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(W*.55,0);g.lineTo(0,H*.45);g.fill();g.globalAlpha=1;
  if(c.r>=3)for(let i=0;i<4;i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
  const sp=cv._set.down[Math.floor(t*3)%8],bx=W/2,by=H-3;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9,2.5,0,0,7);g.fill();g.drawImage(sp.c,Math.round(bx-sp.ax),Math.round(by-sp.ay))}
 function lockLoop(){cancelAnimationFrame(lockRaf);const t0=performance.now();const cards=$('sbody').querySelectorAll('canvas.lockc');const near=watchCards('lock',cards);if(!cards.length)return;let last=-Infinity;const step=now=>{if((sheet!=='sac'&&sheet!=='hab'&&sheet!=='carnet')||!cards[0].isConnected)return;if(now-last<32){lockRaf=requestAnimationFrame(step);return}last=now;const cvs=near();const t=(performance.now()-t0)/1000;
- const start=performance.now();for(const cv of cvs){if(cv._mini&&!cv._set){if(performance.now()-start>5)continue;const st=lockSet(cv._c);st.down;cv._set=st}if(cv._draw)cv._draw(cv,t+cv._off);else if(cv._mini)lockDraw(cv,t+cv._off);else shopDraw(cv,cv._set,t,cv._c,1)}lockRaf=requestAnimationFrame(step)};lockRaf=requestAnimationFrame(step)}
+ const start=performance.now();for(const cv of cvs){if(cv._mini&&!cv._set){if(performance.now()-start>5)continue;const st=lockSet(cv._c);st.down;cv._set=st}if(cv._draw)cv._draw(cv,RM&&sheet==='sac'?0:t+cv._off);else if(cv._mini)lockDraw(cv,t+cv._off);else shopDraw(cv,cv._set,RM?0:t,cv._c,1)}lockRaf=requestAnimationFrame(step)};lockRaf=requestAnimationFrame(step)}
 /* préparation en douce, quelques millisecondes à la fois pendant qu'on joue : les cartes du Casier sont prêtes avant qu'on ouvre l'inventaire (les skins animés, plus lourds, restent dessinés à l'ouverture) */
 let invWarmT=0;function invWarm(){clearTimeout(invWarmT);if(!S)return;const Q=COS_CAT.flatMap(([k])=>lockItems(k)).filter(c=>{const{L}=myLook(c);return!(L&&(L.cosmos||L.anim))}).map(c=>()=>lockSet(c).down);
  const tick=()=>{if(sheet==='sac'||D.on){invWarmT=setTimeout(tick,400);return}const t=performance.now();while(Q.length&&performance.now()-t<4){try{Q.shift()()}catch(e){}}if(Q.length)invWarmT=setTimeout(tick,90)};invWarmT=setTimeout(tick,1500)}
 /* Sac : la vue complète reste disponible à chaque ouverture. */
 function sacTab(B,h3,p,view='all'){
  const all=view==='all',place=all||view==='pose',res=all||view==='res',gear=all||view==='tools';
- const cell=(gr,ic,n,name,r,fn)=>{const c=document.createElement(fn?'button':'div');c.className='cell rc';c.style.setProperty('--rc',COS_RAR[r][1]);c.append(pick(ic));const b=document.createElement('b');b.textContent=n;c.append(b,document.createTextNode(name));c.setAttribute('aria-label',(fn?'Poser ':'')+name+' · '+n+' · '+COS_RAR[r][0]);if(fn)c.onclick=fn;gr.append(c)};
+ const cell=(gr,ic,n,name,r,fn)=>{const c=document.createElement(fn?'button':'div');c.className='cell rc bagTile';c.style.setProperty('--rc',COS_RAR[r][1]);c.append(pick(ic));const b=document.createElement('b');b.textContent=n;c.append(b,del('span','',name));c.setAttribute('aria-label',(fn?'Poser ':'')+name+' · '+n+' · '+COS_RAR[r][0]);if(fn)c.onclick=fn;gr.append(c)};
  /* deux parties bien séparées : ce qui se pose dans le bourg, puis ce qui ne se pose pas ; dans chacune, la rareté la plus haute en haut */
  const ds=place?Object.keys(S.dinv).filter(k=>DECO[k]&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a)||DECO[a][0].localeCompare(DECO[b][0],'fr')):[],ms=res?Object.keys(RES).filter(k=>(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]||rn(a).localeCompare(rn(b),'fr')):[];
  const ps=place?FRT.filter(f=>S.pousse&&S.pousse[f]>0):[],tools=gear?TOOLS.filter(k=>S.inv[k]>0):[],lazy=[];
@@ -4644,7 +4666,7 @@ function sacTab(B,h3,p,view='all'){
  p('Tu peux poser tes décorations jusqu’à '+vRad()+' cases autour de la place.');
  }
  if(res){
- part('garde','Ressources','Ils ne se posent pas : sers-t’en à l’établi, offre-les aux habitants ou vends-les au Bric-à-Bourg. Les fruits des arbres se plantent avec une pelle.');
+ part('garde','Ressources','Selon la ressource, tu peux fabriquer, offrir ou vendre au Bric-à-Bourg. Une pelle permet de planter les fruits.');
  if(!ms.length)p('Rien pour l’instant. Approche-toi des arbres, rochers et fleurs pour récolter.');
  groups(ms,resR,(gr,k,r)=>cell(gr,ico(k),S.inv[k],rn(k),r));
  }
@@ -7532,18 +7554,18 @@ function petEquip(id){const ps=PS();ps.eq=id;petSpawn();if(pet){poof(pet.x,pet.z
 /* casier : onglet Mascottes */
 function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
  const sel=own.includes(lockSel)?lockSel:petDef(ps.eq)||own[0];lockSel=sel;
- if(sel){const hero=document.createElement('div');hero.className='lkhero';hero.style.setProperty('--rc',COS_RAR[petR(sel)][1]);
+ if(sel){const hero=document.createElement('div');hero.className='lkhero wardrobe';hero.style.setProperty('--rc',COS_RAR[petR(sel)][1]);
   const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._pet=sel;cv._draw=petCardDraw;cv._off=0;hero.append(cv);
   const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;const t=document.createElement('small');t.textContent=`${sel.desc} · ${petPk(sel)}`;
   const on=ps.eq===sel.id,eb=btn(on?'Autour de ta tente ✓':'Installer',()=>{petEquip(sel.id);sfx.up();toast(`${sel.n} s’installe autour de ta tente !`);re()},on);eb.className='lkeq'+(on?' on':'');
   inf.append(b,petTag(sel),t,eb);hero.append(inf);B.append(hero)}
  lockCats(B);
- const g=document.createElement('div');g.className='lkgrid';
- own.forEach((a,i)=>{const d=document.createElement('div');d.className='lkcard'+(a===sel?' sel':'');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
+ const g=document.createElement('div');g.className='lkgrid wardrobeGrid';
+ own.forEach((a,i)=>{const d=lockButton(a.n,a===sel,ps.eq===a.id);d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
   const k=document.createElement('canvas');k.className='lockc px';k.width=44;k.height=52;k._pet=a;k._draw=petCardDraw;k._off=i*.37;d.append(k);
   if(ps.eq===a.id){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
   const n=document.createElement('span');n.textContent=a.n;d.append(n);d.onclick=()=>{if(lockSel===a)return;sfx.pick();lockSel=a;re()};g.append(d)});
- if(own.length<PETS.length){const m=document.createElement('div');m.className='lkcard more';const s=document.createElement('span');s.textContent='Plus de mascottes';const i=document.createElement('b');i.textContent='★';m.append(i,s);
+ if(PETS.some(a=>!a.secret&&!a.ev&&!ps.got[a.id])){const m=del('button','lkcard more');m.type='button';const s=document.createElement('span');s.textContent='Plus de mascottes';const i=document.createElement('b');i.textContent='★';m.append(i,s);
   m.onclick=()=>{sfx.sel();openSheet('etoile')};g.append(m)}
  B.append(g);
  p(own.length?'Une seule mascotte vit autour de ta tente et te donne son bonus. Touche une carte, puis « Installer ». Plus elle est rare, plus elle brille !':'Pas encore de mascotte. Il y en a dans la Boutique et sur l’Île mystère.');lockLoop()}
