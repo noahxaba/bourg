@@ -289,7 +289,7 @@ button:active:not(:disabled){filter:brightness(.95);transform:translateY(2px)}
 /* Défis : même gabarit que l'Évènement */
 #side #s_def,#side .ev:not(.noel){padding:4px 0 3px;gap:2px}#side #s_def canvas,#side .ev:not(.noel) canvas{width:40px;height:44px;object-fit:contain}
 #app.tuh #side button.ev,#app.tuh #side button.ev canvas{animation:none!important}
-#b_sac.bump canvas,#cur.bump,#cst.bump,#lvl.bump{animation:bump .4s cubic-bezier(.2,1.6,.4,1)}@keyframes bump{35%{transform:scale(1.12)}}
+#b_sac.bump canvas,#cur.bump,#cst.bump,#lvl.bump{animation:bump .26s ease-out}@keyframes bump{38%{transform:scale(1.085)}}@media(prefers-reduced-motion:reduce){#b_sac.bump canvas,#cur.bump,#cst.bump,#lvl.bump{animation:none}}
 @media (prefers-reduced-motion:reduce){#sheet,#dlg,#ch,#cur,#cst{animation:none!important}}
 /* ===== Écran titre ===== */
 #ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 26px);text-align:center;cursor:default;touch-action:manipulation;transition:opacity .3s;background:linear-gradient(#1a102033,transparent 32%,transparent 62%,#1a102055)}
@@ -585,6 +585,19 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .ach .clm{width:calc(100% - 14px)!important;margin-top:4px}.ach.ready{border-color:#4fa868;box-shadow:0 0 0 2px #b9ecb4,0 4px 0 2px #8cc890}.ach.done{background:color-mix(in srgb,var(--rc) 34%,#fffaf0)}.ach .ok{margin-top:auto;padding-top:3px;font-style:normal;font-size:15px;color:#2f6a40}
 .ach.r4{background:linear-gradient(160deg,#ffe0f8,#e8dcff 55%,#dff2ff)}
 #toast{z-index:8}
+/* B10 — un seul reçu pour toute la récolte. */
+#toast .crop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+#toast .crop span{display:inline-flex;align-items:center;gap:4px;line-height:21px;overflow-wrap:anywhere}
+#toast .crop .xp,#toast .crop .cash{padding:0 6px;border-radius:8px;color:#245747;background:#d7f0db}
+#toast .crop .cash{background:#ffdf92;color:#57361f}
+#toast .crop small{flex-basis:100%;text-align:center;font-size:14px;color:#70421d}
+@media(prefers-reduced-motion:no-preference){
+ #toast .crop{animation:cropIn .16s ease-out}
+ @keyframes cropIn{from{opacity:.5;transform:translateY(4px)}}
+ #hud .chip,#ch li button,#dlgEnd{transition:scale .16s ease-out,filter .14s ease-out}
+ #hud .chip:active:not(:disabled),#ch li button:active:not(:disabled),#dlgEnd:active:not(:disabled){scale:.96;transform:none;transition-duration:45ms}
+}
+@media(prefers-reduced-motion:reduce){#hud .chip:active,#ch li button:active,#dlgEnd:active{transform:none}}
 .rwf{position:fixed;z-index:60;width:22px;height:22px;object-fit:contain;image-rendering:pixelated;pointer-events:none;animation:rwf .85s cubic-bezier(.2,.7,.4,1) both}@keyframes rwf{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15);opacity:0}}
 /* rendez-vous du jour : cadeau à ouvrir, puis annonce de l'évènement en cours */
 #day{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);background:radial-gradient(circle at 50% 42%,#5a3f7ae0,#2a1e44f2 70%);animation:lvF .25s ease-out;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -3194,7 +3207,12 @@ function invite(v){{const nb=noteBourg().n;if(vils.filter(o=>o.res).length>=nb+1
 const regrow=h=>Math.round(h*12*(TH.regrowF||1));
 const RMq=matchMedia('(prefers-reduced-motion: reduce)');let RM=RMq.matches;RMq.addEventListener?.('change',e=>{RM=e.matches});let shk=0;function shake(a){if(!RM)shk=Math.max(shk,a)}
 function puff(x,z,n,c){if(RM)return;for(let i=0;i<n;i++)dust.push({x:x+(Math.random()-.5)*.7,z:z+(Math.random()-.5)*.4,t:-Math.random()*.08,dx:(Math.random()-.5)*2,c})}
-let hudC=null,hudS=null;function pulseHud(id){const e=$(id);if(!e||RM)return;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+let hudC=null,hudS=null;function pulseHud(id){
+ const e=$(id);if(!e||RM||e.classList.contains('bump'))return;
+ const stop=()=>{e.classList.remove('bump');e.removeEventListener('animationend',done);e.removeEventListener('animationcancel',done);clearTimeout(timer)};
+ const done=ev=>{if(ev.animationName==='bump')stop()},timer=setTimeout(stop,450);
+ e.addEventListener('animationend',done);e.addEventListener('animationcancel',done);e.classList.add('bump')
+}
 const fly=[];
 function pop(k,n){if(!P||RM||sheet||D.on||fading)return;if((RES[k]?.[1]||0)>=100&&!(P.joyT>0)){P.joyT=.9;celebrate(P,['#ffd36b','#fff4d6'],0)}
  // Décaler les récoltes simultanées sans retarder l'ajout au sac.
@@ -3218,20 +3236,43 @@ function drawGains(W2S){
  }
 }
 let fishing=0,fishO=null;
-function act(o){if(!o)return;if(o.shi)return shAct(o);if(o.fi)return fiAct(o);if(o.fri)return friTalk();if(o.vr)return vrTalk();if(o.npc)return talk(o.npc);if(o.gn)return galTalk(o.gn);const ready=!S.cd[o.key]||S.cd[o.key]<=gt();face(o.x+.5,o.z+.5);if(ready&&['tree','rock','shell','bush','flower'].includes(o.kind)&&Math.random()<(S.isle===2?.04:.003)*(1+perk('invit')/100))setTimeout(findInvit,500);if(ready&&['tree','rock','bush','flower','champi','shell','log','fly'].includes(o.kind))P.actT=.42;
- switch(o.kind){
+function cropReceipt(items,xp,coins){
+ const el=$('toast'),box=document.createElement('div');box.className='crop';
+ const line=(ic,t,cls='')=>{const row=document.createElement('span');row.className=cls;if(ic)row.append(pick(ic));row.append(t);box.append(row)};
+ for(const it of items)line(it.ic,'+'+it.n+' '+it.name);
+ if(coins>0)line(IC.coin,'+'+coins,'cash');
+ if(xp>0)line(null,'+'+xp+' XP','xp');
+ const gold=items.some(it=>it.k==='fruitor');
+ if(gold){const note=document.createElement('small');note.textContent='Se vend 300 pièces au Bric-à-Bourg.';box.append(note)}
+ if(!gold&&tt>0&&el.querySelector('.crop small'))return;
+ el.replaceChildren(box);el.hidden=false;el.style.opacity=1;tt=gold?3.5:1.9
+}
+function cropAct(o,ready){
+ const items=[],lv=S.lv,xp=S.xp,coins=S.coins,prior=$('toast').firstChild;
+ const gather=(k,n=1,ic=ico(k),name=n===1&&({fleur:'fleur',champi:'champignon',coquille:'coquillage'})[k]||rnN(k,n))=>{addInv(k,n,true);items.push({k,n,ic,name})};
+ try{switch(o.kind){
  case'tree':{if(treeYoung(o)){P.actT=0;const n=o.pd+(o.pg||1)-S.day;return toast(`Ce jeune ${FRN[o.ft]?FRN[o.ft][2].toLowerCase():'arbre'} pousse encore. ${n>1?`Dans ${n} jours`:'Demain'}, il portera ses premiers fruits !`)}
 const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’hui. Ils repoussent demain !':'Cet arbre se repose. Repasse plus tard.');
-  if(fk){const gold=o.fr===2,k=gold?'fruitor':'f_'+(FR_ROWS[o.ft]?o.ft:'pomme'),n=gold?1:3,f=o.ft,nm=FRN[f]||FRN.pomme;const taken=n;S.fr=S.fr||{};S.fr[o.key]=1;P.actT=.42;o.sh=.35;sfx.pick();addInv(k,taken,true);if(!gold)stat('fruit',taken);if(!RM&&!sheet&&!D.on&&!fading){const lf=fly[fly.length-1];if(lf){lf.ic=fruitSpr(f,gold);lf.x=o.x+.5;lf.z=o.z+.5}}
+  if(fk){const gold=o.fr===2,k=gold?'fruitor':'f_'+(FR_ROWS[o.ft]?o.ft:'pomme'),n=gold?1:3,f=o.ft,nm=FRN[f]||FRN.pomme;const taken=n;S.fr=S.fr||{};S.fr[o.key]=1;P.actT=.42;o.sh=.35;sfx.pick();gather(k,taken,fruitSpr(f,gold),gold?nm[0]+' dorée':nm[1]);if(!gold)stat('fruit',taken);if(!RM&&!sheet&&!D.on&&!fading){const lf=fly[fly.length-1];if(lf){lf.ic=fruitSpr(f,gold);lf.x=o.x+.5;lf.z=o.z+.5}}
 
-   if(gold){sfx.coin();toast(`${nm[0][0].toUpperCase()+nm[0].slice(1)} dorée ! Elle se vend 300 pièces au Bric-à-Bourg.`,fruitSpr(f,1))}else{toast(`+${taken} ${nm[1]}`,fruitSpr(f));fruitFound(f)}addXP(1);refreshObj(o);if(!ready)return save()}
-  if(!ready)return;evDrop(.22);tryBug('t');o.sh=.35;sfx.hit();shake(.1);puff(o.x+.5,o.z+.5,4,'#b07a4a');addInv('bois',(1+(Math.random()<.4))*(Math.random()<perk('bois')/100?2:1));addXP(1);S.cd[o.key]=gt()+regrow(2);setTimeout(()=>refreshObj(o),250);return}
- case'rock':if(!ready)return toast('Ce rocher est épuisé pour l’instant.');evDrop(.22);tryBug('r');o.sh=.35;sfx.hit();shake(.12);puff(o.x+.5,o.z+.5,5,'#9a90b0');if(o.ore&&Math.random()<.5)addInv('fer');else addInv('pierre',1+(Math.random()<.4));addXP(1);S.cd[o.key]=gt()+regrow(3);setTimeout(()=>refreshObj(o),250);return;
- case'bush':if(!ready)return toast('Les fruits repoussent…');evDrop(.22);sfx.pick();addInv('fruit',2);addXP(1);S.cd[o.key]=gt()+regrow(4);refreshObj(o);return;
- case'flower':if(!ready)return;evDrop(.22);tryBug('f');sfx.pick();addInv('fleur');addXP(1);S.cd[o.key]=gt()+regrow(5);refreshObj(o);return;
- case'champi':if(!ready)return;sfx.pick();addInv('champi');addXP(1);S.cd[o.key]=gt()+regrow(8);refreshObj(o);return;
- case'shell':if(!ready)return;sfx.pick();addInv('coquille');addXP(1);S.cd[o.key]=gt()+regrow(6);refreshObj(o);return;
- case'fly':if(dark()<.3)return toast('Les lucioles ne sortent que la nuit.');if(!ready)return toast('Elles se sont envolées. Reviens plus tard.');sfx.pick();addInv('luciole');dexAdd('b',BUGS.find(b=>b[0]==='luciole'));addXP(2);S.cd[o.key]=gt()+regrow(10);refreshObj(o);return;
+   if(gold)sfx.coin();else fruitFound(f);addXP(1);refreshObj(o);if(!ready)return save()}
+  if(!ready)return;evDrop(.22);tryBug('t');o.sh=.35;sfx.hit();shake(.1);puff(o.x+.5,o.z+.5,4,'#b07a4a');gather('bois',(1+(Math.random()<.4))*(Math.random()<perk('bois')/100?2:1));addXP(1);S.cd[o.key]=gt()+regrow(2);setTimeout(()=>refreshObj(o),250);return}
+ case'rock':if(!ready)return toast('Ce rocher est épuisé pour l’instant.');evDrop(.22);tryBug('r');o.sh=.35;sfx.hit();shake(.12);puff(o.x+.5,o.z+.5,5,'#9a90b0');if(o.ore&&Math.random()<.5)gather('fer');else gather('pierre',1+(Math.random()<.4));addXP(1);S.cd[o.key]=gt()+regrow(3);setTimeout(()=>refreshObj(o),250);return;
+ case'bush':if(!ready)return toast('Les fruits repoussent…');evDrop(.22);sfx.pick();gather('fruit',2);addXP(1);S.cd[o.key]=gt()+regrow(4);refreshObj(o);return;
+ case'flower':if(!ready)return;evDrop(.22);tryBug('f');sfx.pick();gather('fleur');addXP(1);S.cd[o.key]=gt()+regrow(5);refreshObj(o);return;
+ case'champi':if(!ready)return;sfx.pick();gather('champi');addXP(1);S.cd[o.key]=gt()+regrow(8);refreshObj(o);return;
+ case'shell':if(!ready)return;sfx.pick();gather('coquille');addXP(1);S.cd[o.key]=gt()+regrow(6);refreshObj(o);return;
+ case'fly':if(dark()<.3)return toast('Les lucioles ne sortent que la nuit.');if(!ready)return toast('Elles se sont envolées. Reviens plus tard.');sfx.pick();gather('luciole');dexAdd('b',BUGS.find(b=>b[0]==='luciole'));addXP(2);S.cd[o.key]=gt()+regrow(10);refreshObj(o);return;
+ }}finally{
+  if(items.length&&!D.on&&!sheet&&$('toast').firstChild===prior){
+   let earned=S.xp-xp;for(let l=lv;l<S.lv;l++)earned+=xpNeed(l);
+   cropReceipt(items,earned,S.coins-coins)
+  }
+ }
+}
+function act(o){if(!o)return;if(o.shi)return shAct(o);if(o.fi)return fiAct(o);if(o.fri)return friTalk();if(o.vr)return vrTalk();if(o.npc)return talk(o.npc);if(o.gn)return galTalk(o.gn);const ready=!S.cd[o.key]||S.cd[o.key]<=gt();face(o.x+.5,o.z+.5);if(ready&&['tree','rock','shell','bush','flower'].includes(o.kind)&&Math.random()<(S.isle===2?.04:.003)*(1+perk('invit')/100))setTimeout(findInvit,500);if(ready&&['tree','rock','bush','flower','champi','shell','log','fly'].includes(o.kind))P.actT=.42;
+ if(AUTO.has(o.kind))return cropAct(o,ready);
+ switch(o.kind){
  case'fish':if(!ready)return;return startFish(o);
  case'log':{const ax=toolOf('hache');if(!ax||!TOOL[ax].r)return say(SYS,`Un énorme tronc bloque le passage. Il faut au moins une hache en fer : fabrique-la à ton établi (${needTxt(REC.hache.need)}).`);toolUse(ax);S.logCut=true;}objs.delete(o.key);for(const[x,z]of[[15,8],[16,8],[15,9],[16,9]])occ[ix(x,z)]=null;sfx.up();addXP(20);say(SYS,['Crac ! Le tronc cède.','La Clairière des Lucioles est ouverte. Quelqu’un y veille, la nuit…']);save();return;
  case'brokenbridge':if(S.bridge)return;if(!S.inv.kitpont)return say(SYS,'Le pont est cassé. Fabrique un kit de pont à ton établi ('+needTxt(REC.reparer.need)+').');S.inv.kitpont--;S.bridge=true;occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=null;refreshObj(o);sfx.up();addXP(20);say(SYS,['Tu répares le pont, planche après planche.','La Pinède du Nord est accessible ! On y entend quelqu’un ronchonner.']);save();return;
