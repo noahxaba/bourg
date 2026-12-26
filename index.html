@@ -801,6 +801,25 @@ button:disabled{cursor:default}
 #toast .bought small{font-size:14px;color:#34614e}
 @media(prefers-reduced-motion:no-preference){#toast .bought::before{animation:shopCheck .2s ease-out}}
 @keyframes shopCheck{from{transform:scale(.6)}70%{transform:scale(1.09)}to{transform:scale(1)}}
+/* B7 — un reçu discret et trois rubans pour les grands moments. */
+#toast .rwReceipt{text-align:center;padding:2px 0}
+#toast .rwReceipt b{font-size:16px;color:#52344a}
+#toast .rwReceipt .rws{justify-content:center;gap:4px}
+#toast .rwReceipt .rws span{height:25px;font-size:15px;box-shadow:0 1px #b98547}
+#toast .rwReceipt .rws canvas{width:17px;height:17px}
+#lvup .joyCard{--silk:#653f83;--lining:#f1ddff;border-radius:20px;box-shadow:0 4px #412d46,inset 0 0 0 3px #fffdf6,inset 0 0 0 5px var(--lining);animation-duration:.3s}
+#lvup .joyCard.catch{--silk:#86461d;--lining:#ffdd87}
+#lvup .joyCard.rank{--silk:#245e58;--lining:#bde5ca}
+#lvup .joyCard .lvt{display:flex;justify-content:center;align-items:center;gap:7px;line-height:1.13;font-size:19px;color:#fff9e9;letter-spacing:0;text-shadow:0 1px #392337;background:var(--silk);border-radius:11px 11px 5px 5px;padding:8px 4px;box-shadow:0 3px var(--lining);margin-bottom:13px}
+#lvup .joyCard .lvt::before,#lvup .joyCard .lvt::after{content:'';flex:none;width:12px;height:12px;background:var(--lining);clip-path:polygon(35% 0,65% 0,65% 33%,100% 33%,100% 67%,65% 67%,65% 100%,35% 100%,35% 67%,0 67%,0 33%,35% 33%);transform:rotate(45deg)}
+#lvup .joyCard .jart{border-color:var(--silk);box-shadow:0 2px var(--lining);margin-bottom:11px}
+#lvup .joyCard .jn{font-size:clamp(23px,7vw,30px);overflow-wrap:anywhere}
+#lvup .joyCard .js,#lvup .joyCard .lvx{color:#694856;line-height:1.25}
+#lvup .joyCard .lvx{animation-delay:.1s}
+#lvup .joyCard button{min-height:44px;animation:none;margin-top:8px}
+#lvup .joyCard button.gd{background:linear-gradient(#aff2ba 48%,#84d79c 49%);color:#16432e}
+#lvup .joyCard .jset canvas{animation-delay:calc(.05s + var(--i)*.015s);border-color:#b592c3;background:#f7ecff}
+@media(prefers-reduced-motion:no-preference){#toast .rwReceipt .rws span{animation:shopCheck .18s ease-out}}
 </style>
 </head>
 <body>
@@ -3260,9 +3279,19 @@ const achTodo=()=>ACH?ACH.filter(a=>S.ach[a[0]]===2):[];
 function goalTodo(){const day=toClaim(S.daily.list).length+chestReady(S.daily),ev=toClaim(friQList()).length+toClaim(fiQList()).length,sem=S.sem?toClaim(S.sem.list).length+chestReady(S.sem):0,ach=achTodo().length;return{day,ev,sem,ach,all:day+ev+sem+ach}}
 /* la page se redessine sans bouger de place */
 function goalRe(){const y=$('sbody').scrollTop;openSheet(sheet);$('sbody').scrollTop=y}
-function rwFly(el,r){if(RM||!el)return;const b=el.getBoundingClientRect(),I=[r.c&&IC.coin,r.d&&IC.star,r.b&&ico('neige'),r.k&&evIcon(EVENTS.find(e=>e.isle))].filter(Boolean);if(!I.length)return;for(let i=0;i<8;i++){const c=pick(I[i%I.length]);c.className='rwf';c.style.cssText=`left:${b.left+b.width*(.2+.6*Math.random())}px;top:${b.top+b.height/2}px;--dx:${Math.round((Math.random()-.5)*130)}px;--dy:${-Math.round(60+Math.random()*90)}px;animation-delay:${i*35}ms`;c.addEventListener('animationend',()=>c.remove());$('app').append(c)}}
+function rwFly(el,r,batch){if(RM||!el)return;const b=el.getBoundingClientRect(),I=[r.c&&IC.coin,r.d&&IC.star,r.b&&ico('neige'),r.k&&evIcon(EVENTS.find(e=>e.isle))].filter(Boolean);if(!I.length)return;const burst=[];for(let i=0;i<(batch?8:4);i++){const c=pick(I[i%I.length]);burst.push(c);c.className='rwf';c.style.cssText=`left:${b.left+b.width*(.2+.6*Math.random())}px;top:${b.top+b.height/2}px;--dx:${Math.round((Math.random()-.5)*130)}px;--dy:${-Math.round(60+Math.random()*90)}px;animation-delay:${i*35}ms`;c.addEventListener('animationend',()=>c.remove());c.addEventListener('animationcancel',()=>c.remove());$('app').append(c)}setTimeout(()=>{for(const c of burst)if(c.isConnected)c.remove()},1250)}
+/* Les totaux restent sur le reçu visible, jamais dans la partie. */
+function rewardReceipt(r,n){
+ const el=$('toast'),prev=el.firstElementChild,now=performance.now();
+ if(prev?._gain&&tt>0&&now-prev._at<1400){r=rwAdd([prev._gain,r]);n+=prev._count}
+ const title=n===1?'Récompense reçue':n+' récompenses reçues',txt=rwTxt(r);
+ toast(title+' · '+txt);
+ const box=del('div','rwReceipt'),chips=rwChips(r);box._gain=r;box._count=n;box._at=now;
+ box.setAttribute('role','status');box.setAttribute('aria-label',title+' · '+txt);chips.setAttribute('aria-hidden','true');
+ box.append(del('b','',title),chips);el.replaceChildren(box)
+}
 /* verser une ou plusieurs récompenses réclamées */
-function claimDo(el,rs){if(!rs.length)return;const r=rwAdd(rs);rwFly(el,r);rwGive(r);sfx.coin();setTimeout(()=>sfx.up(),160);if(r.c)pulseHud('cur');if(r.d)pulseHud('cst');save();toast('Reçu : '+rwTxt(r),r.c?IC.coin:r.k?evIcon(EVENTS.find(e=>e.isle)):ico('neige'));side2();goalRe()}
+function claimDo(el,rs){if(!rs.length)return;clearTimeout(nwT);nwQ=[];const r=rwAdd(rs);rwFly(el,r,rs.length>1);rwGive(r);sfx.coin();setTimeout(()=>sfx.up(),160);if(r.c)pulseHud('cur');if(r.d)pulseHud('cst');save();rewardReceipt(r,rs.length);side2();goalRe()}
 const questTake=(o,rw)=>{if(!o.done||o.got)return[];o.got=1;o.paid=rw.c||0;return[rw]};
 const achTake=a=>{if(S.ach[a[0]]!==2)return[];S.ach[a[0]]=1;return[achRw(a)]};
 function claimBtn(txt,take){const b=document.createElement('button');b.className='clm';b.textContent=txt;b.onclick=e=>{e.stopPropagation();claimDo(b,take())};return b}
@@ -8418,7 +8447,14 @@ function infoTab(R){R.classList.add('ciel');const E=(t,c,x,to)=>{const e=del(t,c
 /* ===== Envie de revenir (V0.33.1) : prochains objectifs, amitié, collections, rang, nouveautés du jour, souvenirs =====
    Rien de nouveau à gagner ici : tout montre mieux ce qui existe déjà. Sauvegardé : S.rkM (plus haut rang fêté), S.col (collections fêtées), S.vu (jour où l'agenda a été lu). */
 /* les réussites qui tombent ensemble (défi, semaine, Noël, succès) font un seul message */
-let nwQ=[],nwT=0;function goalNews(txt,icon){nwQ.push([txt,icon]);clearTimeout(nwT);nwT=setTimeout(()=>{const L=nwQ;nwQ=[];if(!S||!S.daily)return;L.length<2?toast(...L[0]):toast(`Que de réussites ! ${goalTodo().all} récompenses t’attendent dans Défis.`,IC.chest)},700)}
+let nwQ=[],nwT=0;function goalNews(txt,icon){
+ nwQ.push([txt,icon]);clearTimeout(nwT);const owner=S;
+ const show=()=>{if(!S||S!==owner||!S.daily||sheet==='objectifs'){nwQ=[];return}
+  if(tt>0&&$('toast').firstElementChild?._gain){nwQ=[];return}
+  const L=nwQ;nwQ=[];const n=goalTodo().all;if(!n)return;
+  if(L.length===1)toast(...L[0]);else toast(n===1?'Une récompense t’attend dans Défis.':n+' récompenses t’attendent dans Défis.',IC.chest)
+ };nwT=setTimeout(show,700)
+}
 /* jauge d'amitié : elle repart de là où on l'avait laissée et se remplit sous les yeux du joueur */
 function friendBar(v,big){const l=flvl(v),nx=FLV[l],pv=FLV[l-1],w=l>=10?100:clamp((v.fp-pv)/(nx-pv),0,1)*100,f=document.createDocumentFragment(),b=document.createElement('span'),i=document.createElement('i'),o=v._fb;b.className='fbar'+(big?' big':'');b.append(i);f.append(b);
  if(!big){const s=document.createElement('span');s.className='fnx';s.textContent=l>=10?'au plus haut':`encore ${nx-v.fp}`;f.append(s);v._fb=[l,w];if(o&&!RM&&(o[0]<l||o[0]===l&&o[1]<w)){i.style.width=(o[0]<l?0:o[1])+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.width=w+'%'}));return f}}
@@ -8454,21 +8490,21 @@ function joyInit(){if(S.rkM===undefined)S.rkM=Math.max(S.lastRank||0,rankI());if
 /* une prise légendaire a droit à sa fenêtre, à chaque fois */
 let legQ=[];
 function legShow([kind,s,size]){const cv=mk(120,62)[0];cv.className='jart';Object.assign(cv,{_k:kind,_s:s,_got:1});dexDraw(cv,0);let last=0;const step=now=>{if(!lvOn||!cv.isConnected)return;if(now-last>40){last=now;dexDraw(cv,now/1000)}requestAnimationFrame(step)};if(!RM)requestAnimationFrame(step);
- joyShow({t:kind==='f'?'Pêche légendaire !':'Capture légendaire !',art:cv,n:s[1],s:BEAST_T[s[0]],x:[del('p','lvx',`${size?`${size} cm. `:''}Dans ton sac : se vend ${nFr(price(beastK(s)))} pièces au Bric-à-Bourg.`)],b:[['Voir mon carnet',()=>{dexView=carLast=kind;dexSel=s[0];openSheet('carnet')},'gd']]});celebrate(P,['#ffd36b','#fff4d6','#f0a040'],1)}
+ joyShow({kind:'catch',t:kind==='f'?'Pêche légendaire !':'Capture légendaire !',art:cv,n:s[1],s:BEAST_T[s[0]],x:[del('p','lvx',`${size?`${size} cm. `:''}Dans ton sac : se vend ${nFr(price(beastK(s)))} pièces au Bric-à-Bourg.`)],b:[['Voir mon carnet',()=>{dexView=carLast=kind;dexSel=s[0];openSheet('carnet')},'gd']]});celebrate(P,['#ffd36b','#fff4d6','#f0a040'],1)}
 function joyTick(){if(!S||!P||mode!=='play')return;const n=performance.now();if(lvOn){joyHold=n+20000;return}if(!dayFree()){joyHold=Math.max(joyHold,n+700);return}if(n<joyHold||!tutoDone()||!calm()||loginDue())return;if(legQ.length)return legShow(legQ.shift());
  const r=rankI();if(r>S.rkM)return rankShow(r);
  if(++joyC%3)return;const c=colList().find(c=>c.have>=c.need&&!S.col[c.id]);if(c)colShow(c)}
 function joyShow(o){calmFor(45);const el=$('lvup');el.replaceChildren();el.classList.toggle('rm',RM);el.setAttribute('aria-label',o.t);lvOn=1;P.vx=P.vz=0;P.goal=null;P.joyT=.9;
- const ray=del('i','lvr0'),c=del('div','lvc');c.append(del('div','lvt',o.t),o.art,del('div','jn',o.n),del('p','js',o.s),...(o.x||[]));let bt;
+ const ray=del('i','lvr0'),c=del('div','lvc joyCard '+o.kind);c.append(del('div','lvt',o.t),o.art,del('div','jn',o.n),del('p','js',o.s),...(o.x||[]));let bt;
  for(const[l,fn,k]of[...(o.b||[]),['Continuer',null]]){const b=del('button',k||'',l);b.type='button';b.style.setProperty('--i',0);b.onclick=()=>{lvClose();if(fn)fn()};c.append(b);bt=b}
- el.append(ray,c);el.hidden=false;sfx.lvl();setTimeout(()=>{if(lvOn&&bt.isConnected)bt.focus({preventScroll:true})},50);save()}
+ el.append(ray,c);el.hidden=false;sfx.lvl();setTimeout(()=>{if(lvOn&&bt.isConnected&&!c.contains(document.activeElement))bt.focus({preventScroll:true})},50);save()}
 function rankShow(r){const r0=S.rkM;S.rkM=S.lastRank=r;const cv=mk(177,96)[0],V=cielView(177,96,.62),O=townPan(Math.max(noteBourg().n,Math.min(4,r)));cv.className='jart';V.gy=66;const g=cv.getContext('2d'),dr=t=>cielDraw(g,V,{...O,h:hour(),wx:S.wx,ph:moonPh(nowD()),nu:1},t);
  dr(0);let last=0;const step=now=>{if(!lvOn||!cv.isConnected)return;if(now-last>66){last=now;dr(now/1000)}requestAnimationFrame(step)};if(!RM)requestAnimationFrame(step);
  const k=del('div','jrk');RANKS.forEach((_,i)=>k.append(del('i',i<=r?'on':'')));const nx=RANKS[r+1],res=vils.some(v=>v.res);
- joyShow({t:'Ton bourg grandit !',art:cv,n:RANKS[r][0],s:`Tu peux maintenant décorer jusqu’à ${RANKS[r][2]} cases autour de la place, au lieu de ${RANKS[r0][2]}.${res?` Chaque habitant de cabane t’offre ${20*(r+1)} pièces par jour.`:''}`,x:[k,del('p','lvx',nx?`Prochain rang : ${nx[0]}, à ${nFr(rankNeed(r+1))} de charme.`:'C’est le plus haut rang. Quel chemin parcouru !')],
+ joyShow({kind:'rank',t:'Ton bourg grandit !',art:cv,n:RANKS[r][0],s:`Tu peux maintenant décorer jusqu’à ${RANKS[r][2]} cases autour de la place, au lieu de ${RANKS[r0][2]}.${res?` Chaque habitant de cabane t’offre ${20*(r+1)} pièces par jour.`:''}`,x:[k,del('p','lvx',nx?`Prochain rang : ${nx[0]}, à ${nFr(rankNeed(r+1))} de charme.`:'C’est le plus haut rang. Quel chemin parcouru !')],
   b:pathsHere()?[['Prendre une photo souvenir',phoStart,'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#f0a040','#8fd8a0'],1)}
 function colShow(c){S.col[c.id]=1;const L=c.art(),a=del('div','jset'+(L.length>18?' many':''));L.forEach((im,i)=>{const p=pick(im);p.style.setProperty('--i',i);a.append(p)});
- joyShow({t:'Collection complète !',art:a,n:c.n,s:c.ser?`Les ${c.need} objets de cette série sont à toi.`:c.id==='fr'?'Les cinq fruits de Bourg poussent grâce à toi.':`${c.need} espèces trouvées, une à une. Ton carnet s’en souviendra.`,b:c.id==='f'||c.id==='b'?[['Voir mon carnet',()=>{dexView=c.id;dexSel=null;openSheet('carnet')},'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#ff9ab8','#c8a8ff'],1)}
+ joyShow({kind:'set',t:'Collection complète !',art:a,n:c.n,s:c.ser?`Les ${c.need} objets de cette série sont à toi.`:c.id==='fr'?'Les cinq fruits de Bourg poussent grâce à toi.':`${c.need} espèces trouvées, une à une. Ton carnet s’en souviendra.`,b:c.id==='f'||c.id==='b'?[['Voir mon carnet',()=>{dexView=c.id;dexSel=null;openSheet('carnet')},'gd']]:[]});celebrate(P,['#ffd36b','#fff4d6','#ff9ab8','#c8a8ff'],1)}
 
 /* --- nouveautés : [image, titre, détail], aujourd'hui puis demain --- */
 const plantDue=d=>(S.plant||[]).filter(q=>q.d+(q.g||1)===d);
