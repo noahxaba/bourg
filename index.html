@@ -2117,7 +2117,7 @@ function solidAt(x,z){if(!inb(x,z))return true;if(S&&S.bridge&&isQB(x,z))return 
 /* sol : tuiles en blocs cuits, peintes une fois dans une grande image */
 function groundParts(g,v){const t=TH,L=[];
  if(g===WA)return[[0,-.6,0,1,.32,1,t.water]];
- if(g===BR)return[[0,-.6,0,1,.32,1,t.water],[0,-.12,0,1,.12,1,'#b8865a'],[0,-.12,-.36,1,.14,.08,'#8a5a3a'],[0,-.12,.36,1,.14,.08,'#8a5a3a']];
+ if(g===BR)return[[0,-.12,0,1,.12,1,'#b8865a'],[0,-.12,-.36,1,.14,.08,'#8a5a3a'],[0,-.12,.36,1,.14,.08,'#8a5a3a']];
  const top=g===SA?t.sand:g===PA?t.path:g===QU?shade(t.rock,.2):t.grass;L.push([0,-.4,0,1,.4,1,g===GR?shade(t.grass,-.18):shade(top,-.1)]);L.push([0,-.02,0,1,.02,1,top]);
  if(g===PA){const r=rng(v*7+3);for(let i=0;i<4;i++)L.push([(r()-.5)*.7,0,(r()-.5)*.7,.26+r()*.12,.02,.18+r()*.1,shade(t.path,r()<.5?-.08:.08)])}
  if(g===GR){const r=rng(v*13+1);for(let i=0;i<5;i++)L.push([(r()-.5)*.85,0,(r()-.5)*.85,.08,.04,.08,r()<.5?t.grass2:shade(t.grass,.12)])}
@@ -2134,22 +2134,23 @@ function paintGround(){const PAD=40,W=MW*TW,H=MH*TD;
  else gcx.clearRect(0,0,W,PAD);
  const t=TH;
  GP={W,H,PAD,nA:vnoise(S.seed+1,40),nB:vnoise(S.seed+2,40),nT:vnoise(S.seed+3,64),nD:vnoise(S.seed+4,11),cls:GP&&GP.W===W&&GP.H===H?GP.cls:new Uint8Array(W*H),TC:Math.ceil(W/24),tf:new Uint8Array(Math.ceil(W/24)*Math.ceil(H/18)),tx:new Uint16Array(Math.ceil(W/24)*Math.ceil(H/18)),ty:new Uint16Array(Math.ceil(W/24)*Math.ceil(H/18)),tc:[mix(t.grass,'#fff8c4',.47),shade(t.grass2,-.18)]};
- gpCls(0,0,W,H);gpPix(0,0,W,H);gpDetails(0,0,W,H);if(ISK)islePaint();const cls=GP.cls;
+ gpCls(0,0,W,H);SEA_G++;SEA_C=0;SEA_K0++;GP.sea=seaMake(GP.cls,W,0,0,OW*TW,H);GP.isl=seaMake(GP.cls,W,OW*TW,IZ0*TD,W-OW*TW,H-IZ0*TD);gpPix(0,0,W,H);gpDetails(0,0,W,H);if(ISK)islePaint();const cls=GP.cls;
  // glace : reflets obliques et fines fissures
  {const ri=rng(S.seed+91);for(let k=0;k<900;k++){const x=Math.floor(ri()*W),y=Math.floor(ri()*H);if(cls[y*W+x]!==ICE)continue;const py=y+PAD;if(ri()<.55){gcx.fillStyle='#ffffff';for(let j=0;j<4;j++)if(cls[Math.min(H-1,y+j)*W+Math.min(W-1,x+j*2)]===ICE)gcx.fillRect(x+j*2,py+j,2,1)}else{gcx.fillStyle='#9cc4e2';let cx0=x,cy0=py;for(let j=0;j<5;j++){gcx.fillRect(cx0,cy0,1,1);cx0+=ri()<.5?1:-1;cy0+=ri()<.6?1:0;if(cls[Math.min(H-1,cy0-PAD)*W+Math.max(0,Math.min(W-1,cx0))]!==ICE)break}}}}
  // pont
  for(let z=0;z<MH;z++)for(let x=0;x<MW;x++)if(gnd[ix(x,z)]===BR){const s=bake('g'+BR,()=>groundParts(BR,0),{noise:.04,outline:false,shadow:false});gcx.drawImage(s.c,Math.round((x+.5)*TW-s.ax),Math.round((z+.5)*TD-s.ay)+PAD)}
  GC.pad=PAD;cliffs=[];for(let z=0;z<MH;z++)for(let x=0;x<MW;x++)if(gnd[ix(x,z)]===CL)cliffs.push({x,z,s:bake('cl'+hgt[ix(x,z)],()=>cliffParts(hgt[ix(x,z)]),{noise:.04,outline:false,shadow:false})});roomWalls()}
 const softG=g=>g!==CL&&g!==BR&&(g<VO||g===ICE);
-function gpCls(X0,Y0,X1,Y1){const{W,nA,nB,cls}=GP;for(let y=Y0;y<Y1;y++){const tz=y/TD;for(let x=X0;x<X1;x++){const tx=x/TW;let g=gnd[ix(Math.min(MW-1,tx|0),Math.min(MH-1,tz|0))];
-  if(softG(g)){const sx=Math.min(MW-1,Math.max(0,Math.floor(tx+(nA(x,y)-.5)*.8))),sz=Math.min(MH-1,Math.max(0,Math.floor(tz+(nB(x,y)-.5)*.8)));const g2=gnd[ix(sx,sz)];if(softG(g2))g=g2}cls[y*W+x]=g}}}
+function gpCls(X0,Y0,X1,Y1){const{W,nA,nB,cls}=GP,mx=new Uint8Array(MW*MH);for(let z=Y0/TD|0;z<Math.min(MH,Math.ceil(Y1/TD));z++)for(let x=X0/TW|0;x<Math.min(MW,Math.ceil(X1/TW));x++)mx[ix(x,z)]=seaMix(ix(x,z));
+ for(let y=Y0;y<Y1;y++){const tz=y/TD;for(let x=X0;x<X1;x++){const tx=x/TW,ti=ix(Math.min(MW-1,tx|0),Math.min(MH-1,tz|0)),m=mx[ti];let g=gnd[ti];if(m===8){cls[y*W+x]=g;continue}if(m){const c=seaCls(x,y,g,m);if(c>=0){cls[y*W+x]=c;continue}}
+  if(softG(g)){const sx=Math.min(MW-1,Math.max(0,Math.floor(tx+(nA(x,y)-.5)*.8))),sz=Math.min(MH-1,Math.max(0,Math.floor(tz+(nB(x,y)-.5)*.8)));const g2=gnd[ix(sx,sz)];if(softG(g2)&&(!m||seaCat(g2)===3))g=g2}cls[y*W+x]=g}}}
 function gpPix(X0,Y0,X1,Y1){const{W,H,PAD,nT,nD,cls}=GP,t=TH;
  const P3=c=>[hex(shade(c,-.07)),hex(c),hex(mix(c,'#ffffff',.14))];
  const PAL={[GR]:[hex(t.grass2),hex(t.grass),hex(mix(t.grass,'#ffffff',.13))],[SA]:P3(t.sand),[PA]:P3(t.path),[WA]:P3(t.water),[QU]:P3(mix(t.rock,'#ffffff',.25)),[BR]:P3(t.water),[CL]:P3(t.cliff),[ICE]:[hex('#8fc0e4'),hex('#a8d2ee'),hex('#c8e6f8')]};
- const lipG=hex(shade(t.grass,-.28)),lipS=hex(shade(t.sand,-.2)),deep=hex(shade(t.water,-.12)),foam=hex(mix(t.water,'#ffffff',.55));
+ const lipG=hex(shade(t.grass,-.28)),lipS=hex(shade(t.sand,-.2)),lipI=hex('#7f9fd4'),iceL=hex('#eef6fd');
  // Lisières calculées à la peinture du sol, sans travail par image.
  const rim=hex(mix(t.grass,'#fff4d6',t.snow?.62:.35)),bank=hex(mix(t.grass2,'#3a2c5c',t.snow?.22:.14));
- const lagoon=mix(t.water,'#91e0ce',.36),shallows=[.09,.24,.42].map(k=>hex(mix(lagoon,t.sand,k))),offshore=hex(mix(t.water,'#3a2c5c',.16));
+ const SN=seaNoise();
  const wet=[.14,.28,.43].map(k=>hex(mix(t.sand,mix(t.water,'#3a2c5c',.32),k)));
  const grit=hex(mix(t.path,t.grass2,.32)),rut=hex(mix(t.path,'#3a2c5c',.23)),dust=hex(mix(t.path,'#fff4d6',.4));
  const near=(i,x,y,d,g)=>(x>=d&&cls[i-d]===g)||(x+d<W&&cls[i+d]===g)||(y>=d&&cls[i-W*d]===g)||(y+d<H&&cls[i+W*d]===g);
@@ -2161,10 +2162,12 @@ function gpPix(X0,Y0,X1,Y1){const{W,H,PAD,nT,nD,cls}=GP,t=TH;
  for(let y=top;y<end;y++)for(let x=X0;x<X1;x++){const i=y*W+x,g=cls[i];if(g===VO||g===IW){const k=((y-top)*w+(x-X0))*4;D[k]=EDGE[0];D[k+1]=EDGE[1];D[k+2]=EDGE[2];D[k+3]=255;continue}const p=PAL[g]||PAL[GR];let v=nT(x,y)*.75+nD(x,y)*.25+BAYER[(y&3)*4+(x&3)]*.16;let c=v<.4?p[0]:v<.64?p[1]:p[2];if(g===FL)c=floorPx(x,y,v);else if(g===PV)c=pavePx(x,y,v);else if(g>=G_BRI)c=pathPx(g,x,y,v);
   if(g===SA){
    // La bande humide suit la rive dans les quatre directions.
-   const d=5+Math.floor(nD(x,y)*5);
-   if(near(i,x,y,2,WA))c=wet[2];
-   else if(near(i,x,y,d-3,WA))c=wet[1];
-   else if(near(i,x,y,d,WA))c=wet[0]
+   const o=seaIn(x,y),dl=o?o.D[(y-o.y0)*o.w+x-o.x0]/3:99;
+   if(dl<14){const d=5+Math.floor(nD(x,y)*5),b=BAYER[(y&3)*4+(x&3)]*2;
+    if(dl+b<=2.5)c=wet[2];
+    else if(dl+b<=d-2)c=wet[1];
+    else if(dl+b<=d+1)c=wet[0];
+    else if(dl>d+2&&dl<d+3.4&&vegR(x>>1,y,12)<.3)c=wet[0]}
   }else if(g===GR){
    const below=y+3<H?cls[i+3*W]:GR;
    if(below===PA||below===SA||below>=G_BRI)c=rim;
@@ -2175,15 +2178,13 @@ function gpPix(X0,Y0,X1,Y1){const{W,H,PAD,nT,nD,cls}=GP,t=TH;
    else if(near(i,x,y,5,GR)&&v>.65)c=dust
   }
   const hg=high(g);
-  if(hg>0){for(let k=1;k<=3;k++){const yy=y+k;if(yy>=H)break;const g2=cls[yy*W+x];if(high(g2)<hg){c=k<=2?(g===GR?lipG:g>=G_BRI?hex(shade(pathBase(g),-.35)):lipS):c;break}}}
-  if(g===WA){
-   // Le fond s’éclaircit vers le sable. Conserver les ombres et l’écume du talus.
-   const d=9+Math.floor(nD(x,y)*4);
-   if(near(i,x,y,3,SA))c=shallows[2];
-   else if(near(i,x,y,d-5,SA))c=shallows[1];
-   else if(near(i,x,y,d,SA))c=shallows[0];
-   else if(v<.26)c=offshore;
-   let up=0;for(let k=1;k<=4;k++){if(y-k<0)break;if(cls[(y-k)*W+x]!==WA){up=k;break}}if(up===1||up===2)c=deep;else if(up===3&&(x&3)!==0)c=foam}
+  if(hg>0){for(let k=1;k<=3;k++){const yy=y+k;if(yy>=H)break;const g2=cls[yy*W+x];if(high(g2)<hg){if((g===SA||g===PA)&&(g2===WA||g2===BR))break;c=g===ICE?lipI:k<=2?(g===GR?lipG:g>=G_BRI?hex(shade(pathBase(g),-.35)):lipS):c;break}}}
+  if(g===ICE&&hg&&c!==lipI){const o=seaIn(x,y);if(o&&o.D[(y-o.y0)*o.w+x-o.x0]<8)c=iceL}
+  if(g===WA||g===BR){
+   // Le fond s’éclaircit vers la rive ; au nord, un talus de terre et son ombre, ou l’ombre d’un pont.
+   const o=seaIn(x,y),j=o?(y-o.y0)*o.w+x-o.x0:0,d=o?o.D[j]/3:84,T=(o||GP.sea).T;
+   c=seaTone(T,SN,x,y,d,o?o.Q[j]:1);
+   if(d<9||(y>=8&&cls[i-8*W]===BR))for(let k=1;k<=8&&k<=y;k++){const u=cls[i-k*W];if(u===WA)continue;if(u===BR){if(g===WA)c=T.sh}else if(u===ICE){if(k<=3)c=T.sh}else if(u!==SA&&u!==PA&&u!==VO){if(k<=2)c=T.e1;else if(k===3)c=T.e2;else if(k<=5+(x>>2&1))c=T.sh}break}}
   const k=((y-top)*w+(x-X0))*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=255}
  gcx.putImageData(im,X0,top+PAD,0,0,w,end-top)
  }}
@@ -2258,6 +2259,114 @@ function gpDetails(X0,Y0,X1,Y1){
 /* repeint le sol autour d'une case (chemins tracés) */
 function repaintTile(x,z){if(!GP||!GC)return;const{W,H}=GP;const X0=Math.max(0,(x-1)*TW),X1=Math.min(W,(x+2)*TW),Y0=Math.max(0,(z-1)*TD),Y1=Math.min(H,(z+2)*TD);
  gpCls(X0,Y0,X1,Y1);const Yp=Math.max(0,Y0-4);gpPix(X0,Yp,X1,Y1);gpDetails(X0,Yp,X1,Y1)}
+/* ===== Eau, rives et plages =====
+   Peint une fois avec le sol : `seaMake` range pour chaque pixel sa distance au rivage (D, en tiers de pixel) et la rive la plus proche (Q : 2 glace, 3 sable, 4 terre ; 8 de plus = ce pixel est lui-même à terre).
+   `seaTone` en tire la couleur (fond clair près du sable, talus de terre, large plus profond). Trois eaux : GP.sea (Bourg), GP.isl (Île mystère et Île du mois), GBG.sea (Galerie).
+   À chaque image, `seaDraw` ajoute la vie : ressac sur les cases de rive (12 dessins par case, gardés dans SEA_P), vaguelettes qui suivent le vent commun, pluie, ciel, lune.
+   Réutilisable : `seaSky()` = teinte du ciel dans l'eau (heure, météo), `seaAt(s,x,y,o)` = profondeur à un endroit, `seaRing` = rond dans l'eau, `seaDrops` = gerbe de gouttes. Rien n'est sauvegardé, rien ne touche aux cases (gnd). */
+const SEA_K=(()=>{const k=new Uint8Array(32);k.fill(4);for(const g of[4,7,8,9,10,31])k[g]=0;k[WA]=k[BR]=1;k[ICE]=2;k[SA]=k[PA]=3;return k})();/* 0 rien, 1 eau, 2 glace, 3 sable (et chemin de terre), 4 berge */
+/* bruit qui se raccorde tous les SPW × SPH pixels : la mer continue hors de la carte sans couture */
+function pnoise(seed,cx,cy){const nx=SPW/cx,ny=SPH/cy,r=rng(seed),g=Float32Array.from({length:nx*ny},()=>r());return(x,y)=>{x/=cx;y/=cy;const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,a=(X%nx+nx)%nx,c=(Y%ny+ny)%ny*nx,b=(a+1)%nx,d=(c+nx)%(nx*ny),s=u*u*(3-2*u),e=v*v*(3-2*v),p=g[c+a],q=g[d+a];return p+(g[c+b]-p)*s+(q+(g[d+b]-q)*s-p-(g[c+b]-p)*s)*e}}
+let SEA_N=null;
+function seaNoise(){if(!SEA_N||SEA_N.k!==S.seed)SEA_N={k:S.seed,a:pnoise(S.seed+61,64,42),b:pnoise(S.seed+62,16,12)};return SEA_N}
+function seaTones(t){const w=t.water,lag=mix(w,'#91e0ce',.4),dp=mix(w,'#4a74cc',.34),e=mix(t.path,'#5a3450',t.snow?.52:.46);
+ return{s0:hex(mix(lag,t.sand,.52)),s1:hex(mix(lag,t.sand,.26)),lag:hex(lag),mid:hex(w),md:hex(mix(w,dp,.5)),dp:hex(dp),dp2:hex(mix(dp,'#4a66c0',.2)),sh:hex(mix(dp,'#3a2c5c',.24)),e1:hex(e),e2:hex(mix(e,'#3a2c5c',.42)),ln:hex(mix(w,'#3a2c5c',.26))}}
+/* couleur de l'eau : d = pixels jusqu'à la rive, q = quelle rive */
+function seaTone(T,N,x,y,d,q){const m=N.b(x,y),n=N.a(x+m*34,y+N.b(y+90,x)*24)*.8+m*.2,b=BAYER[(y&3)*4+(x&3)],e=d+(n-.5)*Math.min(26,d*1.3)+b*5;
+ if(q===3){if(e<3)return T.s0;if(e<8)return T.s1;if(e<17)return T.lag}else{if(d<1.2)return T.ln;if(e<7)return T.lag}
+ const z=d+(n-.5)*34+b*13;return z<25?T.mid:z<37?T.md:n+b*.12>.46?T.dp:T.dp2}
+/* glisse de l'eau, de la glace ou de la terre : des rives arrondies au lieu des coins de cases. -1 = c'est de la terre, au choix habituel */
+const seaCat=g=>{const k=SEA_K[g&31];return k>2?3:k};
+function seaMix(i){const x=i%MW,z=i/MW|0,c=seaCat(gnd[i]);if(!c)return 0;/* 8 = neuf cases pareilles : rien à calculer */let m=0,n=0,s=0,u=1;const G=gnd[i],raw=c===3&&(G===GR||G===SA);for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(inb(x+a,z+b)){const h=gnd[i+b*MW+a],k=seaCat(h);if(h!==G)u=0;if(raw&&k===3){if(gnd0&&gnd0[i+b*MW+a]!==h)s=-9;else if(h!==G&&(h===GR||h===SA))s++}if(k&&k!==c)m=1;else if((!a||!b)&&(a||b)&&k===c)n++}return u?8:(m?n?1:2:0)+(s>0?4:0)}
+const SEA_W=[0,0,0,0];
+function seaCls(x,y,g,iso){const{nA,nB,nD}=GP,co=seaCat(g),d=(nD(x,y)-.5)*.16,u=x/TW+(nA(x,y)-.5)*.8+d-.5,v=y/TD+(nB(x,y)-.5)*.8+d-.5,X=Math.floor(u),Z=Math.floor(v),fx=u-X,fz=v-Z;SEA_W[1]=SEA_W[2]=SEA_W[3]=0;let bw=-1,bg=g,sa=0;
+ for(let j=0;j<4;j++){const h=gnd[ix(clamp(X+(j&1),0,MW-1),clamp(Z+(j>>1),0,MH-1))],w=(j&1?fx:1-fx)*(j>>1?fz:1-fz),c=seaCat(h)||co;SEA_W[c]+=w;if((h===GR||h===SA?h:g)===SA)sa+=w;if(c===3&&w>bw&&seaCat(h)===3){bw=w;bg=h}}
+ if((iso&3)===2)SEA_W[co]+=.3;const[,a,b,c]=SEA_W;if(a>=b&&a>=c)return g===BR?BR:WA;if(b>c)return ICE;return co!==3?bg:iso&4?sa>.5?SA:GR:-1}
+let SEA_G=0,SEA_K0=0;/* SEA_K0 change à chaque sol repeint */
+function seaMake(cls,W,x0,y0,w,h){const D=new Uint8Array(w*h).fill(255),Q=new Uint8Array(w*h),K=SEA_K,nx=Math.ceil(w/TW),nz=Math.ceil(h/TD),kind=new Uint8Array(nx*nz),hv=new Uint8Array(nx*nz),run=new Uint8Array(nx*nz);
+ for(let y=0;y<h;y++){const o=(y+y0)*W+x0;for(let x=0;x<w;x++){const g=cls[o+x],k=K[g&31];Q[y*w+x]=k===1?1:k?k+8:0;hv[(y/TD|0)*nx+(x/TW|0)]|=k===1?g===BR?9:1:k?2:4}}
+ /* loin de toute rive, rien à mesurer : 1 case côté terre, 4 côté eau (au-delà, c'est le large) */for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const c=hv[j*nx+i],m=c&1?4:1;let e=0;for(let b=Math.max(0,j-m);b<=Math.min(nz-1,j+m);b++)for(let a=Math.max(0,i-m);a<=Math.min(nx-1,i+m);a++)e|=hv[b*nx+a];run[j*nx+i]=(e&3)===3?1:0}
+ /* deux passages : du coin haut gauche au coin bas droit, puis retour */
+ for(let p=0;p<2;p++){const s=p?-1:1,nb=[-s,-s*w,-s*w-1,-s*w+1],co=[3,3,4,4];
+  for(let yy=0;yy<h;yy++){const y=p?h-1-yy:yy;const rj=(y/TD|0)*nx;for(let xx=0;xx<w;xx++){const x=p?w-1-xx:xx;if(!run[rj+(x/TW|0)]){xx+=p?x%TW:TW-1-x%TW;continue}const i=y*w+x,q=Q[i];if(!q)continue;const wet=q<8;let d=D[i],nq=q;
+   for(let j=0;j<4;j++){if(j?!yy||j===2&&!x||j===3&&x===w-1:!xx)continue;const n=i+nb[j],r=Q[n];if(!r)continue;if((r<8)!==wet){if(d>co[j]){d=co[j];nq=r-8}}else if(D[n]+co[j]<d){d=D[n]+co[j];nq=r}}
+   if(d<D[i]){D[i]=d;if(wet)Q[i]=nq}}}}
+ /* rien ne se dessine sur le tablier d'un pont */for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(hv[j*nx+i]&8)for(let y=j*TD;y<Math.min(h,(j+1)*TD+4);y++)Q.fill(0,y*w+i*TW,y*w+Math.min(w,(i+1)*TW));
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!run[j*nx+i]){kind[j*nx+i]=hv[j*nx+i]===1?2:0;continue}let wet=0,dry=0,near=0;for(let y=j*TD;y<Math.min(h,(j+1)*TD);y++)for(let k=y*w+i*TW,e=k+Math.min(TW,w-i*TW);k<e;k++){const q=Q[k];if(q>0&&q<8){wet=1;if(D[k]<48)near=1}else{dry=1;if(q===11&&D[k]<27)near=1}}kind[j*nx+i]=near?1:wet&&!dry?2:0}
+ return{x0,y0,w,h,nx,nz,D,Q,kind,slot:new Int16Array(nx*nz).fill(-1),g:SEA_G,T:seaTones(TH),N:seaNoise(),film:hex(mix(mix(TH.water,'#91e0ce',.4),TH.sand,.3))}}
+const seaIn=(x,y)=>x<OW*TW?GP.sea:y>=IZ0*TD?GP.isl:null;
+/* profondeur en pixels à un endroit (0 = à terre) ; o : 1 = la mer continue au sud, 2 = tout autour */
+function seaAt(s,x,y,o){if(x<0||y<0||x>=s.w||y>=s.h)return o===2||o&&y>=s.h&&x>=0&&x<s.w?99:0;const i=(y|0)*s.w+(x|0),q=s.Q[i];return q&&q<8?s.D[i]/3:0}
+/* cases de rive : 12 dessins du ressac et un masque de l'eau (teinte du ciel), rangés à la queue dans des planches partagées */
+const SEA_P=[],SEA_F=12,SEA_R=48,SEA_MAX=8*SEA_R;let SEA_C=0,SEA_T=-9;
+function seaBake(s,i){const n=SEA_C++,pg=SEA_P[n/SEA_R|0]||(SEA_P[n/SEA_R|0]=(([c,g])=>({c,g,t:''}))(mk((SEA_F+1)*TW,SEA_R*TD))),W=(SEA_F+1)*TW,im=pg.g.createImageData(W,TD),A=im.data,{w,h,D,Q,N,film:F}=s,X=i%s.nx*TW,Y=(i/s.nx|0)*TD;
+ const put=(f,x,y,c,a)=>{const k=(y*W+f*TW+x)*4;A[k]=c[0];A[k+1]=c[1];A[k+2]=c[2];A[k+3]=a},FO=[255,255,255],P2=Math.PI*2;
+ for(let y=0;y<TD;y++)for(let x=0;x<TW;x++){const px=X+x,py=Y+y;if(px>=w||py>=h)continue;const k=py*w+px,q=Q[k],wet=q>0&&q<8;if(!wet&&q!==11)continue;let d=D[k]/3;
+  if(wet){let up=9;for(let j=1;j<4&&j<=py;j++){const r=Q[k-j*w];if(r>8){if(r!==11)up=j;break}}if(up<4){if(up===3)for(let f=0;f<SEA_F;f++)if(Math.sin(px*.32+N.b(px,py)*5+f/SEA_F*P2)>.45)put(f,x,y,FO,110);continue}put(SEA_F,x,y,FO,255)}
+  if(d>16||!wet&&d>9)continue;
+  const n1=N.a(px,py),n2=N.b(px,py),br=vegR(px>>1,py,9);
+  if(q===3||!wet){const am=2.4+n2*2+n1*3.4,sg=wet?-d:d;
+   for(let f=0;f<SEA_F;f++){const u=((f/SEA_F+n1*1.7)%1+1)%1,go=u<.42,m=go?Math.sin(u/.42*Math.PI/2):Math.cos((u-.42)/.58*Math.PI/2),r=-4.5+(am+4.5)*m;
+    if(Math.abs(sg-r)<.75){if(go||br>.25+(u-.42))put(f,x,y,FO,go?235:200-190*(u-.42))}
+    else if(sg<r&&sg>r-2.6&&go&&br>.62)put(f,x,y,FO,170);
+    else if(sg>-1&&sg<r)put(f,x,y,F,go?170:140);
+    /* la vague suivante, encore loin, en pointillé ; puis les reflets du fond clair */
+    else if(wet){const r2=-15+9*u;if(Math.abs(sg-r2)<.6&&n2+br*.35>.62)put(f,x,y,FO,120);
+     else if(d>5&&d<15){const a=f/SEA_F*P2,z=Math.sin(px*.27+Math.sin(py*.33+a)*1.5+n2*2)+Math.sin(py*.5-Math.sin(px*.21-a)*1.6);if(Math.abs(z)<.13)put(f,x,y,FO,62)}}}}
+  else if(d<5)for(let f=0;f<SEA_F;f++){const a=f/SEA_F*P2;if(Math.abs(d-2.4-1.3*Math.sin(a+n1*9))<.6&&Math.sin(px*.21-py*.27+n2*6-a)>.1)put(f,x,y,FO,105)}}
+ pg.g.putImageData(im,0,n%SEA_R*TD);pg.t='';s.slot[i]=n}
+/* le ciel dans l'eau : c = couleur, a = force, li = couleur des vaguelettes, clr = ciel dégagé (0 à 1) */
+let SEA_Y={k:''};
+function seaSky(){const k=S.wx+(S.min|0)+S.day+TH.season;if(SEA_Y.k===k)return SEA_Y;const w=S.wx,h=hour(),[a,b]=TH.day,tw=twilight(),dk=dark(),clr=w==='Pluie'||w==='Orage'?0:w==='Neige'||w==='Nuages'?.4:1,am=Math.abs(h-a)<Math.abs(h-b);
+ const g=w==='Orage'?['#6c74a8',.3]:w==='Pluie'?['#7e8ab8',.22]:w==='Nuages'||w==='Neige'?['#a9b2d6',.16]:['#c8f0ff',0],e=clamp((h-b)/.9+.5,0,1),warm=am?mix('#ffacc6','#ffcdb4',clamp((h-a)/.9+.5,0,1)):mix('#ffae9c','#d28fd0',e),q=Math.round(Math.pow(tw,.7)*(.35+.65*clr)*24)/24;
+ return SEA_Y={k,c:mix(g[0],warm,q>0?q/(q+g[1]):0),a:Math.round((g[1]*(1-dk*.6)+q*.52)*50)/50,li:mix(mix('#ffffff',warm,Math.min(1,tw)*.55),'#c4d0ff',dk*.8),la:.6-.16*dk,clr,tw,dk,am}}
+const SEA_L=new Int16Array(4*2600),SEA_D=new Int16Array(4*700);let SEA_l=0,SEA_d=0;
+const seaL=(x,y,w,h)=>{if(SEA_l<10396&&w>0){SEA_L[SEA_l++]=x;SEA_L[SEA_l++]=y;SEA_L[SEA_l++]=w;SEA_L[SEA_l++]=h}},seaD=(x,y,w,h)=>{if(SEA_d<2796&&w>0){SEA_D[SEA_d++]=x;SEA_D[SEA_d++]=y;SEA_D[SEA_d++]=w;SEA_D[SEA_d++]=h}};
+/* X, Y : coin de l'écran compté depuis le coin de cette eau */
+function seaDraw(s,X,Y,t,o=0){if(!s)return;if(RM)t=4;if(s.g!==SEA_G){s.g=SEA_G;s.slot.fill(-1)}
+ const K=seaSky(),i0=Math.floor(X/TW)-1,i1=Math.floor((X+VW)/TW)+1,j0=Math.floor(Y/TD)-1,j1=Math.floor((Y+VH)/TD)+1,{nx,nz,kind,slot}=s,gx=s.x0/TW,gz=s.y0/TD,rain=S.wx==='Pluie'||S.wx==='Orage';
+ const kd=(i,j)=>i>=0&&j>=0&&i<nx&&j<nz?kind[j*nx+i]:o===2||o&&j>=nz&&i>=0&&i<nx?2:0,fr=Math.floor(((t*.19+.06*Math.sin(t*.23))%1+1)%1*SEA_F);
+ if(K.a>0){cx.globalAlpha=K.a;cx.fillStyle=K.c;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(kd(i,j)===2){let e=i;while(e<i1&&kd(e+1,j)===2)e++;cx.fillRect(i*TW-X,j*TD-Y,(e-i+1)*TW,TD);i=e}cx.globalAlpha=1}
+ /* les cases qui approchent de l'écran sont peintes en avance, un peu à la fois ; toutes d'un coup quand on vient d'arriver */
+ let miss=0,vis=0;for(let j=Math.max(0,j0);j<=Math.min(nz-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(nx-1,i1);i++)if(kind[j*nx+i]===1){vis++;if(slot[j*nx+i]<0)miss++}
+ const T0=performance.now(),all=miss>36;if(miss&&SEA_C+miss>SEA_MAX&&vis<SEA_MAX/2&&T0-SEA_T>4000){SEA_T=T0;SEA_C=0;SEA_G++;s.g=SEA_G;slot.fill(-1)}
+ for(let j=Math.max(0,j0);j<=Math.min(nz-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(nx-1,i1);i++){const c=j*nx+i;if(kind[c]!==1)continue;if(slot[c]<0){if(SEA_C>=SEA_MAX||!all&&performance.now()-T0>3)continue;seaBake(s,c)}
+  const n=slot[c],p=SEA_P[n/SEA_R|0],y=n%SEA_R*TD,U=i*TW-X,V=j*TD-Y;if(K.a>0){if(p.t!==K.c){p.t=K.c;p.g.globalCompositeOperation='source-atop';p.g.fillStyle=K.c;p.g.fillRect(SEA_F*TW,0,TW,SEA_R*TD);p.g.globalCompositeOperation='source-over'}cx.globalAlpha=K.a;cx.drawImage(p.c,SEA_F*TW,y,TW,TD,U,V,TW,TD);cx.globalAlpha=1}
+  cx.drawImage(p.c,fr*TW,y,TW,TD,U,V,TW,TD)}
+ /* vaguelettes, éclats et gouttes, case par case ; chacune a son rythme, et les rafales en lèvent davantage */
+ SEA_l=SEA_d=0;const wd=VENT.d;
+ for(let j=j0;j<=j1;j++){let vf=0;for(let i=i0;i<=i1;i++){if(i===i0||!(i&3))vf=RM?.3:ventF(i+gx,j+gz,t);const q=kd(i,j);if(!q)continue;const a=vegR(i+gx,j+gz,71),U=i*TW,V=j*TD;
+  {const m=t*(.13+a*.09)+a*17,n=Math.floor(m),u=m-n,h=vegR(i+gx,j+gz,n&1023);if(h<.24+vf*.34){const p=h*57%1,W=Math.round(Math.sin(u*Math.PI)*(6+p*8)),x=Math.round(U+4+p*24+wd*u*7),y=V+3+(h*131%1*15|0);if(W>2&&(q===2||seaAt(s,x,y,o)>9)){const l=x-(W>>1)-X,r=y-Y;if(W>6){seaL(l+2,r,W-4,1);seaL(l,r+1,3,1);seaL(l+W-3,r+1,3,1);seaD(l+3,r+2,W-5,1)}else seaL(l,r,W,1)}}}
+  if(!rain&&K.clr>.5){const m=t*.45+a*31,n=Math.floor(m),u=m-n;if(u<.3&&vegR(j+gz,i+gx,n&1023)<.1){const h=vegR(i+gx,n&1023,j+gz),x=(U+h*TW|0),y=(V+h*97%1*TD|0);if(q===2||seaAt(s,x,y,o)>5){seaL(x-X,y-Y,1,1);if(u>.08&&u<.22){seaL(x-X-1,y-Y,1,1);seaL(x-X+1,y-Y,1,1);seaL(x-X,y-Y-1,1,1);seaL(x-X,y-Y+1,1,1)}}}}
+  if(rain){const m=t*(1.25+a*.5)+a*23,n=Math.floor(m),u=m-n,h=vegR(i+gx,j+gz,(n&1023)+2000);if(h<(RM?.2:S.wx==='Orage'?.66:.46)){const x=U+(h*83%1*TW|0),y=V+(h*211%1*TD|0);if(q===2||seaAt(s,x,y,o)>4){const l=x-X,r=y-Y;if(u<.14)seaL(l,r-2,1,3);else if(u<.42){seaL(l-1,r-1,3,1);seaL(l-2,r,5,1)}else if(u<.78){seaL(l-2,r-2,5,1);seaL(l-2,r+2,5,1);seaL(l-4,r-1,1,2);seaL(l+4,r-1,1,2)}}}}}}
+ cx.globalAlpha=.17;cx.fillStyle='#3a2c5c';for(let k=0;k<SEA_d;k+=4)cx.fillRect(SEA_D[k],SEA_D[k+1],SEA_D[k+2],SEA_D[k+3]);
+ cx.globalAlpha=K.la;cx.fillStyle=K.li;for(let k=0;k<SEA_l;k+=4)cx.fillRect(SEA_L[k],SEA_L[k+1],SEA_L[k+2],SEA_L[k+3]);cx.globalAlpha=1}
+/* le soleil bas ou la lune se reflètent en une colonne d'éclats qui accompagne le regard ; la lune y pose son disque, tel qu'il est ce soir-là.
+   Peint après la teinte de la nuit, donc jamais par-dessus un arbre, une maison ou un personnage (hits). */
+let SEA_M=0;
+function seaLight(s,X,Y,t,o=0){if(!s)return;if(RM)t=4;const K=seaSky();if(K.clr<.3)return;const ph=moonPh(nowD()),full=.5-.5*Math.cos(ph*Math.PI*2),sun=K.tw*(1-K.dk*.7),moon=clamp((K.dk-.45)*2.2,0,1)*(.3+.7*full),f=Math.max(sun,moon)*(.35+.65*K.clr);if(f<.08)return;
+ const mo=moon>sun,cxm=Math.round(VW*(mo?.66:K.am?.7:.32)),top=Math.round(VH*(mo?.27:.06)),H=VH*.97-top;
+ const ok=(x,y,w)=>{if(seaAt(s,x+X,y+Y,o)<=6||seaAt(s,x+w+X,y+Y,o)<=6)return false;for(const h of hits){const a=x+(w>>1)-h.x,b=y-h.y,q=h.s;if(a>=0&&b>=0&&a<q.w&&b<q.h&&(!q.mask||q.mask[(b|0)*q.w+(a|0)]))return false}return true};
+ cx.fillStyle=mo?'#e6e6f6':K.am?'#ffe2d0':'#ffe2a0';
+ for(let i=0;i<72;i++){const v=i/72,n=Math.floor(t*(.7+vegR(i,1,3)*.6)+vegR(i,2,3)*9),h=vegR(i,n&1023,5),x=Math.round(cxm+(h*2-1)*(5+v*30)*(.4+vegR(n&1023,i,6)*.6)),y=Math.round(top+(mo?14:0)+v*H),w=2+Math.round(h*37%1*(4+v*7)*(mo?1:1.7));if(ok(x,y,w)){cx.globalAlpha=f*(mo?.62:.8)*(1-.25*v)*(.4+.6*vegR(n&1023,i,8));cx.fillRect(x,y,w,1);if(!mo&&w>7)cx.fillRect(x+2,y+1,w-4,1)}}
+ /* quelques étoiles, loin de la colonne */
+ if(K.dk>.7&&K.clr>.9)for(let i=0;i<14;i++){const x=Math.round(vegR(i,3,1)*VW),y=Math.round(vegR(i,4,1)*VH),a=.5+.5*Math.sin(t*(.5+vegR(i,5,1))+i*2);if(a>.35&&ok(x,y,0)){cx.globalAlpha=.42*a*K.dk;cx.fillRect(x,y,1,1)}}
+ if(mo&&full>.1){/* elle glisse vers l'eau libre la plus proche de sa place */let ty=0;for(const v of[.3,.38,.24,.46,.54,.62,.7,.18,.78,.85])if(seaAt(s,cxm+X,VH*v+Y,o)>17){ty=VH*v;break}if(!ty)ty=top;SEA_M+=Math.abs(ty-SEA_M)>VH?ty-SEA_M:clamp((ty-SEA_M)*.04,-2,2);if(!SEA_M||RM||s.mt===undefined){SEA_M=ty;s.mt=1}
+  cx.fillStyle='#fff4d6';const R=9;for(let y=-R;y<R;y+=2){const w=Math.sqrt(R*R-(y+1)*(y+1)),k=Math.cos(ph*Math.PI*2)*w,a=ph<.5?k:-w,b=ph<.5?w:-k,sh=Math.round(Math.sin(t*1.1+y*.9)*(1+(y+R)*.09)),x=Math.round(cxm+a+sh),n=Math.round(b-a),Z=Math.round(SEA_M+y*.75);if(n>0&&ok(x,Z,n)){cx.globalAlpha=.6*moon*(.4+.6*K.clr);cx.fillRect(x,Z,n,y%4?1:2)}}}
+ cx.globalAlpha=1}
+/* rond dans l'eau, au pixel : r = demi-largeur */
+const SEA_O=[];
+function seaRing(x,y,r,a){r=Math.max(1,Math.min(26,Math.round(r)));if(a<=.02)return;let c=SEA_O[r];if(!c){const h=Math.max(1,Math.round(r*.5)),[k,g]=mk(r*2+1,h*2+1);g.fillStyle='#ffffff';for(let i=0,n=r*12;i<n;i++){const q=i/n*Math.PI*2;g.fillRect(Math.round(r+Math.cos(q)*r),Math.round(h+Math.sin(q)*h),1,1)}k.h2=h;c=SEA_O[r]=k}cx.globalAlpha=a;cx.drawImage(c,Math.round(x)-r,Math.round(y)-c.h2);cx.globalAlpha=1}
+/* gerbe de gouttes, u = secondes depuis le choc ; n gouttes, force f ; c = deux couleurs */
+function seaDrops(x,y,u,n,f,c){if(RM||u<0)return;for(let i=0;i<n;i++){const a=vegR(i,n,4),b=vegR(n,i,7),vx=((i+.5)/n*2-1)*(16+a*20)*f,vy=(46+b*44)*f,Y=vy*u-130*u*u;if(Y<-1)continue;const X=Math.round(x+vx*u),Z=Math.round(y-Y);cx.fillStyle=c[i%c.length];cx.fillRect(X,Z,b>.5?2:1,Y>vy*.1&&u<.25?2:1)}}
+/* ombre d'un poisson : trois tailles, queue qui bat */
+const SEA_FI={};
+function seaFish(x,y,sz,dir,f){const k=sz+(dir>0?'r':'l')+f;let c=SEA_FI[k];if(!c){const L=[8,12,17][sz],h=[1.9,2.7,3.8][sz],T=[4,5,7][sz],W=L+T,H=Math.ceil(h)*2+5,[q,g]=mk(W+2,H),cy=H>>1,tw=[0,1,0,-1][f],put=(i,a,b,cl)=>{g.fillStyle=cl;g.fillRect(dir>0?i:W-1-i,a,1,b-a+1)};
+  for(let i=0;i<W;i++){const o=i<T+2?tw:0;if(i<T){const b=Math.round((1-i/T)*h*.95);put(i,cy-b+o,cy+b+o,'rgba(28,34,70,.40)')}else{const u=(i-T+.5)/L,b=Math.round(h*Math.pow(Math.sin(Math.pow(u,.72)*Math.PI),.62)-.2);put(i,cy-b+o,cy+b+o,'rgba(28,34,70,.40)');if(b>1)put(i,cy-b+1+o,cy+b-1+o,'rgba(28,30,66,.22)')}}
+  /* nageoire */for(let i=0;i<=sz+1;i++)put(T+(L>>1)-i,cy+Math.round(h)+(i?0:1)-1,cy+Math.round(h)+(i<1?1:0),'rgba(28,34,70,.34)');
+  q.ox=(W>>1)+(dir>0?2:-1);q.oy=cy;c=SEA_FI[k]=q}cx.drawImage(c,x-c.ox,y-c.oy)}
+/* les rives sont arrondies : l'ombre et le bouchon se décalent un peu vers l'eau franche, le coin de pêche ne bouge pas. [dx, dz] en cases */
+function seaSpot(o){if(o.sg===SEA_K0)return o.sp;const s=seaIn(o.x*TW,o.z*TD);let b=[0,0],bs=-1;if(s){const X=(o.x+.5)*TW-s.x0,Y=(o.z+.8)*TD-s.y0,e=s===GP.isl?2:1;for(let j=-9;j<=12;j+=3)for(let i=-15;i<=15;i+=3){const q=Math.min(14,seaAt(s,X+i,Y+j,e),seaAt(s,X+i-9,Y+j,e)+2,seaAt(s,X+i+9,Y+j,e)+2)-Math.hypot(i,j)*.3;if(q>bs){bs=q;b=[i/TW,j/TD]}}}o.sg=SEA_K0;return o.sp=b}
 /* ===== Terraformage : chemins tracés à la main, comme on veut ===== */
 const PSTY=[[PA,'Terre',0,0,'terre','Le chemin de terre de toujours, offert.'],[SA,'Sable',300,0,'sable','Un sable doux et clair, comme sur la plage.'],[G_PLA,'Planches',600,1,'planches','De belles planches de bois, parfaites près de l’eau.'],[G_PAV,'Pavés',900,1,'paves','Des pavés ronds posés à la main, comme dans les vieux bourgs.'],[G_BRI,'Briques',1200,2,'briques','Des briques rouges bien alignées, le chemin le plus chic.']];
 /* la terre et la gomme sont offertes ; les autres chemins s'achètent au Bric-à-Bourg (S.pst : ceux qu'on possède) */
@@ -3228,7 +3337,7 @@ const FSZ=s=>s[6][1]<=25?0:s[6][1]<=60?1:2;
 function fishRoll(){const L=activeNow(FISH),s=beastRoll(L,Math.min(10,S.fst||0))||FISH[0],[a,b]=s[6];return{s,size:Math.round(a+(b-a)*Math.pow(Math.random(),1.6))}}
 function fishPre(o){if(!o.pre)o.pre=fishRoll();return o.pre}
 const fishWin=s=>[0,1.05,.8,.6,.6][s[5]];
-function startFish(o){if(fsh)return;const pr=fishPre(o);face(o.x+.5,o.z+.5);P.goal=null;P.actT=.42;P.vx=P.vz=0;fsh={o,pr,ph:'cast',t:0,nib:Math.floor(Math.random()*3),wait:1+Math.random()*2.2,bx:o.x+.5,bz:o.z+.45,dip:0};fishing=1;
+function startFish(o){if(fsh)return;const pr=fishPre(o);face(o.x+.5,o.z+.5);P.goal=null;P.actT=.42;P.vx=P.vz=0;fsh={o,pr,ph:'cast',t:0,nib:Math.floor(Math.random()*3),wait:1+Math.random()*2.2,bx:o.x+.5+seaSpot(o)[0],bz:o.z+.45+seaSpot(o)[1],dip:0};fishing=1;
  if(!S.fhint){S.fhint=1;toast('Attends que le poisson morde : dès que « ! » apparaît, touche l’écran !',IC.rod)}}
 function fishTick(dt){const f=fsh;if(!f){fishing=0;return}fishing=1;f.t+=dt;
  if(f.ph!=='got'&&f.ph!=='cast'&&(Math.abs(joy.dx)+Math.abs(joy.dy)>.35||keys.u||keys.d||keys.l||keys.r)){fsh=null;fishing=0;toast('Tu remontes ta ligne.',IC.rod);return}
@@ -3245,14 +3354,21 @@ function fishEnd(ok,info){const f=fsh,o=f.o;
  const perfect=info===true;let size=f.pr.size;if(perfect)size=Math.round(size*1.15);S.fst=(S.fst||0)+1;S.fbest=Math.max(S.fbest||0,S.fst);
  catchFish({s:f.pr.s,size},perfect);addXP(2+(perfect?1:0));o.pre=null;S.cd[o.key]=gt()+regrow(1);f.ph='got';f.t=0;f.size=size;f.perfect=perfect;P.joyT=.9;sfx.splash();tone(1047,.1,'square',.04,.1);tone(1568,.14,'square',.04,.2);
  if(S.fst%5===0){const c=40*S.fst/5;S.coins+=c;setTimeout(()=>{toast(`Série de ${S.fst} prises ! +${c} pièces`,IC.coin);sfx.coin()},1800)}save()}
+/* la prise sort de l'eau : gerbe, ronds qui s'élargissent, puis quelques gouttes sous le poisson ; les plus rares éclaboussent à leur couleur */
+const FISH_D=['#ffffff','#d6f0fb','#ffffff'];
+function fishBurst(W2S,f,t){const[X,Y]=W2S(f.bx,-.3,f.bz),r=f.pr.s[5],u=f.t,c=r>2?['#ffffff',COS_RAR[r-1][1],'#d6f0fb',r>3?'#ffd34a':'#ffffff']:FISH_D;
+ for(let i=0;i<3+(r>2?1:0);i++){const q=(RM?.35:u)-i*.17;if(q>0&&q<1.15)seaRing(X,Y,3+q*(15+r*2),.8*(1-q/1.15))}
+ seaDrops(X,Y,u,12+r*3,.95+r*.09,c);if(f.perfect||r>3)seaDrops(X,Y,u-.12,8,.8,c);
+ if(!RM&&u<1.5){const[ex,ey]=W2S(P.x,2.45,P.z);for(let i=0;i<4;i++){const q=(u*1.5+i*.27)%1;cx.globalAlpha=(1-q)*(1.5-u)/1.5;cx.fillStyle=c[i%2];cx.fillRect(ex+[-8,3,-2,9][i],Math.round(ey-4+q*q*22),1,2)}cx.globalAlpha=1}}
 function fishDraw(W2S,t){const f=fsh;if(!f)return;cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';
  if(f.ph!=='got'){const k=f.ph==='cast'?Math.min(1,f.t/.5):1;const[hx,hy]=W2S(P.x+Math.sin(P.face||0)*.35,1.25,P.z+Math.cos(P.face||0)*.25);
   const bx=P.x+(f.bx-P.x)*k,bz=P.z+(f.bz-P.z)*k,by=f.ph==='cast'?Math.sin(k*Math.PI)*1.3-.25*k:-.22-f.dip*.16+Math.sin(t*3)*.02;const[X,Y]=W2S(bx,by,bz);
   cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1;cx.beginPath();cx.moveTo(hx+.5,hy+.5);cx.quadraticCurveTo((hx+X)/2,Math.max(hy,Y)+5,X+.5,Y-1.5);cx.stroke();
-  if(f.ph!=='cast'&&f.dip>.05){cx.strokeStyle=`rgba(255,255,255,${Math.min(.8,f.dip)})`;const r=3+(1-Math.min(1,f.dip))*7;cx.beginPath();cx.ellipse(X+.5,Y+2,r,r*.5,0,0,7);cx.stroke()}
+  if(f.ph!=='cast'&&f.dip>.05){const k=1-Math.min(1,f.dip);seaRing(X,Y+2,3+k*8,Math.min(.8,f.dip));if(k>.25)seaRing(X,Y+2,k*7,f.dip*.7)}
+  if(f.ph==='bite'){const w=RM?.3:f.t*1.7%1;seaRing(X,Y+2,3+w*11,.75*(1-w));seaDrops(X,Y+1,f.t,9,.62,FISH_D)}else if(f.ph==='wait'&&f.dip>0&&f.t<.4)seaDrops(X,Y+1,f.t,6,.42,FISH_D)
   if(f.ph==='bite'){cx.fillStyle='#ffffff';cx.fillRect(X-1,Y,3,1);}else{cx.fillStyle='#ffffff';cx.fillRect(X-1,Y-3,3,2);cx.fillStyle='#e8303a';cx.fillRect(X-1,Y-1,3,2);cx.fillStyle='rgba(40,30,60,.5)';cx.fillRect(X-1,Y+1,3,1)}
   if(f.ph==='bite'){const[ex,ey]=W2S(P.x,2.55,P.z);const s=Math.sin(f.t*30)>0?1:0;cx.fillStyle='#4a2e3a';cx.fillRect(ex-7,ey-14-s,15,17);cx.fillStyle='#ffffff';cx.fillRect(ex-6,ey-13-s,13,15);cx.fillStyle='#e8303a';cx.fillRect(ex-1,ey-11-s,3,7);cx.fillRect(ex-1,ey-2-s,3,2)}}
- else catchDraw(W2S,f.pr.s,f.t,`${f.pr.s[1]} · ${f.size} cm`,f.perfect?(S.fst>1?`PARFAIT ! · Série ×${S.fst}`:'PARFAIT !'):(S.fst||0)>1?`Série ×${S.fst}`:'');
+ else{fishBurst(W2S,f,t);catchDraw(W2S,f.pr.s,f.t,`${f.pr.s[1]} · ${f.size} cm`,f.perfect?(S.fst>1?`PARFAIT ! · Série ×${S.fst}`:'PARFAIT !'):(S.fst||0)>1?`Série ×${S.fst}`:'')}
  cx.textAlign='left'}
 /* la prise, brandie au-dessus de la tête avec son nom, à la couleur de sa rareté : poissons et insectes */
 let bugGot=null;
@@ -4595,12 +4711,13 @@ function* galBdGen(key){const t=TH;
   if(z>=GZ1+1&&z<GZ1+2.2&&x>=GX0-1&&x<GX1+2)return x>=GDX-1&&x<GDX+3?BR:CL;if(z>=GZ1+2.2&&z<GZ1+4&&x>=GDX-1&&x<GDX+3)return BR;
   if(Math.abs(x-R.pc)<R.pw&&(z<GZ0||z>=GZ1+4))return PA;return GR};const kind=(x,z)=>kindR(x,rowK(z));
  const P3=c=>[hex(shade(c,-.07)),hex(c),hex(mix(c,'#ffffff',.14))];const PAL={[GR]:[hex(t.grass2),hex(t.grass),hex(mix(t.grass,'#ffffff',.13))],[SA]:P3(t.sand),[PA]:P3(t.path),[WA]:P3(t.water)};
- const stone=hex(TH.snow?'#b8b4c8':'#a89c94'),stoneD=hex(TH.snow?'#8a86a0':'#7a6e68'),stoneL=hex(TH.snow?'#e8e8f4':'#c8bcb0'),step=hex('#d8d0c4'),stepD=hex('#a8a094'),foam=hex(mix(t.water,'#ffffff',.55)),deep=hex(shade(t.water,-.12)),lip=hex(shade(t.grass,-.28));
+ const stone=hex(TH.snow?'#b8b4c8':'#a89c94'),stoneD=hex(TH.snow?'#8a86a0':'#7a6e68'),stoneL=hex(TH.snow?'#e8e8f4':'#c8bcb0'),step=hex('#d8d0c4'),stepD=hex('#a8a094'),wet=[.43,.28,.14].map(k=>hex(mix(t.sand,mix(t.water,'#3a2c5c',.32),k))),lip=hex(shade(t.grass,-.28));
  const im=bg.createImageData(W,H),Dd=im.data;const K=new Int8Array(W*H);for(let y=0;y<H;y++){const R=rowK(GB.z0+y/TD);let x=0;while(x<W){const g=kindR(GB.x0+x/TW,R);const e=Math.min(W,x+4);if(e<W&&kindR(GB.x0+e/TW,R)===g){K.fill(g,y*W+x,y*W+e);x=e}else{K[y*W+x]=g;x++}}if((y&31)===31)yield}
+ const sea=seaMake(K,W,0,0,W,H),SN=seaNoise();yield;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,g=K[i];if(g<0)continue;let v=nT(x,y)*.75+nD(x&~1,y&~1)*.25+BAYER[(y&3)*4+(x&3)]*.16;let c;
   if(g===CL){const wy=(GB.z0*TD+y)-(GZ1+1)*TD;c=wy<3?stoneL:(wy%8===0||((x+(Math.floor(wy/8)%2)*9)%18===0))?stoneD:stone;if(wy>=TD*1.2-3)c=stoneD}
   else if(g===BR){const wy=(GB.z0*TD+y)-(GZ1+1)*TD;const lx=x+GB.x0*TW-(GDX-1)*TW;c=lx<4||lx>=4*TW-4?stone:(wy%7<2?stepD:step)}
-  else{const p=PAL[g];c=v<.4?p[0]:v<.64?p[1]:p[2];if(g===GR&&y+3<H&&K[(y+3)*W+x]===CL)c=lip;if(g===WA){let up=0;for(let k=1;k<=4;k++){if(x-k<0)break;if(K[i-k]!==WA){up=k;break}}if(up===1||up===2)c=foam;else if(up===3)c=deep;if(nS(x,y)>.7&&(x+y*3)%23===0)c=foam}}
+  else{const p=PAL[g];c=v<.4?p[0]:v<.64?p[1]:p[2];if(g===GR&&y+3<H&&K[(y+3)*W+x]===CL)c=lip;if(g===WA)c=seaTone(sea.T,SN,x,y,sea.D[i]/3,sea.Q[i]);else if(g===SA){const d=sea.D[i]/3+BAYER[(y&3)*4+(x&3)]*2;if(d<10)c=wet[d<2.5?0:d<6?1:2]}}
   const k=i*4;Dd[k]=c[0];Dd[k+1]=c[1];Dd[k+2]=c[2];Dd[k+3]=255;if(x===W-1&&(y&15)===15)yield}
  bg.putImageData(im,0,0);yield;
  const r=rng(S.seed+4242);for(let k=0;k<5200;k++){if(k%1300===0)yield;const x=Math.floor(r()*W),y=Math.floor(r()*H),q=r();if(K[y*W+x]!==GR)continue;
@@ -4616,7 +4733,7 @@ function* galBdGen(key){const t=TH;
  for(let k=0;k<60;k++){const x=GB.x0+r()*(GB.x1-GB.x0),z=GB.z0+r()*(GB.z1-GB.z0);if(kind(x,z)!==GR||kind(x+.6,z)!==GR||kind(x-.6,z)!==GR||kind(x,z+.6)===CL||(x>GX0-1.5&&x<GX1+2.5&&z>GZ0-1.5&&z<GZ1+2.5))continue;T.push([x,z,-1])}T.sort((a,b)=>a[1]-b[1]);
  let tn=0;for(const[x,z,q]of T){if(++tn%25===0)yield;const s=q<0?bush:q<.3?treeS('pine',0,0,(q*10|0)%3):treeS(t.tree,0,q>.65,(q*10|0)%3);const c=z>GZ1+1?fg:bg;c.drawImage(s.c,Math.round(X(x)-s.ax),Math.round(Y(z)-s.ay))}
  const lamp=bake('bldlampe_g'+(t.snow?'s':'')+(noelOn()?'n':''),()=>galParts('lampe_g'),{noise:.02});for(const x of[GDX-1.5,GDX+3.5])fg.drawImage(lamp.c,Math.round(X(x)-lamp.ax),Math.round(Y(GZ1+4.3)-lamp.ay));
- GBG={key,bg:bc,fg:fc,base:t.grass2}}
+ GBG={key,bg:bc,fg:fc,sea,base:t.grass2}}
 /* Habitants et vendeurs de la Galerie : décor vivant (ils ne comptent pas parmi tes habitants) */
 /* Galerie : les marchands et les habitués sont des habitants historiques de la liste (h = id dans HAB) ; nom, allure et chapeau viennent de leur fiche. */
 const GAL_SELL=[
@@ -7531,19 +7648,6 @@ function roomLamps(W2S,s,t){
  }
  cx.restore()
 }
-/* Seules les cases d'eau qui touchent le sable dessinent un liseré. */
-function surf(x,z,X,Y,t){
- const i=ix(x,z),n=z>0&&gnd[i-MW]===SA,s=z<MH-1&&gnd[i+MW]===SA,w=x>0&&gnd[i-1]===SA,e=x<MW-1&&gnd[i+1]===SA;
- if(!(n||s||w||e))return;
- const a=x*TW-X,b=z*TD-Y,h=hash3(x,z,24),tick=RM?0:t;
- const k=1+Math.round(1.5+1.5*Math.sin(tick*1.35+x*.52+z*.39));
- cx.fillStyle='rgba(233,255,255,.62)';
- if(n)cx.fillRect(a+2,b+k,Math.floor(TW*(.53+h*.35)),1);
- if(s)cx.fillRect(a+1,b+TD-1-k,Math.floor(TW*(.45+h*.46)),1);
- if(w)cx.fillRect(a+k,b+2,1,Math.floor(TD*(.48+h*.36)));
- if(e)cx.fillRect(a+TW-1-k,b+1,1,Math.floor(TD*(.48+h*.36)));
- cx.fillStyle='rgba(255,255,255,.55)'
-}
 /* Lumière extérieure. Les ombres restent ancrées au tronc, soleil en haut à gauche. */
 function bourgSky(h,day,wx,snow,aurora,dk){
  const [rise,set]=day,span=set-rise;
@@ -7575,20 +7679,20 @@ function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';con
  const sq=!RM&&!TT&&P._sq&&t-P._sq<.2?Math.round(Math.sin((t-P._sq)/.2*Math.PI)*2):0;return{key:P.z,s:sp||an.s,an,wx:P.x,wz:P.z,pl:1,ch:1,bob,sq}}
 function drawW(t,dt){const TT=mode==='title';
  const[tx,ty]=TT?titleCam(t):FC.on?fcTarget():camTarget();if(TT||FC.on){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const k=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;shk=Math.max(0,shk-dt);const sj=shk>0?shk*16:0,CXr=Math.round(cam.x+(Math.random()-.5)*sj),CYr=Math.round(cam.y+(Math.random()-.5)*sj);
- const dk=dark(),sky=S.inside||S.city?null:bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);/* sous la maison, rien d'autre : la Galerie est juste en dessous dans la carte */const inB=S.inside?RZ+roomWD()[1]+2:0;if(inB)cx.fillRect(0,inB*TD-CYr,VW,VH);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr,t);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
+ const dk=dark(),sky=S.inside||S.city?null:bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);/* sous la maison, rien d'autre : la Galerie est juste en dessous dans la carte */const inB=S.inside?RZ+roomWD()[1]+2:0;if(inB)cx.fillRect(0,inB*TD-CYr,VW,VH);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
  const roomSky=S.inside?roomSun():null;if(roomSky)windowLight(CXr,CYr,roomSky);ventTick(t);if(!GBk&&!S.inside)grassDraw(CXr,CYr,t);
  // eau qui scintille
  const x0=Math.max(0,Math.floor(CXr/TW)-1),x1=Math.min(MW-1,Math.ceil((CXr+VW)/TW)+1),z0=Math.max(ISO?IZ0:0,Math.floor(CYr/TD)-1),z1=Math.min(inB?inB-1:MH-1,Math.ceil((CYr+VH)/TD)+4);
- cx.fillStyle='rgba(255,255,255,.55)';if(!GBk)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const g=gnd[ix(x,z)];if(g!==WA)continue;if(!S.inside)surf(x,z,CXr,CYr,t);const ph=Math.floor(t*1.5+hash3(x,z,1)*8)%8;if(ph<3){const sx=Math.round(x*TW+4+hash3(x,z,2)*14-CXr),sy=Math.round(z*TD+6+hash3(x,z,3)*6+TD*.6-CYr);cx.fillRect(sx+ph*2,sy,3,1)}}
+ if(GBk)seaDraw(GBk.sea,CXr-GB.x0*TW,CYr-GB.z0*TD,t);else if(!S.inside)ISO?seaDraw(GP.isl,CXr-OW*TW,CYr-IZ0*TD,t,2):seaDraw(GP.sea,CXr,CYr,t,1);
  // coins de pêche : ronds dans l'eau
  const L=[];const W2S=(x,y,z)=>[Math.round(x*TW-CXr),Math.round(z*TD-y*TY-CYr)];
  const floor=[];const seenO=new Set();
  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||seenO.has(o))continue;seenO.add(o);if(GBk&&(o.x<GX0||o.x>GX1||o.z<GZ0||o.z>GZ1))continue;
-  if(o.kind==='fish'){const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();const F=fsh&&fsh.o===o;if(rdy&&!(F&&fsh.ph==='got')){const pr=fishPre(o),sz=FSZ(pr.s);let fx=o.x+.5+Math.cos(t*.6+o.x)*.3,fz=o.z+.5+Math.sin(t*.8+o.z)*.18,a=Math.cos(t*.6+o.x)>0?1:-1;
+  if(o.kind==='fish'){const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();const F=fsh&&fsh.o===o;if(rdy&&!(F&&fsh.ph==='got')){const pr=fishPre(o),sz=FSZ(pr.s),sp=seaSpot(o);let fx=o.x+.5+sp[0]+Math.cos(t*.6+o.x)*.3,fz=o.z+.5+sp[1]+Math.sin(t*.8+o.z)*.18,a=Math.cos(t*.6+o.x)>0?1:-1;
    if(F&&fsh.ph!=='cast'){const k=fsh.ph==='bite'?1:Math.min(.85,.3+fsh.t/fsh.wait*.55);fx=fsh.bx+(fx-fsh.bx)*(1-k);fz=fsh.bz+.15+(fz-fsh.bz)*(1-k)}
-   const[sx,sy]=W2S(fx,-.3,fz),L2=[4,6,9][sz],H2=[2,2.5,3.5][sz];cx.fillStyle='rgba(28,34,70,.42)';cx.beginPath();cx.ellipse(sx,sy,L2,H2,0,0,7);cx.fill();cx.fillRect(sx-a*(L2+2)-1,sy-H2*.6,2,H2*1.2);
+   const[sx,sy]=W2S(fx,-.3,fz),L2=[4,6,9][sz];seaFish(sx,sy,sz,a,RM?0:Math.floor(t*(F?7:3.2)+o.x)&3);
    /* une fois la ligne lancée, des reflets trahissent un épique (mauve) ou un légendaire (doré) */if(F&&pr.s[5]>2&&fsh.ph!=='cast')for(let i=0;i<(pr.s[5]>3?4:2);i++){const q=RM?.5:(t*.7+i*.31)%1,X=Math.round(sx+Math.cos(i*2.4+t*.5)*L2),Y=Math.round(sy-q*7);cx.globalAlpha=Math.sin(q*Math.PI);cx.fillStyle=pr.s[5]>3?'#ffd34a':'#d6a8ff';cx.fillRect(X,Y-1,1,3);cx.fillRect(X-1,Y,3,1);cx.globalAlpha=1}
-   if(!F&&(t*1.3+o.x*.37)%3<.6){const r=3+((t*1.3+o.x*.37)%3)*8;cx.strokeStyle=`rgba(255,255,255,${.55-r*.04})`;cx.beginPath();cx.ellipse(sx,sy,r,r*.5,0,0,7);cx.stroke()}}continue}
+   /* il frôle la surface de temps en temps, jamais au même rythme que son voisin */{const h=vegR(o.x,o.z,3),q=RM?1.1:(t*(.62+h*.3)+h*9)%(3.4+h*2);if(q<1.5){const n=sx+a*(L2-1);seaRing(n,sy,2+q*(5+sz*2.4),.62-q*.41);if(q>.35)seaRing(n,sy,2+(q-.35)*(4+sz*2),.4-q*.26)}if(F&&fsh.ph!=='cast'&&!RM){const w=t*1.1%1;seaRing(sx-a*3,sy,L2+w*7,.3*(1-w))}}}continue}
   if(!o.s||o.lift)continue;let wx,wz,key;if(o.kind==='bld'){wx=o.x+o.w/2;wz=o.z+o.d/2;key=o.z+o.d-(o.kind2?1:0)}else if(o.kind==='deco'){const[sw,sd]=decoFootOf(o.k,o.r||0,o.x);wx=o.x+sw/2;wz=o.z+sd/2;key=o.z+sd}else if(o.kind==='log'){wx=16;wz=9;key=10}else if(o.kind==='brokenbridge'){wx=28.5;wz=18.5;key=18.2}else{wx=o.x+.5;wz=o.z+.5;key=o.z+.62}
   L.push({key,s:o.kind==='deco'?decoNow(o,t):o.s,wx,wz,o,sh:o.sh,an:o.an,ch:o.ch})}
  if(!GBk&&!S.inside)for(const d of decos)if(!seenO.has(d)&&grdSeen(d,CXr,CYr)){const[sw,sd]=GRAND[d.k].f;L.push({key:d.z+sd,s:grdNow(d,t),wx:d.x+sw/2,wz:d.z+sd/2,o:d})}
@@ -7645,6 +7749,7 @@ function drawW(t,dt){const TT=mode==='title';
   cx.globalCompositeOperation='multiply';cx.drawImage(LC,0,0,LC.width*2,LC.height*2);cx.globalCompositeOperation='lighter';
   if(dk>.05){cx.globalAlpha=.16*dk*(sky?sky.heat:1);for(const[x,y,r]of lights){const rr=r*TW*.6;if(x<-rr||y<-rr||x>VW+rr||y>VH+rr)continue;const c=halo('c',rr,0,0,HALO_C);cx.drawImage(c,x-c.o,y-c.o)}cx.globalAlpha=1}
   if(dk>.25&&glows.length){cx.globalAlpha=Math.min(1,dk*1.5);cx.drawImage(glowLayer(glows),0,0);cx.globalAlpha=1}
+  if(!S.inside){cx.globalCompositeOperation='source-over';if(GBk)seaLight(GBk.sea,CXr-GB.x0*TW,CYr-GB.z0*TD,t);else if(ISO)seaLight(GP.isl,CXr-OW*TW,CYr-IZ0*TD,t,2);else seaLight(GP.sea,CXr,CYr,t,1);cx.globalCompositeOperation='lighter'}
   if(TH.aurora&&dk>.6){for(let b=0;b<3;b++){const yb=20+b*30+Math.sin(t*.5+b)*8;for(let x=0;x<VW;x+=3){cx.fillStyle=b===1?`rgba(190,140,255,${.08*dk})`:`rgba(120,255,200,${.09*dk})`;cx.fillRect(x,yb+Math.sin(x*.02+t+b)*10,3,14+Math.sin(x*.04+t*.8+b*2)*9)}}}
   cx.globalCompositeOperation='source-over'}
  /* après la nuit, pour que la pose reste lisible à toute heure */if(edOn())edDraw(W2S,x0,x1,z0,z1);
@@ -7985,20 +8090,17 @@ function visMark(W2S,t,top){const o=visObj;if(!o||!S.isle||S.inside||!o.s)return
  cx.fillStyle='#4a2e3a';cx.fillRect(bx-1,by-10,2,5);cx.fillRect(bx-1,by-4,2,2)}
 /* L'île est entourée d'océan à perte de vue : on recouvre tout ce qui dépasse de sa zone avec la texture de l'eau de l'île */
 let OCP=null,OCK='';
-const SPW=8*TW,SPH=8*TD;
-function seaPat(){const PW=SPW,PH=SPH,k=TH.ck+TH.season+(TH.snow?1:0)+S.seed;
- if(!OCP||OCK!==k){OCK=k;/* un carré d'eau du large, recopié en miroir pour que le motif se raccorde sans couture */const[c,g]=mk(PW,PH);const sx=(IX1-3)*TW,sy=(IZ1+4)*TD+GC.pad,w=PW/2,h=PH/2;
-  for(const[fx,fy]of[[0,0],[1,0],[0,1],[1,1]]){g.save();g.translate(fx?PW:0,fy?PH:0);g.scale(fx?-1:1,fy?-1:1);g.drawImage(GC,sx,sy,w,h,0,0,w,h);g.restore()}OCP=cx.createPattern(c,'repeat')}return OCP}
-function oceanAround(CXr,CYr){const PW=SPW,PH=SPH;seaPat();
+const SPW=24*TW,SPH=32*TD;
+function seaPat(t=TH){const k=t.water+S.seed;if(!OCP||OCK!==k){OCK=k;/* un carré de large, peint comme l'eau de la carte : le motif se raccorde partout */const[c,g]=mk(SPW,SPH),im=g.createImageData(SPW,SPH),T=seaTones(t),N=seaNoise();for(let y=0,i=0;y<SPH;y++)for(let x=0;x<SPW;x++,i+=4){const q=seaTone(T,N,x,y,84,1);im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255}g.putImageData(im,0,0);OCP=cx.createPattern(c,'repeat')}return OCP}
+function oceanAround(CXr,CYr){const PW=SPW,PH=SPH;seaPat(ISK?{...TH,...ISLM[ISK].pal}:TH);
  const ox=-(((CXr%PW)+PW)%PW),oy=-(((CYr%PH)+PH)%PH);cx.save();cx.translate(ox,oy);cx.fillStyle=OCP;
  const x0=OW*TW-CXr,y0=IZ0*TD-CYr,x1=MW*TW-CXr,y1=MH*TD-CYr;const F=(a,b,c2,d)=>{a=Math.max(0,a);b=Math.max(0,b);c2=Math.min(VW,c2);d=Math.min(VH,d);if(c2>a&&d>b)cx.fillRect(a-ox,b-oy,c2-a,d-b)};
  F(0,0,VW,y0);F(0,y1,VW,VH);F(0,y0,x0,y1);F(x1,y0,VW,y1);
  /* fondu sur les bords de la zone : l'eau de l'île et celle du large se mélangent */
  const B=3*TD,BX=3*TW,N=8;for(let i=0;i<N;i++){cx.globalAlpha=1-(i+.5)/N;F(x0,y0+B*i/N,x1,y0+B*(i+1)/N);F(x0,y1-B*(i+1)/N,x1,y1-B*i/N);F(x0+BX*i/N,y0,x0+BX*(i+1)/N,y1);F(x1-BX*(i+1)/N,y0,x1-BX*i/N,y1)}cx.globalAlpha=1;cx.restore()}
-/* la mer au sud du Bourg, sous la dernière ligne de la carte : même eau, raccord fondu, quelques reflets */
-function seaSouth(CXr,CYr,t){const y1=MH*TD-CYr,w=Math.min(VW,OW*TW-CXr),ox=-(((CXr%SPW)+SPW)%SPW),oy=-(((CYr%SPH)+SPH)%SPH),N=8;cx.save();cx.translate(ox,oy);cx.fillStyle=seaPat();
- for(let i=0;i<N;i++){cx.globalAlpha=(i+.5)/N;const a=Math.round(y1-TD+TD*i/N),b=Math.round(y1-TD+TD*(i+1)/N);cx.fillRect(-ox,a-oy,w,b-a)}cx.globalAlpha=1;if(VH>y1)cx.fillRect(-ox,y1-oy,w,VH-y1);cx.restore();
- cx.fillStyle='rgba(255,255,255,.55)';for(let z=MH,z1=Math.ceil((CYr+VH)/TD);z<z1;z++)for(let x=Math.max(0,Math.floor(CXr/TW)-1),x1=Math.min(OW-1,Math.ceil((CXr+VW)/TW));x<=x1;x++){const ph=Math.floor(t*1.5+hash3(x,z,1)*8)%8;if(ph<3)cx.fillRect(Math.round(x*TW+4+hash3(x,z,2)*14-CXr)+ph*2,Math.round(z*TD+6+hash3(x,z,3)*6-CYr),3,1)}}
+/* la mer au sud du Bourg, sous la dernière ligne de la carte : même eau, raccord fondu ; seaDraw y ajoute vaguelettes et reflets */
+function seaSouth(CXr,CYr){const y1=MH*TD-CYr,w=Math.min(VW,OW*TW-CXr),ox=-(((CXr%SPW)+SPW)%SPW),oy=-(((CYr%SPH)+SPH)%SPH),N=8;cx.save();cx.translate(ox,oy);cx.fillStyle=seaPat();
+ for(let i=0;i<N;i++){cx.globalAlpha=(i+.5)/N;const a=Math.round(y1-TD+TD*i/N),b=Math.round(y1-TD+TD*(i+1)/N);cx.fillRect(-ox,a-oy,w,b-a)}cx.globalAlpha=1;if(VH>y1)cx.fillRect(-ox,y1-oy,w,VH-y1);cx.restore()}
 /* Île mystère : brume violette au loin et lucioles magiques */
 function mystMist(t){const g=cx.createRadialGradient(VW/2,VH*.48,Math.min(VW,VH)*.28,VW/2,VH*.48,Math.max(VW,VH)*.62);g.addColorStop(0,'rgba(90,60,150,0)');g.addColorStop(1,'rgba(60,40,120,.42)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH);
  for(let i=0;i<16;i++){const p=parts[i];const x=(p.x*1.7+Math.sin(t*.4+i)*30+VW*4)%VW,y=(p.y*.9+Math.cos(t*.3+i*1.3)*20+VH*4)%VH;cx.globalAlpha=.35+.35*Math.sin(t*2+i);cx.fillStyle=i%3?'#d8c0ff':'#9af0ff';cx.fillRect(x|0,y|0,2,2)}cx.globalAlpha=1}
@@ -8945,7 +9047,7 @@ function fiTerr(){const M=ISLM[ISK];for(let z=IZ0-1;z<MH;z++)for(let x=OW;x<MW;x
   let g=!M.ins(X,Z)?WA:!M.ins(X,Z,.84)?SA:GR;if(g===GR){if(M.eye(X,Z))g=WA;else if((X/3.6)**2+((Z-1.9)/1.75)**2<1)g=G_PAV;else if(Math.abs(X)<1&&Z>1)g=PA}else if(g===SA&&Math.abs(X)<1&&Z>1)g=PA;gnd[i]=g}
  for(const x of[71,72])for(let z=59;z<=62;z++)if(gnd[ix(x,z)]===WA)gnd[ix(x,z)]=BR}
 /* repeindre la zone de l'île aux couleurs du mois (ou à celles du pays pour l'Île mystère) */
-function islePaint(){const{W,H}=GP,X0=OW*TW,Y0=IZ0*TD,T0=TH;if(ISK)TH={...TH,...ISLM[ISK].pal};try{gpCls(X0,Y0,W,H);gpPix(X0,Y0,W,H);gpDetails(X0,Y0,W,H)}finally{TH=T0}}
+function islePaint(){const{W,H}=GP,X0=OW*TW,Y0=IZ0*TD,T0=TH;if(ISK)TH={...TH,...ISLM[ISK].pal};try{gpCls(X0,Y0,W,H);SEA_K0++;GP.isl=seaMake(GP.cls,W,X0,Y0,W-X0,H-Y0);gpPix(X0,Y0,W,H);gpDetails(X0,Y0,W,H)}finally{TH=T0}}
 function isleSet(){if(ISK===isleK())return;for(const o of[...objs.values()])if(o.x>=OW&&o.z>=IZ0)objs.delete(o.key);for(let z=IZ0;z<MH;z++)for(let x=OW;x<MW;x++)occ[ix(x,z)]=null;
  genIsle();for(let i=ix(0,IZ0-1);i<gnd.length;i++)if(i%MW>=OW)gnd0[i]=gnd[i];islePaint();const s=bake('g'+BR,()=>groundParts(BR,0),{noise:.04,outline:false,shadow:false});
  for(let z=IZ0;z<MH;z++)for(let x=OW;x<MW;x++)if(gnd[ix(x,z)]===BR)gcx.drawImage(s.c,Math.round((x+.5)*TW-s.ax),Math.round((z+.5)*TD-s.ay)+GP.PAD);OCK='';isleObjects(S.seed)}
