@@ -1098,7 +1098,7 @@ function bakeParts(parts,o={}){const rot=o.rot||0,nz=o.noise||0,R=VRES,TD=o.td||
  if(o.shadow!==false){const L=[.45,.3];const sx0=x0,sz0=z0,SW=Math.ceil((NX/R+mx[1]*L[0]+.2)*TW)+2,SH=Math.ceil((NZ/R+mx[1]*L[1]+.2)*TDW)+2;const[sc,sg]=mk(SW,SH),si=sg.createImageData(SW,SH),sa=si.data;
   for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){let top=-1;for(let y=NY-1;y>=0;y--)if(G[gi(x,y,z)]>=0){top=y;break}if(top<0)continue;const wx=(x+.5)/R,wz=(z+.5)/R,hh=(top+1)/R+y0;if(hh<=0.02)continue;
    const n=Math.ceil(hh*R/2);for(let s=0;s<=n;s++){const t=hh*s/n;const X=Math.floor((wx+t*L[0])*TW),Y=Math.floor((wz+t*L[1])*TDW);for(let b=Y;b<Y+2;b++)for(let a=X;a<X+2;a++)if(a>=0&&b>=0&&a<SW&&b<SH)sa[(b*SW+a)*4+3]=255}}
-  sg.putImageData(si,0,0);
+  sg.putImageData(si,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#3a2c5c';sg.fillRect(0,0,SW,SH);
   out.sh={c:sc,ax:-sx0*TW,ay:-sz0*TDW}}
  return out}
 const scaleP=(L,k=1.3)=>L.map(([x,y,z,w,h,d,c,op])=>[x*k,y*k,z*k,w*k,h*k,d*k,c,op]);
@@ -1933,7 +1933,7 @@ function vegPose(s,n){let A=s.at;if(!A){const[c,g]=mk(s.w*(VEG_N1-VEG_N0+1),s.h)
 function vegDraw(g,s,X,Y,pli){const n=Math.round(clamp(pli*8,VEG_N0,VEG_N1));if(!n)return g.drawImage(s.c,X,Y);const q=vegPose(s,n);g.drawImage(s.at.c,q,0,s.w,s.h,X,Y,s.w,s.h)}
 /* ombre au sol des formes E (rondes) : même balayage que les volumes cuits */
 function vegShade(L){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const Q=L.map(([x,y,z,w,h,d])=>({x:x*TW,z:z*TDW,a:w/2*TW,b:d/2*TDW,t:y+h*.86}));for(const q of Q){x0=Math.min(x0,q.x-q.a);y0=Math.min(y0,q.z-q.b);x1=Math.max(x1,q.x+q.a+q.t*.45*TW);y1=Math.max(y1,q.z+q.b+q.t*.3*TDW)}
- x0=Math.floor(x0)-1;y0=Math.floor(y0)-1;const w=Math.ceil(x1-x0)+2,h=Math.ceil(y1-y0)+2,[c,g]=mk(w,h);g.fillStyle='#000';for(const q of Q){const n=Math.ceil(q.t*8);for(let i=0;i<=n;i++){const t=q.t*i/n,X=q.x+t*.45*TW-x0,Y=q.z+t*.3*TDW-y0;for(let r=Math.ceil(-q.b);r<=q.b;r++){const e=Math.sqrt(Math.max(0,1-(r/q.b)**2))*q.a;g.fillRect(Math.round(X-e),Math.round(Y+r),Math.round(e*2),1)}}}
+ x0=Math.floor(x0)-1;y0=Math.floor(y0)-1;const w=Math.ceil(x1-x0)+2,h=Math.ceil(y1-y0)+2,[c,g]=mk(w,h);g.fillStyle='#3a2c5c';for(const q of Q){const n=Math.ceil(q.t*8);for(let i=0;i<=n;i++){const t=q.t*i/n,X=q.x+t*.45*TW-x0,Y=q.z+t*.3*TDW-y0;for(let r=Math.ceil(-q.b);r<=q.b;r++){const e=Math.sqrt(Math.max(0,1-(r/q.b)**2))*q.a;g.fillRect(Math.round(X-e),Math.round(Y+r),Math.round(e*2),1)}}}
  return{c,ax:-x0,ay:-y0}}
 /* E = formes [cx, cy, rx, ry] autour du pied ; o : c [ombre, sombre, clair, reflet], sp taille des touffes, pin, neige, tr tronc [couleur, demi-largeur, haut], am souplesse, seed, dots */
 function vegLeaf(E,o){let x0=-12,x1=12,y0=0,y1=6;for(const[a,b,r,q]of E){x0=Math.min(x0,a-r);x1=Math.max(x1,a+r);y0=Math.min(y0,b-q);y1=Math.max(y1,b+q)}
@@ -2316,8 +2316,8 @@ function seaBake(s,i){const n=SEA_C++,pg=SEA_P[n/SEA_R|0]||(SEA_P[n/SEA_R|0]=(([
 /* le ciel dans l'eau : c = couleur, a = force, li = couleur des vaguelettes, clr = ciel dégagé (0 à 1) */
 let SEA_Y={k:''};
 function seaSky(){const k=S.wx+(S.min|0)+S.day+TH.season;if(SEA_Y.k===k)return SEA_Y;const w=S.wx,h=hour(),[a,b]=TH.day,tw=twilight(),dk=dark(),clr=w==='Pluie'||w==='Orage'?0:w==='Neige'||w==='Nuages'?.4:1,am=Math.abs(h-a)<Math.abs(h-b);
- const g=w==='Orage'?['#6c74a8',.3]:w==='Pluie'?['#7e8ab8',.22]:w==='Nuages'||w==='Neige'?['#a9b2d6',.16]:['#c8f0ff',0],e=clamp((h-b)/.9+.5,0,1),warm=am?mix('#ffacc6','#ffcdb4',clamp((h-a)/.9+.5,0,1)):mix('#ffae9c','#d28fd0',e),q=Math.round(Math.pow(tw,.7)*(.35+.65*clr)*24)/24;
- return SEA_Y={k,c:mix(g[0],warm,q>0?q/(q+g[1]):0),a:Math.round((g[1]*(1-dk*.6)+q*.52)*50)/50,li:mix(mix('#ffffff',warm,Math.min(1,tw)*.55),'#c4d0ff',dk*.8),la:.6-.16*dk,clr,tw,dk,am}}
+ const g=w==='Orage'?['#6c74a8',.3]:w==='Pluie'?['#7e8ab8',.22]:w==='Nuages'||w==='Neige'?['#a9b2d6',.16]:['#c8f0ff',0],e=clamp((h-b)/.9+.5,0,1),warm=am?mix('#ffc6da','#ffe0c8',clamp((h-a)/.9+.5,0,1)):mix('#ffd0a0','#e2b0ee',e),q=Math.round(Math.pow(tw,.7)*(.35+.65*clr)*24)/24;
+ return SEA_Y={k,c:mix(g[0],warm,q>0?q/(q+g[1]):0),a:Math.round((g[1]*(1-dk*.6)+q*.44)*50)/50,li:mix(mix('#ffffff',warm,Math.min(1,tw)*.55),'#c4d0ff',dk*.8),la:.6-.16*dk,clr,tw,dk,am}}
 const SEA_L=new Int16Array(4*2600),SEA_D=new Int16Array(4*700);let SEA_l=0,SEA_d=0;
 const seaL=(x,y,w,h)=>{if(SEA_l<10396&&w>0){SEA_L[SEA_l++]=x;SEA_L[SEA_l++]=y;SEA_L[SEA_l++]=w;SEA_L[SEA_l++]=h}},seaD=(x,y,w,h)=>{if(SEA_d<2796&&w>0){SEA_D[SEA_d++]=x;SEA_D[SEA_d++]=y;SEA_D[SEA_d++]=w;SEA_D[SEA_d++]=h}};
 /* X, Y : coin de l'écran compté depuis le coin de cette eau */
@@ -7540,7 +7540,7 @@ function cosAura(X,Y,s,t){const c0=X+s.ax,c1=Y+s.h*.55,r=s.h*.62*(1+.06*Math.sin
  cx.fillStyle=g;cx.fillRect(c0-r,c1-r,r*2,r*2)}
 const parts=Array.from({length:260},()=>({x:Math.random()*500,y:Math.random()*900,v:Math.random(),w:Math.random()*6}));const dust=[];
 const litDecor=new Set(['lanterne','feu','lampion','bocal','rocaille','fontaine']);
-let LC,lg,hudKey='';
+let LC,lg,hudKey='',LW,lw2;
 function wrap(p){const W2=VW+20,H2=VH+20;p.x=((p.x+10)%W2+W2)%W2-10;p.y=((p.y+10)%H2+H2)%H2-10}
 /* galaxie animée au-dessus de la maison de Noah : deux bras en spirale qui tournent, cœur lumineux, étoiles qui scintillent autour */
 const NG_COL=['#ffffff','#fff0c0','#ffb0e8','#d080ff','#8a7aff','#5ab8ff','#4ad0ff'];
@@ -7584,9 +7584,6 @@ function breeze(e,X,Y,t){
  cx.drawImage(s.c,X,Y)
 }
 /* lueurs des portes et fenêtres : un calque à part, où ce qui se tient devant (personnage, habitants, arbres) efface la lueur qu'il cache */
-/* halo rond prêt à poser, dessiné une seule fois par taille (et par demi-pixel) au lieu d'un dégradé recréé pour chaque lampe à chaque image */
-const HALO={};function halo(k,rr,fx,fy,stops){const id=k+rr+'|'+fx+fy;if(HALO[id])return HALO[id];const o=Math.ceil(rr)+1,[c,g]=mk(o*2+1,o*2+1),gr=g.createRadialGradient(o+fx,o+fy,0,o+fx,o+fy,rr);for(const[p,q]of stops)gr.addColorStop(p,q);g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);c.o=o;return HALO[id]=c}
-const HALO_N=[[0,'rgba(255,236,214,.95)'],[.55,'rgba(255,236,214,.5)'],[1,'rgba(255,236,214,0)']],HALO_C=[[0,'rgba(255,170,110,1)'],[1,'rgba(255,170,110,0)']];
 /* orage : un éclair qui s'éteint en douceur, puis le tonnerre un peu après ; même rythme quelle que soit la vitesse de l'écran, et pas d'éclair si les animations sont réduites */
 /* le joueur caché derrière un arbre, une maison ou un grand meuble se devine à travers : veil() redessine en transparence la seule partie couverte. H = ce qui passe devant : [image, x, y] */
 let VEL,vel;function veil(s,X,Y,H){const w=s.w,h=s.h;if(!H.length)return;if(!VEL||VEL.width<w||VEL.height<h)[VEL,vel]=mk(w,h);vel.globalCompositeOperation='source-over';vel.clearRect(0,0,VEL.width,VEL.height);for(const[c,x,y]of H)vel.drawImage(c,x-X,y-Y);vel.globalCompositeOperation='source-in';vel.drawImage(s.c,0,0);cx.globalAlpha=.62;cx.drawImage(VEL,0,0,w,h,X,Y,w,h);cx.globalAlpha=1}
@@ -7594,7 +7591,7 @@ let VEL,vel;function veil(s,X,Y,H){const w=s.w,h=s.h;if(!H.length)return;if(!VEL
 const veilHit=(p,s,X,Y)=>Y<p[2]+p[0].ay-24&&X<p[1]+p[0].w&&X+s.w>p[1]&&Y+s.h>p[2];
 let stormT=3,stormF=0;function storm(dt){stormT-=dt;if(stormT<=0){stormT=5+Math.random()*7;stormF=1;const d=.45+Math.random()*.8;tone(60,.6,'sawtooth',.03,d);tone(46,1.1,'triangle',.05,d+.12)}if(stormF<=0)return;if(!RM){cx.fillStyle=`rgba(255,250,236,${(.42*stormF).toFixed(3)})`;cx.fillRect(0,0,VW,VH)}stormF-=dt*4.5}
 let GLW,glw;function glowLayer(G){if(!GLW||GLW.width!==VW||GLW.height!==VH)[GLW,glw]=mk(VW,VH);glw.globalCompositeOperation='source-over';glw.clearRect(0,0,VW,VH);const R=[];
- for(const[c,X,Y,er]of G){if(!er){glw.globalCompositeOperation='source-over';glw.drawImage(c,X,Y);R.push([X,Y,X+c.width,Y+c.height]);continue}if(!R.some(r=>X<r[2]&&X+c.width>r[0]&&Y<r[3]&&Y+c.height>r[1]))continue;glw.globalCompositeOperation='destination-out';glw.drawImage(c,X,Y)}
+ for(const[c,X,Y,er,a]of G){if(!er){glw.globalCompositeOperation='source-over';glw.globalAlpha=a;glw.drawImage(c,X,Y);glw.globalAlpha=1;R.push([X,Y,X+c.width,Y+c.height]);continue}if(!R.some(r=>X<r[2]&&X+c.width>r[0]&&Y<r[3]&&Y+c.height>r[1]))continue;glw.globalCompositeOperation='destination-out';glw.drawImage(c,X,Y)}
  glw.globalCompositeOperation='source-over';return GLW}
 /* La lumière suit les heures du pays même à l'intérieur, où dark() vaut toujours zéro. */
 function roomSun(){
@@ -7638,26 +7635,55 @@ function roomLamps(W2S,s,t){
  }
  cx.restore()
 }
-/* Lumière extérieure. Les ombres restent ancrées au tronc, soleil en haut à gauche. */
-function bourgSky(h,day,wx,snow,aurora,dk){
- const [rise,set]=day,span=set-rise;
- const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
- const dawn=ease(1-Math.abs(h-rise)/1.1),dusk=ease(1-Math.abs(h-set)/1.3);
- const clear=wx==='Orage'?.12:wx==='Pluie'?.24:wx==='Neige'?.38:wx==='Nuages'||wx==='Sable'?.52:1;
- const night=ease(dk),sun=1-night,phase=clamp((h-rise)/span,0,1);
- const slant=Math.cos(Math.PI*phase),low=slant*slant*sun*clear;
- const sky={sx:1+low*(.38+.16*slant),sy:1+low*(.25-.12*slant),alpha:.10+.12*sun*(.35+.65*clear),heat:snow?1.18:1};
- if(!dk&&!dawn&&!dusk)return sky;
- const warm=(dawn+dusk)*(.45+.55*clear),hue=dawn?'#ffd3e4':'#ffb875';
- const top=aurora?'#505f99':snow?'#52669b':'#514c83',bottom=aurora?'#6370a5':snow?'#766b99':'#706092';
- sky.top=mix(mix('#ffffff',hue,warm*.93),top,night);
- sky.base=mix(mix('#ffffff',dawn?'#fff0cc':'#ffdcac',warm*.66),bottom,night);
- return sky
-}
-function skyWash(g,w,h,sky){
- const wash=g.createLinearGradient(0,0,w*.45,h);
- wash.addColorStop(0,sky.top);wash.addColorStop(1,sky.base);return wash
-}
+/* ===== Lumière de la journée =====
+   Une seule table, SKY_K : une ligne par moment, du cœur de la nuit au cœur de la nuit, placée d'après le lever (a), le milieu (m) et le coucher (b) du pays. On passe de l'une à l'autre sans à-coup, et la météo grise le tout en douceur.
+   `bourgSky(t)` rend l'instant présent (gardé dans LUX) : top / base = teintes posées en multiplication, du coin de la lumière au coin opposé ; alpha, sx, sy = force et longueur des ombres ; rim = liseré de soleil ou de lune sur les bâtiments (moon : lequel) ; gold = éclat du soleil bas dans les vitres ; mist = brume de l'aube ; night = nuit (0 à 1).
+   `lampK(x,z,r)` = force d'une lampe ou d'une fenêtre : chacune s'allume et s'éteint à son heure. Rien n'est sauvegardé ; dark() et twilight() restent les repères des règles du jeu. */
+const SKY_K=[/* heure, haut, bas, ombres, liseré, vitres, brume */
+ [(a,m,b)=>a-1.6,'#4c5b9f','#6a6cac',.17,.34,0,0],/* nuit */
+ [(a,m,b)=>a-.75,'#8087c4','#b39cc8',.12,.2,0,.8],/* fin de nuit */
+ [(a,m,b)=>a,'#e3bfdc','#ffd3c4',.17,.3,.35,1],/* aube */
+ [(a,m,b)=>a+1,'#e6e4fa','#ffefe2',.23,.34,.2,.45],/* lumière froide */
+ [(a,m,b)=>a+2.3,'#eef5ff','#fffef8',.28,.22,0,0],/* matin */
+ [(a,m,b)=>m,'#fffdf3','#fffbee',.32,.3,0,0],/* midi */
+ [(a,m,b)=>b-2.6,'#fff6e6','#fff0e2',.36,.36,.1,0],/* après-midi */
+ [(a,m,b)=>b-1.2,'#ffe6c6','#ffd8c6',.38,.55,.6,0],/* fin d'après-midi */
+ [(a,m,b)=>b-.15,'#ffc49c','#e4b0d0',.32,.75,1,0],/* coucher */
+ [(a,m,b)=>b+.65,'#9c8cc8','#b08fc0',.17,.3,.25,0],/* crépuscule */
+ [(a,m,b)=>b+1.6,'#4c5b9f','#6a6cac',.17,.34,0,0]];/* nuit */
+const SKY_CLR={Orage:.1,Pluie:.22,Neige:.45,Nuages:.5,Sable:.5},ease01=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+const LUX={k:'',t:-9,c:1};
+function skyGrey(c,k){const[r,g,b]=hex(c),l=r*.3+g*.55+b*.15,q=[l*.95,l*.97,Math.min(255,l*1.05)];return'#'+[r,g,b].map((v,i)=>Math.round(v+(q[i]-v)*k).toString(16).padStart(2,'0')).join('')}
+function bourgSky(t){const to=SKY_CLR[S.wx]||1,dt=t-LUX.t;LUX.t=t;LUX.c=dt<0||dt>1?to:LUX.c+(to-LUX.c)*(1-Math.exp(-dt*.5));
+ const[a,b]=TH.day,c=Math.round(LUX.c*50)/50,k=[Math.floor(S.min*4),S.day,a,b,c,TH.snow,TH.aurora].join();if(LUX.k===k)return LUX;LUX.k=k;
+ const m=(a+b)/2,q=Math.min(1,(b-a)/8),at=i=>{const h=SKY_K[i][0](a,m,b);/* journée très courte : les moments se resserrent, dans l'ordre */return i>3&&i<5?a+2.3*q:i>5&&i<8?b-(b-h)*q:i===3?a+q:h};let h=hour();if(h<(a+b-24)/2)h+=24;
+ let i=0;while(i<SKY_K.length-2&&h>=at(i+1))i++;const u=clamp((h-at(i))/(at(i+1)-at(i)),0,1),A=SKY_K[i],B=SKY_K[i+1],L=j=>A[j]+(B[j]-A[j])*u,g=1-c;
+ const n=ease01(h<m?1-(h-a+1.5)/1.6:(h-b)/1.5),ph=moonPh(nowD()),full=.5-.5*Math.cos(ph*Math.PI*2);
+ let top=mix(A[1],B[1],u),base=mix(A[2],B[2],u);if(!TH.snow){/* l'herbe est bien plus sombre que la neige : teintes plus légères, pour rester frais et lisible */const v=.34-.12*n;top=mix(top,'#ffffff',v);base=mix(base,'#ffffff',v);if(n){top=mix(top,'#6a72bc',n*.6);base=mix(base,'#8480c4',n*.6)}}if(TH.aurora)top=mix(top,'#4f7aa4',n*.4);
+ const slant=Math.cos(Math.PI*clamp((h-a)/(b-a),0,1)),low=slant*slant*(1-n)*c;
+ return Object.assign(LUX,{top:skyGrey(top,g*(.8-.55*n)),base:skyGrey(base,g*(.8-.55*n)),alpha:L(3)*(.4+.6*c)*(1-n*.35*(1-full)),sx:1+low*(.38+.16*slant),sy:1+low*(.25-.12*slant),moon:n>.5,rim:L(4)*c*(n>.5?.35+.65*full:1),gold:L(5)*Math.max(0,c*1.4-.4),mist:L(6)*(.35+.65*c),lift:Math.round(clamp(1-Math.abs(h-b+.5)/1.5,0,1)*c*20)/20||-Math.round(clamp(1-Math.abs(h-a)/1.1,0,1)*c*20)/20,night:n,lit:h<m?h<a+.6:h>b-1.6,h,m,a,b,g})}
+/* r = place dans l'ordre d'allumage (0 premier, 1 dernier) ; par temps gris, on allume plus tôt */
+function lampK(x,z,r){const{h,m,a,b,g}=LUX;if(!LUX.lit)return 0;if(r===undefined)r=.2+.8*vegR(Math.floor(x),Math.floor(z),17);return ease01(h<m?1-(h-a+.75-r)/.2:(h-b+.8+g*.6-r*1.15)/.2)}
+/* la teinte du ciel, peinte seulement quand elle change ; les lampes y sont ajoutées à part */
+let SKC,skg,SKk='';function skyWash(w,h,L){const k=L.top+L.base+w+'x'+h;if(k===SKk)return SKC;SKk=k;if(!SKC||SKC.width!==w||SKC.height!==h)[SKC,skg]=mk(w,h);const q=skg.createLinearGradient(0,0,w*.45,h);q.addColorStop(0,L.top);q.addColorStop(1,L.base);skg.fillStyle=q;skg.fillRect(0,0,w,h);return SKC}
+/* liseré de lumière : le premier pixel à l'intérieur du contour, côté haut et gauche ; une image par bâtiment, crème le jour, bleutée sous la lune */
+function rimOf(s,mo){const k=mo?'rm':'rs';if(s[k])return s[k];const{w,h,mask:M}=s,[c,g]=mk(w,h),im=g.createImageData(w,h),D=im.data,C=mo?[206,222,255]:[255,244,214];
+ for(let y=2;y<h;y++)for(let x=2;x<w;x++){const i=y*w+x;if(!M[i]||!M[i-w]||!M[i-1])continue;const u=!M[i-2*w],l=!M[i-2];if(!u&&!l)continue;D[i*4]=C[0];D[i*4+1]=C[1];D[i*4+2]=C[2];D[i*4+3]=u?255:150}
+ g.putImageData(im,0,0);return s[k]=c}
+/* vitres assombries sous leur lueur : elles restent ambrées au lieu de virer au blanc */
+function paneOf(s){if(s.gd)return s.gd;const[c,g]=mk(s.gl.width,s.gl.height);g.drawImage(s.gl,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#4a2a3c';g.fillRect(0,0,c.width,c.height);return s.gd=c}
+/* brume de l'aube : des nappes basses, posées sur le sol sous les personnages et les maisons, qui glissent avec le vent */
+let MIST=null;function mistDraw(X,Y,t){const f=LUX.mist;if(f<.04)return;if(RM)t=0;
+ if(!MIST)MIST=[0,1,2].map(v=>{const W=190,H=28,[c,g]=mk(W,H),im=g.createImageData(W,H),D=im.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){/* trois boules plates qui se fondent, bords tramés */let d=0;for(let k=0;k<4;k++){const X=W*(.2+.2*k)+vegR(v,k,51)*14,Y=H*(.36+.3*vegR(v,k,52)),A=30+vegR(v,k,53)*20,B=6+vegR(v,k,54)*5;d=Math.max(d,1-Math.hypot((x-X)/A,(y-Y)/B))}const q=Math.round(clamp(d*2.4,0,1)*4+BAYER[(y&3)*4+(x&3)]*.9);if(q>0){const e=(y*W+x)*4;D[e]=251;D[e+1]=242;D[e+2]=255;D[e+3]=q*36}}g.putImageData(im,0,0);return c});
+ const CW=230,CH=74,dr=t*2.2*VENT.d,x0=Math.floor((X-dr-250)/CW),x1=Math.floor((X-dr+VW)/CW),y0=Math.floor((Y-40)/CH),y1=Math.floor((Y+VH)/CH);
+ for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const r=vegR(i,j,45);if(r>.62)continue;const a=f*(.5+.28*Math.sin(t*(.12+r*.2)+r*40));cx.globalAlpha=a;cx.drawImage(MIST[(r*97|0)%3],Math.round(i*CW+dr+vegR(j,i,46)*60-X),Math.round(j*CH+vegR(i,j,47)*44-Y))}cx.globalAlpha=1}
+/* toutes les ombres au sol passent par un même calque : deux ombres qui se croisent ne se noircissent plus */
+let SHL,shl;function shadeLayer(){if(!SHL||SHL.width!==VW||SHL.height!==VH)[SHL,shl]=mk(VW,VH);else shl.clearRect(0,0,VW,VH);return shl}
+/* halo en paliers tramés, un peu aplati comme le sol ; n = force d'une lampe, sur le calque de moitié de taille */
+const HALO={};function halo(k,rr,stops){rr=Math.round(rr);const id=k+rr;if(HALO[id])return HALO[id];const o=rr+1,[c,g]=mk(o*2+1,o*2+1),im=g.createImageData(c.width,c.height),D=im.data,N=15;
+ for(let y=-o;y<=o;y++)for(let x=-o;x<=o;x++){const d=Math.hypot(x,y*1.16)/rr;if(d>=1)continue;let v=1-d;v=clamp(Math.round(v*N+BAYER[(y&3)*4+(x&3)]*.9)/N,0,1);if(v<=0)continue;const u=1-v;let i=0;while(i<stops.length-2&&u>stops[i+1][0])i++;const[p,A]=stops[i],[q,B]=stops[i+1],f=clamp((u-p)/(q-p),0,1),e=((y+o)*c.width+x+o)*4;for(let j=0;j<3;j++)D[e+j]=A[j]+(B[j]-A[j])*f;D[e+3]=(A[3]+(B[3]-A[3])*f)*255}
+ g.putImageData(im,0,0);c.o=o;return HALO[id]=c}
+const HALO_N=[[0,[255,230,198,.86]],[.4,[255,208,166,.66]],[.72,[226,164,156,.36]],[1,[170,130,180,0]]],HALO_C=[[0,[255,160,90,.13]],[.5,[255,146,84,.07]],[1,[255,140,90,0]]];
 function treeShade(g,sh,x,y,sky){
  const w=Math.round(sh.c.width*sky.sx),h=Math.round(sh.c.height*sky.sy);
  g.drawImage(sh.c,x-Math.round(sh.ax*sky.sx),y-Math.round(sh.ay*sky.sy),w,h)
@@ -7669,7 +7695,7 @@ function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';con
  const sq=!RM&&!TT&&P._sq&&t-P._sq<.2?Math.round(Math.sin((t-P._sq)/.2*Math.PI)*2):0;return{key:P.z,s:sp||an.s,an,wx:P.x,wz:P.z,pl:1,ch:1,bob,sq}}
 function drawW(t,dt){const TT=mode==='title';
  const[tx,ty]=TT?titleCam(t):FC.on?fcTarget():camTarget();if(TT||FC.on){cam.x=tx;cam.y=ty}if(Math.abs(cam.x-tx)>VW*1.5||Math.abs(cam.y-ty)>VH*1.5){cam.x=tx;cam.y=ty}const k=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;shk=Math.max(0,shk-dt);const sj=shk>0?shk*16:0,CXr=Math.round(cam.x+(Math.random()-.5)*sj),CYr=Math.round(cam.y+(Math.random()-.5)*sj);
- const dk=dark(),sky=S.inside||S.city?null:bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);/* sous la maison, rien d'autre : la Galerie est juste en dessous dans la carte */const inB=S.inside?RZ+roomWD()[1]+2:0;if(inB)cx.fillRect(0,inB*TD-CYr,VW,VH);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
+ const dk=dark(),sky=S.inside?null:bourgSky(t);const GBk=S.city&&!S.inside&&!TT?galBackdrop():null;cx.fillStyle=GBk?GBk.base:'#120c14';cx.fillRect(0,0,VW,VH);cx.drawImage(GC,-CXr,-CYr-GC.pad);/* sous la maison, rien d'autre : la Galerie est juste en dessous dans la carte */const inB=S.inside?RZ+roomWD()[1]+2:0;if(inB)cx.fillRect(0,inB*TD-CYr,VW,VH);const ISO=!TT&&S.isle&&!S.inside;if(ISO)oceanAround(CXr,CYr);else if(!S.inside&&!S.city&&CYr+VH>MH*TD-TD)seaSouth(CXr,CYr);if(GBk)cx.drawImage(GBk.bg,GB.x0*TW-CXr,GB.z0*TD-CYr);
  const roomSky=S.inside?roomSun():null;if(roomSky)windowLight(CXr,CYr,roomSky);ventTick(t);if(!GBk&&!S.inside)grassDraw(CXr,CYr,t);
  // eau qui scintille
  const x0=Math.max(0,Math.floor(CXr/TW)-1),x1=Math.min(MW-1,Math.ceil((CXr+VW)/TW)+1),z0=Math.max(ISO?IZ0:0,Math.floor(CYr/TD)-1),z1=Math.min(inB?inB-1:MH-1,Math.ceil((CYr+VH)/TD)+4);
@@ -7694,12 +7720,13 @@ function drawW(t,dt){const TT=mode==='title';
  L.sort((a,b)=>a.key-b.key);
  // traces temporaires sur la neige et le sable
  if(prints.length&&!TT&&!S.inside&&!S.city&&!S.isle)drawTracks(dt,W2S);
+ if(sky&&!GBk)mistDraw(CXr,CYr,t);
  // ombres
- /* même force pour toutes : franches au soleil, légères sous la neige, à peine là la nuit */cx.globalAlpha=S.inside?.22:(sky||bourgSky(hour(),TH.day,S.wx,TH.snow,TH.aurora,dk)).alpha;for(const e of L){if(e.ch)continue;const sh=(e.shs||e.s).sh;if(!sh)continue;const[sx,sy]=W2S(e.wx,0,e.wz);if(sky&&e.o?.kind==='tree')treeShade(cx,sh,sx,sy,sky);else cx.drawImage(sh.c,sx-sh.ax,sy-sh.ay)}cx.globalAlpha=1;
- cx.fillStyle='rgba(60,40,80,.24)';for(const e of L){if(!e.ch)continue;const[sx,sy]=W2S(e.wx,0,e.wz);cx.beginPath();cx.ellipse(sx,sy,Math.max(2,(e.pet?6:9)-(e.bob||0)*(e.pet?.4:1)),e.pet?2:3,0,0,7);cx.fill()}
+ /* même force pour toutes : douces le matin, plus présentes l'après-midi, à peine là sous la pluie ou la nuit */{const g=shadeLayer();for(const e of L){if(e.ch)continue;const sh=(e.shs||e.s).sh;if(!sh)continue;const[sx,sy]=W2S(e.wx,0,e.wz);if(sky&&e.o?.kind==='tree')treeShade(g,sh,sx,sy,sky);else g.drawImage(sh.c,sx-sh.ax,sy-sh.ay)}cx.globalAlpha=sky?sky.alpha:.3;cx.drawImage(SHL,0,0);cx.globalAlpha=1}
+ cx.fillStyle='rgba(58,44,92,.28)';for(const e of L){if(!e.ch)continue;const[sx,sy]=W2S(e.wx,0,e.wz);cx.beginPath();cx.ellipse(sx,sy,Math.max(2,(e.pet?6:9)-(e.bob||0)*(e.pet?.4:1)),e.pet?2:3,0,0,7);cx.fill()}
  for(const d of dust){if(d.t<0)continue;const[sx,sy]=W2S(d.x,0,d.z);const a=1-d.t/.45;cx.fillStyle=d.c?d.c+Math.round(a*200).toString(16).padStart(2,'0'):TH.snow?`rgba(255,255,255,${.8*a})`:`rgba(250,240,225,${.7*a})`;const r=1.5+d.t*7;cx.beginPath();cx.arc(sx+d.dx*d.t*14,sy-d.t*6,r,0,7);cx.fill()}
  visMark(W2S,t,0); hits=[];const glows=[],smokes=[];const XM=noelOn()&&!S.inside;
- let pv=null;const pvH=[];for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);if(e.pl){if(!TT&&!phoOn())pv=[e.s,X,Y]}else if(pv&&!e.ch&&!e.pet&&e.s.c&&veilHit(pv,e.s,X,Y))pvH.push([e.s.c,X,Y]);breeze(e,X,Y,t);if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(dk>.25){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl)glows.push([e.s.gl,X,Y])}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t,e.pl8||0);if(e.o&&e.o.kind==='tree'&&!RM)treeLife(e,X,Y,t,dt,dk);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
+ let pv=null;const pvH=[];for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);if(e.pl){if(!TT&&!phoOn())pv=[e.s,X,Y]}else if(pv&&!e.ch&&!e.pet&&e.s.c&&veilHit(pv,e.s,X,Y))pvH.push([e.s.c,X,Y]);breeze(e,X,Y,t);if(sky&&e.o?.kind==='bld'&&e.s.mask&&sky.rim>.05){cx.globalAlpha=sky.rim;cx.drawImage(rimOf(e.s,sky.moon),X,Y);cx.globalAlpha=1}if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(sky&&(sky.lit||sky.gold>.04)){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl){/* vitres : éclat du soleil bas, puis la lampe qui s'allume et vacille à peine */const o=e.o,k=o?lampK(o.x,o.z):sky.night,q=Math.max(k*(RM?.95:.93+.07*Math.sin(t*1.3+e.wx*2.7)*Math.sin(t*.47+e.wz)),o?.kind==='bld'?sky.gold*.5:0);if(q>.03){if(o?.kind==='bld'){cx.globalAlpha=q*.85;cx.drawImage(paneOf(e.s),X,Y);cx.globalAlpha=1}glows.push([e.s.gl,X,Y,0,q])}}}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t,e.pl8||0);if(e.o&&e.o.kind==='tree'&&!RM)treeLife(e,X,Y,t,dt,dk);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
   if(e.pet)hits.push({x:X,y:Y,s:e.s,t:{pet:1}});else if(e.fri)hits.push({x:X,y:Y,s:e.s,t:{fri:1}});else if(e.vr)hits.push({x:X,y:Y,s:e.s,t:{vr:1}});else if(e.npc)hits.push({x:X,y:Y,s:e.s,t:{npc:e.npc,x:e.npc.x,z:e.npc.z}});else if(e.gn)hits.push({x:X,y:Y,s:e.s,t:{gn:e.gn,x:e.gn.x-.5,z:e.gn.z-.5}});else if(e.o)hits.push({x:X,y:Y,s:e.s,t:e.o})}
  if(pv)veil(...pv,pvH);
  visMark(W2S,t,1); cineFx(W2S,t);fishDraw(W2S,t);bugDraw(W2S);if(stard.length&&!phoNo())cosDraw(W2S,t);
@@ -7718,28 +7745,31 @@ function drawW(t,dt){const TT=mode==='title';
  else if(w==='Nuages'){cx.fillStyle='rgba(40,40,80,.08)';cx.fillRect(0,0,VW,VH)}
  // crépuscule et nuit : teinte douce (multiplication) et halos chauds
  if(roomSky)roomLamps(W2S,roomSky,t);
- const tw=twilight();if(dk>0||tw>0){if(!LC||LC.width!==Math.ceil(VW/2)||LC.height!==Math.ceil(VH/2))[LC,lg]=mk(Math.ceil(VW/2),Math.ceil(VH/2));const lights=[];
-  if(dk>.05){
-   // Inclure tout le masque à demi-résolution, y compris le pixel des tailles impaires.
-   const add=(x,y,z,r)=>{
-    const sx=Math.round(x*TW-CXr),sy=Math.round(z*TD-y*TY-CYr),pad=r*TW;
-    if(sx>=-pad&&sx<=LC.width*2+pad&&sy>=-pad&&sy<=LC.height*2+pad)lights.push([sx,sy,r])
+ if(sky){const lw=Math.ceil(VW/2),lh=Math.ceil(VH/2),lights=[],lf=Math.abs(sky.lift)*(TH.snow?.09:.15),lc=sky.lift>0?'#ff9048':'#ff88a8';let tint=skyWash(lw,lh,sky);
+  if(sky.lit){
+   // Seulement les lampes du lieu où l'on est : la Galerie et les îles se touchent dans la carte. x, y, z au sol ; r = rayon en cases ; k = force
+   const lx0=GBk||ISO?OW:0,lx1=GBk||ISO?MW:OW,lz0=ISO?IZ0:GBk?GZ0-2:0,lz1=GBk?GZ1+3:MH;
+   const add=(x,y,z,r,k)=>{
+    if(k<=.02||x<lx0||x>lx1||z<lz0||z>lz1)return;const sx=Math.round(x*TW-CXr),sy=Math.round(z*TD-y*TY-CYr),pad=r*TW;
+    if(sx>=-pad&&sx<=VW+pad&&sy>=-pad&&sy<=VH+pad)lights.push([sx,sy,r,k])
    };
-   if(!phoNo())add(P.x,1.2,P.z,S.lantern?3:1.8);
-   for(const d of decos)if(litDecor.has(d.k))add(d.x+.5,1,d.z+.5,d.k==='lanterne'||d.k==='feu'?3:2);else if(grdOf(d)){const f=GRAND[d.k].f;add(d.x+f[0]/2,1.6,d.z+f[1]/2,f[0]*.75+1.2)}
+   if(!phoNo())add(P.x,1.2,P.z,S.lantern?3:1.8,sky.night*(S.lantern?.9:.6));
+   for(const d of decos)if(litDecor.has(d.k))add(d.x+.5,1,d.z+.5,d.k==='lanterne'||d.k==='feu'?3:2,lampK(d.x,d.z,.3*vegR(d.x,d.z,18)));else if(grdOf(d)){const f=GRAND[d.k].f;add(d.x+f[0]/2,1.6,d.z+f[1]/2,f[0]*.75+1.2,lampK(d.x,d.z)*.7)}
    for(const o of objs.values()){
     if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'){
-     if(o.type==='lampe_g')add(o.x+.5,1.3,o.z+.5,3);else add(o.x+o.w/2,.6,o.z+o.d+.2,2.6)
-    }else if(o.kind==='fly'&&o.s)add(o.x+.5,.5,o.z+.5,1.4)
+     if(o.type==='lampe_g')add(o.x+.5,1.3,o.z+.5,3,lampK(o.x,o.z,.3*vegR(o.x,o.z,18)));else add(o.x+o.w/2,.6,o.z+o.d+.2,2.6,lampK(o.x,o.z)*.9)
+    }else if(o.kind==='fly'&&o.s)add(o.x+.5,.5,o.z+.5,1.4,sky.night)
    }
-   for(const d of decos)if(d.k==='cabane')add(d.x+1,.6,d.z+2.2,2.2)
+   for(const d of decos)if(d.k==='cabane')add(d.x+1,.6,d.z+2.2,2.2,lampK(d.x,d.z))
   }
-  const tint=sky?skyWash(lg,LC.width,LC.height,sky):mix(mix('#ffffff',hour()<12?'#ffd1de':'#ffc787',Math.min(1,tw)*.75),TH.aurora?'#56649e':'#62558c',dk);lg.globalCompositeOperation='source-over';lg.fillStyle=tint;lg.fillRect(0,0,LC.width,LC.height);
-  if(dk>.05){lg.globalAlpha=sky?clamp((dk-.05)*2.5,0,1):1;for(const[sx,sy,r]of lights){const x=Math.floor(sx/2),y=Math.floor(sy/2),rr=r*TW/2;if(x<-rr-1||y<-rr-1||x>LC.width+rr||y>LC.height+rr)continue;const c=halo('n',rr,sx/2-x,sy/2-y,HALO_N);lg.drawImage(c,x-c.o,y-c.o)}lg.globalAlpha=1}
-  cx.globalCompositeOperation='multiply';cx.drawImage(LC,0,0,LC.width*2,LC.height*2);cx.globalCompositeOperation='lighter';
-  if(dk>.05){cx.globalAlpha=.16*dk*(sky?sky.heat:1);for(const[x,y,r]of lights){const rr=r*TW*.6;if(x<-rr||y<-rr||x>VW+rr||y>VH+rr)continue;const c=halo('c',rr,0,0,HALO_C);cx.drawImage(c,x-c.o,y-c.o)}cx.globalAlpha=1}
-  if(dk>.25&&glows.length){cx.globalAlpha=Math.min(1,dk*1.5);cx.drawImage(glowLayer(glows),0,0);cx.globalAlpha=1}
-  if(!S.inside){cx.globalCompositeOperation='source-over';if(GBk)seaLight(GBk.sea,CXr-GB.x0*TW,CYr-GB.z0*TD,t);else if(ISO)seaLight(GP.isl,CXr-OW*TW,CYr-IZ0*TD,t,2);else seaLight(GP.sea,CXr,CYr,t,1);cx.globalCompositeOperation='lighter'}
+  if(lights.length){if(!LC||LC.width!==lw||LC.height!==lh){[LC,lg]=mk(lw,lh);[LW,lw2]=mk(lw,lh)}lg.globalCompositeOperation='source-over';lg.globalAlpha=1;lg.drawImage(tint,0,0);lw2.globalCompositeOperation='source-over';lw2.globalAlpha=1;lw2.fillStyle='#000';lw2.fillRect(0,0,lw,lh);if(sky.lift){lw2.globalAlpha=lf;lw2.fillStyle=lc;lw2.fillRect(0,0,lw,lh)}
+   /* « lighten » : deux lampes voisines ne se brûlent pas l'une l'autre */lg.globalCompositeOperation=lw2.globalCompositeOperation='lighten';
+   for(const[sx,sy,r,k]of lights){const x=sx>>1,y=sy>>1,rr=r*TW/2,c=halo('n',rr,HALO_N),w=halo('c',rr*1.15,HALO_C);lg.globalAlpha=k;lg.drawImage(c,x-c.o,y-c.o);lw2.globalAlpha=k*(TH.snow?1:.85);lw2.drawImage(w,x-w.o,y-w.o)}
+   tint=LC}
+  cx.globalCompositeOperation='multiply';cx.drawImage(tint,0,0,lw*2,lh*2);cx.globalCompositeOperation='lighter';
+  /* soleil bas : un peu de chaleur ajoutée, pour que l'or et le rose restent lumineux au lieu de virer au brun */if(lights.length)cx.drawImage(LW,0,0,lw*2,lh*2);else if(sky.lift){cx.globalAlpha=lf;cx.fillStyle=lc;cx.fillRect(0,0,VW,VH);cx.globalAlpha=1}
+  if(glows.length){cx.globalCompositeOperation='screen';cx.drawImage(glowLayer(glows),0,0);cx.globalCompositeOperation='lighter'}
+  if(dk>0||twilight()>0){cx.globalCompositeOperation='source-over';if(GBk)seaLight(GBk.sea,CXr-GB.x0*TW,CYr-GB.z0*TD,t);else if(ISO)seaLight(GP.isl,CXr-OW*TW,CYr-IZ0*TD,t,2);else seaLight(GP.sea,CXr,CYr,t,1);cx.globalCompositeOperation='lighter'}
   if(TH.aurora&&dk>.6){for(let b=0;b<3;b++){const yb=20+b*30+Math.sin(t*.5+b)*8;for(let x=0;x<VW;x+=3){cx.fillStyle=b===1?`rgba(190,140,255,${.08*dk})`:`rgba(120,255,200,${.09*dk})`;cx.fillRect(x,yb+Math.sin(x*.02+t+b)*10,3,14+Math.sin(x*.04+t*.8+b*2)*9)}}}
   cx.globalCompositeOperation='source-over'}
  /* après la nuit, pour que la pose reste lisible à toute heure */if(edOn())edDraw(W2S,x0,x1,z0,z1);

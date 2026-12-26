@@ -13,6 +13,7 @@ Règles à suivre pour tout nouveau graphisme ou écran.
 
 - **Végétation** : feuillage en touffes rondes, claires en haut à gauche, qui portent leur ombre sur celles de derrière ; neige en petits coussins au bord bleuté. Au vent, les bouts bougent d'un ou deux pixels, chacun à son tour ; le tronc reste droit.
 - **Eau** : sable vu à travers l'eau, eau claire, puis large plus bleu, en bandes tramées (jamais de dégradé lisse). Rives arrondies ; talus de terre et son ombre là où l'herbe surplombe l'eau. Écume d'un pixel, irrégulière, qui avance vite et se retire lentement ; le ciel teinte l'eau à l'aube et au couchant.
+- **Lumière du jour** : aube rose poudré et pêche avec une brume basse ; matin frais ; midi clair, à peine chaud ; après-midi ambré aux ombres plus présentes ; coucher orange et lavande avec des reflets dorés dans les vitres ; crépuscule violet où les lampes s'allument une à une ; nuit bleu profond, fenêtres ambrées. Halos petits, en paliers tramés, jamais blancs.
 
 ## Palette de base
 | Rôle | Couleurs |
