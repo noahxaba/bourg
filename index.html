@@ -756,6 +756,25 @@ button:disabled{cursor:default}
 .pocket .wardrobeGrid .lkcard.sel:not(.more) span{background:#ffdf92;color:#4a2e3a}
 .pocket .wardrobeGrid .ok{background:#26654a;border-color:#fff6e2;box-shadow:0 1px #392337}
 @media(max-width:360px){.pocket .wardrobe canvas{width:92px;height:105px;align-self:center}.pocket .wardrobeGrid button.lkcard{font-size:13px}}
+/* B5 — la même marque sur la fiche, la vignette et le titre du groupe. */
+.pocket [data-tier="0"]{--foil:#f1ece5;--rim:#776478;--cut:inset(14% round 16%)}
+.pocket [data-tier="1"]{--foil:#c6efff;--rim:#285788;--cut:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.pocket [data-tier="2"]{--foil:#ecd7ff;--rim:#67398c;--cut:polygon(50% 0,66% 33%,100% 50%,66% 67%,50% 100%,34% 67%,0 50%,34% 33%)}
+.pocket [data-tier="3"]{--foil:#fff1a8;--rim:#8e471b;--cut:polygon(0 18%,28% 42%,50% 0,72% 42%,100% 18%,85% 90%,15% 90%)}
+.pocket [data-tier="4"]{--foil:#ffdaf5;--rim:#85386d;--cut:polygon(50% 0,63% 28%,95% 17%,78% 50%,95% 83%,63% 72%,50% 100%,37% 72%,5% 83%,22% 50%,5% 17%,37% 28%)}
+.pocket :is(.wardrobe,.rarh)[data-tier] .rar{display:inline-flex;align-items:center;gap:4px;position:relative;overflow:hidden;border-color:var(--rim);background:linear-gradient(var(--foil) 48%,var(--rc) 49%)!important;color:#392337;box-shadow:inset 0 1px #fff9e9,0 1px var(--rim)}
+.pocket :is(.wardrobe,.rarh)[data-tier] .rar::before,.wardrobeGrid [data-tier]::before{content:'';flex:none;width:13px;height:13px;background:var(--rim);clip-path:var(--cut);pointer-events:none}
+.wardrobeGrid [data-tier]::before{position:absolute;top:4px;left:4px;z-index:1;background:var(--foil)}
+.wardrobeGrid [data-tier]::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:8px;background:linear-gradient(135deg,#402942 24px,transparent 24px);box-shadow:inset 0 2px #fff4d680}
+.pocket .wardrobe .lkeq:not(:disabled){color:#173e30;background:linear-gradient(#a7ecaf 48%,#78cf8d 49%);text-shadow:0 1px #e6f9d1}
+.pocket .wardrobe[data-tier] canvas{border-color:var(--rim);border-bottom-color:var(--rc);box-shadow:0 2px var(--rim),0 0 0 2px var(--foil)}
+.pocket .bagTile[data-tier]{background:linear-gradient(150deg,var(--foil),#fffaf0 55%);border-color:var(--rim);box-shadow:inset 0 2px #fffdf6,inset 0 -5px var(--rc),0 2px #5a3a2833}
+.pocket .bagTile[data-tier] b{order:-1;background:var(--rim);color:#fffdf6}
+.pocket [data-tier="4"] .rar{background:linear-gradient(115deg,#9eefff,#ffdaf5 55%,#ffda91)!important}
+@media(prefers-reduced-motion:no-preference){
+ .wardrobe:is([data-tier="2"],[data-tier="3"],[data-tier="4"]) .rar::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 37%,#fffdf688 42% 52%,transparent 55%);animation:foilPass .52s ease-out both}
+}
+@keyframes foilPass{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 </style>
 </head>
 <body>
@@ -5201,11 +5220,12 @@ function lockCats(B){const cats=del('div','lkcats lockTabs');
   x.onclick=()=>{if(k===lockCat)return;sfx.sel();lockCat=k;lockSel=null;openSheet('sac');B.querySelector('.lockTabs .on')?.focus({preventScroll:true})};cats.append(x)};
  for(const[k,l]of COS_CAT){const all=COS.filter(c=>c.cat===k&&(lockListed(c)||cosHas(c)));tab(k,l,all.filter(cosHas).length,all.length)}
  const ps=PS(),all=PETS.filter(a=>!a.secret||ps.got[a.id]);tab('pet','Mascottes',all.filter(a=>ps.got[a.id]).length,all.length);B.append(cats)}
-function lockButton(name,sel,on){const d=del('button','lkcard'+(sel?' sel':''));d.type='button';d.setAttribute('aria-pressed',String(sel));d.setAttribute('aria-label',name+(on?' · en cours d’utilisation':''));return d}
+function tierFrame(el,r){if(r>=0&&COS_RAR[r])el.dataset.tier=r}
+function lockButton(name,sel,on,r){const d=del('button','lkcard'+(sel?' sel':''));d.type='button';d.setAttribute('aria-pressed',String(sel));tierFrame(d,r);d.setAttribute('aria-label',name+' · '+(COS_RAR[r]?.[0]||'De base')+(on?' · en cours d’utilisation':''));return d}
 function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.scrollTop=y;B.querySelector('.wardrobeGrid .sel')?.focus({preventScroll:true})};if(lockCat==='pet')return petLocker(B,p,re);
  const items=lockItems(lockCat),sel=lockSel&&items.includes(lockSel)?lockSel:items.find(cosOn)||items[0];lockSel=sel;
  /* aperçu en grand, qui reste en haut quand on fait défiler la grille */
- const hero=document.createElement('div');hero.className='lkhero wardrobe';hero.style.setProperty('--rc',lockCol(sel));
+ const hero=document.createElement('div');hero.className='lkhero wardrobe';hero.style.setProperty('--rc',lockCol(sel));tierFrame(hero,sel.r);
  const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._set=lockSet(sel);cv._c=sel;cv._off=0;hero.append(cv);
  const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;const t=document.createElement('small');
  t.textContent=COS_DESC[sel.cat];
@@ -5213,7 +5233,7 @@ function casierTab(B,h3,p){const re=()=>{const y=B.scrollTop;openSheet('sac');B.
  inf.append(b,rarTag(sel),t,eb);hero.append(inf);B.append(hero);
  lockCats(B);
  const g=document.createElement('div');g.className='lkgrid wardrobeGrid';
- items.forEach((c,i)=>{const d=lockButton(c.n,c===sel,cosOn(c));d.style.setProperty('--rc',lockCol(c));
+ items.forEach((c,i)=>{const d=lockButton(c.n,c===sel,cosOn(c),c.r);d.style.setProperty('--rc',lockCol(c));
   const k=document.createElement('canvas');k.className='lockc px';k.width=44;k.height=52;k._c=c;k._off=i*.37;k._mini=1;d.append(k);
   if(cosOn(c)){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
   const n=document.createElement('span');n.textContent=c.n;d.append(n);
@@ -5237,13 +5257,13 @@ let invWarmT=0;function invWarm(){clearTimeout(invWarmT);if(!S)return;const Q=CO
 /* Sac : la vue complète reste disponible à chaque ouverture. */
 function sacTab(B,h3,p,view='all'){
  const all=view==='all',place=all||view==='pose',res=all||view==='res',gear=all||view==='tools';
- const cell=(gr,ic,n,name,r,fn)=>{const c=document.createElement(fn?'button':'div');c.className='cell rc bagTile';c.style.setProperty('--rc',COS_RAR[r][1]);c.append(pick(ic));const b=document.createElement('b');b.textContent=n;c.append(b,del('span','',name));c.setAttribute('aria-label',(fn?'Poser ':'')+name+' · '+n+' · '+COS_RAR[r][0]);if(fn)c.onclick=fn;gr.append(c)};
+ const cell=(gr,ic,n,name,r,fn)=>{const c=document.createElement(fn?'button':'div');c.className='cell rc bagTile';tierFrame(c,r);c.style.setProperty('--rc',COS_RAR[r][1]);c.append(pick(ic));const b=document.createElement('b');b.textContent=n;c.append(b,del('span','',name));c.setAttribute('aria-label',(fn?'Poser ':'')+name+' · '+n+' · '+COS_RAR[r][0]);if(fn)c.onclick=fn;gr.append(c)};
  /* deux parties bien séparées : ce qui se pose dans le bourg, puis ce qui ne se pose pas ; dans chacune, la rareté la plus haute en haut */
  const ds=place?Object.keys(S.dinv).filter(k=>DECO[k]&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a)||DECO[a][0].localeCompare(DECO[b][0],'fr')):[],ms=res?Object.keys(RES).filter(k=>(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]||rn(a).localeCompare(rn(b),'fr')):[];
  const ps=place?FRT.filter(f=>S.pousse&&S.pousse[f]>0):[],tools=gear?TOOLS.filter(k=>S.inv[k]>0):[],lazy=[];
  const part=(cls,title,sub)=>{const d=document.createElement('div');d.className='sacpart '+cls;const b=document.createElement('b');b.textContent=title;const t=document.createElement('small');t.textContent=sub;d.append(b,t);B.append(d)};
  const groups=(L,rOf,add)=>{for(let r=3;r>=0;r--){const g=L.filter(k=>rOf(k)===r);if(!g.length)continue;
-  const hd=document.createElement('div');hd.className='rarh';hd.style.setProperty('--rc',COS_RAR[r][1]);const c=document.createElement('small');c.textContent=g.length+(g.length>1?' sortes':' sorte');hd.append(rarTag({r}),c);B.append(hd);
+  const hd=document.createElement('div');hd.className='rarh';tierFrame(hd,r);hd.style.setProperty('--rc',COS_RAR[r][1]);const c=document.createElement('small');c.textContent=g.length+(g.length>1?' sortes':' sorte');hd.append(rarTag({r}),c);B.append(hd);
   const gr=document.createElement('div');gr.className='grid';for(const k of g)add(gr,k,r);B.append(gr)}};
  h3(`Ton sac · charme ${charm()} (${RANKS[rankI()][0]})`);
  if(all&&!ds.length&&!ms.length&&!ps.length&&!tools.length)p('Ton sac est vide. Approche-toi des arbres et des fleurs pour récolter, ou fabrique une décoration à ton établi.');
@@ -8147,14 +8167,14 @@ function petEquip(id){const ps=PS();ps.eq=id;petSpawn();if(pet){poof(pet.x,pet.z
 /* casier : onglet Mascottes */
 function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
  const sel=own.includes(lockSel)?lockSel:petDef(ps.eq)||own[0];lockSel=sel;
- if(sel){const hero=document.createElement('div');hero.className='lkhero wardrobe';hero.style.setProperty('--rc',COS_RAR[petR(sel)][1]);
+ if(sel){const hero=document.createElement('div');hero.className='lkhero wardrobe';hero.style.setProperty('--rc',COS_RAR[petR(sel)][1]);tierFrame(hero,petR(sel));
   const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._pet=sel;cv._draw=petCardDraw;cv._off=0;hero.append(cv);
   const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;const t=document.createElement('small');t.textContent=`${sel.desc} · ${petPk(sel)}`;
   const on=ps.eq===sel.id,eb=btn(on?'Autour de ta tente ✓':'Installer',()=>{petEquip(sel.id);sfx.up();toast(`${sel.n} s’installe autour de ta tente !`);re()},on);eb.className='lkeq'+(on?' on':'');
   inf.append(b,petTag(sel),t,eb);hero.append(inf);B.append(hero)}
  lockCats(B);
  const g=document.createElement('div');g.className='lkgrid wardrobeGrid';
- own.forEach((a,i)=>{const d=lockButton(a.n,a===sel,ps.eq===a.id);d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
+ own.forEach((a,i)=>{const d=lockButton(a.n,a===sel,ps.eq===a.id,petR(a));d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
   const k=document.createElement('canvas');k.className='lockc px';k.width=44;k.height=52;k._pet=a;k._draw=petCardDraw;k._off=i*.37;d.append(k);
   if(ps.eq===a.id){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
   const n=document.createElement('span');n.textContent=a.n;d.append(n);d.onclick=()=>{if(lockSel===a)return;sfx.pick();lockSel=a;re()};g.append(d)});
