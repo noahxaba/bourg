@@ -782,6 +782,7 @@ button:disabled{cursor:default}
 .shopx .scard.big .snm b{font-size:17px}
 .shopx .scard .snm small{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 .shopx .scard .snm .spr{display:flex;align-items:center;gap:2px;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere;color:#ffdf89}
+.shopx .scard .spr .currentPrice{white-space:nowrap;overflow:visible}
 .shopx .scard .spr s{font-size:13px;color:#e4cddd;font-weight:400;margin-right:4px}
 .shopx .scard .rband{background:linear-gradient(var(--foil) 48%,var(--rc) 49%);font-weight:400;letter-spacing:0;font-size:13px}
 .shopx .scard.big .rband{font-size:15px;display:flex;align-items:center;justify-content:center;gap:5px}
@@ -4615,7 +4616,8 @@ function shopLoop(){cancelAnimationFrame(shopRaf);const t0=performance.now();con
  let lz=performance.now();for(const cv of cvs){if(!cv._set&&cv._setF&&performance.now()-lz<5)cv._set=cv._setF();if(!cv._img&&cv._imgF&&performance.now()-lz<5)cv._img=cv._imgF();const phase=RM?0:t+cv._off;if(cv._set)shopDraw(cv,cv._set,phase,cv._c,cv._big);else if(cv._draw)cv._draw(cv,phase)}const cd=document.getElementById('shopcd');if(cd){const d=nowD(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-d)/1000));if(cd._seconds!==s){cd._seconds=s;cd.textContent=`${String(s/3600|0).padStart(2,'0')}:${String(s/60%60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}}
  shopRaf=requestAnimationFrame(step)};shopRaf=requestAnimationFrame(step)}
 function shopLabel(d,n,r){
- tierFrame(d,r);const tags=d.querySelectorAll('.stag');
+ tierFrame(d,r);const tags=d.querySelectorAll('.stag'),old=n.querySelector('.spr s');
+ if(old){const price=old.parentNode,now=del('span','currentPrice');old.remove();now.append(...price.childNodes);price.append(old,now)}
  if(tags.length){const line=del('span','shopTags');line.append(...tags);const price=n.lastChild;if(price.textContent==='✓')price.replaceWith(line);else n.insertBefore(line,price)}
 }
 function shopBought(name,where){
