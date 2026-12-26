@@ -1032,13 +1032,15 @@ const isFr=k=>k==='fruit'||k.startsWith('f_');
 /* Outils : deux familles, quatre raretés. u = usages avant la casse (0 : ne casse jamais), w = bois par arbre abattu, g = jours pour qu'un arbre planté grandisse.
    Les clés hachette, hache et pelle sont celles des anciennes parties : ne pas les renommer. L'usure est dans S.axeU, S.pelU, puis S.tu. */
 const TOOL={hachette:{f:'hache',r:0,u:12,w:3,n:'Hache en pierre'},hache:{f:'hache',r:1,u:30,w:4,n:'Hache en fer'},hache3:{f:'hache',r:2,u:80,w:5,n:'Hache dorée'},hache4:{f:'hache',r:3,u:0,w:6,n:'Hache étoilée'},
- pelle:{f:'pelle',r:0,u:10,g:3,n:'Pelle en pierre'},pelle2:{f:'pelle',r:1,u:25,g:3,n:'Pelle en fer'},pelle3:{f:'pelle',r:2,u:60,g:2,n:'Pelle dorée'},pelle4:{f:'pelle',r:3,u:0,g:1,n:'Pelle étoilée'}};
+ pelle:{f:'pelle',r:0,u:10,g:3,n:'Pelle en pierre'},pelle2:{f:'pelle',r:1,u:25,g:3,n:'Pelle en fer'},pelle3:{f:'pelle',r:2,u:60,g:2,n:'Pelle dorée'},pelle4:{f:'pelle',r:3,u:0,g:1,n:'Pelle étoilée'},
+ /* cannes : u = prises avant de casser (rater ne coûte rien), b = temps en plus pour ferrer quand « ! » apparaît */
+ canne:{f:'canne',r:0,u:15,b:1,n:'Canne en bois'},canne2:{f:'canne',r:1,u:40,b:1.1,n:'Canne en fer'},canne3:{f:'canne',r:2,u:100,b:1.2,n:'Canne dorée'},canne4:{f:'canne',r:3,u:0,b:1.35,n:'Canne étoilée'}};
 const TOOLS=[...Object.keys(TOOL),'kitpont'];
 const price=k=>Math.round(RES[k][1]*((TH.mult||{})[isFr(k)?'fruit':k]||1)*(1+perk('vente')/100)*(isFr(k)||k==='fruitor'?1+perk('fruit')/100:1));
-const LVL_UNLOCK={1:['tabouret','cloture','feu','reparer','hachette','pelle','hache'],2:['banc','table','pot','panier'],3:['lanterne','pelle2'],4:['cabane','dalles','fanion'],5:['balancoire'],6:['hache3','pelle3'],7:['arche'],10:['hache4','pelle4']};
+const LVL_UNLOCK={1:['tabouret','cloture','feu','reparer','hachette','pelle','canne','hache'],2:['banc','table','pot','panier'],3:['lanterne','pelle2','canne2'],4:['cabane','dalles','fanion'],5:['balancoire'],6:['hache3','pelle3','canne3'],7:['arche'],10:['hache4','pelle4','canne4']};
 /* Établi : des outils et des objets simples, faits seulement de ressources ramassées (deux par recette au plus, aucune étape entre les deux) */
 const REC={
- ...Object.fromEntries(Object.entries({hachette:{bois:3,pierre:2},hache:{bois:4,fer:3},hache3:{fer:5,fruitor:1},hache4:{fer:8,eclat:4},pelle:{bois:3,pierre:3},pelle2:{bois:4,fer:3},pelle3:{fer:5,fruitor:1},pelle4:{fer:8,eclat:4}}).map(([k,need])=>[k,{n:TOOL[k].n,need,out:[k,1]}])),
+ ...Object.fromEntries(Object.entries({hachette:{bois:3,pierre:2},hache:{bois:4,fer:3},hache3:{fer:5,fruitor:1},hache4:{fer:8,eclat:4},pelle:{bois:3,pierre:3},pelle2:{bois:4,fer:3},pelle3:{fer:5,fruitor:1},pelle4:{fer:8,eclat:4},canne:{bois:3,pierre:1},canne2:{bois:4,fer:3},canne3:{fer:5,fruitor:1},canne4:{fer:8,eclat:4}}).map(([k,need])=>[k,{n:TOOL[k].n,need,out:[k,1]}])),
  reparer:{n:'Kit de pont',need:{bois:8,fer:1},out:['kitpont',1]},
  tabouret:{n:'Tabouret',need:{bois:2},deco:1},cloture:{n:'Clôture',need:{bois:1},deco:1},feu:{n:'Feu de camp',need:{bois:3,pierre:2},deco:1},
  banc:{n:'Banc',need:{bois:4},deco:1},table:{n:'Table',need:{bois:3},deco:1},pot:{n:'Pot de fleurs',need:{pierre:1,fleur:2},deco:1},panier:{n:'Panier de fruits',need:{fruit:3,bois:1},deco:1},
@@ -1652,6 +1654,9 @@ function sprPal(look){const P=SPR.pal.slice();if(!look)return P;
  for(const[g,T,T2]of[[0,look.hair,look.hair2],[1,look.skin],[2,look.jacket],[3,look.pants],[5,look.boots]])if(T)Object.assign(P,sprTint(g,T,T2));
  if(look.pat)P._pat=sprTint(2,look.pat[1]);return P}
 const chPal=sprPal;
+/* poses d'attente à la pêche : le buste d'une image de la planche posé sur les jambes d'une autre. ra = lignes gardées en haut, rb = première ligne des jambes, dx = décalage */
+function sprJoin(id,a,ra,b,rb,dx,seq){const[wa,,ax,A]=SPR.fr[a],[wb,hb,bx,B]=SPR.fr[b],l=Math.max(ax,bx-dx),w=l+Math.max(wa-ax,wb-bx+dx);let s='';const row=(S,W,y,o)=>'.'.repeat(o)+S.slice(y*W,y*W+W)+'.'.repeat(w-o-W);for(let y=0;y<ra;y++)s+=row(A,wa,y,l-ax);for(let y=rb;y<hb;y++)s+=row(B,wb,y,l-bx+dx);SPR.fr[id]=[w,ra+hb-rb,l,s];(SPR.seq[seq].peche||=[]).push(id)}
+sprJoin('p_s','2_11',27,'0_9',30,0,'left');sprJoin('p_d','3_9',27,'0_0',32,0,'down');
 /* repères de la tête, relevés à la main sur chaque pose : milieu du menton, ligne du menton, bords gauche et droit du visage, élan des mèches
    (en pixels, vers la droite si positif). La bouche est toujours une ligne au-dessus du menton. Barbes et coiffures partent d'ici.
    De dos : milieu de la nuque, ligne de la nuque, et l'élan. */
@@ -1660,7 +1665,7 @@ const HEAD_AT={'0_0':[14.5,25,9,20,0],'0_1':[14.5,25,9,20,0],'0_2':[14,25,8,20,0
  '2_0':[13.5,23,8,19,1],'2_1':[13,22,7,18,0],'2_2':[12.5,22,7,18,-1],'2_3':[12.5,23,7,18,0],'2_9':[12.5,23,8,17,2],'2_10':[12,21,7,17,1],'2_11':[12,21,7,17,2],'2_12':[11,21,6,16,1],
  '3_0':[13,21,8,18,1],'3_1':[14.5,22,9,20,2],'3_4':[19.5,21,14,25,-1],'3_7':[17.5,21,12,23,-1],'3_8':[14,21,9,19,0],'3_9':[13,21,7,18,0],'3_10':[13.5,21,8,19,0],'3_11':[13.5,21,8,19,0],
  '5_9':[14.5,20,9,19,-1],'6_2':[14,21,8,20,-1],'6_3':[16,20,11,21,0],'6_4':[13.5,21,8,18,1],
- '0_7':[14,24,0,0,0],'0_8':[14.5,24,0,0,0],'1_7':[13,23,0,0,-1],'1_8':[13.5,23,0,0,1],'2_6':[13,22,0,0,-1],'2_7':[13,22,0,0,0],'2_8':[13,22,0,0,1]};
+ '0_7':[14,24,0,0,0],'0_8':[14.5,24,0,0,0],'1_7':[13,23,0,0,-1],'1_8':[13.5,23,0,0,1],'2_6':[13,22,0,0,-1],'2_7':[13,22,0,0,0],'2_8':[13,22,0,0,1]};HEAD_AT.p_s=HEAD_AT['2_11'];HEAD_AT.p_d=HEAD_AT['3_9'];
 /* + le sommet du crâne sans les épis (dome) et le milieu des cheveux (hx) */
 function headAt(key,G,top,PX,PT){const[c,chin,l,r,s]=HEAD_AT[key]||[14,24,8,19,0],hair=y=>{let a=-1,b=-1;G[y].forEach((v,x)=>{if(v>=0&&SPR.grp[v]===0){if(a<0)a=x;b=x}});return a<0?null:[a,b]};
  let dome=top+4;for(let y=top;y<top+10;y++){const q=hair(y);if(q&&q[1]-q[0]>=11){dome=y;break}}const M=[];for(let y=dome+1;y<dome+7;y++){const q=hair(y);if(q)M.push((q[0]+q[1])/2)}M.sort((a,b)=>a-b);
@@ -1687,7 +1692,7 @@ const sprEyeC={};function sprEyePx(key){if(sprEyeC[key])return sprEyeC[key];cons
    FACE_AT : pour chaque pose, colonne de l'œil gauche, colonne de l'œil droit, première ligne (sourcils), colonne et ligne de la bouche.
    Yeux : 4 lignes de 3 pixels pour l'œil gauche (en miroir pour le droit) ; d trait, w blanc, s ombre de peau, l peau, r cœur. */
 const FACE_AT={'0_0':[15,24,30,19,35],'0_1':[15,24,30,19,35],'0_2':[15,24,30,19,35],'0_3':[15,24,30,19,35],'0_9':[14,22,29,18,34],'0_11':[14,22,29,18,34],
- '3_9':[14,22,26,18,31],'3_11':[14,22,26,18,31],'5_9':0,'6_2':0,'6_3':0,'6_4':0};
+ '3_9':[14,22,26,18,31],'3_11':[14,22,26,18,31],'5_9':0,'6_2':0,'6_3':0,'6_4':0};FACE_AT.p_d=FACE_AT['3_9'];
 const FACE_EYE={ferme:['...','sss','ddd','lll'],joie:['...','sds','dsd','lll'],mi:['...','sss','ddd','wdd'],grand:['ddd','wdw','wdw','sws'],triste:['s..','ssd','ddd','wdd'],bougon:['d..','sdd','wdd','lss'],
  bas:['...','sss','ddd','sdd'],haut:['sss','wdd','wdd','sww'],coeur:['...','rsr','rrr','srs'],gauche:['...','ddw','ddw','sll'],droite:['...','wdd','wdd','lls'],clin:['...','sds','dsd','lll']};
 const FACE_MOUTH={sourire:['d..d','.dd.'],rire:['dddd','.rr.'],o:['.dd.','.dd.'],parle:['.dd.','.rr.'],plat:['.dd.','....'],moue:['.dd.','d..d'],baille:['.dd.','dddd','drrd','.dd.']};
@@ -2632,7 +2637,11 @@ function seaFish(x,y,sz,dir,f){const k=sz+(dir>0?'r':'l')+f;let c=SEA_FI[k];if(!
   /* nageoire */for(let i=0;i<=sz+1;i++)put(T+(L>>1)-i,cy+Math.round(h)+(i?0:1)-1,cy+Math.round(h)+(i<1?1:0),'rgba(28,34,70,.34)');
   q.ox=(W>>1)+(dir>0?2:-1);q.oy=cy;c=SEA_FI[k]=q}cx.drawImage(c,x-c.ox,y-c.oy)}
 /* les rives sont arrondies : l'ombre et le bouchon se décalent un peu vers l'eau franche, le coin de pêche ne bouge pas. [dx, dz] en cases */
-function seaSpot(o){if(o.sg===SEA_K0)return o.sp;const s=seaIn(o.x*TW,o.z*TD);let b=[0,0],bs=-1;if(s){const X=(o.x+.5)*TW-s.x0,Y=(o.z+.8)*TD-s.y0,e=s===GP.isl?2:1;for(let j=-9;j<=12;j+=3)for(let i=-15;i<=15;i+=3){const q=Math.min(14,seaAt(s,X+i,Y+j,e),seaAt(s,X+i-9,Y+j,e)+2,seaAt(s,X+i+9,Y+j,e)+2)-Math.hypot(i,j)*.3;if(q>bs){bs=q;b=[i/TW,j/TD]}}}o.sg=SEA_K0;return o.sp=b}
+/* o.sr = la place qu'il a pour nager (0 à 1), pour ne jamais passer sur la rive ni sous un pont */
+function seaSpot(o){if(o.sg===SEA_K0)return o.sp;const s=seaIn(o.x*TW,o.z*TD);let b=[0,0],bs=-1;o.sr=1;if(s){const X=(o.x+.5)*TW-s.x0,Y=(o.z+.8)*TD-s.y0,e=s===GP.isl?2:1;for(let j=-9;j<=12;j+=3)for(let i=-15;i<=15;i+=3){const q=Math.min(14,seaAt(s,X+i,Y+j,e),seaAt(s,X+i-9,Y+j,e)+2,seaAt(s,X+i+9,Y+j,e)+2)-Math.hypot(i,j)*.3;if(q>bs){bs=q;b=[i/TW,j/TD]}}
+ const x=(o.x+.5)*TW+b[0]*TW,y=(o.z+.8)*TD+b[1]*TD,ok=r=>[-1,1].every(i=>[-1,0,1].every(j=>wetAt(x+i*(9+10*r),y+j*(3+4*r))));while(o.sr>0&&!ok(o.sr))o.sr=Math.max(0,o.sr-.25)}o.sg=SEA_K0;return o.sp=b}
+/* profondeur de l'eau à un pixel du monde ; 0 à terre et sur un pont, même celui du Nord une fois réparé */
+function wetAt(x,y){const s=seaIn(x,y);return!s||isQB(x/TW|0,(y-3)/TD|0)||isQB(x/TW|0,y/TD|0)?0:seaAt(s,x-s.x0,y-s.y0,s===GP.isl?2:1)}
 /* ===== Terraformage : chemins tracés à la main, comme on veut ===== */
 const PSTY=[[PA,'Terre',0,0,'terre','Le chemin de terre de toujours, offert.'],[SA,'Sable',300,0,'sable','Un sable doux et clair, comme sur la plage.'],[G_PLA,'Planches',600,1,'planches','De belles planches de bois, parfaites près de l’eau.'],[G_PAV,'Pavés',900,1,'paves','Des pavés ronds posés à la main, comme dans les vieux bourgs.'],[G_BRI,'Briques',1200,2,'briques','Des briques rouges bien alignées, le chemin le plus chic.']];
 /* la terre et la gomme sont offertes ; les autres chemins s'achètent au Bric-à-Bourg (S.pst : ceux qu'on possède) */
@@ -2684,6 +2693,8 @@ function objSprite(o){const t=TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt()
  case'fly':return bake('fly',()=>[[0,.4,0,.09,.09,.09,'#d8ff6a',GL],[.22,.62,.1,.08,.08,.08,'#d8ff6a',GL],[-.16,.56,-.1,.08,.08,.08,'#f4ffb0',GL]],{shadow:false,outline:false});
  case'log':return bake('log',()=>[[0,0,0,2.2,.62,.62,t.trunk],[-.4,.62,0,.5,.08,.4,t.leaf2],[1.1,0,0,.06,.52,.52,shade(t.trunk,.35)],[1.12,.18,0,.03,.2,.2,shade(t.trunk,.1)]],{noise:.04});
  case'brokenbridge':return S.bridge?bake('bbok',()=>[[0,-.12,.5,1.1,.12,2.1,'#b8865a'],[-.55,-.4,-.45,.1,.85,.1,TH.trunk],[.55,-.4,-.45,.1,.85,.1,TH.trunk],[-.55,-.4,1.45,.1,.85,.1,TH.trunk],[.55,-.4,1.45,.1,.85,.1,TH.trunk],[-.55,.3,.5,.06,.06,2,TH.trunk],[.55,.3,.5,.06,.06,2,TH.trunk]],{shadow:false}):bake('bbko',()=>[[-.55,-.4,-.45,.1,.85,.1,TH.trunk],[.55,-.4,1.45,.1,.85,.1,TH.trunk],[0,-.15,-.3,1,.08,.3,'#b8865a',{rx:.2}],[.2,-.25,1.3,.8,.08,.3,'#b8865a',{rx:-.3}]],{shadow:false})}return null}
+/* un pont n'est ni de l'eau ni une rive : aucun coin de pêche dessous ni juste à côté */
+function byBridge(x,z){for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(isQB(x+a,z+b)||inb(x+a,z+b)&&gnd[ix(x+a,z+b)]===BR)return true;return false}
 function refreshObj(o){o.s=objSprite(o)}
 function genObjects(seed){let r=rng(seed+3),off=false;const n=noise(seed+9,5,Math.max(OW,MH));const P0=S.paths||{};
  /* parties S.nv 2 et plus : chaque case a son propre tirage et les arbres sont comptés même sous une maison ou un chemin (T). Poser la tente, agrandir la maison ou tracer un chemin ne redistribue donc plus la nature à la relance.
@@ -2701,7 +2712,7 @@ function genObjects(seed){let r=rng(seed+3),off=false;const n=noise(seed+9,5,Mat
    else if(zn==='sauvage'){if(q<.045*(n(x,z)>.5?1.5:.8))tree(x,z,{alt:r()<.5});else if(q<.13)put('flower',x,z,{v:r()*4|0});else if(q<.18)put('rock',x,z,{ore:r()<.3});else if(q<.21)put('bush',x,z);else if(q<.23)put('champi',x,z)}
    else if(zn==='plage'){if(g===SA){if(q<.06)put('shell',x,z);else if(q<.08&&TH.tree==='palm')tree(x,z,{})}else if(q<.08)put('flower',x,z,{v:r()*4|0});else if(q<.12)put('bush',x,z);else if(q<.15)tree(x,z,{alt:1});else if(q<.17)put('rock',x,z,{ore:false})}
    else{if(q<.035)tree(x,z,{alt:r()<.4});else if(q<.085)put('flower',x,z,{v:r()*4|0});else if(q<.105)put('rock',x,z,{ore:r()<.12});else if(q<.12)put('bush',x,z)}}
-  else if(g===WA){let shore=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]!==WA&&gnd[ix(x+dx,z+dz)]!==CL)shore=true;if(shore&&q<.11&&!isQB(x,z))put('fish',x,z)}}
+  else if(g===WA){let shore=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]!==WA&&gnd[ix(x+dx,z+dz)]!==CL)shore=true;if(shore&&q<.11&&!byBridge(x,z))put('fish',x,z)}}
  /* une île découpée a moins de terre : on complète pour que le bois et la pierre ne manquent sur aucune (compte et places fixes, comme plus haut) */
  if(fx&&ilNow()){const C=[];for(let z=3;z<MH-3;z++)for(let x=3;x<OW-3;x++){const i=ix(x,z);if(gnd0[i]===GR&&!V.has(i)&&Math.hypot(x-VX,z-VZ)>=9&&!(z<=11&&x<20))C.push([hash3(x,z,seed&4095),x,z])}C.sort((a,b)=>a[0]-b[0]);for(const[q,x,z]of C){const i=ix(x,z);off=!!(occ[i]||P0[x+','+z]);if(T.size<60)tree(x,z,{alt:q*50%1<.4});else if(nr<30&&!near(x,z)){if(!V.has(i))put('rock',x,z,{ore:q*50%1<.25})}}}
  southFish();
@@ -2711,7 +2722,7 @@ function genObjects(seed){let r=rng(seed+3),off=false;const n=noise(seed+9,5,Mat
  if(!S.logCut){const o=addObj('log',15,8);o.dx=1;o.dz=1.05;for(const[x,z]of[[16,8],[15,9],[16,9]])occ[ix(x,z)]=o}
  const bb=addObj('brokenbridge',28,STZ);occ[ix(28,STZ)]=occ[ix(28,STZ+1)]=S.bridge?null:bb;isleObjects(seed)}
 /* la plage du sud a toujours de quoi pêcher : au moins un coin par tronçon, dans l'eau qui touche le sable */
-function southFish(){for(let a=8;a<44;a+=9){let c=null,n=0;for(let x=a;x<a+9;x++)for(let z=MH-6;z<MH-1;z++){const i=ix(x,z);if(gnd[i]!==WA||gnd[i-MW]!==SA)continue;if(occ[i]){if(occ[i].kind==='fish')n=1;continue}const h=hash3(x,z,31);if(!c||h<c[2])c=[x,z,h]}if(!n&&c)addObj('fish',c[0],c[1])}}
+function southFish(){for(let a=8;a<44;a+=9){let c=null,n=0;for(let x=a;x<a+9;x++)for(let z=MH-6;z<MH-1;z++){const i=ix(x,z);if(gnd[i]!==WA||gnd[i-MW]!==SA||byBridge(x,z))continue;if(occ[i]){if(occ[i].kind==='fish')n=1;continue}const h=hash3(x,z,31);if(!c||h<c[2])c=[x,z,h]}if(!n&&c)addObj('fish',c[0],c[1])}}
 function addBld(type,x,z,w,d){const o={kind:'bld',type,x,z,w,d,key:'b'+x+','+z};o.s=bake('bld'+type,()=>bldParts(type)||townParts(type)||galParts(type)||fiBld(type)||[[0,0,0,.1,.1,.1,'#000000']],type==='haie'||type==='massif'?{noise:.02}:x>=OW&&z>=GZ0&&z<=GZ1?BATG:BAT);for(let zz=z;zz<z+d;zz++)for(let xx=x;xx<x+w;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);return o}
 /* décorations */
 function decoKey(d){return d.k==='cabane'?'cab'+(d.id%5)+'_'+(d.r||0):'d_'+d.k+'_'+(d.r||0)}
@@ -2755,7 +2766,7 @@ function parseVillage(raw){if(!raw)return null;try{const v=JSON.parse(raw);retur
 const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(C,v),()=>'france'],seed:[isNum,()=>(Math.random()*1e9)|0],coins:[isNum,()=>150],stars:[isNum,()=>0],lv:[v=>isNum(v)&&v>=1,()=>1],xp:[isNum,()=>0],off:[isNum,()=>0],tuto:[isNum,v=>v.intro?9:0],
  ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
- add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
+ add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
  o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
@@ -2815,7 +2826,7 @@ function storeVillage(raw){
 /* un compte devenu illisible (NaN) reprend sa dernière bonne valeur au lieu d'être enregistré */
 function keepNum(){const g=lastNum&&lastNum.s===S?lastNum:(lastNum={s:S});for(const k of['coins','stars','lv','xp','off'])if(isNum(S[k]))g[k]=S[k];else if(isNum(g[k]))S[k]=g[k]}
 function save(){if(WIPE||!S||!P||(mode==='title'&&TFRESH)||stale)return;try{keepNum();S.px=P.x;S.pz=P.z;if(inShop()){const q=shDoor(SHI.k);S.px=q[0];S.pz=q[1]+.85}S.vs=vils.map(v=>({id:v.id,fp:v.fp,talk:v.talk,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{}),req:v.req,reqAt:v.reqAt,chat:v.chat,gift:v.gift,qd:v.qd,res:v.res,met:v.met}));S.dc=decos.map(d=>({k:d.k,x:d.x,z:d.z,r:d.r||0,id:d.id,...(d.f?{f:d.f}:{})}));return storeVillage(JSON.stringify(S))}catch{saveWarning('Partie non enregistrée : il n’y a plus de place. Libère de l’espace, puis touche ici.')}}
-function freshState(ck){return{ck,vf:frNew(),seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1,nv:2}}
+function freshState(ck){return{ck,vf:frNew(),seed:(Math.random()*1e9)|0,day:0,off:0,min:0,coins:150,stars:5,lv:1,xp:0,inv:{},dinv:{etabli:1},cd:{},craft:[],slots:2,recipes:[],bridge:false,logCut:false,hat:0,lantern:false,wx:'Soleil',daily:null,stats:{},ach:{},intro:false,dc:[],vs:null,tuto:0,since:Date.now(),days:1,lvrc:1,nv:2,can:1}}
 
 /* ================= AUDIO ================= */
 let ac=null,muted=(()=>{try{return localStorage.getItem('bourg-son')==='0'}catch(e){return false}})();
@@ -3562,8 +3573,10 @@ function resIcons(){const D=(f,n=22)=>{const k=beastKit(n,n);f(k);return k.end()
  const HD=['#b0a8c4','#9ad0f0','#ffcf40','#c89aff'],HN=['#a8693c','#a8693c','#8a4a3a','#5a4a9a'];
  for(const q in TOOL){const{f,r}=TOOL[q],c=HD[r],h=HN[r];IC[q]=D(k=>{
   if(f==='hache'){k.l([[5,20],[14,5]],h,2);k.g([[12,1],[17,4],[14,10],[11,8]],c,1);k.s([[12,2],[5,1],[2,6],[4,11],[11,8]],c);k.pat(()=>{k.t=-1;k.l([[4,3],[3,7],[5,10]],r?'#ffffff':c);k.t=0;if(r>1)k.l([[11,2],[10,8]],r>2?'#fff0a0':'#e0564a')})}
+  else if(f==='canne'){const s=['#c8945e','#9ab4dc','#ffcf40','#c89aff'][r];k.l([[3,19],[7,14]],h,2);k.l([[8,13],[18,2]],s);k.l([[9,13],[18,3]],s);k.e(8,16,1.8,1.8,r?c:'#b0a8c4');k.thin=1;k.l([[19,3],[19,13]],'#f4f0ff');k.thin=0;k.d([[18,14],[19,14],[20,14]],'#ffffff');k.d([[18,15],[19,15],[20,15],[19,16]],'#e8404a')}
   else{k.l([[14,3],[9,12]],h,2);k.l([[11,2],[17,5]],h,2);k.s([[7,9],[13,12],[11,18],[4,20],[3,14]],c);k.pat(()=>{k.t=1;k.l([[9,12],[6,17]],c);k.t=-1;k.l([[6,11],[4,15]],r?'#ffffff':c);k.t=0;if(r>1)k.l([[8,10],[12,12]],r>2?'#fff0a0':'#e0564a')})}
-  if(r>2){k.thin=1;for(const[x,y]of[[19,13],[2,17]].slice(0,f==='hache'?2:1)){k.l([[x-1,y],[x+1,y]],'#fff0a0');k.l([[x,y-1],[x,y+1]],'#fff0a0')}k.thin=0}})}}
+  if(r>2){k.thin=1;for(const[x,y]of f==='canne'?[[5,6]]:[[19,13],[2,17]].slice(0,f==='hache'?2:1)){k.l([[x-1,y],[x+1,y]],'#fff0a0');k.l([[x,y-1],[x,y+1]],'#fff0a0')}k.thin=0}})}
+ /* bouton « Pêcher », messages et tournoi : la même canne */IC.rod=IC.canne}
 const legs=(k,c,L)=>{k.thin=1;for(const P of L)k.l(P,c);k.thin=0};
 const BEAST={
  gardon:k=>fishStd(k,{x0:12,x1:39,h:13,b:'#5f7f96',c:'#a9bfca',v:'#eef2ea',f:'#e0694e',tw:7,ec:'#e8604a',fins(){k.s([[22,12],[25,5],[29,7],[29,13]],'#c9705c');k.g([[17,22],[15,27],[21,23]],'#e0694e');k.g([[25,23],[22,29],[29,24]],'#e0694e')},pat(){k.t=1;for(let y=14;y<21;y+=2)for(let x=16+y%4/2;x<28;x+=3)k.d([[x,y]],'#a9bfca')}}),
@@ -3649,42 +3662,100 @@ const FSZ=s=>s[6][1]<=25?0:s[6][1]<=60?1:2;
 function fishRoll(){const L=activeNow(FISH),s=beastRoll(L,Math.min(10,S.fst||0))||FISH[0],[a,b]=s[6];return{s,size:Math.round(a+(b-a)*Math.pow(Math.random(),1.6))}}
 function fishPre(o){if(!o.pre)o.pre=fishRoll();return o.pre}
 const fishWin=s=>[0,1.05,.8,.6,.6][s[5]];
-function startFish(o){if(fsh)return;const pr=fishPre(o);face(o.x+.5,o.z+.5);P.goal=null;P.actT=.42;P.vx=P.vz=0;fsh={o,pr,ph:'cast',t:0,nib:Math.floor(Math.random()*3),wait:1+Math.random()*2.2,bx:o.x+.5+seaSpot(o)[0],bz:o.z+.45+seaSpot(o)[1],dip:0};fishing=1;
- if(!S.fhint){S.fhint=1;toast('Attends que le poisson morde : dès que « ! » apparaît, touche l’écran !',IC.rod)}}
+function startFish(o){if(fsh||P.nt)return;const rk=toolOf('canne');if(!rk)return noRod(o);const pr=fishPre(o);P.goal=null;P.vx=P.vz=0;P.mv=false;const q=rodAim(o);P.dir=q.d;P.face=DIRS[q.d];fsh={o,pr,rk,s:q.s,ph:'cast',t:0,nib:Math.floor(Math.random()*3),wait:1+Math.random()*2.2,bx:q.x/TW,bz:q.y/TD,dip:0};fishing=1;
+ if(!S.fhint){S.fhint=1;toast('Attends que le poisson morde : dès que « ! » apparaît, touche l’écran !',IC.rod)}}
 function fishTick(dt){const f=fsh;if(!f){fishing=0;return}fishing=1;f.t+=dt;
- if(f.ph!=='got'&&f.ph!=='cast'&&(Math.abs(joy.dx)+Math.abs(joy.dy)>.35||keys.u||keys.d||keys.l||keys.r)){fsh=null;fishing=0;toast('Tu remontes ta ligne.',IC.rod);return}
- if(f.ph==='cast'){if(f.t>.5){f.ph='wait';f.t=0;sfx.splash();f.dip=.6}}
+ if(f.ph!=='got'&&f.ph!=='cast'&&f.ph!=='back'&&(Math.abs(joy.dx)+Math.abs(joy.dy)>.35||keys.u||keys.d||keys.l||keys.r)){fsh=null;fishing=0;toast('Tu remontes ta ligne.',IC.rod);return}
+ if(f.ph==='back'){if(f.t>.45){fsh=null;fishing=0}}
+ else if(f.ph==='cast'){if(f.t>CAST_T){f.ph='wait';f.t=0;sfx.splash();f.dip=.6}}
  else if(f.ph==='wait'){if(f.t>f.wait){if(f.nib>0){f.nib--;f.dip=.45;tone(520,.05,'sine',.04);tone(400,.05,'sine',.03,.06);f.t=f.wait-(.55+Math.random()*.8)}else{f.ph='bite';f.t=0;f.dip=1;tone(880,.08,'square',.05);tone(1175,.14,'square',.05,.08);sfx.splash();try{navigator.vibrate&&navigator.vibrate(70)}catch(e){}}}}
- else if(f.ph==='bite'){if(f.t>fishWin(f.pr.s))fishEnd(false,'late')}
- else if(f.ph==='got'&&f.t>1.7){fsh=null;fishing=0}
+ else if(f.ph==='bite'){if(f.t>fishWin(f.pr.s)*TOOL[f.rk].b)fishEnd(false,'late')}
+ else if(f.ph==='got'&&f.t>2.1){fsh=null;fishing=0}
  if(f.dip>0&&f.ph!=='bite')f.dip=Math.max(0,f.dip-dt*2.2)}
-function fishTap(){const f=fsh;if(!f||f.ph==='cast')return;if(f.ph==='got'){if(f.t>.5){fsh=null;fishing=0}return}if(f.ph==='wait')return fishEnd(false,'early');if(f.ph==='bite')fishEnd(true,f.t<.3)}
+function fishTap(){const f=fsh;if(!f||f.ph==='cast'||f.ph==='back')return;if(f.ph==='got'){if(f.t>.9){fsh=null;fishing=0}return}if(f.ph==='wait')return fishEnd(false,'early');if(f.ph==='bite')fishEnd(true,f.t<.3)}
 function fishEnd(ok,info){const f=fsh,o=f.o;
  /* un légendaire raté une fois revient mordre : on ne le perd jamais du premier coup */
  if(!ok&&f.pr.s[5]>3&&!f.pr.sec){f.pr.sec=1;f.ph='wait';f.t=0;f.nib=1;f.wait=1.6+Math.random();sfx.splash();return void toast('Quelque chose d’énorme tourne encore autour de ton bouchon… Attends le « ! »',IC.rod)}
- if(!ok){fsh=null;fishing=0;const had=(S.fst||0)>=2;S.fst=0;o.pre=null;S.cd[o.key]=gt()+regrow(.5);sfx.no();toast((info==='early'?'Trop tôt ! Le poisson a filé. Attends le « ! »':'Trop tard, il s’est décroché ! Touche dès que « ! » apparaît.')+(had?' Série perdue…':''),IC.rod);return}
+ if(!ok){f.ph='back';f.t=0;f.dip=0;const had=(S.fst||0)>=2;S.fst=0;o.pre=null;S.cd[o.key]=gt()+regrow(.5);sfx.no();toast((info==='early'?'Trop tôt ! Le poisson a filé. Attends le « ! »':'Trop tard, il s’est décroché ! Touche dès que « ! » apparaît.')+(had?' Série perdue…':''),IC.rod);return}
  const perfect=info===true;let size=f.pr.size;if(perfect)size=Math.round(size*1.15);S.fst=(S.fst||0)+1;S.fbest=Math.max(S.fbest||0,S.fst);
- catchFish({s:f.pr.s,size},perfect);addXP(2+(perfect?1:0));o.pre=null;S.cd[o.key]=gt()+regrow(1);f.ph='got';f.t=0;f.size=size;f.perfect=perfect;P.joyT=.9;sfx.splash();tone(1047,.1,'square',.04,.1);tone(1568,.14,'square',.04,.2);
+ const nf=fly.length;catchFish({s:f.pr.s,size},perfect);/* il file vers le sac après avoir été montré, pas avant */for(let i=nf;i<fly.length;i++)fly[i].t-=2.05;addXP(2+(perfect?1:0));o.pre=null;S.cd[o.key]=gt()+regrow(1);f.ph='got';f.t=0;f.size=size;f.perfect=perfect;sfx.splash();if(toolUse(f.rk))setTimeout(()=>{sfx.no();toast(toolOf('canne')?'Crac… ta canne s’est cassée ! Tu en as une autre dans ton sac.':'Crac… ta canne s’est cassée ! Tu peux en fabriquer une autre à l’établi.',ico(f.rk))},2300);tone(1047,.1,'square',.04,.1);tone(1568,.14,'square',.04,.2);
  if(S.fst%5===0){const c=40*S.fst/5;S.coins+=c;setTimeout(()=>{toast(`Série de ${S.fst} prises ! +${c} pièces`,IC.coin);sfx.coin()},1800)}save()}
 /* la prise sort de l'eau : gerbe, ronds qui s'élargissent, puis quelques gouttes sous le poisson ; les plus rares éclaboussent à leur couleur */
 const FISH_D=['#ffffff','#d6f0fb','#ffffff'];
 function fishBurst(W2S,f,t){const[X,Y]=W2S(f.bx,-.3,f.bz),r=f.pr.s[5],u=f.t,c=r>2?['#ffffff',COS_RAR[r-1][1],'#d6f0fb',r>3?'#ffd34a':'#ffffff']:FISH_D;
  for(let i=0;i<3+(r>2?1:0);i++){const q=(RM?.35:u)-i*.17;if(q>0&&q<1.15)seaRing(X,Y,3+q*(15+r*2),.8*(1-q/1.15))}
  seaDrops(X,Y,u,12+r*3,.95+r*.09,c);if(f.perfect||r>3)seaDrops(X,Y,u-.12,8,.8,c);
- if(!RM&&u<1.5){const[ex,ey]=W2S(P.x,2.45,P.z);for(let i=0;i<4;i++){const q=(u*1.5+i*.27)%1;cx.globalAlpha=(1-q)*(1.5-u)/1.5;cx.fillStyle=c[i%2];cx.fillRect(ex+[-8,3,-2,9][i],Math.round(ey-4+q*q*22),1,2)}cx.globalAlpha=1}}
+ if(!RM&&u>PULL_T&&u<1.9){const[ex,ey]=W2S(P.x,1.65,P.z);for(let i=0;i<4;i++){const q=(u*1.5+i*.27)%1;cx.globalAlpha=(1-q)*(1.9-u)/1.5;cx.fillStyle=c[i%2];cx.fillRect(ex+[-8,3,-2,9][i],Math.round(ey-4+q*q*22),1,2)}cx.globalAlpha=1}}
 function fishDraw(W2S,t){const f=fsh;if(!f)return;cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';
- if(f.ph!=='got'){const k=f.ph==='cast'?Math.min(1,f.t/.5):1;const[hx,hy]=W2S(P.x+Math.sin(P.face||0)*.35,1.25,P.z+Math.cos(P.face||0)*.25);
-  const bx=P.x+(f.bx-P.x)*k,bz=P.z+(f.bz-P.z)*k,by=f.ph==='cast'?Math.sin(k*Math.PI)*1.3-.25*k:-.22-f.dip*.16+Math.sin(t*3)*.02;const[X,Y]=W2S(bx,by,bz);
-  cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1;cx.beginPath();cx.moveTo(hx+.5,hy+.5);cx.quadraticCurveTo((hx+X)/2,Math.max(hy,Y)+5,X+.5,Y-1.5);cx.stroke();
-  if(f.ph!=='cast'&&f.dip>.05){const k=1-Math.min(1,f.dip);seaRing(X,Y+2,3+k*8,Math.min(.8,f.dip));if(k>.25)seaRing(X,Y+2,k*7,f.dip*.7)}
+ const[ox,oy]=W2S(P.x,0,P.z),r=rodNow(t),hx=ox+r.tx,hy=oy+r.ty,[BX,BY]=W2S(f.bx,-.22-f.dip*.16+(RM?0:Math.sin(t*3)*.02),f.bz);
+ if(f.ph!=='got'){let X=BX,Y=BY,sag=3+Math.hypot(BX-hx,BY-hy)*.07,fly=0;
+  /* le bouchon pend au bout de la canne, part au moment du coup de poignet, et revient quand on remonte la ligne */
+  if(f.ph==='cast'){const k=clamp((f.t-CAST_K)/(CAST_T-CAST_K),0,1);fly=k<1;X=hx+(BX-hx)*k;Y=hy+7+(BY-hy-7)*k-Math.sin(k*Math.PI)*22;sag=k?-5*Math.sin(k*Math.PI):0}
+  else if(f.ph==='back'){const k=Math.min(1,f.t/.35);fly=1;X=BX+(hx-BX)*k;Y=BY+(hy+7-BY)*k-Math.sin(k*Math.PI)*12;sag=2}else if(f.ph==='bite')sag=0;
+  X=Math.round(X);Y=Math.round(Y);rodLine(hx,hy,X,Y-2,sag,ox,oy);
+  if(!fly&&f.dip>.05){const k=1-Math.min(1,f.dip);seaRing(X,Y+2,3+k*8,Math.min(.8,f.dip));if(k>.25)seaRing(X,Y+2,k*7,f.dip*.7)}
   if(f.ph==='bite'){const w=RM?.3:f.t*1.7%1;seaRing(X,Y+2,3+w*11,.75*(1-w));seaDrops(X,Y+1,f.t,9,.62,FISH_D)}else if(f.ph==='wait'&&f.dip>0&&f.t<.4)seaDrops(X,Y+1,f.t,6,.42,FISH_D)
-  if(f.ph==='bite'){cx.fillStyle='#ffffff';cx.fillRect(X-1,Y,3,1);}else{cx.fillStyle='#ffffff';cx.fillRect(X-1,Y-3,3,2);cx.fillStyle='#e8303a';cx.fillRect(X-1,Y-1,3,2);cx.fillStyle='rgba(40,30,60,.5)';cx.fillRect(X-1,Y+1,3,1)}
-  if(f.ph==='bite'){const[ex,ey]=W2S(P.x,2.55,P.z);const s=Math.sin(f.t*30)>0?1:0;cx.fillStyle='#4a2e3a';cx.fillRect(ex-7,ey-14-s,15,17);cx.fillStyle='#ffffff';cx.fillRect(ex-6,ey-13-s,13,15);cx.fillStyle='#e8303a';cx.fillRect(ex-1,ey-11-s,3,7);cx.fillRect(ex-1,ey-2-s,3,2)}}
- else{fishBurst(W2S,f,t);catchDraw(W2S,f.pr.s,f.t,`${f.pr.s[1]} · ${f.size} cm`,f.perfect?(S.fst>1?`PARFAIT ! · Série ×${S.fst}`:'PARFAIT !'):(S.fst||0)>1?`Série ×${S.fst}`:'')}
+  if(f.ph==='bite'){cx.fillStyle='#ffffff';cx.fillRect(X-1,Y,3,1);}else{cx.fillStyle='#ffffff';cx.fillRect(X-1,Y-3,3,2);cx.fillStyle='#e8303a';cx.fillRect(X-1,Y-1,3,2);if(!fly){cx.fillStyle='rgba(40,30,60,.5)';cx.fillRect(X-1,Y+1,3,1)}}
+  if(f.ph==='bite'){const[ex,ey]=W2S(P.x,1.95,P.z);const s=Math.sin(f.t*30)>0?1:0;cx.fillStyle='#4a2e3a';cx.fillRect(ex-7,ey-14-s,15,17);cx.fillStyle='#ffffff';cx.fillRect(ex-6,ey-13-s,13,15);cx.fillStyle='#e8303a';cx.fillRect(ex-1,ey-11-s,3,7);cx.fillRect(ex-1,ey-2-s,3,2)}}
+ else{fishBurst(W2S,f,t);
+  /* il sort de l'eau au bout du fil, puis finit au-dessus de la tête */
+  if(f.t<PULL_T&&!RM){const k=f.t/PULL_T,e=k*k*(3-2*k),ic=beastIcon(f.pr.s),ey=oy-32-ic.height/2,X=Math.round(BX+(ox-BX)*e+(P.dir==='down'?f.s*Math.sin(k*Math.PI)*30:0)),Y=Math.round(BY+(ey-BY)*e-Math.sin(k*Math.PI)*16);if(k<.75)rodLine(hx,hy,X,Y-(ic.height>>1)+3,0,ox,oy);cx.save();cx.translate(X,Y);cx.rotate((1-e)*(BX<ox?.9:-.9));cx.drawImage(ic,-(ic.width>>1),-(ic.height>>1));cx.restore()}
+  else catchDraw(W2S,f.pr.s,RM?f.t:f.t-PULL_T,`${f.pr.s[1]} · ${f.size} cm`,f.perfect?(S.fst>1?`PARFAIT ! · Série ×${S.fst}`:'PARFAIT !'):(S.fst||0)>1?`Série ×${S.fst}`:'',1.3)}
  cx.textAlign='left'}
+/* ---- La canne et les gestes de pêche ----
+   Le corps vient toujours de la planche d'origine : poses déjà dessinées, bras compris. Trois poses d'attente réunissent un buste et des jambes de la planche (sprJoin).
+   ROD_P : [pose, miroir quand la canne est à droite, main x, main y dans l'image, bout de la canne x, y depuis la main (x vers la canne), courbure].
+   `rodAim` choisit avant de lancer où tombe le bouchon et de quel côté tenir la canne, pour que le fil ne croise jamais le corps. */
+const CAST_K=.42,CAST_T=.85,PULL_T=.45;
+const ROD_P={
+ left:{arme:['3_1',1,28,17,-13,-27,2],lance:['3_7',0,28.5,23,25,-8,3],attend:['p_s',1,6,25,29,-20,1],ferre:['p_s',1,6,25,27,-13,7],tire:['3_4',0,29,20,13,-31,6]},
+ down:{arme:['5_9',0,26.5,14,9,-28,2],lance:['6_4',0,26.5,19,24,9,3],attend:['p_d',0,20,26,25,10,1],ferre:['p_d',0,20,26,23,15,6],tire:['5_9',0,26.5,14,14,-26,5]},
+ up:{arme:['2_7',0,23,24,18,-9,1],lance:['2_6',0,23,23,12,-32,3],attend:['2_8',0,21.5,24,13,-33,1],ferre:['2_8',0,21.5,24,16,-28,7],tire:['2_6',0,23,23,5,-36,5]}};
+/* pose, main et bout de la canne, en pixels depuis les pieds */
+function rodAt(d,s,k){const[key,flip,x,y,vx,vy,c]=ROD_P[d==='right'?'left':d][k],F=SPR.fr[key],m=(s>0)===!!flip?1:0,h=[Math.round((m?-1:1)*(x-F[2])),Math.round(y-F[1]+1)];return{key,m,h,v:[vx*s,vy],c}}
+function rodNow(t){const f=fsh,u=f.t,k=f.ph==='cast'?u<.3?'arme':u<.7?'lance':'attend':f.ph==='bite'?'ferre':f.ph==='got'||f.ph==='back'?'tire':'attend',d=P.dir,r=rodAt(d,f.s,k);
+ /* le coup de poignet passe par toutes les positions entre l'arrière et l'avant */
+ if(f.ph==='cast'){const a=rodAt(d,f.s,'arme').v,b=rodAt(d,f.s,'lance').v,q=clamp((u-.24)/.18,0,1);r.v=u<.7?[Math.round(a[0]+(b[0]-a[0])*q),Math.round(a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*(d==='down'?0:10))]:r.v;if(q>0&&q<1)r.c=5}
+ if(f.ph==='bite'&&!RM)r.v=[r.v[0],r.v[1]+Math.floor(u*17)%2];else if(f.ph==='wait'&&f.dip>.2)r.v=[r.v[0],r.v[1]+1];
+ r.tx=r.h[0]+r.v[0];r.ty=r.h[1]+r.v[1];return r}
+/* le fil, point par point ; il s'arrête net plutôt que de passer sur le personnage */
+const rodPt=(x0,y0,x1,y1,sag,u)=>[x0+(x1-x0)*u,y0+(y1-y0)*u+Math.sin(u*Math.PI)*sag];
+const onBody=(x,y)=>y>-41&&y<3&&Math.abs(x)<(y>-15?10:13);
+function rodHit(x0,y0,x1,y1,sag){let n=0;for(let i=1;i<=24;i++)if(onBody(...rodPt(x0,y0,x1,y1,sag,i/24)))n++;return n}
+function rodLine(x0,y0,x1,y1,sag,ox,oy){if(rodHit(x0-ox,y0-oy,x1-ox,y1-oy,sag))return;const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))+Math.abs(sag))),L=[];let l='';for(let i=0;i<=n;i++){const p=rodPt(x0,y0,x1,y1,sag,i/n).map(Math.round),k=p+'';if(k!==l)L.push(p);l=k}
+ cx.fillStyle='rgba(58,44,92,.35)';for(const[x,y]of L)cx.fillRect(x+1,y,1,1);cx.fillStyle='#fffdf4';for(const[x,y]of L)cx.fillRect(x,y,1,1)}
+/* le meilleur point d'eau près du poisson, avec la direction et le côté de la canne */
+function rodAim(o){const sp=seaSpot(o),px=P.x*TW,py=P.z*TD,fx=(o.x+.5+sp[0])*TW,fy=(o.z+.45+sp[1])*TD,nat=dirOf(Math.atan2(o.x+.5-P.x,o.z+.5-P.z));let B=null,bs=1e9;
+ const C=[];for(const d of['down','up','left','right'])for(const s of d==='left'?[-1]:d==='right'?[1]:[1,-1]){const r=rodAt(d,s,'attend');C.push([d,s,r.h[0]+r.v[0],r.h[1]+r.v[1]])}
+ for(let j=-54;j<=54;j+=6)for(let i=-66;i<=66;i+=6){const x=fx+i,y=fy+j,D=Math.hypot(i,j)*(1+(j<0?.1:0));if(D>=bs)continue;const w=Math.min(wetAt(x,y+5),wetAt(x-5,y+5),wetAt(x+5,y+5),wetAt(x,y+9));if(w<2)continue;const X=x-px,Y=y-py;
+  for(const[d,s,tx,ty]of C){if(d==='down'?Y<14||Math.abs(X)>Y*1.6+14:d==='up'?Y>-24||Math.abs(X)>-Y*1.3:X*s<Math.abs(tx)-2||Math.abs(Y)>Math.abs(X)+8)continue;const Q=D+(w<5?8:0)+(d===nat?0:26)+Math.abs(X-tx)*.12+(d==='up'&&Y>ty-6&&X*s<Math.abs(tx)+16?30:0)+(d==='up'&&Math.abs(X)<22?18:0)+(Math.hypot(X-tx,Y-ty)<24?16:0)+rodHit(tx,ty,X,Y+4,3+Math.hypot(X-tx,Y-ty)*.07)*40;if(Q<bs){bs=Q;B={x,y,d,s}}}}
+ return B||{x:fx,y:fy,d:nat,s:nat==='left'||nat!=='right'&&fx<px?-1:1}}
+/* bois, fer, or, étoile : [ombre, clair, bout] */
+const ROD_C=[['#8a5a3a','#d8a468','#fff4d6'],['#7484ac','#c4d4ee','#ffffff'],['#c88a28','#ffd860','#fff6c8'],['#7a5ad0','#c8a0ff','#fff0a0']];
+function rodDraw(r,k,X,Y,t){const[ax,ay]=r.h,[vx,vy]=r.v,L=Math.hypot(vx,vy)||1,n=Math.ceil(Math.max(Math.abs(vx),Math.abs(vy))*1.3),x0=X+ax,y0=Y+ay,q=TOOL[k].r,[d,c,e]=ROD_C[q],P0=[],bk=5/L,st=Math.abs(vy)>Math.abs(vx);
+ for(let i=0;i<=n;i++){const u=i/n*(1+bk)-bk,b=u>0?Math.sin(Math.pow(u,1.7)*Math.PI)*r.c:0;P0.push([Math.round(x0+vx*u),Math.round(y0+vy*u-b),u])}
+ /* poignée de liège épaisse, moulinet, puis une tige fine avec ses anneaux */
+ cx.fillStyle='#3a2438';for(const[x,y,u]of P0)u<.2?cx.fillRect(x-1,y-1,3,4):st?cx.fillRect(x,y,2,1):cx.fillRect(x,y,1,2);
+ for(const[x,y,u]of P0){if(u<.2){cx.fillStyle='#9a6238';cx.fillRect(x,y+1,1,1)}cx.fillStyle=u<.2?u>.13?'#5a3a4a':'#e0ac78':u<.55?d:u<.9?c:e;cx.fillRect(x,y,1,1)}
+ cx.fillStyle='#3a2438';for(const u of[.45,.7]){const[x,y]=P0[Math.round(n*(u+bk)/(1+bk))];cx.fillRect(x,y+1,1,2)}
+ const mx=Math.round(x0+vx*.17),my=Math.round(y0+vy*.17+3);cx.fillRect(mx-2,my-2,5,5);cx.fillStyle=q?c:'#c8c0d8';cx.fillRect(mx-1,my-1,3,3);cx.fillStyle=q?d:'#7a7094';cx.fillRect(mx,my,1,1);
+ if(q>2&&!RM){const[x,y]=P0[Math.floor(n*(.35+.6*(t*.7%1)))];cx.fillStyle='#fffbe0';cx.fillRect(x-1,y,3,1);cx.fillRect(x,y-1,1,3)}}
+/* le joueur et sa canne : derrière lui quand il est de dos, sinon devant, avec les doigts par-dessus le manche */
+function rodEnt(e,X,Y,t){const r=e.rod,s=e.s,x=X+s.ax,y=Y+s.ay+(e.bob||0);if(r.up)rodDraw(r,r.k,x,y,t);cx.drawImage(s.c,X,Y);if(r.up)return;rodDraw(r,r.k,x,y,t);const a=s.ax+r.h[0]-1,b=s.ay+r.h[1]-1;cx.drawImage(s.c,a,b,3,3,X+a,Y+b,3,3)}
+/* pose du joueur pendant la pêche, ou quand il voudrait pêcher sans canne */
+function fishPose(t){const f=fsh,E={bob:0};
+ if(f){if(f.ph==='got'&&(RM||f.t>PULL_T)){const u=f.t-PULL_T;E.s=P.S.f(RM||u*2.4%1<.5?'6_2':'5_9',0,'','');E.bob=RM?0:u<.35?Math.round(Math.sin(u/.35*Math.PI)*5):0;return E}
+  const r=rodNow(t),face=r.key==='p_d';E.s=P.S.f(r.key,r.m,face?f.ph==='bite'?'grand':f.dip>.2?'grand':!RM&&t%3.4<.12?'ferme':'':'',face&&f.ph==='bite'?'o':'');E.rod={h:r.h,v:r.v,c:r.c,k:f.rk,up:P.dir==='up'};return E}
+ const n=P.nt;if(!n)return null;const u=n.t,m=n.s>0;
+ /* 1. il lance… sans rien dans la main ; 2. il regarde ses mains vides ; 3. il fait non de la tête ; 4. il soupire */
+ if(u<.3)E.s=n.d==='up'?P.S.f('2_7',m?0:1,'',''):P.S.f('5_9',m?0:1,'','');else if(u<.65)E.s=n.d==='up'?P.S.f('2_6',m?0:1,'',''):P.S.f(n.d==='down'?'6_4':'3_7',m?0:1,'','');
+ else if(u<1.25)E.s=P.S.f('p_d',0,RM||u>.8?'bas':'grand',u>.8?'plat':'o');else if(u<2.05&&!RM)E.s=P.S.f('0_9',Math.floor((u-1.25)/.2)%2,'ferme','moue');else E.s=P.S.f('0_0',0,'triste','moue');
+ return E}
+function noRod(o){face(o.x+.5,o.z+.5);P.goal=null;P.vx=P.vz=0;P.nt={t:0,d:P.dir,s:o.x+.5>=P.x?1:-1,m:0};sfx.sel()}
+function noRodTick(dt){const n=P.nt;if(!n)return;if(P.mv||D.on||sheet||dmode||S.inside)n.t=9;n.t+=dt;if(!n.m&&n.t>.65){n.m=1;sfx.no();const b=toolOf('canne');if(!b)toast(`Tu n’as pas de canne à pêche. Fabrique-la à ton établi, avec ${needTxt(REC.canne.need).replace(', ',' et ')} !`,ico('canne'))}if(n.t>2.9){P.nt=null;if(!P.mv){P.dir='down';P.face=0}}}
 /* la prise, brandie au-dessus de la tête avec son nom, à la couleur de sa rareté : poissons et insectes */
 let bugGot=null;
-function catchDraw(W2S,s,t,txt,tag){const ic=beastIcon(s),[ex,ey]=W2S(P.x,2.45+Math.min(1,t*5)*.35,P.z),w0=ic.width,h=ic.height,x=clamp(Math.round(ex-w0/2),2,VW-w0-2),y=ey-h,c=COS_RAR[s[5]-1][1];cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';
+function catchDraw(W2S,s,t,txt,tag,up=2.45){const ic=beastIcon(s),[ex,ey]=W2S(P.x,up+Math.min(1,t*5)*.35,P.z),w0=ic.width,h=ic.height,x=clamp(Math.round(ex-w0/2),2,VW-w0-2),y=ey-h,c=COS_RAR[s[5]-1][1];cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';
  if(s[5]>2){const X=x+w0/2,Y=y+h/2,n=s[5]>3?10:6,R=s[5]>3?40:30;cx.fillStyle=c;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(RM?0:t*.5);cx.globalAlpha=.3;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X+Math.cos(a-.13)*R,Y+Math.sin(a-.13)*R);cx.lineTo(X+Math.cos(a+.13)*R,Y+Math.sin(a+.13)*R);cx.fill()}cx.globalAlpha=1}
  cx.drawImage(ic,x,y);const w=Math.round(cx.measureText(txt).width+10),lx=clamp(ex,w/2+2,VW-w/2-2);cx.fillStyle='rgba(40,26,40,.82)';cx.fillRect(Math.round(lx-w/2),y-16,w,13);cx.fillStyle=s[5]>1?c:'#ffffff';cx.fillText(txt,lx,y-6);
  if(tag){cx.fillStyle='#ffd34a';cx.fillText(tag,lx,y-20)}cx.textAlign='left'}
@@ -3884,7 +3955,7 @@ let goalView='day',goalGo=null,achCat='tous',achSel=null,achGo=null;/* achSel = 
 const nFr=n=>n.toLocaleString('fr-FR');
 /* phrase de chaque défi : titre du jour, consigne, titre de la semaine */
 const DQ_T={bois:['Du bois pour la cheminée',n=>`Récolte ${n} bois : approche-toi des arbres.`,'La grande réserve de bois'],pierre:['Des pierres bien rondes',n=>`Récolte ${n} pierres : longe les rochers.`,'Tailleur de pierre'],fleur:['Un bouquet pour la table',n=>`Cueille ${n} fleurs : passe tout près d’elles.`,'Mille couleurs'],fruit:['Le panier du goûter',n=>`Cueille ${n} fruits sur les arbres qui en portent.`,'Confitures maison'],
- poisson:['Ça mord !',n=>`Pêche ${n} poissons : touche un coin de pêche au bord de l’eau.`,'Les pieds dans l’eau'],help:['Un coup de main',n=>`Aide ${n} habitants : apporte-leur ce qu’ils demandent.`,'Le cœur sur la main'],craft:['Au travail, l’établi !',n=>`Fabrique ${n} objets à ton établi.`,'L’atelier tourne à plein'],gift:['Une petite attention',n=>n>1?`Offre ${n} cadeaux : parle à un voisin et choisis « Offrir un cadeau ».`:'Parle à un voisin et choisis « Offrir un cadeau ».','Pluie de cadeaux'],
+ poisson:['Ça mord !',n=>toolOf('canne')?`Pêche ${n} poissons : touche un coin de pêche au bord de l’eau.`:`Pêche ${n} poissons. Il te faut d’abord une canne à pêche : fabrique-la à ton établi.`,'Les pieds dans l’eau'],help:['Un coup de main',n=>`Aide ${n} habitants : apporte-leur ce qu’ils demandent.`,'Le cœur sur la main'],craft:['Au travail, l’établi !',n=>`Fabrique ${n} objets à ton établi.`,'L’atelier tourne à plein'],gift:['Une petite attention',n=>n>1?`Offre ${n} cadeaux : parle à un voisin et choisis « Offrir un cadeau ».`:'Parle à un voisin et choisis « Offrir un cadeau ».','Pluie de cadeaux'],
  deco:['Une touche de charme',n=>`Pose ${n} décorations depuis ton Inventaire.`,'Le bourg se fait beau'],talk:['Les potins du bourg',n=>`Termine ${n} discussions : choisis « Discuter ».`,'Des nouvelles de tous'],vente:['Bonnes affaires',n=>`Vends ${n} objets au Bric-à-Bourg.`,'Le roi du comptoir'],dfull:['Fidèle au coffre',n=>`Ouvre ${n} coffres du jour.`,'Fidèle au coffre'],neige:['Récolte de neige',n=>`Ramasse ${n} boules de neige dans le bourg.`,'Récolte de neige']};
 const dqTxt=(o,mo)=>{const d=DQ_T[o.k];return d?[d[mo?2:0],d[1](o.n)]:[o.t||'Défi',`${o.n} à faire`]};
 const DQ_LV=[['Facile','#a6dc9c'],['Moyen','#f8d070'],['Corsé','#f6a088']];
@@ -5539,7 +5610,7 @@ function maisonTab(B,h3,p){const h=H();h.own=h.own||{};
  p('Ce que tu achètes est à toi pour toujours : tu peux revenir à une ancienne couleur gratuitement.');shopLoop()}
 /* Établi */
 /* Établi : un vrai catalogue. Sommaire (Outils, Décoration) ; les outils par famille, la décoration par rareté. Toucher une ressource d'un modèle déplie une phrase qui dit où en trouver (RSRC, resTip) */
-let craftCat=null;const CCAT=[['out','Outils','Haches et pelles, de la plus simple à celle qui ne casse jamais.',k=>!!REC[k].out,'#d6e6f4'],['deco','Décoration','Bancs, lanternes, guirlandes : de quoi rendre ton bourg unique.',k=>!REC[k].out,'#f8dae2']];
+let craftCat=null;const CCAT=[['out','Outils','Haches, pelles et cannes à pêche, de la plus simple à celle qui ne casse jamais.',k=>!!REC[k].out,'#d6e6f4'],['deco','Décoration','Bancs, lanternes, guirlandes : de quoi rendre ton bourg unique.',k=>!REC[k].out,'#f8dae2']];
 /* Où trouver chaque ressource : une seule phrase courte, sans flèche ni guide (choix de Noah) */
 const RSRC={bois:'Près des arbres.',
  pierre:'Dans les rochers gris.',
@@ -5568,13 +5639,13 @@ function craftTab(B,h3,p){const nb=benchNear(),el=(t,c,x)=>{const e=document.cre
  const nav=el('div','cnav'),bk=el('button','cbk','← Sommaire');bk.onclick=()=>{sfx.sel();craftCat=null;openSheet('craft')};nav.append(bk);for(const[id,name]of CCAT){const b=el('button',id===craftCat?'on':null,name);b.onclick=()=>{if(id===craftCat)return;sfx.sel();craftCat=id;openSheet('craft')};nav.append(b)}B.append(nav);
  const hd=el('div','chead');hd.style.setProperty('--bg',cat[4]);hd.append(el('b',null,cat[1]),el('span',null,cat[2]));B.append(hd);
  warn();const lazy=[],ks=cat[0]==='out'?TOOLS.map(k=>k==='kitpont'?'reparer':k).filter(k=>k!=='reparer'||!S.bridge||S.inv.kitpont):craftKs(cat[3]),kn=known();
- const FAM=[['Haches','Pour abattre les arbres',k=>TOOL[k]&&TOOL[k].f==='hache'],['Pelles','Pour planter des fruits',k=>TOOL[k]&&TOOL[k].f==='pelle'],['Pour explorer','Ouvre un passage',k=>!TOOL[k]]];if(!ks.length)p('Rien dans cette rubrique pour l’instant. Monte de niveau pour découvrir de nouveaux modèles.');
+ const FAM=[['Haches','Pour abattre les arbres',k=>TOOL[k]&&TOOL[k].f==='hache'],['Pelles','Pour planter des fruits',k=>TOOL[k]&&TOOL[k].f==='pelle'],['Cannes à pêche','Pour attraper des poissons',k=>TOOL[k]&&TOOL[k].f==='canne'],['Pour explorer','Ouvre un passage',k=>!TOOL[k]]];if(!ks.length)p('Rien dans cette rubrique pour l’instant. Monte de niveau pour découvrir de nouveaux modèles.');
  /* pour la première décoration, les modèles les plus simples passent devant */for(const r of cat[0]==='out'?FAM:S.tuto===5||S.tuto===3?[0,1,2,3,4]:[4,3,2,1,0]){const F=cat[0]==='out',g=F?ks.filter(r[2]):ks.filter(k=>recR(k)===r).sort((a,b)=>(craftMax(b)>0)-(craftMax(a)>0)||REC[a].n.localeCompare(REC[b].n,'fr'));if(!g.length)continue;
   if(F){const rh=el('div','cfam');rh.append(el('b',null,r[0]),el('small',null,r[1]));B.append(rh)}else{const rh=el('div','rarh');rh.style.setProperty('--rc',COS_RAR[r][1]);rh.append(rarTag({r}),el('small',null,g.length+(g.length>1?' modèles':' modèle')));B.append(rh)}const gr=el('div','cgrid');
   for(const k of g){const R=REC[k],T=TOOL[k],lk=!kn.includes(k),own=T&&!T.u&&S.inv[k]>0,m=lk?0:craftMax(k),o=R.out?R.out[0]:k;const c=el('div','cprod'+(m||own?'':' no'));c.dataset.k=k;c.style.setProperty('--rc',COS_RAR[recR(k)][1]);const ph=el('div','cph');
    if(!R.out&&!thumbC[k]){const[pc]=mk(34,34);ph.append(pc);lazy.push([pc,k])}else ph.append(pick(ico(o)));ph.append(el('span','ctag',R.out?T?COS_RAR[T.r][0]:'×1':(R.deco>1?'×'+R.deco+' · ':'')+'+'+DECO[k][1]+' charme'));
    const ch=el('span','need');for(const[x,n]of Object.entries(R.need)){const i=el('button',haveK(x)<n?'miss':null);i.append(pick(ico(x)),el('span',null,resName(x)),el('b',null,`${Math.min(haveK(x),999)}/${n}`));i.setAttribute('aria-label',`${resName(x)}, ${haveK(x)} sur ${n}. Où en trouver ?`);i.setAttribute('aria-expanded','false');i.onclick=()=>resTip(i,x);ch.append(i)}
-   const bx=el('span','cbtn');bx.append(btn(own?'À toi pour toujours':lk?`Au niveau ${Object.keys(LVL_UNLOCK).find(l=>LVL_UNLOCK[l].includes(k))}`:'Fabriquer',()=>tx('c'+k,()=>startCraft(k,1)),!m||!nb));if(m>1)bx.append(btn('×'+m,()=>tx('m'+k,()=>startCraft(k,m)),!nb));c.append(ph,el('b',null,R.n));if(T)c.append(el('small','cfx',T.f==='hache'?`${T.w} bois par arbre · ${T.u?T.u+' coups':'ne casse jamais'}`:`Pousse en ${daysTxt(T.g)} · ${T.u?T.u+' trous':'ne casse jamais'}`));c.append(ch,bx);gr.append(c)}B.append(gr)}
+   const bx=el('span','cbtn');bx.append(btn(own?'À toi pour toujours':lk?`Au niveau ${Object.keys(LVL_UNLOCK).find(l=>LVL_UNLOCK[l].includes(k))}`:'Fabriquer',()=>tx('c'+k,()=>startCraft(k,1)),!m||!nb));if(m>1)bx.append(btn('×'+m,()=>tx('m'+k,()=>startCraft(k,m)),!nb));c.append(ph,el('b',null,R.n));if(T)c.append(el('small','cfx',T.f==='hache'?`${T.w} bois par arbre · ${T.u?T.u+' coups':'ne casse jamais'}`:T.f==='canne'?`${T.b>1?`+${Math.round(T.b*100-100)} % de temps pour ferrer · `:''}${T.u?T.u+' prises':'ne casse jamais'}`:`Pousse en ${daysTxt(T.g)} · ${T.u?T.u+' trous':'ne casse jamais'}`));c.append(ch,bx);gr.append(c)}B.append(gr)}
  const fill=()=>{if(sheet!=='craft'||!lazy.length)return;const t=performance.now();while(lazy.length&&performance.now()-t<8){const[pc,k]=lazy.shift();if(pc.isConnected)pc.replaceWith(pick(decoThumb(k)))}if(lazy.length)setTimeout(fill,30)};if(lazy.length)setTimeout(fill,60)}
 function benchNear(){return decos.find(d=>d.k==='etabli'&&onFl(d)&&Math.hypot(d.x+1-P.x,d.z+.5-P.z)<2.6)}
 function ensureBench(){if(!(S.dinv.etabli>0)&&!decos.some(d=>d.k==='etabli'))S.dinv.etabli=1}
@@ -6031,8 +6102,8 @@ function sacTab(B,h3,p,view='all'){
  if(!ms.length)p('Rien pour l’instant. Approche-toi des arbres, rochers et fleurs pour récolter.');
  groups(ms,resR,(gr,k,r)=>cell(gr,ico(k),S.inv[k],rn(k),r));
  }
- if(!all&&gear&&!tools.length)p('Aucun outil dans ton sac. Tu peux fabriquer une hache à l’établi.');
- if(tools.length){h3('Outils');tools.forEach(k=>{const T=TOOL[k];row(B,ico(k),`${T?T.n:'Kit de pont'} ×${S.inv[k]}`,T?`${T.f==='hache'?`Abat les arbres : ${T.w} bois à chaque fois.`:`Plante un fruit de ton sac : l’arbre grandit en ${daysTxt(T.g)}.`} ${T.u?`Encore ${toolLeft(k)} ${T.f==='hache'?'coups':'trous'} avant de casser.`:'Ne casse jamais.'}`:'Répare le pont de la carrière.',T&&T.f==='pelle'?btn('Planter',()=>openSheet('planter')):null)})}}
+ if(!all&&gear&&!tools.length)p('Aucun outil dans ton sac. Tu peux fabriquer une hache, une pelle ou une canne à pêche à l’établi.');
+ if(tools.length){h3('Outils');tools.forEach(k=>{const T=TOOL[k];row(B,ico(k),`${T?T.n:'Kit de pont'} ×${S.inv[k]}`,T?`${T.f==='hache'?`Abat les arbres : ${T.w} bois à chaque fois.`:T.f==='canne'?`Pour pêcher au bord de l’eau${T.b>1?`, avec ${Math.round(T.b*100-100)} % de temps en plus pour ferrer`:''}.`:`Plante un fruit de ton sac : l’arbre grandit en ${daysTxt(T.g)}.`} ${T.u?`Encore ${toolLeft(k)} ${toolU(k,toolLeft(k))} avant de casser.`:'Ne casse jamais.'}`:'Répare le pont de la carrière.',T&&T.f==='pelle'?btn('Planter',()=>openSheet('planter')):null)})}}
 /* poser la tente ou la maison d'un habitant : petit panneau à part */
 function updDeco(){if(!dmode||dmode.ed)return;if(dmode.k==='__hab'){const h=HAB.find(x=>x.id===dmode.id);$('dno').hidden=false;$('dno').textContent='Plus tard';$('dok').hidden=false;$('dok').textContent='Installer ici';$('dok').style.gridColumn='1/4';const err=habPlotOk(dmode.x,dmode.z,dmode.id);dmode.err=err;$('dmsg').textContent=`${h.n} : où veux-tu que je m’installe ? ${err||'Glisse la maison du doigt, puis « Installer ici ».'}`;return}$('dno').textContent='Fermer';if(dmode.k==='__tent'){$('dno').hidden=true;$('dok').hidden=false;$('dok').textContent='Planter ici';$('dok').style.gridColumn='1/-1';const err=tentOk(dmode.x,dmode.z);dmode.err=err;$('dmsg').textContent=`Où veux-tu planter ta tente ? ${err?err+' : glisse-la un peu plus loin.':'Glisse-la du doigt, puis touche « Planter ici ».'}`;return}}
 $('pwalk').onclick=()=>{if(!pmode)return;pmode.walk=!pmode.walk;pmode.last=null;sfx.sel();updPaths()};$('pend').onclick=()=>{sfx.sel();const i=pmode?pmode.s:0;stopPaths();startDeco(null,'path');if(edOn()){dmode.ps=i;edUi()}};
@@ -7664,7 +7735,7 @@ function update(dt,t){if(mode!=='play')return;fcTick(dt);grdTick(t);if(S.tuto<9)
  if(!RM&&m<=.15&&!P.brk&&Math.hypot(P.vx||0,P.vz||0)>3.4){P.brk=1;for(let i=0;i<4;i++)dust.push({x:P.x+(P.vx||0)*.04,z:P.z+(P.vz||0)*.04,t:i*.04,dx:(Math.random()-.5)*1.4})}
  const turn=tvx*P.vx+tvz*P.vz<0,ac=1-Math.exp(-dt*(m<=.15||turn||approach<1?24:13));P.vx=(P.vx||0)+(tvx-(P.vx||0))*ac;P.vz=(P.vz||0)+(tvz-(P.vz||0))*ac;const spd=Math.hypot(P.vx,P.vz);
  if(spd>.08){const ox=P.x,oz=P.z;if(!mv(P,P.vx*dt,P.vz*dt)&&P.goal)mv(P,P.vz*dt,-P.vx*dt);const d=Math.hypot(P.x-ox,P.z-oz);P.mv=d>.0004;P.run=spd>(P.run?3.65:3.85);if(P.mv){P.ph+=d/(P.run?.2:.14);{const st=Math.floor(P.ph/4);if(st!==P.stp){P.stp=st;stepSnd()}}P.idleT=0;P.dustT=(P.dustT||0)-dt;if(!RM&&P.run&&P.dustT<=0){P.dustT=.14;dust.push({x:P.x-P.vx*.05,z:P.z-P.vz*.05,t:0,dx:(Math.random()-.5)})}}else{P.vx*=.5;P.vz*=.5}}else{P.mv=false;P.run=false;P.ph=0;P.vx=P.vz=0;P.idleT=(P.idleT||0)+dt}
- {const lk=1-Math.exp(-dt*3.4);P.lx=(P.lx||0)+(((P.vx||0)*.32)-(P.lx||0))*lk;P.lz=(P.lz||0)+(((P.vz||0)*.26)-(P.lz||0))*lk}showerUpd(dt);habNag(dt);if(pmode&&P.mv)pathWalk();if(!pmode)autoHarvest(dt);fishTick(dt);petTick(dt);friTick(dt);fiTick();vrTick(dt);cineTick(dt);lvTick(dt);snowTick(dt);anTick(dt,t);if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}cosTick(dt);
+ {const lk=1-Math.exp(-dt*3.4);P.lx=(P.lx||0)+(((P.vx||0)*.32)-(P.lx||0))*lk;P.lz=(P.lz||0)+(((P.vz||0)*.26)-(P.lz||0))*lk}showerUpd(dt);habNag(dt);if(pmode&&P.mv)pathWalk();if(!pmode)autoHarvest(dt);fishTick(dt);noRodTick(dt);petTick(dt);friTick(dt);fiTick();vrTick(dt);cineTick(dt);lvTick(dt);snowTick(dt);anTick(dt,t);if(P.actT>0)P.actT-=dt;if(P.joyT>0)P.joyT-=dt;for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.45)dust.splice(i,1)}cosTick(dt);
  if(S.city&&!fading&&(P.vz||0)>.5&&P.z>GZ1-.45&&Math.abs(P.x-(GDX+1))<1.3)galExit();stairTick();if(S.inside&&!fading&&!H().fl&&(P.vz||0)>.5){const[rw,rd]=roomWD();if(P.z>RZ+rd-.4&&Math.abs(P.x-(RX+(rw>>1)+.5))<.8)homeExit()}const zn=inShop()?lastZone:zoneAt(Math.floor(P.x),Math.floor(P.z));if(zn!==lastZone){lastZone=zn;zoneBanner(zn)}if(zt>0&&tt<=0){zt-=dt;if(zt<=0)$('zone').style.opacity=0}
  vilsTick(dt);galTick(dt);shTick(dt,t);
  for(const o of objs.values())if(o.sh>0)o.sh-=dt;
@@ -8154,7 +8225,7 @@ function treeShade(g,sh,x,y,sky){
  g.drawImage(sh.c,x-Math.round(sh.ax*sky.sx),y-Math.round(sh.ay*sky.sy),w,h)
 }
 /* image du joueur à cet instant (dehors comme dans les boutiques) */
-function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';const A=P.S[P.dir||dirOf(P.face||0)];const sp=P.joyT>0?A.joy[Math.floor((1-P.joyT/.9)*8)%4]:P.actT>0?A.act[Math.min(3,Math.floor((1-P.actT/.42)*4))]:P.mv?(P.run?A.run:A.walk)[Math.floor(P.ph)%8]:null,an=sp?null:heroAnim(t);const bob=an?an.bob:P.joyT>0?Math.round(Math.sin((1-P.joyT/.9)*Math.PI)*5):P.mv?Math.round(Math.abs(Math.sin(P.ph*Math.PI/4))*(P.run?2:1)):0;
+function playerEnt(t){if(phoOn())return phoPlayer(t);const TT=mode==='title';if(fsh||P.nt){const E=fishPose(t);if(E)return{key:P.z,s:E.s,an:null,wx:P.x,wz:P.z,pl:1,ch:1,bob:E.bob,sq:0,rod:E.rod}}const A=P.S[P.dir||dirOf(P.face||0)];const sp=P.joyT>0?A.joy[Math.floor((1-P.joyT/.9)*8)%4]:P.actT>0?A.act[Math.min(3,Math.floor((1-P.actT/.42)*4))]:P.mv?(P.run?A.run:A.walk)[Math.floor(P.ph)%8]:null,an=sp?null:heroAnim(t);const bob=an?an.bob:P.joyT>0?Math.round(Math.sin((1-P.joyT/.9)*Math.PI)*5):P.mv?Math.round(Math.abs(Math.sin(P.ph*Math.PI/4))*(P.run?2:1)):0;
  /* petit tassement quand il démarre ou s'arrête, et quand il retombe d'un bond de joie */
  if(P.mv!==P._mv){if(t-(P._mvT||0)>.15)P._sq=t;P._mv=P.mv;P._mvT=t}if(P._j>0&&!(P.joyT>0))P._sq=t;P._j=P.joyT||0;
  const sq=!RM&&!TT&&P._sq&&t-P._sq<.2?Math.round(Math.sin((t-P._sq)/.2*Math.PI)*2):0;return{key:P.z,s:sp||an.s,an,wx:P.x,wz:P.z,pl:1,ch:1,bob,sq}}
@@ -8169,8 +8240,8 @@ function drawW(t,dt){const TT=mode==='title';
  const L=[];const W2S=(x,y,z)=>[Math.round(x*TW-CXr),Math.round(z*TD-y*TY-CYr)];
  const floor=[];const seenO=new Set();
  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||seenO.has(o))continue;seenO.add(o);if(GBk&&(o.x<GX0||o.x>GX1||o.z<GZ0||o.z>GZ1))continue;
-  if(o.kind==='fish'){const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();const F=fsh&&fsh.o===o;if(rdy&&!(F&&fsh.ph==='got')){const pr=fishPre(o),sz=FSZ(pr.s),sp=seaSpot(o);let fx=o.x+.5+sp[0]+Math.cos(t*.6+o.x)*.3,fz=o.z+.5+sp[1]+Math.sin(t*.8+o.z)*.18,a=Math.cos(t*.6+o.x)>0?1:-1;
-   if(F&&fsh.ph!=='cast'){const k=fsh.ph==='bite'?1:Math.min(.85,.3+fsh.t/fsh.wait*.55);fx=fsh.bx+(fx-fsh.bx)*(1-k);fz=fsh.bz+.15+(fz-fsh.bz)*(1-k)}
+  if(o.kind==='fish'){const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();const F=fsh&&fsh.o===o;if(rdy&&!(F&&fsh.ph==='got')){const pr=fishPre(o),sz=FSZ(pr.s),sp=seaSpot(o);let fx=o.x+.5+sp[0]+Math.cos(t*.6+o.x)*.3*o.sr,fz=o.z+.5+sp[1]+Math.sin(t*.8+o.z)*.18*o.sr,a=Math.cos(t*.6+o.x)>0?1:-1;
+   if(F&&fsh.ph!=='cast'&&fsh.ph!=='back'){const k=fsh.ph==='bite'?1:Math.min(.85,.3+fsh.t/fsh.wait*.55);fx=fsh.bx+(fx-fsh.bx)*(1-k);fz=fsh.bz+.15+(fz-fsh.bz)*(1-k)}
    const[sx,sy]=W2S(fx,-.3,fz),L2=[4,6,9][sz];seaFish(sx,sy,sz,a,RM?0:Math.floor(t*(F?7:3.2)+o.x)&3);
    /* une fois la ligne lancée, des reflets trahissent un épique (mauve) ou un légendaire (doré) */if(F&&pr.s[5]>2&&fsh.ph!=='cast')for(let i=0;i<(pr.s[5]>3?4:2);i++){const q=RM?.5:(t*.7+i*.31)%1,X=Math.round(sx+Math.cos(i*2.4+t*.5)*L2),Y=Math.round(sy-q*7);cx.globalAlpha=Math.sin(q*Math.PI);cx.fillStyle=pr.s[5]>3?'#ffd34a':'#d6a8ff';cx.fillRect(X,Y-1,1,3);cx.fillRect(X-1,Y,3,1);cx.globalAlpha=1}
    /* il frôle la surface de temps en temps, jamais au même rythme que son voisin */{const h=vegR(o.x,o.z,3),q=RM?1.1:(t*(.62+h*.3)+h*9)%(3.4+h*2);if(q<1.5){const n=sx+a*(L2-1);seaRing(n,sy,2+q*(5+sz*2.4),.62-q*.41);if(q>.35)seaRing(n,sy,2+(q-.35)*(4+sz*2),.4-q*.26)}if(F&&fsh.ph!=='cast'&&!RM){const w=t*1.1%1;seaRing(sx-a*3,sy,L2+w*7,.3*(1-w))}}}continue}
@@ -8193,7 +8264,7 @@ function drawW(t,dt){const TT=mode==='title';
  cx.fillStyle='rgba(58,44,92,.28)';for(const e of L){if(!e.ch)continue;const[sx,sy]=W2S(e.wx,0,e.wz);cx.beginPath();cx.ellipse(sx,sy,Math.max(2,(e.pet?6:9)-(e.bob||0)*(e.pet?.4:1)),e.pet?2:3,0,0,7);cx.fill()}
  for(const d of dust){if(d.t<0)continue;const[sx,sy]=W2S(d.x,0,d.z);const a=1-d.t/.45;cx.fillStyle=d.c?d.c+Math.round(a*200).toString(16).padStart(2,'0'):TH.snow?`rgba(255,255,255,${.8*a})`:`rgba(250,240,225,${.7*a})`;const r=1.5+d.t*7;cx.beginPath();cx.arc(sx+d.dx*d.t*14,sy-d.t*6,r,0,7);cx.fill()}
  visMark(W2S,t,0); hits=[];const glows=[],smokes=[],roofs=[];const XM=noelOn()&&!S.inside;
- let pv=null;const pvH=[];for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);if(e.pl){if(!TT&&!phoOn())pv=[e.s,X,Y]}else if(pv&&!e.ch&&!e.pet&&e.s.c&&veilHit(pv,e.s,X,Y))pvH.push([e.s.c,X,Y]);breeze(e,X,Y,t);if(sky&&e.o?.kind==='bld'&&e.s.mask&&sky.rim>.05){cx.globalAlpha=sky.rim;cx.drawImage(rimOf(e.s,sky.moon),X,Y);cx.globalAlpha=1}if(sky&&e.o?.kind==='bld'&&e.s.mask){if(AIR.pluie>.15&&!RM)roofRain(e,X,Y,t);if(TH.snow&&e.o.w>1&&e.o.d>1&&e.o.type!=='fontaine_v'&&e.o.type!=='arche')roofs.push([e,X,Y])}if(e.s.live)batLive(e.s,t,ventF(e.wx,e.wz,t));if(e.s.vit&&sky&&sky.night<.6)batShine(e.s,X,Y,t,1-sky.night);if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(sky&&(sky.lit||sky.gold>.04)){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl){/* vitres : éclat du soleil bas, puis la lampe qui s'allume et vacille à peine */const o=e.o,k=o?lampK(o.x,o.z):sky.night,q=Math.max(k*(RM?.95:.93+.07*Math.sin(t*1.3+e.wx*2.7)*Math.sin(t*.47+e.wz)),o?.kind==='bld'?sky.gold*.5:0);if(q>.03){if(o?.kind==='bld'){cx.globalAlpha=q*.85;cx.drawImage(paneOf(e.s),X,Y);cx.globalAlpha=1}glows.push([e.s.gl,X,Y,0,q])}}}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t,e.pl8||0);if(e.o&&e.o.kind==='tree'&&!RM)treeLife(e,X,Y,t,dt,dk);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
+ let pv=null;const pvH=[];for(const e of L){const[sx,sy]=W2S(e.wx,0,e.wz);const shk=!RM&&e.sh>0?Math.round(Math.sin(e.sh*60)):0;const X=sx-e.s.ax+shk,Y=sy-e.s.ay-(e.bob||0);if(X>VW||Y>VH||X+e.s.w<0||Y+e.s.h<0)continue;if(e.pet&&pet)petPaint(cx,e.s,X,Y,pet.d,t,1,pet.react,sy);else{if(e.pl&&P.cos)cosAura(X,Y,e.s,t);if(e.pl){if(!TT&&!phoOn())pv=[e.s,X,Y]}else if(pv&&!e.ch&&!e.pet&&e.s.c&&veilHit(pv,e.s,X,Y))pvH.push([e.s.c,X,Y]);if(e.rod)rodEnt(e,X,Y,t);else breeze(e,X,Y,t);if(sky&&e.o?.kind==='bld'&&e.s.mask&&sky.rim>.05){cx.globalAlpha=sky.rim;cx.drawImage(rimOf(e.s,sky.moon),X,Y);cx.globalAlpha=1}if(sky&&e.o?.kind==='bld'&&e.s.mask){if(AIR.pluie>.15&&!RM)roofRain(e,X,Y,t);if(TH.snow&&e.o.w>1&&e.o.d>1&&e.o.type!=='fontaine_v'&&e.o.type!=='arche')roofs.push([e,X,Y])}if(e.s.live)batLive(e.s,t,ventF(e.wx,e.wz,t));if(e.s.vit&&sky&&sky.night<.6)batShine(e.s,X,Y,t,1-sky.night);if(S.city&&e.o?.kind==='bld')galLife(W2S,e.o,t);if(e.o&&e.o.hid==='noah')noahGalaxy(W2S,e.o,t)}if(e.fri)friFx(cx,X,Y,e.s,t);if(e.s.ch&&!RM&&!S.inside)smokes.push([e.s.ch,X,Y,e.wx]);if(sky&&(sky.lit||sky.gold>.04)){if(glows.length&&e.s.c)glows.push([e.s.c,X,Y,1]);if(e.s.gl){/* vitres : éclat du soleil bas, puis la lampe qui s'allume et vacille à peine */const o=e.o,k=o?lampK(o.x,o.z):sky.night,q=Math.max(k*(RM?.95:.93+.07*Math.sin(t*1.3+e.wx*2.7)*Math.sin(t*.47+e.wz)),o?.kind==='bld'?sky.gold*.5:0);if(q>.03){if(o?.kind==='bld'){cx.globalAlpha=q*.85;cx.drawImage(paneOf(e.s),X,Y);cx.globalAlpha=1}glows.push([e.s.gl,X,Y,0,q])}}}if(XM&&e.o&&e.o.kind==='tree')treeLights(e.o,X,Y,e.s,t,e.pl8||0);if(e.o&&e.o.kind==='tree'&&!RM)treeLife(e,X,Y,t,dt,dk);if(e.s.fp&&e.o.fr===2)for(let i=0;i<e.s.fp.length;i++){const ph=(t*1.6+i*.7+e.o.x*.3)%2;if(ph<.5){const[fx,fy]=e.s.fp[i],a=Math.round(ph*8),xx=Math.round(X+fx+3),yy=Math.round(Y+fy-4);cx.fillStyle='#fffbe6';cx.fillRect(xx,yy-a%3,1,1+2*(a%2));cx.fillRect(xx-(a%2),yy+1-a%3,1+2*(a%2),1)}}
   if(e.pet)hits.push({x:X,y:Y,s:e.s,t:{pet:1}});else if(e.fri)hits.push({x:X,y:Y,s:e.s,t:{fri:1}});else if(e.vr)hits.push({x:X,y:Y,s:e.s,t:{vr:1}});else if(e.npc)hits.push({x:X,y:Y,s:e.s,t:{npc:e.npc,x:e.npc.x,z:e.npc.z}});else if(e.gn)hits.push({x:X,y:Y,s:e.s,t:{gn:e.gn,x:e.gn.x-.5,z:e.gn.z-.5}});else if(e.o)hits.push({x:X,y:Y,s:e.s,t:e.o})}
  if(pv)veil(...pv,pvH);
  visMark(W2S,t,1); cineFx(W2S,t);fishDraw(W2S,t);bugDraw(W2S);if(stard.length&&!phoNo())cosDraw(W2S,t);
@@ -8240,7 +8311,7 @@ function drawW(t,dt){const TT=mode==='title';
  if(phoOn())phoMask(W2S);
  guideMark(W2S,t);
  // icône contextuelle
- if(ctxT&&!cine&&!fading){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':grdOf(ctxT)?.act||'';const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
+ if(ctxT&&!cine&&!fading){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||'';const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  hudDraw()}
 function hudDraw(){hudCiel();const h=hour(),hh=Math.floor(h),mm=Math.floor(S.min%60);const kk=`${S.name}|${S.lv}|${S.xp}|${S.coins}|${S.stars}|${hh}${mm}|${S.wx}`;if(kk!==hudKey){hudKey=kk;$('lv').textContent='Niv. '+S.lv;$('lvl').style.setProperty('--xp',clamp(S.xp/xpNeed(S.lv),0,1)*100+'%');if(hudC!==null&&S.coins>hudC)pulseHud('cur');if(hudS!==null&&S.stars>hudS)pulseHud('cst');hudC=S.coins;hudS=S.stars;showCount('coins',S.coins);showCount('stars',S.stars);$('lvl').setAttribute('aria-label',(S.name||'Moi')+', niveau '+S.lv+', '+S.xp+' sur '+xpNeed(S.lv)+' XP');$('clk').textContent=`${p2(hh)}:${p2(mm)}`;$('dte').textContent=fmtDate(nowD());$('clkw').setAttribute('aria-label',`${p2(hh)}:${p2(mm)}, ${S.wx}. Ouvrir le ciel et la note du bourg`)}hudFit($('lv'));if(!cntA.coins?.raf)hudFit($('coins'));if(!cntA.stars?.raf)hudFit($('stars'))}
 
@@ -8308,8 +8379,10 @@ function matRefund(){const M={planche:'bois',brique:'pierre'},got={};for(const k
  for(const j of S.craft)if(M[j.k])got[M[j.k]]=(got[M[j.k]]||0)+6;else if(!REC[j.k]&&DECO[j.k])S.dinv[j.k]=(S.dinv[j.k]||0)+1;S.craft=S.craft.filter(j=>REC[j.k]);
  for(const v of S.vs||[]){const q=v.req&&v.req.need;if(q)for(const k in M)if(q[k]){q[M[k]]=(q[M[k]]||0)+q[k];delete q[k]}}
  if(Object.keys(got).length){for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];setTimeout(()=>toast(`L’établi est plus simple : tes planches et tes briques sont devenues ${needTxt(got).replace(', ',' et ')}.`,IC.ham),4600)}}
+/* La canne se fabrique depuis la v208. Une partie commencée avant en reçoit une, une seule fois, pour que personne ne perde la pêche du jour au lendemain (S.can). */
+function rodGift(){if(S.can)return;S.can=1;if(!((S.stats.poisson||0)>0||S.tuto>=9))return;S.inv.canne=(S.inv.canne||0)+1;setTimeout(()=>toast('Nouveau : on pêche maintenant avec une canne. En voici une, déjà dans ton sac ! Les suivantes se fabriquent à l’établi.',ico('canne')),6400)}
 /* ================= DÉMARRAGE ================= */
-function buildWorld(){if(S.isle===3&&!fiEv())S.isle=0;VF();VR=null;if(S.isl&&!S.vr)S.vr={s:S.tuto>=9?9:0};prints.length=0;edNat.clear();gemRefund();matRefund();preyRefund();bulbRefund();pathGrant();snowRefund();friMerge();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];{const e=curEvent(),k=noelOn()+'|'+(e?e.id:'');if(BKT!==TH||BKE!==k){for(const q in BK)delete BK[q];BKT=TH;BKE=k}}/* même pays, même saison : les dessins déjà cuits resservent */grdC={};grdA=null;for(const k in thumbC)delete thumbC[k];
+function buildWorld(){if(S.isle===3&&!fiEv())S.isle=0;VF();VR=null;if(S.isl&&!S.vr)S.vr={s:S.tuto>=9?9:0};prints.length=0;edNat.clear();gemRefund();matRefund();preyRefund();rodGift();bulbRefund();pathGrant();snowRefund();friMerge();checkHome(false);occ=new Array(MW*MH).fill(null);objs=new Map();decos=[];{const e=curEvent(),k=noelOn()+'|'+(e?e.id:'');if(BKT!==TH||BKE!==k){for(const q in BK)delete BK[q];BKT=TH;BKE=k}}/* même pays, même saison : les dessins déjà cuits resservent */grdC={};grdA=null;for(const k in thumbC)delete thumbC[k];
  genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);addNpcHouses();habMigrate();for(const id of HS().on)addHabHouse(id);grdGrow();
  for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){edNatOff(ix(x,z));objs.delete(o.key);occ[ix(x,z)]=null}}}
  {let back=0,ice=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;else ice++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800);/* la glace a fondu dessous, ou une maison s'est agrandie */if(ice)setTimeout(()=>toast(`La place n’est plus libre : ${ice} décoration${ice>1?'s':''} rangée${ice>1?'s':''} dans ton Sac`),2200)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;ecoFriends();vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
@@ -8544,7 +8617,7 @@ function genIsle(){ISK=isleK();if(ISK)return fiTerr();for(let z=IZ0-1;z<MH;z++)f
 function isleObjects(seed){if(ISK)return fiObjs();const r=rng(seed+77);for(let z=IZ0;z<=IZ1;z++)for(let x=IX0;x<=IX1;x++){const i=ix(x,z),g=gnd[i],q=r(),a=r(),b=r();if(occ[i])continue;if(Math.abs(x+.5-IDX)<1.6&&z>=IDZ-4)continue;if(Math.abs(x-VIX)<=2&&z>=VIZ-1&&z<=VIZ+3)continue;/* clairière du visiteur : rien devant lui ne le cache */
  if(g===GR){if(q<.17)addObj('tree',x,z,{alt:a<.5,fr:b<.5?1:b<.58?2:0});else if(q<.23)addObj('bush',x,z);else if(q<.31)addObj('flower',x,z,{v:a*4|0});else if(q<.36)addObj('rock',x,z,{ore:a<.5})}
  else if(g===SA){if(q<.13)addObj('shell',x,z);else if(q<.16)addObj('rock',x,z,{ore:a<.3})}
- else if(g===WA&&q<.1){let sh=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]===SA)sh=true;if(sh)addObj('fish',x,z)}}
+ else if(g===WA&&q<.1){let sh=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]===SA)sh=true;if(sh&&!byBridge(x,z))addObj('fish',x,z)}}
  /* toujours au moins trois arbres en fruits, pour que le fruit de l'île se voie dès l'arrivée */
  let n=0;for(const o of objs.values())if(o.kind==='tree'&&o.x>=OW&&o.z>=IZ0&&o.fr===1)n++;
  for(const[x,z]of[[68,54],[74,55],[69,57],[74,52],[68,52],[75,57]]){if(n>=3)break;const i=ix(x,z),o=occ[i]||objs.get(x+','+z);if(gnd[i]!==GR||o&&(o.kind==='bld'||o.kind==='tree'&&o.fr===1))continue;if(o){objs.delete(o.key);occ[i]=null}addObj('tree',x,z,{fr:1});n++}}
@@ -8595,7 +8668,8 @@ const plantable=()=>FRT.filter(f=>S.inv['f_'+f]>0);
 const toolOf=f=>Object.keys(TOOL).filter(k=>TOOL[k].f===f&&S.inv[k]>0).pop();
 const toolLeft=k=>TOOL[k].u&&((k==='hachette'?S.axeU:k==='pelle'?S.pelU:(S.tu||{})[k])||TOOL[k].u);
 function toolUse(k){const T=TOOL[k];if(!T.u)return false;let n=toolLeft(k)-1;const end=n<=0;if(end){S.inv[k]--;n=T.u}if(k==='hachette')S.axeU=n;else if(k==='pelle')S.pelU=n;else(S.tu=S.tu||{})[k]=n;return end}
-const toolTxt=k=>{const n=toolLeft(k),w=TOOL[k].f==='hache'?'coup':'trou';return n?`encore ${n} ${w}${n>1?'s':''}`:'ne casse jamais'};
+const toolU=(k,n)=>({hache:'coup',canne:'prise'}[TOOL[k].f]||'trou')+(n>1?'s':'');
+const toolTxt=k=>{const n=toolLeft(k),w=toolU(k,n);return n?`encore ${n} ${w}`:'ne casse jamais'};
 const daysTxt=n=>n+(n>1?' jours':' jour');
 /* le premier coin libre devant le joueur, sinon pourquoi c'est impossible */
 function plantSpot(){const fx=Math.sin(P.face||0),fz=Math.cos(P.face||0);const C=[[Math.floor(P.x+fx*.9),Math.floor(P.z+fz*.9)],[Math.floor(P.x+fx*1.6),Math.floor(P.z+fz*1.6)],[Math.floor(P.x),Math.floor(P.z+1)],[Math.floor(P.x+1),Math.floor(P.z)],[Math.floor(P.x-1),Math.floor(P.z)]];
@@ -9362,7 +9436,7 @@ function friMerge(){const f=S.fri;if(!f)return;const n=f.dep||0;if(n>0){friGain(
    Un par palier (10, 15, 25) ; on évite ce que demandent déjà les défis du jour. */
 const FRI_Q=[[10,[['fribj','Dire bonjour à Monsieur Frimas',1,'Il se promène dans ton bourg : touche-le.'],['talk','Donner des nouvelles aux habitants',2,'Choisis « Discuter » et termine la conversation.'],['fleur','Cueillir un bouquet pour Comète',5,'Passe près des fleurs.']]],
  [15,[['neige','Ramasser des boules de neige bien rondes',12,'Elles tombent du ciel, et Frimas en sème derrière lui.'],['bois','Rapporter du bois pour le traîneau',12,'Approche-toi des arbres.'],['pierre','Trouver des boutons de pierre',8,'Longe les rochers pour récolter des pierres.']]],
- [25,[['poisson','Pêcher le dîner du Grand Nord',3,'Touche un coin de pêche au bord de l’eau.'],['deco','Décorer le bourg pour Noël',3,'Ouvre Inventaire → Sac et pose des objets.'],['craft','Fabriquer des jouets pour les lutins',3,'Toutes les fabrications de l’établi comptent.']]]];
+ [25,[['poisson','Pêcher le dîner du Grand Nord',3,'Avec une canne à pêche, touche un coin de pêche au bord de l’eau.'],['deco','Décorer le bourg pour Noël',3,'Ouvre Inventaire → Sac et pose des objets.'],['craft','Fabriquer des jouets pour les lutins',3,'Toutes les fabrications de l’établi comptent.']]]];
 function friQuests(){fiQuests();friLate();if(!noelOn()||!S.daily)return;const f=FS();if(f.q&&f.q.day===S.day)return;const busy=S.daily.list.map(o=>o.k);
  f.q={day:S.day,list:FRI_Q.map(([r,L],i)=>{const c0=L.filter(a=>!busy.includes(a[0])),c=c0.length?c0:L,[k,,n]=c[(((S.day+(S.seed>>>(i*4+3)))%c.length)+c.length)%c.length];return{k,n,r,have:0,done:false}})}}
 const friQDef=k=>FRI_Q.flatMap(q=>q[1]).find(a=>a[0]===k);
