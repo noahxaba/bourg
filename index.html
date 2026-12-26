@@ -8451,8 +8451,8 @@ const habSC={};function habSet(h){return habSC[h.id]||(habSC[h.id]=heroSet(h.loo
 let habView='h';function habTab(B,h3,p){carnetNav(B,'h');
  {const c=document.createElement('div');c.className='lkcats habsub';for(const[k,l]of[['h','Personnages'],['a','Mascottes']]){const b=document.createElement('button');b.textContent=l;if(k===habView)b.className='on';b.onclick=()=>{if(k===habView)return;sfx.sel();habView=k;openSheet('hab')};c.append(b)}B.append(c)}
  if(habView==='a')return petTab(B,h3,p);habGallery(B)}
-/* ===== Galerie des personnages : comme le Casier. Tous les habitants sont visibles, grisés tant qu'on ne les a pas rencontrés ; on touche une carte pour voir sa fiche.
-   Noah est affiché en Ultra, en silhouette, et sa façon de venir reste un mystère (aucun indice sur le code). */
+/* ===== Galerie des personnages : comme le Casier. Les habitants sont visibles, grisés tant qu'on ne les a pas rencontrés ; on touche une carte pour voir sa fiche.
+   Un personnage secret (secret:1 : Noah, et Plume chez les mascottes) n'y figure que chez ceux qui l'ont : ni case, ni silhouette, ni place dans le compte (demande de Noah). */
 const HAB_BIO={noisette:'Pharmacien français, il a fait aimer la pomme de terre à tout le pays.',galet:'Explorateur des mers à bord de la Calypso, il a filmé tous les océans.',lilas:'Peintre des nymphéas et de la lumière, il a créé son jardin à Giverny.',pepin:'Jardinier du roi Louis XIV, il a créé le potager de Versailles et adorait les poires.',mirabelle:'Écrivain américain, il a vécu deux ans dans une cabane au bord du lac de Walden.',praline:'Le plus célèbre pâtissier de son temps : ses pièces montées avaient la forme de temples.',cabestan:'Explorateur norvégien, le premier à avoir atteint le pôle Sud, en 1911.',
  griotte:'Il a écrit Cendrillon, le Petit Chaperon rouge et le Chat botté.',boussole:'Cartographe flamand : sa carte du monde guide encore les marins.',cerfeuil:'Botaniste suédois, il a donné un nom à des milliers de plantes.',sesame:'Magicien célèbre pour s’échapper de tout : menottes, malles et coffres.',
  aurore:'Astronome italien, il a vu les lunes de Jupiter avec sa lunette.',majolique:'Céramiste de la Renaissance, il décorait ses plats de lézards et de grenouilles.',givre:'Fermier américain, le premier à photographier des flocons de neige un par un.',lafontaine:'Poète du XVIIe siècle, auteur des célèbres Fables, où les animaux parlent.',
@@ -8460,33 +8460,32 @@ const HAB_BIO={noisette:'Pharmacien français, il a fait aimer la pomme de terre
  cleopatre:'La dernière reine d’Égypte, qui parlait neuf langues.',einstein:'Physicien de génie, il aimait le violon, le vélo… et pas les chaussettes.',hugo:'Écrivain des Misérables et de Notre-Dame de Paris, et grand-père très tendre.',chaplin:'Acteur du cinéma muet : chapeau melon, canne et beaucoup de rires.',
  baker:'Chanteuse et danseuse, elle a fait danser Paris et adopté douze enfants.',mozart:'Compositeur autrichien, il a écrit sa première musique à cinq ans.',noah:'Un héros venu d’on ne sait où. Personne ne l’a jamais vu arriver.'};
 const RAR_U=['Ultra','#ff5ad8'];const habRar=h=>h.secret?RAR_U:RAR[h.r];
-const habHow=h=>h.secret?'Personne ne sait comment le faire venir…':h.src==='ile'?'Il se promène parfois sur l’Île mystère : va lui parler.':h.src==='event'?'Avec une invitation, surtout pendant les évènements.':'Avec une invitation, trouvée en récoltant, sur l’Île mystère ou aux évènements.';
+const habHow=h=>h.src==='ile'?'Il se promène parfois sur l’Île mystère : va lui parler.':h.src==='event'?'Avec une invitation, surtout pendant les évènements.':'Avec une invitation, trouvée en récoltant, sur l’Île mystère ou aux évènements.';
 let habSel=null;const habGC={};
-/* carte comme au Casier : le personnage en entier respire sur le fond de sa rareté ; tant qu'on ne l'a pas, la case est grise et le sprite reste visible (un peu passé), silhouette pour le secret */
+/* carte comme au Casier : le personnage en entier respire sur le fond de sa rareté ; tant qu'on ne l'a pas, la case est grise et le sprite reste visible (un peu passé) */
 const habBg=h=>COS_BG[h.secret?4:Math.max(0,h.r-1)];
 const habGW=new WeakMap();
 function habGrey(h,sp){let r=habGW.get(sp.c);if(r)return r;const t=document.createElement('canvas');t.width=sp.c.width;t.height=sp.c.height;const tg=t.getContext('2d');tg.drawImage(sp.c,0,0);
- const d=tg.getImageData(0,0,t.width,t.height),q=d.data;for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;if(h.secret){q[i]=58;q[i+1]=44;q[i+2]=92}else{const l=q[i]*.3+q[i+1]*.59+q[i+2]*.11;for(let j=0;j<3;j++)q[i+j]=(q[i+j]*.6+l*.4)*.85+14}}tg.putImageData(d,0,0);r={c:t,ax:sp.ax,ay:sp.ay};habGW.set(sp.c,r);return r}
+ const d=tg.getImageData(0,0,t.width,t.height),q=d.data;for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;const l=q[i]*.3+q[i+1]*.59+q[i+2]*.11;for(let j=0;j<3;j++)q[i+j]=(q[i+j]*.6+l*.4)*.85+14}tg.putImageData(d,0,0);r={c:t,ax:sp.ax,ay:sp.ay};habGW.set(sp.c,r);return r}
 /* en vitrine, chacun vit : il respire, se tourne, marche sur place et saute de joie de temps en temps (comme les skins de la Boutique) */
 function habFrame(h,t){const A=habSet(h),ph=Math.floor(t/2.6),dir=['down','left','down','right'][ph%4],D=A[dir];if(dir==='down'&&ph%4===2)return A.down.joy[Math.floor(t*6)%4];return dir==='down'?D[Math.floor(t*3)%8]:D.walk[Math.floor(t*7)%8]}
 function habDraw(cv,t){const h=cv._h,got=cv._got,big=cv._big;
- const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=got||h.secret?habBg(h):['#cfc6d6','#7a6e8c'];
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=got?habBg(h):['#cfc6d6','#7a6e8c'];
  const gr=g.createRadialGradient(W/2,H*.4,2,W/2,H*.5,W*.8);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.globalAlpha=.16;g.fillStyle='#fff';for(let i=0;i<4;i++){const x=(i*W/3+t*6)%(W+20)-10;g.fillRect(x,0,3,H)}g.globalAlpha=1;
  if(got&&h.r>=3)for(let i=0;i<4;i++){const a=(t*.6+i*.27)%1,x=(i*13+5)%W,y=H*(1-a)-3;g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4d6';g.fillRect(x,y,1,3);g.fillRect(x-1,y+1,3,1)}g.globalAlpha=1;
  let sp=habFrame(h,t);if(!got)sp=habGrey(h,sp);const sc=big?Math.max(1,Math.floor(Math.min(W/38,(H-6)/44))):1,bx=W/2,by=H-(big?4:3);
- g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9*sc,2.5*sc,0,0,7);g.fill();g.drawImage(sp.c,Math.round(bx-sp.ax*sc),Math.round(by-sp.ay*sc),sp.c.width*sc,sp.c.height*sc);
- if(!got&&h.secret){g.globalAlpha=.75+.25*Math.sin(t*3);g.fillStyle='#fff4d6';g.font=`${big?28:14}px Tiny5,'Pixelify Sans'`;g.textAlign='center';g.fillText('?',bx,by-(big?44:26));g.globalAlpha=1}}
-function habGallery(B){const H=HS(),sl=habSlots(),list=habL().filter(h=>!h.soon).sort((a,b)=>(b.secret?9:b.r)-(a.secret?9:a.r)||a.n.localeCompare(b.n,'fr'));
+ g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,9*sc,2.5*sc,0,0,7);g.fill();g.drawImage(sp.c,Math.round(bx-sp.ax*sc),Math.round(by-sp.ay*sc),sp.c.width*sc,sp.c.height*sc)}
+function habGallery(B){const H=HS(),sl=habSlots(),list=habL().filter(h=>!h.soon&&(!h.secret||H.got[h.id])).sort((a,b)=>(b.secret?9:b.r)-(a.secret?9:a.r)||a.n.localeCompare(b.n,'fr'));
  const sel=list.find(h=>h.id===habSel)||list.find(h=>H.on.includes(h.id)&&!H.plot[h.id])||list.find(h=>H.on.includes(h.id))||list.find(h=>H.got[h.id])||list[list.length-1];habSel=sel.id;
  const re=()=>{const y=$('sbody').scrollTop;openSheet('hab');$('sbody').scrollTop=y};
- const got=!!H.got[sel.id],on=H.on.includes(sel.id),hide=sel.secret&&!got,R=habRar(sel);
+ const got=!!H.got[sel.id],on=H.on.includes(sel.id),R=habRar(sel);
  const hero=document.createElement('div');hero.className='lkhero hbhero';hero.style.setProperty('--rc',R[1]);
  const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._h=sel;cv._got=got;cv._big=1;cv._draw=habDraw;cv._off=0;hero.append(cv);
- const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=hide?'???':sel.n;
+ const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;
  const rt=document.createElement('span');rt.className='rar';rt.textContent=R[0];rt.style.background=R[1];
  const bio=document.createElement('small');bio.textContent=HAB_BIO[sel.id]||`${sel.role}, ${sel.pers}.`;
- const tl=document.createElement('small');tl.className='hbtal';tl.textContent=hide?'Talent : ???':`Talent : ${pkTxt(sel)}`;
+ const tl=document.createElement('small');tl.className='hbtal';tl.textContent=`Talent : ${pkTxt(sel)}`;
  inf.append(b,rt,bio,tl);
  {const v=on&&vils.find(x=>x.hab===sel.id||x.id===sel.id);if(v){const f=document.createElement('div'),n=document.createElement('span'),l=flvl(v);f.className='hbfr';n.textContent=`niv. ${l}`;f.append(pick(IC.heart),friendBar(v,1),n);f.setAttribute('role','img');f.setAttribute('aria-label',`Amitié niveau ${l}, ${TIERS[tier(v)]}`);inf.append(f)}}
  if(got){const eb=btn(on?(H.plot[sel.id]?'Retirer':'Choisir son terrain'):'Installer',()=>{if(on&&!H.plot[sel.id])return habPlaceStart(sel.id);if(on){habRemove(sel.id);sfx.sel();toast(`${sel.n} a quitté ton île. Tu peux le réinstaller quand tu veux.`);return re()}if(H.on.length>=sl){sfx.no();return toast(`Déjà ${HAB_MAX} habitants sur ton île : retire d’abord quelqu’un.`)}H.on.push(sel.id);sfx.sel();save();habPlaceStart(sel.id)});eb.className='lkeq'+(on&&H.plot[sel.id]?' out':'');if(on&&H.plot[sel.id]){const mb=btn('Déménager',()=>habPlaceStart(sel.id)),w=document.createElement('div');mb.className='lkeq out';w.className='hbbt';w.append(mb,eb);inf.append(w)}else inf.append(eb)}
@@ -8501,7 +8500,7 @@ function habGallery(B){const H=HS(),sl=habSlots(),list=habL().filter(h=>!h.soon)
  list.forEach((h,i)=>{const hg=!!H.got[h.id],d=document.createElement('div');d.className='lkcard'+(h===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',habRar(h)[1]);
   const k=document.createElement('canvas');k.className='lockc px';k.width=56;k.height=64;k._h=h;k._got=hg;k._draw=habDraw;k._off=i*.37;d.append(k);
   if(H.on.includes(h.id)){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
-  const n=document.createElement('span');n.textContent=h.secret&&!hg?'???':h.n;d.append(n);
+  const n=document.createElement('span');n.textContent=h.n;d.append(n);
   d.onclick=()=>{if(habSel===h.id)return;sfx.pick();habSel=h.id;re()};g.append(d)});
  B.append(g);lockLoop()}
 /* cartes */
@@ -8933,7 +8932,7 @@ function petPaint(g,sp,X,Y,d,t,k,react,foot){const r=d.r,gl=d.glow||'#ffffff',fx
  const n=r>=4?6:r>=3?4:r>=2?2:0;for(let i=0;i<n;i++){const a=(t*(.5+r*.12)+i/n)%1,ang=i*2.4+t*.3,x=fx+Math.cos(ang)*sp.w*k*(.45+.15*Math.sin(i)),y=fy-sp.h*k*(.15+a*.95);twinkle(g,Math.round(x),Math.round(y),Math.max(1,k>>1)||1,Math.sin(a*Math.PI)*(r>=2&&r<3?.7:1),i%2?gl:'#fff8dc')}
  if(react>0){const a=Math.min(1,react);for(let i=0;i<(r>=3?3:1);i++){const u=(1-react/1.2+i*.22)%1;const hx=fx+(i-1)*5*k,hy=fy-sp.h*k-u*14*k;g.globalAlpha=a*(1-u);g.fillStyle='#ff6a8a';g.fillRect(hx-k,hy,k,k);g.fillRect(hx+k,hy,k,k);g.fillRect(hx-2*k,hy+k,5*k,k);g.fillRect(hx-k,hy+2*k,3*k,k);g.fillRect(hx,hy+3*k,k,k);g.globalAlpha=1}}}
 /* carte animée (boutique, casier) : la mascotte respire, trotte sur place, saute, brille selon sa rareté */
-function petCardDraw(cv,t){const d=cv._pet,lk=cv._lock,g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=lk&&!d.secret?['#cfc6d6','#7a6e8c']:COS_BG[petR(d)];
+function petCardDraw(cv,t){const d=cv._pet,lk=cv._lock,g=cv.getContext('2d'),W=cv.width,H=cv.height;g.imageSmoothingEnabled=false;const bg=lk?['#cfc6d6','#7a6e8c']:COS_BG[petR(d)];
  const gr=g.createRadialGradient(W/2,H*.42,2,W/2,H*.5,W*.75);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.globalAlpha=.18;g.fillStyle='#fff';for(let i=0;i<5;i++){const x=(i*W/4+t*6)%(W+20)-10;g.fillRect(x,0,3,H)}g.globalAlpha=1;
  if(d.r>=4&&!lk){g.globalAlpha=.16+.08*Math.sin(t*2);g.fillStyle=d.glow;g.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.4;g.moveTo(W/2,H*.55);g.arc(W/2,H*.55,W,a,a+.18)}g.fill();g.globalAlpha=1}
@@ -8942,9 +8941,9 @@ function petCardDraw(cv,t){const d=cv._pet,lk=cv._lock,g=cv.getContext('2d'),W=c
  if(d.r>=2){const per=d.r>=4?1.3:d.r>=3?1.8:3,q=t%per;if(q<.4)hop=Math.sin(q/.4*Math.PI)*(2+d.r)}if(d.r>=4)hop+=1.5+Math.sin(t*2.4)*1.5;
  const bx=W/2,by=H-4;g.fillStyle='rgba(58,44,92,.35)';g.beginPath();g.ellipse(bx,by,Math.max(3,8-hop*.6)*k/1.4,2*k/1.4,0,0,7);g.fill();
  const px=Math.round(bx-sp.ax*k),py=Math.max(0,Math.round(by-sp.ay*k-hop*k*.7));if(!lk)return petPaint(g,sp,px,py,d,t,k,0,by);
- /* pas encore à soi : elle bouge pareil, mais passée (silhouette pour la secrète) */
+ /* pas encore à soi : elle bouge pareil, mais passée */
  const o=cv._o||(cv._o=document.createElement('canvas'));o.width=W;o.height=H;const og=o.getContext('2d');og.imageSmoothingEnabled=false;petPaint(og,sp,px,py,d,t,k,0,by);
- const q=og.getImageData(0,0,W,H),p=q.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;if(d.secret){p[i]=58;p[i+1]=44;p[i+2]=92;continue}const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;for(let j=0;j<3;j++)p[i+j]=(p[i+j]*.6+l*.4)*.85+14}og.putImageData(q,0,0);g.drawImage(o,0,0)}
+ const q=og.getImageData(0,0,W,H),p=q.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;for(let j=0;j<3;j++)p[i+j]=(p[i+j]*.6+l*.4)*.85+14}og.putImageData(q,0,0);g.drawImage(o,0,0)}
 /* ---- la mascotte vit autour de ta maison : elle se promène, fait la sieste, ne te suit plus ---- */
 function petSpot(){const[x,z,w,d]=homeFoot(),R=Math.random,s=R();if(s<.3)return[x-.7-R()*1.4,z+d*.35+R()*(d*.65+1.2)];if(s<.6)return[x+w+.7+R()*1.4,z+d*.35+R()*(d*.65+1.2)];return[x-.6+R()*(w+1.2),z+d+.6+R()*1.9]}
 function petSpawn(){const d=petDef(PS().eq);if(!d||!S.ha){pet=null;return}const[x,z]=petSpot();pet={d,S:petSet(d),x,z,face:0,ph:0,mv:0,w:1+Math.random()*2,tg:null,via:null,hop:0,react:0,rc:2,sp:1.4}}
@@ -8995,18 +8994,18 @@ function petLocker(B,p,re){const ps=PS(),own=PETS.filter(a=>ps.got[a.id]).sort((
  B.append(g);
  p(own.length?'Une seule mascotte vit autour de ta tente et te donne son bonus. Touche une carte, puis « Installer ». Plus elle est rare, plus elle brille !':'Pas encore de mascotte. Il y en a dans la Boutique et sur l’Île mystère.');lockLoop()}
 function petTag(d){const s=document.createElement('span');s.className='rar';s.textContent=COS_RAR[petR(d)][0];s.style.background=COS_RAR[petR(d)][1];return s}
-/* Habitants / Mascottes : même page que les habitants (aperçu + grille, comme le Casier). Toutes les mascottes, des plus rares aux plus communes ; case grise mais sprite visible tant qu'on ne l'a pas */
+/* Habitants / Mascottes : même page que les habitants (aperçu + grille, comme le Casier). Les mascottes, des plus rares aux plus communes (une secrète seulement si on l'a) ; case grise mais sprite visible tant qu'on ne l'a pas */
 let petSel=null;const petGC={};
-const petHow=a=>a.secret?'Personne ne sait comment le faire venir…':a.how?a.how:a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver dans la Boutique ou sur l’Île mystère.';
-function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
+const petHow=a=>a.how?a.how:a.ev?'Mascotte de l’évènement de Noël : Monsieur Frimas l’échange contre des boules de neige.':'À trouver dans la Boutique ou sur l’Île mystère.';
+function petTab(B,h3,p){const ps=PS(),list=PETS.filter(a=>!a.soon&&(!a.secret||ps.got[a.id])).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n,'fr'));
  const sel=list.find(a=>a.id===petSel)||petDef(ps.eq)||list.find(a=>ps.got[a.id])||list[0];petSel=sel.id;
  const re=()=>{const y=$('sbody').scrollTop;openSheet('hab');$('sbody').scrollTop=y};
  const got=!!ps.got[sel.id],on=ps.eq===sel.id,R=COS_RAR[petR(sel)];
  const hero=document.createElement('div');hero.className='lkhero hbhero';hero.style.setProperty('--rc',R[1]);
  const cv=document.createElement('canvas');cv.className='lockc px';cv.width=88;cv.height=100;cv._pet=sel;cv._draw=petCardDraw;cv._lock=!got;cv._off=0;hero.append(cv);
- const hide=sel.secret&&!got,inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=hide?'???':sel.n;
- const ds=document.createElement('small');ds.textContent=hide?'Une mascotte mystérieuse.':sel.desc.charAt(0).toUpperCase()+sel.desc.slice(1)+'.';
- const tl=document.createElement('small');tl.className='hbtal';tl.textContent=hide?'Bonus : ???':`Bonus : ${petPk(sel)}`;inf.append(b,petTag(sel),ds,tl);
+ const inf=document.createElement('div');inf.className='lkinfo';const b=document.createElement('b');b.textContent=sel.n;
+ const ds=document.createElement('small');ds.textContent=sel.desc.charAt(0).toUpperCase()+sel.desc.slice(1)+'.';
+ const tl=document.createElement('small');tl.className='hbtal';tl.textContent=`Bonus : ${petPk(sel)}`;inf.append(b,petTag(sel),ds,tl);
  if(got){const lv=ps.love[sel.id]||0,c=document.createElement('small');c.textContent=on?`Vit autour de ta tente · ♥ ${lv} câlin${lv>1?'s':''}`:`♥ ${lv} câlin${lv>1?'s':''}`;inf.append(c);
   const eb=btn(on?'Chez toi ✓':'Installer',()=>{petEquip(sel.id);sfx.up();toast(`${sel.n} s’installe autour de ta tente !`);re()},on);eb.className='lkeq'+(on?' on':'');inf.append(eb)}
  else{const how=document.createElement('small');how.className='hbhow';how.textContent=petHow(sel);inf.append(how)}
@@ -9016,7 +9015,7 @@ function petTab(B,h3,p){const ps=PS(),list=[...PETS].filter(a=>!a.soon).sort((a,
  list.forEach((a,i)=>{const hg=!!ps.got[a.id],d=document.createElement('div');d.className='lkcard'+(a===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',COS_RAR[petR(a)][1]);
   const k=document.createElement('canvas');k.className='lockc px';k.width=56;k.height=64;k._pet=a;k._draw=petCardDraw;k._lock=!hg;k._off=i*.37;d.append(k);
   if(ps.eq===a.id){const o=document.createElement('i');o.className='ok';o.textContent='✓';d.append(o)}
-  const n=document.createElement('span');n.textContent=a.secret&&!hg?'???':a.n;d.append(n);
+  const n=document.createElement('span');n.textContent=a.n;d.append(n);
   d.onclick=()=>{if(petSel===a.id)return;sfx.pick();petSel=a.id;re()};g.append(d)});
  B.append(g);lockLoop()}
 
