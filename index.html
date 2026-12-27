@@ -1109,6 +1109,7 @@ button:disabled{cursor:default}
  <div id="std" role="img" aria-label="Studio Nova"><i class="s1"></i><i class="s2"></i><i class="x" style="left:88%;top:36%;--d:1s"></i><i class="x" style="left:12%;top:21%;--d:1.7s"></i><i class="x" style="left:24%;top:81%;--d:.6s"></i><i class="lg"></i><i class="et"></i><i class="tk"><i class="so"></i><i class="vw"><i class="pl"></i></i></i></div>
  
 </div>
+<script src="souvenirs.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2917,7 +2918,7 @@ function parseVillage(raw){if(!raw)return null;try{const v=JSON.parse(raw);retur
 const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(C,v),()=>'france'],seed:[isNum,()=>(Math.random()*1e9)|0],coins:[isNum,()=>150],stars:[isNum,()=>0],lv:[v=>isNum(v)&&v>=1,()=>1],xp:[isNum,()=>0],off:[isNum,()=>0],tuto:[isNum,v=>v.intro?9:0],
  ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
- add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
+ add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
  o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
@@ -3576,12 +3577,8 @@ const HELLO_BOURG={
 };
 function greetNeighbor(v){
  const m=v.memo||{},f=flvl(v),name=S.name||'toi';
- if(m.giftKey&&RES[m.giftKey]){
-  const item=rn(m.giftKey).toLowerCase();delete m.giftKey;
-  if(isNoah(v))return 'J’ai écrit « '+item+' » dans mon cahier de maths. Roman, Joseph et Roméo veulent déjà savoir si ça se divise par quatre.';
-  const words={noisette:'J’ai mis une étiquette « Pas à vendre ».',lilas:'J’ai souri en y repensant ce matin.',galet:'J’ai failli le montrer à un poisson !',basalte:'Ça m’a fait plaisir. Voilà, c’est dit.',brume:'Je l’emporte dans ma ronde, chaque nuit.'};
-  return 'Merci encore pour ton cadeau ('+item+'). '+(words[v.id]||'Ça me fait plaisir que tu aies pensé à moi.')
- }
+ if(m.giftKey&&RES[m.giftKey]){const k=m.giftKey;delete m.giftKey;const l=memThanks(v,k);if(l)return l}
+ if(m.story==null){const l=memGreet(v);if(l)return l}/* souvenir ou bonjour d'un nouveau jour */
  if(v.walkLine&&m.story==null&&m.lastTopic==null){const line=v.walkLine;v.toldWalk=line;v.walkLine=null;return line}
  if(isNoah(v)){
   if(m.lastTopic!=null&&NOAH_STORIES[m.lastTopic]){const k=m.lastTopic;delete m.lastTopic;return ['Roman veut savoir si je t’ai raconté sa version ou la mienne.','Joseph a recompté. Il dit que c’est moi qui me trompe.','Roméo voudrait raconter la suite lui-même. Je crains le pire.','On reparle de Jouy-en-Josas ? J’ai encore raté le virage en bas de la côte.','J’ai refait le calcul à Jouy. Cette fois, j’ai même mis les parenthèses.'][k]}
@@ -3679,7 +3676,7 @@ const NOAH_STORIES=[
   ["Petite colle : combien de pattes pour 3 poules et 2 chats ?","14 !","Bravo ! 6 pattes de poule et 8 pattes de chat.","10 ?","Presque ! Tu as oublié un chat. Comme Roméo oublie ses chaussettes.","Joseph a répondu « ça dépend si les chats sont assis ». Je n’ai pas su quoi dire."],
   ["Pense à un nombre. Double-le, ajoute 6, divise par 2, puis enlève ton nombre. Il reste combien ?","3 !","Bravo ! Ça marche avec tous les nombres. C’est magique.","Ça dépend du nombre !","C’est le piège : il reste toujours 3.","Roméo a essayé avec un milliard. Il a fini mardi."]]]];
 const isNoah=v=>v.hab==='noah'||v.id==='h_noah';
-function finishChat(v){v.talk++;v.chat=S.day;stat('talk');friend(v,3);addXP(1);save()}
+function finishChat(v){memTalk(v);v.talk++;v.chat=S.day;stat('talk');friend(v,3);addXP(1);save()}
 function noahTopics(v){ask(v,any(['Salut ! Une histoire sur mes frères, ou une colle de maths ?','J’ai trois frères et zéro minute de calme. Je te raconte ?','Roman, Joseph ou Roméo ? Choisis, ils ont tous fait une bêtise.']),NOAH_STORIES.map(([l],i)=>({l,fn:()=>noahStory(v,i)})).concat({l:'Retour',fn:()=>talk(v)}))}
 function noahStory(v,i){
  const [topic,stories]=NOAH_STORIES[i],idx=(v.noahRead?.[i]||0)%stories.length,[intro,a,ra,b,rb,end]=stories[idx];
@@ -3691,9 +3688,9 @@ function giftMenu(v,page=0){
  const size=5,last=Math.ceil(ks.length/size)-1;page=Math.min(page,last);
  const ch=ks.slice(page*size,page*size+size).map(k=>({l:rn(k)+' ×'+S.inv[k],fn:()=>{
  if(!(S.inv[k]>0))return giftMenu(v,page);
- S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k)||v.likes.includes('peche')&&FISH.includes(BEASTZ[k]);
+ S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;const again=memGift(v,k);stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k)||v.likes.includes('peche')&&FISH.includes(BEASTZ[k]);
  const gain=fav?12:lk?6:2;friend(v,gain);anReact(v,fav?'adore':lk?'aime':'poli',ico(k));addXP(2);sfx.pick();save();
- const msg=n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.';
+ const msg=again||(n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.');
  if(ks.some(j=>S.inv[j]>0))ask(v,msg,[{l:'Offrir encore',fn:()=>giftMenu(v,page)},{l:'Terminer',fn:null}]);else say(v,msg);giftPortrait()}}));
  if(last)ch.push({l:'Page suivante · '+(page+1)+'/'+(last+1),fn:()=>giftMenu(v,(page+1)%(last+1))});
  ch.push({l:'Annuler',fn:null});ask(v,n?'Pour moi ? Vite, avant que Roman le voie !':'Oh ? Pour moi ?',ch)}
@@ -6141,6 +6138,70 @@ function dayTurn(){S.days=(S.days||1)+1;S.fr={}}
 function newDay(){buildSide();dayTurn();for(const o of objs.values())if(o.kind==='tree'&&(o.fr||o.pd!==undefined))refreshObj(o);const hb=checkHome(true);pickWx();ensureDaily();morningMsg=[...(hb?[`Ta nouvelle maison (${HOMES[H().lv][0].toLowerCase()}) est prête ! Va la visiter.`]:[]),`Nouvelle journée : ${fmtDate(nowD())} · ${S.wx}. Nouveaux défis du jour disponibles.`];{const tp=tourPayout();if(tp)morningMsg.push(tp);if(merchDay())morningMsg.push('Un marchand ambulant s’est installé sur la Galerie de Bourg, jusqu’à 20 h !');if(nowD().getDay()===6)morningMsg.push('C’est samedi : tournoi de pêche de 9 h à 18 h !')}const rt=renteDay();if(rt)morningMsg.push(`Tes habitants t’offrent ${rt} pièces.`)}
 /* pièces offertes par les habitants : une fois par jour, à minuit si le jeu est ouvert, sinon à la première ouverture (une fois par vrai jour, comme le cadeau) */
 let renteN=0;function renteDay(){const rd=dayIdx(new Date());if((S.days||1)<2||!realDue(S.rente))return 0;S.rente={day:S.day,rd};const n=perk('rente')+vils.filter(v=>v.res).length*20*(rankI()+1);S.coins+=n;return n}
+/* ===== Mémoire des habitants =====
+   Ce dont chacun se souvient (cadeaux, choix, habitudes, absences, moments vécus ensemble, réussites du joueur) et le moment où ça lui revient. Les phrases sont dans souvenirs.js (MEM_T, une ligne par habitant).
+   Tout est dans S.mem, une fiche par id d'habitant : g = cadeaux { objet: [combien, dernier jour] }, m = premier jour vécu sous la pluie, la neige, la nuit, chez lui, à la Galerie, h = heures des visites (une par jour, 5 tranches),
+   c = choix de BOURG_STORIES [A|B, jour], q = jour de sa demande personnelle, d0 = jour de la rencontre, n = S.days à la dernière discussion, u = jour où chaque souvenir a été dit, t = jour du dernier souvenir, bye = amitié gardée quand il quitte l'île.
+   S.mem['*'] = le joueur : rd = dernier vrai jour vu, gap et back = dernière longue absence et jour du retour, w = relevé des activités, hb = activité préférée, hl, rk, dx = déjà connu, ev = réussites à raconter.
+   Un souvenir est la phrase d'accueil (memGreet) : un par jour et par habitant au plus. Rien n'est affiché ailleurs, et rien n'est donné ni retiré au joueur. */
+const memAgo=d=>isNum(d)&&d<=S.day?S.day-d:Infinity;/* une date du jeu avancée puis remise ne bloque rien */
+const memIn=(o,k,f)=>f(o[k])?o[k]:(o[k]=f===isDict?{}:[]);
+function memOf(v){const r=memIn(isDict(S.mem)?S.mem:(S.mem={}),v.id,isDict);for(const k of['g','m','u'])memIn(r,k,isDict);if(!Array.isArray(r.h)||r.h.length!==5)r.h=[0,0,0,0,0];return r}
+function memMe(){const G=memIn(isDict(S.mem)?S.mem:(S.mem={}),'*',isDict);memIn(G,'ev',Array.isArray);if(!isNum(G.rd))G.rd=dayIdx(new Date());return G}
+/* appelé par syncClock. Changer la date du jeu n'est pas une absence (sauf en mode test, pour essayer) */
+function memDay(was){const seen=isDict(S.mem)&&isDict(S.mem['*'])&&S.mem['*'].rd,G=memMe();if(!was||was===S.day)return;const rd=dayIdx(new Date()),n=S.day-was,gap=TEST||!isNum(seen)?n:Math.min(n,rd-seen);G.rd=rd;if(gap>=5){G.gap=gap;G.back=S.day}}
+const MEM_A={poisson:['pêcher',4],insecte:['attraper des insectes',4],bois:['couper du bois',24],pierre:['casser des cailloux',18],fleur:['cueillir des fleurs',12],fruit:['cueillir des fruits',18],deco:['décorer l’île',6],craft:['bricoler',6]};
+const MEM_H=['le matin','à l’heure du déjeuner','l’après-midi','le soir','la nuit'],memBand=()=>{const h=hour();return h<5||h>=22?4:h<11.5?0:h<14?1:h<18?2:3};
+const MEM_HOME=['une tente','une cabane','une chaumière','une maisonnette','une maison à colombages','une grande maison','une demeure','un manoir'],MEM_RANK=['un campement','un hameau','un village','une bourgade','une ville','une cité','un empire'];
+const MEM_O={bois:'une belle bûche',pierre:'une pierre',fruit:'une poignée de baies',f_pomme:'une pomme',f_poire:'une poire',f_peche:'une pêche',f_cerise:'une cerise',f_orange:'une orange',fruitor:'un fruit doré',neige:'une boule de neige',fleur:'une fleur',champi:'un champignon',coquille:'un coquillage',fer:'un morceau de fer',luciole:'une luciole',pepite:'une pépite d’or',eclat:'un éclat d’étoile'};
+const MEM_F=new Set('ablette perche sardine truite carpe dorade raie anguille lanterne abeille coccinelle cigale chenille punaise mante neige rosalie wallace alexandra'.split(' '));
+const memBeast=s=>(MEM_F.has(s[0])?'une ':'un ')+s[1][0].toLowerCase()+s[1].slice(1),memObj=k=>BEASTZ[k]?memBeast(BEASTZ[k]):MEM_O[k]||'une surprise';
+/* remplit une phrase ; une valeur en début de phrase prend sa majuscule */
+function memFill(s,o={}){const h=hour(),V={s:h>=5&&h<12?'Bonjour':h>=12&&h<18?'Salut':'Bonsoir',n:S.name||'toi',...o};return s.replace(/\{(\w)\}/g,(q,k,i)=>{const w=String(V[k]??'');return!i||/[.!?] $/.test(s.slice(0,i))?w.charAt(0).toUpperCase()+w.slice(1):w})}
+const memFav=(v,k)=>k===v.fav||v.fav==='fruit'&&isFr(k);
+/* ce que l'on vit en ce moment avec lui */
+function memNow(v){const L=[],h=hour();if(v.hin)L.push('chez');else{if(v.gal)L.push('gal');if(/Pluie|Orage/.test(S.wx||''))L.push('pluie');if(S.wx==='Neige')L.push('neige')}if(h>=20.5||h<5)L.push('nuit');return L}
+/* réussites et activité préférée du joueur : relevées au début d'une discussion. La première fois, on note sans rien raconter */
+function memScan(){const G=memMe(),d=S.day,add=(t,x)=>{G.ev.push({t,x,d});G.ev=G.ev.slice(-6)},hl=H().lv,rk=rankI(),dx=[];
+ for(const[k,L]of[['f',FISH],['b',BUGS]])for(const s of L)if(s[5]>2&&S.dex&&S.dex[k+':'+s[0]])dx.push(s[0]);
+ if(isNum(G.hl)&&Array.isArray(G.dx)){if(hl>G.hl)add('maison',hl);if(rk>G.rk)add('rang',rk);for(const x of dx)if(!G.dx.includes(x))add('prise',x)}
+ G.hl=Math.max(hl,G.hl||0);G.rk=Math.max(rk,G.rk||0);G.dx=dx;
+ const pick=()=>Object.fromEntries(Object.keys(MEM_A).map(k=>[k,S.stats[k]||0]));
+ if(!isDict(G.w)||!isDict(G.w.s)||memAgo(G.w.d)===Infinity)G.w={d,s:pick()};
+ else if(memAgo(G.w.d)>=5){const s=pick(),T=Object.keys(MEM_A).map(k=>[k,(s[k]-(G.w.s[k]||0))/MEM_A[k][1]]).sort((a,b)=>b[1]-a[1]);G.hb=T[0][1]>=2&&T[0][1]>=T[1][1]*1.3?T[0][0]:null;G.w={d,s}}
+ return G}
+/* à la fin d'une discussion (finishChat), avant que v.talk et v.chat changent */
+function memTalk(v){const r=memOf(v),d=S.day,m=v.memo||{};if(!v.talk&&!r.d0)r.d0=d;if(r.hd!==d){r.hd=d;r.h[memBand()]++}
+ for(const k of memNow(v))if(!isNum(r.m[k]))r.m[k]=d;
+ const c=[m.postChoice,m.postPath].find(x=>x===1||x===4);if(c&&!r.c)r.c=[c===1?'A':'B',d];if(v.qd&&!r.q)r.q=d;r.n=S.days||1}
+/* un cadeau : rend une phrase quand c'est la 3e, la 10e, la 20e fois… */
+function memGift(v,k){const r=memOf(v),g=Array.isArray(r.g[k])?r.g[k]:[0,0],x=g[0]+1,T=(window.MEM_T||{})[v.id];r.g[k]=[x,S.day];return T&&T.encore&&(x===3||x===10||x%20===0)?memFill(T.encore,{o:memObj(k),x}):null}
+/* le merci de la discussion suivante ; pas tous les jours, sinon la même phrase reviendrait sans cesse */
+function memThanks(v,k){const T=(window.MEM_T||{})[v.id],r=memOf(v);if(!T||!T.merci)return'Merci encore pour ton cadeau. Ça me fait plaisir que tu aies pensé à moi.';if(memAgo(r.u.merci)<4)return null;r.u.merci=S.day;return memFill(T.merci,{o:memObj(k)})}
+/* le souvenir qui lui revient quand on lui parle, ou null */
+function memGreet(v){const T=(window.MEM_T||{})[v.id];if(!T||!v.talk||!isNum(v.chat))return null;const m=v.memo||={},r=memOf(v),G=memScan(),d=S.day,new1=v.chat<d&&m.returnDay!==d;
+ const tell=(k,o,key=k)=>{if(!T[k])return null;r.u[key]=r.t=d;m.returnDay=d;return memFill(T[k],o)};
+ if(r.t!==d){
+  if(G.gap&&memAgo(G.back)<=3&&r.back!==G.back&&v.chat<=G.back-G.gap){r.back=G.back;r.n=S.days||1;return tell(G.gap>=14?'long':'abs',{j:G.gap})}
+  if(new1&&memAgo(v.chat)>=8&&isNum(r.n)&&(S.days||1)-r.n>=4)return tell('ici');
+  const L=[],due=(k,cool,w,o,key=k)=>{if(T[k]&&memAgo(r.u[key])>=cool)L.push([k,o,key,w])},once=1e6;
+  for(const k of memNow(v))if(memAgo(r.m[k])>=2&&isNum(r.m[k]))due(k,30,6);
+  for(const e of G.ev)if(isDict(e)&&memAgo(e.d)<=12&&v.chat<=e.d){const s=e.t==='prise'&&[...FISH,...BUGS].find(q=>q[0]===e.x),o=e.t==='maison'?{m:MEM_HOME[e.x]}:e.t==='rang'?{r:MEM_RANK[e.x]}:s?{p:memBeast(s)}:null;if(o)due(e.t,once,8,o,e.t+'_'+e.x)}
+  if(isNum(r.d0)){const a=memAgo(r.d0),q=[[365,'un an'],[100,'cent jours'],[30,'un mois']].find(x=>a>=x[0]&&a<x[0]+30);if(q)due('temps',once,8,{d:q[1]},'temps_'+q[0])}
+  /* les autres souvenirs laissent passer au moins un jour entre deux */
+  if(memAgo(r.t)>=2){
+   if(Array.isArray(r.c)&&memAgo(r.c[1])>=5)due(r.c[0],once,4);if(r.q&&memAgo(r.q)>=4)due('quete',once,3);
+   const gs=Object.keys(r.g).filter(k=>RES[k]&&memAgo(r.g[k][1])>=4),f=gs.filter(k=>memFav(v,k)),a=gs.filter(k=>!memFav(v,k)&&(!v.likes.includes(k)||RES[k][1]>=60));
+   if(f.length)due('cher',40,3,{o:memObj(any(f))});if(a.length)due('autre',40,3,{o:memObj(any(a))});
+   const n=r.h.reduce((s,x)=>s+x,0),b=memBand();if(n>=6&&r.h[b]>=n*.6)due('heure',45,2,{h:MEM_H[b]});
+   if(G.hb&&MEM_A[G.hb])due('gout',60,2,{a:MEM_A[G.hb][0]},'gout_'+G.hb)}
+  if(L.length){let q=Math.random()*L.reduce((s,x)=>s+x[3],0);const x=L.find(y=>(q-=y[3])<0)||L[0];return tell(x[0],x[1],x[2])}
+ }
+ if(new1&&Array.isArray(T.jour)){/* « hier » seulement si c'était vraiment hier, ni deux fois de suite le même */const J=T.jour.filter((s,i)=>i!==r.j&&(v.chat===d-1||!/hier|deux jours de suite/.test(s)));if(J.length){const s=any(J);r.j=T.jour.indexOf(s);m.returnDay=d;return memFill(s)}delete r.j}
+ return null}
+/* retiré de l'île puis réinstallé : il n'a pas oublié le joueur */
+function memLeave(v){if(v&&v.talk)memOf(v).bye={fp:v.fp,talk:v.talk,chat:v.chat,qd:v.qd,met:v.met,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{})}}
+function memBack(v){const r=v&&memOf(v);if(!r||!isDict(r.bye))return;if(!v.talk){Object.assign(v,r.bye);r.n=S.days||1}delete r.bye}
 function morning(){if(morningMsg.length){say(SYS,morningMsg);morningMsg=[]}}
 function ensureDaily(){
  claimMig();ensureWeek();
@@ -7924,7 +7985,7 @@ const dayIdx=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86
 const fmtDate=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const p2=n=>String(n).padStart(2,'0');const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;const hmS=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const WXI={Soleil:'☀️',Nuages:'☁️',Pluie:'🌧️',Orage:'⛈️',Neige:'❄️','Pétales':'🌸',Sable:'🌪️',Feuilles:'🍂'};
-function syncClock(){const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const di=dayIdx(d);if(S.day!==di){const first=!S.day;S.day=di;if(!first&&!P)dayTurn();/* jeu rouvert un autre jour */if(!first&&P){newDay();if(sheet==='objectifs')openSheet('objectifs');if(mode==='play'&&!D.on&&!sheet&&!lvOn)morning()}}
+function syncClock(){const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const di=dayIdx(d),was=S.day;if(was!==di){const first=!S.day;S.day=di;if(!first&&!P)dayTurn();/* jeu rouvert un autre jour */if(!first&&P){newDay();if(sheet==='objectifs')openSheet('objectifs');if(mode==='play'&&!D.on&&!sheet&&!lvOn)morning()}}memDay(was);
  const b=Math.floor(d.getHours()/6);if(b!==S.wxb){S.wxb=b;pickWx()}if(P&&(seasonOf(d,S.ck)!==TH.season||themeFor(S.ck,TH.season,d).snow!==TH.snow))reseason();checkLogin();checkNote();joyTick();if(S.tour&&!S.tour.paid&&!tourOn()&&mode==='play'&&!D.on&&!sheet&&!lvOn&&!fading){const m=tourPayout();if(m){say(SYS,m);save()}}if(tourOn()&&S.tourMsg!==S.day&&mode==='play'&&!D.on){S.tourMsg=S.day;toast('Tournoi de pêche ! Jusqu’à 18 h, tes 3 plus gros poissons comptent.',IC.rod)}}
 function reseason(){const se=TH.season;save();S.wxb=-1;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));buildWorld();S.wxb=Math.floor(nowD().getHours()/6);pickWx();toast(se===TH.season?TH.snow?'La neige est revenue sur l’île.':'La neige a fondu sur toute l’île.':`Nouvelle saison : ${SEASONS[TH.season]} !`)}
 function twilight(){if(!S||S.inside)return 0;const h=hour(),[a,b]=TH.day;return Math.max(0,1-Math.abs(h-b)/1.3,1-Math.abs(h-a)/1.1)}
@@ -9194,7 +9255,7 @@ function addHabHouse(id){const p=HS().plot[id];if(!p)return null;const[x,z]=p;
  for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++){const i=ix(xx,zz),o=occ[i]||objs.get(xx+','+zz);if(o&&o.key&&o.kind!=='bld'&&o.kind!=='deco'){objs.delete(o.key);occ[i]=null;if(o.pd!==undefined)S.plant=(S.plant||[]).filter(q=>q.x!==o.x||q.z!==o.z)}}
  const o={kind:'bld',type:'hab_'+id,hid:id,x,z,w:2,d:2,key:'h_'+id};o.s=habHouseS(id);for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);return o}
 function habHouseDel(id){const o=objs.get('h_'+id);if(!o)return;for(let zz=o.z;zz<o.z+2;zz++)for(let xx=o.x;xx<o.x+2;xx++)if(occ[ix(xx,zz)]===o)occ[ix(xx,zz)]=null;objs.delete(o.key)}
-function habRemove(id){const H=HS();H.on=H.on.filter(x=>x!==id);delete H.plot[id];habHouseDel(id);refreshVils();save()}
+function habRemove(id){const H=HS();memLeave(vils.find(v=>v.hab===id));H.on=H.on.filter(x=>x!==id);delete H.plot[id];habHouseDel(id);refreshVils();save()}
 /* anciennes parties : au plus 6 habitants, et ceux déjà installés reçoivent une maison près de leur ancien coin */
 function habMigrate(){const H=HS();if(H.on.length>HAB_MAX)H.on=H.on.slice(0,HAB_MAX);if(!S.habMig){S.habMig=1;H.on.forEach((id,i)=>{if(H.plot[id])return;const[hx,hz]=HOMEH[i%HOMEH.length];
   for(let r=0;r<9&&!H.plot[id];r++)for(let dz=-r;dz<=r&&!H.plot[id];dz++)for(let dx=-r;dx<=r;dx++){const x=Math.floor(hx)-1+dx,z=Math.floor(hz)-2+dz;if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;
@@ -9203,7 +9264,7 @@ function habPlaceStart(id){const h=HAB.find(x=>x.id===id);if(!h)return;closeShee
  const p=HS().plot[id];dmode={k:'__hab',id,r:0,x:p?p[0]:Math.floor(P.x)-1,z:p?p[1]:Math.floor(P.z)-3,move:!!p};$('deco').hidden=false;updDeco();sync()}
 function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmode.x,dmode.z,id);if(err){sfx.no();return toast(err)}const H=HS(),move=dmode.move,x=dmode.x,z=dmode.z;if(!H.on.includes(id))H.on.push(id);
  habHouseDel(id);H.plot[id]=[x,z];const o=addHabHouse(id);stopDeco();if(P.x>=x-.2&&P.x<x+2.2&&P.z>=z-.2&&P.z<z+2.2){P.x=x+1;P.z=z+2.7}
- refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false}if(o)o.sh=.5;sfx.up();save();
+ refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false;memBack(v)}if(o)o.sh=.5;sfx.up();save();
  say({name:h.n,voice:h.voice||600},h.id==='noah'?(move?'Encore un déménagement ? Roman va dire qu’il a mal au dos. Il n’a rien porté.':h.home):move?['C’est fait, ma maison a déménagé ! J’aime bien ce nouveau coin.']:[h.home||`Merci ! Je m’installe ici, ma maison est déjà prête.`,`Tu me trouveras souvent dans les parages. Mon talent est actif : ${pkTxt(h).toLowerCase()}.`])}
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
 let habAskT=8;function habNag(dt){habAskT-=dt;if(habAskT>0)return;habAskT=6;if(mode!=='play'||!S||!S.intro||D.on||sheet||lvOn||dmode||pmode||fsh||cine||fading||!pathsHere())return;const H=HS(),id=H.on.find(x=>!H.plot[x]);if(!id)return;const h=HAB.find(x=>x.id===id);if(!h)return;habAskT=240;
