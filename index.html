@@ -8811,11 +8811,64 @@ function taleRead(id){
  if(id==='cadran')return ['Au lieu de faire tic-tac, la montre fait hou-hou.','« Ma minute ! Garde-la. Tu sauras mieux que moi comment la dépenser. J’ai laissé une plume chez toi, en haut à droite. »'];
  if(id==='plumeNuit')return [hour()<5?'La pointe écrit toute seule sur la vitre embuée.':'Un rayon de soleil traverse la plume. Une ligne apparaît sur le mur.',f.luciole?'« À dépenser sans compter, de préférence sous une baleine de lumière. »':'« Bon pour une minute à ne rien faire. Valable même les jours où tu es pressé. »']
 }
+/* S5 — Les cinq morceaux du phare */
+const beacon={
+ brise:['verreDepoli',71,50,'Le verre est encore tiède. Quand tu souffles dessus, cinq petites îles apparaissent dans la buée.','Sur le bord, une adresse gravée à l’envers. C’est la tienne.'],
+ grande:['roseVents',64,51,'L’aiguille refuse le nord. Elle suit ta poche, même quand tu changes de côté.','Tu retournes la boussole. Le mot « maison » a remplacé les quatre points cardinaux.'],
+ jardin:['lanterneBleue',76,51,'Une fleur de cuivre tintinnabule. Entre ses pétales, une luciole bleue raccommode sa lanterne.','Elle te confie une étincelle. À travers le verre, ta main devient transparente.'],
+ dent:['dentLune',78,55,'Une dent de lait grande comme ta main ! Un fil de varech la rattache à un petit mot.','« Petite souris, je grandis vite. Une pièce ne suffira plus. Je voudrais voir le port. »'],
+ or:['cleSoleil',64,55,'Une clé tourne toute seule dans le sable. En dessous, rien. Au-dessus, un rayon de soleil fait un tour complet.','Le panneton a la forme d’un escalier en colimaçon.']
+};
+Object.assign(smallTales,{
+ verreDepoli:[['...kkkk...','..kaawwk..','.kaawwaak.','kaawwaaavk','kawwaaaavk','kaaaaaavvk','.kavvvvkk.','..kkkkkk..'],'Un sixième point scintille dans le verre.'],
+ roseVents:[['.....k.....','....krk....','..kkkrkkk..','..kwrrwwk..','.kkwrywwkk.','krrryyyvvvk','.kkwwyvkkk.','..kwwvvwk..','..kkkvkkk..','....kvk....','.....k.....'],'L’aiguille pointe hors du cadre.'],
+ lanterneBleue:[['...kkk...','.k.kak.k.','kokoakook','koywwwyok','.kowwwok.','..koyok..','...kgk...','.kkkgk...','.kgggk...','..kkkk...'],'Une luciole a cousu ses initiales dans le cuivre.'],
+ dentLune:[['..kkkkkkk..','.koyyyyyok.','kwwwwwwwwkk','.kwwwwwwak.','..kwwwwak..','...kwwak...','....kwak...','....kak....','.....k.....'],'Une minuscule souris a signé le reçu.'],
+ cleSoleil:[['..kkk.....','.kywyk....','kyk.kok...','.kyyyk....','..kkkyk...','.....kyk.k','......kyyk','.......kyk','........k.'],'Un escalier enroulé autour d’un rayon.'],
+ pharePoche:[['.....k.....','....kyk....','...krrrk...','..kkkkkkk..','...kywyk...','..kkkkkkk..','...kwwwk...','...krrrk...','..krrrrrk..','..kwwwwwk..','..kwwkwwk..','.kkkkkkkkk.'],'Au bout du faisceau, la silhouette d’un tout petit requin.']
+});
+let beaconSite;
+function beaconDraw(t){
+ if(inShop()||S.city)return;
+ if(S.inside){
+  const count=Object.values(beacon).filter(([id])=>S.folds?.[id]).length;
+  if(!count)return;
+  const x=RX+roomWD()[0]/2,z=RZ+.45,a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y);
+  cx.save();
+  if(count===5){
+   const dir=RM?1:Math.cos(t*1.25);
+   cx.fillStyle='#ffeb9555';
+   for(let i=1;i<=8;i++)cx.fillRect(a+Math.round(dir*i*6)-3,b-4-(i>>1),7,1+2*(i>>1))
+  }
+  for(let i=0;i<5;i++){cx.fillStyle=i<count?'#ffde72':'#553956';cx.fillRect(a-11+5*i,b+9,3,2)}
+  cx.restore();taleMark('pharePoche',x,z,t);
+  return
+ }
+ const trip=cove();if(!trip)return;
+ const [id,X,Z]=beacon[trip.k];
+ if(beaconSite?.trip!==trip||beaconSite.world!==objs||beaconSite.land!==gnd){
+  const site={trip,world:objs,land:gnd,d:Infinity};
+  for(let z=IZ0;z<=IZ1;z++)for(let x=IX0;x<=IX1;x++){
+   const i=ix(x,z),d=Math.hypot(X-x,Z-z);
+   if(d<site.d&&gnd[i]===SA&&!occ[i]&&z<IDZ-2)Object.assign(site,{x,z,d})
+  }
+  beaconSite=site
+ }
+ if(isFinite(beaconSite.d))taleMark(id,beaconSite.x+.5,beaconSite.z+.5,t,1)
+}
+function beaconRead(id){
+ const all=Object.values(beacon),found=all.filter(([key])=>S.folds?.[key]),entry=all.find(([key])=>id===key);
+ if(entry)return [entry[3],entry[4],found.length===5?'Le dernier morceau vibre. Rentre chez toi, le phare attend au milieu du mur du fond.':'Un petit phare prend forme chez toi, au milieu du mur du fond.'];
+ if(id!=='pharePoche')return;
+ if(found.length===5)return ['Les cinq pièces s’emboîtent. Le faisceau glisse sur le mur et découpe une fenêtre dans la nuit.','Un jeune requin approche. Pour la première fois, il voit le port. Il te montre le trou dans son sourire.',S.folds.geant?'Une baleine attend au large. Sur son dos, le capitaine fourmi lève sa tasse.':'La fenêtre se referme. Une petite flaque salée reste sur le parquet.'];
+ const k=Object.keys(beacon).find(k=>!S.folds?.[beacon[k][0]]);
+ return ['Le phare de poche a retrouvé '+found.length+' de ses cinq pièces. Une carte se déroule à ses pieds.',COVES[k][0]+'. '+({brise:'La brume se lève au nord.',grande:'Une aiguille tremble au nord-ouest.',jardin:'Au nord-est, une fleur se prend pour une lampe.',dent:'À l’est, cherche le sourire auquel il manque une dent.',or:'Le soleil a perdu sa clé sur la plage ouest.'})[k]]
+}
 function foldDraw(t){
  foldHits.length=0;
  if(foldFlight&&!RM){const u=(performance.now()-foldFlight)/1900;if(u>=1)foldFlight=0;else{cx.save();for(let i=0;i<9;i++){const a=i*2.4,r=u*VW*.48;cx.fillStyle=['#fbe7a1','#9be4ce','#ffbdcb'][i%3];cx.globalAlpha=1-u;cx.fillRect(Math.round(VW/2+r*Math.cos(a)),Math.round(VH*.46+r*Math.sin(a)-u*45),4,2)}cx.restore()}}
  if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
- coastDraw(t);nightTale(t);
+ coastDraw(t);nightTale(t);beaconDraw(t);
  for(const [id,x,z] of foldSpots()){
   const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
   const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
@@ -8828,7 +8881,7 @@ function foldDraw(t){
  }
 }
 function foldRead(id){
- const note=taleRead(id)||shoreLetter(id);if(note)return note;
+ const note=beaconRead(id)||taleRead(id)||shoreLetter(id);if(note)return note;
  const marks=S.folds||={},pages=FOLDS[id].slice(1);
  if(id==='maison'){
   const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
@@ -8838,6 +8891,7 @@ function foldRead(id){
  }
  if(id==='eau'&&!marks.veilleur)pages.push('Entre minuit et cinq heures, un hibou vient ici compter les minutes.');
  if(id==='eau'&&marks.ile)pages.push('Une seconde voile devrait apparaître près de cet étang après deux heures de promenade.');
+ if(id==='ile'&&cove()&&!marks[beacon[cove().k][0]])pages.push('Un fragment de phare repose dans le sable de cette île.');
  if(id==='ile')pages.push(({or:'La clé laisse une poussière d’or sur tes doigts.',dent:'Trois morsures parfaitement alignées. Même le papier a dû nager vite.',jardin:'Une feuille bleue sert de marque-page.',grande:'Il faut retourner la carte pour trouver le nord.'})[cove()?.k]||'La brume a effacé le nom du facteur.');
  if(id==='maison'&&hour()>=19)pages.push('Une minuscule lanterne s’allume au creux du pli.');
  return pages
