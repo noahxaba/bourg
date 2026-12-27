@@ -1109,7 +1109,14 @@ button:disabled{cursor:default}
 .mbSign{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:18px;color:#a03038}.mbSign canvas{width:28px;height:28px;image-rendering:pixelated}
 #sbody .mbGift{display:flex;align-items:center;gap:12px;width:calc(100% - 8px);min-height:64px;margin:16px 4px 6px;padding:8px 14px;border:0;border-radius:0;text-align:left;font-size:17px;line-height:1.2;color:#4a2e3a;background:#ffd77a;box-shadow:0 -3px #5a3a28,0 3px #5a3a28,-3px 0 #5a3a28,3px 0 #5a3a28,inset 0 3px #ffefb4,inset 0 -4px #e0a040}
 #sbody .mbGift:active:not(:disabled){translate:0 2px}#sbody .mbGift:disabled{opacity:1;color:#8a6448;background:#f2e3c6;box-shadow:0 -3px #cdb08a,0 3px #cdb08a,-3px 0 #cdb08a,3px 0 #cdb08a}
-.mbGift canvas{flex:none;width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.mbGift small{display:block;font-size:14px;color:#8a5a28}
+.mbGift canvas{flex:none;width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.mbIcs{display:flex;flex:none;gap:4px}.mbIcs canvas[width="64"]{width:64px;height:64px}.mbIcs{align-items:center}.mbGift b{display:block;font-weight:400}
+.mbArt{display:block;width:280px;max-width:100%;height:auto;margin:14px auto 0;image-rendering:pixelated;box-shadow:0 0 0 3px #5a3a28}.mbArt.big{width:100%;box-shadow:none}
+.mbBody.mir{transform:scaleX(-1)}#sbody .mbDo,#sbody .mbInk{display:block;min-height:44px;margin:14px auto 0;padding:8px 18px;border:0;border-radius:0;font-size:17px;color:#4a2e3a;background:#f2dcb4;box-shadow:0 -3px #5a3a28,0 3px #5a3a28,-3px 0 #5a3a28,3px 0 #5a3a28}
+#sbody .mbInk{width:calc(100% - 8px);min-height:112px;margin:4px 4px 16px;color:#fff4d6;background:#4a2e5c}#sbody .mbPic{display:block;width:150px;margin:14px auto 0;padding:0;border:0;background:none}.mbPic .mbArt{width:150px;margin:0}
+.f-nuit{background:#2e2450!important;color:#c8f4d8!important;box-shadow:0 -4px #5a4a8c,0 4px #5a4a8c,-4px 0 #5a4a8c,4px 0 #5a4a8c}.f-nuit .mbBody{background:repeating-linear-gradient(#0000 0 26px,#43376e 26px 28px);text-shadow:0 0 8px #6af0a8}#sbody .f-nuit h3,.f-nuit .mbSign{color:#ffe27a}.f-nuit .mbTo{color:#b8a8dc}
+.mbCard{display:flex;align-items:center;gap:12px;margin:10px 0;padding:14px 12px;background:#3a2440;color:#fff4d6;font-size:18px;line-height:25px;outline:2px solid #c8a888;outline-offset:-6px}#sbody .mbCard p{margin:0;color:inherit;font-size:18px;line-height:25px;white-space:pre-line}.mbCard .mbArt{flex:none;width:52px;margin:0;box-shadow:none}
+.f-vers .mbBody{font-size:16px;text-align:center}
+.mbGift small{display:block;font-size:14px;color:#8a5a28}
 #ctx img[data-k="mail"]{width:26px;image-rendering:pixelated}
 </style>
 </head>
@@ -1145,6 +1152,7 @@ button:disabled{cursor:default}
 <script async src="relations.js"></script>
 <script async src="quotidien.js"></script>
 <script async src="secrets.js"></script>
+<script async src="lettres.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -3524,77 +3532,34 @@ $('sbody').addEventListener('click',e=>{if(!e.target.closest('.lkcard:not(.more)
 /* paiement : une seule validation à la fois. Seule la même vente répétée (« Vendre 1 ») peut s'enchaîner vite */
 let txT=-1e9,txK=null;const tx=(k,fn)=>{const n=performance.now();if(n-txT<500&&(!k||k!==txK))return;txT=n;txK=k;fn()};
 const lack=(have,cost,one,many)=>{const n=cost-have,e=document.createElement('p');e.className='miss1';e.textContent=`Il te manque ${n.toLocaleString('fr-FR')} ${n>1?many:one}`;return e};
-/* La poste de Bourg. Les identifiants restent stables quand les personnages déménagent. */
-const postFriends={
- noisette:['Un secret de cuisine','J’ai laissé mes pommes de terre sous bonne garde. Devant chaque cageot, une pancarte « Défense de goûter ». Ce matin, on avait tout pris. Enfin quelqu’un qui a compris mon plan !'],
- lilas:['Le bleu de cinq heures','Je voulais te peindre l’étang. Le temps de trouver le bon bleu, il était déjà rose. Si tu as un moment demain, viens t’asseoir avec moi. À deux, on devrait pouvoir le surprendre.'],
- galet:['Bruit de fond','J’ai descendu un micro sous le ponton. Des bulles, une pince de crabe, puis un formidable coup de tonnerre. C’était ton pas sur la première planche. Tu as fait sursauter tout un banc de sardines.'],
- basalte:['Le petit éclat','En sculptant un géant, j’ai fait sauter un éclat de marbre. Il avait exactement la forme de ton nez. Le géant attendra. J’ai commencé le reste de ton portrait.'],
- brume:['La dernière lampe','En rentrant de ma tournée, j’ai vu une fenêtre encore éclairée. Je me suis assise un instant sur le seuil. J’avais oublié combien ça repose, de savoir que quelqu’un veille aussi.'],
- pepin:['Une place au soleil','J’ai déplacé les salades pour faire une place à notre banc. Le roi aurait demandé pourquoi. Toi, je sais que tu te serais déjà assis.'],
- mirabelle:['Le luxe du détour','Je suis parti chercher du bois. J’ai pris le chemin le plus long, puis le plus long des deux suivants. Je suis rentré sans bois et avec une journée entière à moi.'],
- praline:['La tour penchée','Mon gâteau de sept étages penche vers ta maison. J’accuse le vent. Mon apprenti affirme que c’est toi qui as mangé le rez-de-chaussée. Je ne lui ai pas dit que c’était moi.'],
- cabestan:['Une paire de trop','J’ai pris deux paires de moufles pour ma prochaine expédition. Pourtant, j’ai bien compté mes mains. Je crois que j’espérais que tu viendrais.'],
- griotte:['Il était une deuxième fois','La première fois, le loup a mangé la galette. La deuxième, tu lui as demandé pourquoi il avait si faim. Je dois reprendre tout le conte. Merci.'],
- boussole:['Erreur de mesure','Sur ma carte, le retour de chez toi est deux fois plus court que l’aller. J’ai refait les calculs. Le temps que nous passons à nous dire au revoir n’entre dans aucune échelle.'],
- cerfeuil:['Espèce inconnue','Une fleur a poussé entre les pages de mon herbier. Elle n’a ni racines ni parfum. Après examen, c’est un dessin. Je la classe tout de même parmi les vivaces.'],
- sesame:['Le tour raté','J’ai fait disparaître une pièce pour toi. Impossible de la retrouver. Si quelque chose tinte dans cette enveloppe, applaudis bien fort, je devrais t’entendre.'],
- aurore:['Le deuxième ciel','J’ai pointé ma lunette vers le bas hier soir. Dans l’étang, une étoile avançait à contre-courant. Il faudra qu’on examine ce petit voilier de plus près. Avec un appareil photo, peut-être ?'],
- majolique:['L’empreinte','J’avais presque fini mon plat quand un escargot a traversé l’émail frais. Sa trace est la plus belle ligne que j’aie jamais faite. Nous avons signé tous les deux.'],
- givre:['Six branches','Un flocon a fondu sur ma manche avant la photo. J’ai dessiné de mémoire cinq de ses branches. Je garde la sixième pour le jour où tu me diras ce que tu y voyais.'],
- lafontaine:['La fourmi et le capitaine','Une fourmi voulut prendre la mer. On lui dit que ses pattes étaient trop courtes. Elle plia cette lettre en quatre et prit le large. La morale arrivera par le prochain bateau.'],
- eiffel:['La poutre de travers','J’ai vérifié le pont trois fois. Une seule planche grince. J’allais la changer quand j’ai reconnu le bruit de tes pas. J’ai rangé mes outils.'],
- curie:['Témoin lumineux','J’ai posé deux bocaux vides sur le rebord de la fenêtre. Un seul brille dans le noir. Après une nuit de mesures, je peux l’affirmer, une luciole sait très bien dévisser un couvercle.'],
- verne:['Chapitre introuvable','Mon navire a traversé sept mers, plongé sous la glace et dépassé la lune. Pour la dernière page, je cherche encore les mots qui racontent la joie de revoir une lumière chez soi.'],
- vinci:['À lire dans un miroir','J’ai dessiné une machine à plier les lettres. Elle fonctionne à merveille. Pour la déplier, il faudrait reconstruire la machine à l’envers. Je t’écris donc à la main.'],
- cleopatre:['Décret très confidentiel','J’ai fait apporter deux trônes au bord de l’eau. Les pieds se sont enfoncés dans le sable. Nous nous assiérons par terre. Pour une fois, personne ne saura qui de nous deux règne ici.'],
- einstein:['Une expérience à refaire','Nous avons parlé cinq minutes. Ma montre en a compté quarante. Pour écarter un défaut de l’instrument, je propose de recommencer demain.'],
- hugo:['Le mot manquant','J’ai cherché toute la nuit une rime à « toujours ». Un enfant a frappé à ma porte, m’a dit « bonjour » et s’en est allé. Les poètes devraient ouvrir plus souvent.'],
- chaplin:['Une lettre muette','Je soulève mon chapeau. Une colombe en sort. Je m’incline. Une deuxième en sort. Je regarde dans le chapeau. Deux petits yeux me regardent. Rideau.'],
- baker:['Les premiers rangs','En répétition, les chaises vides me donnent le trac. Alors je pose ton nom sur la première. Dès que je rate un pas, j’imagine ton rire et tout repart.'],
- noah:['Le partage de Roméo','À Jouy-en-Josas, Roman, Joseph, Roméo et moi avons voulu partager 41 en quatre parts égales. Roméo a proposé de garder le reste. Depuis, il choisit tous les nombres impairs.'],
- mozart:['Le silence du milieu','J’avais laissé une mesure vide en attendant une idée. Tu as ri juste à cet instant. Maintenant que j’ai entendu ce qui manquait, je ne sais plus comment le noter.']
-};
-const postStudio='L’équipe de Bourg',MB_TXT='Ta boîte aux lettres est accrochée à ta maison, près de la porte. Quand une enveloppe en sort, quelque chose t’attend dedans.\n\nVoici une jardinière, pour fleurir ton entrée.';
+/* ===== Courrier : peu de lettres, toutes différentes (textes et cadeaux dans lettres.js, demande de Noah) =====
+   Le facteur passe une seule fois par vrai jour, à la première connexion : une lettre au plus, et trois jours au moins entre deux lettres. Rien n'arrive dans la journée.
+   S.post = {items: lettres reçues (texte gardé en entier), rd: jour du dernier passage, last: jour de la dernière lettre}. queue et wait ne servent plus, on les garde pour les anciennes parties. */
+const POST_GAP=3;
 function postOffers(){
- const st=S.stats||{},f=S.folds||{},out=[];
- function add(id,ok,from,title,body,gift){if(ok)out.push({id,from,title,body,gift})}
- add('bonjour',true,postStudio,'Ta toute première adresse','Le facteur nous a demandé le numéro de ta maison. On lui a répondu « là où quelqu’un commence à se sentir chez soi ». Il t’a trouvé !\n\n'+MB_TXT,'bac_fleurs');
- add('planche',st.craft>0,'Barnabé Farfouille','La première vis','J’ai entendu ton établi depuis la boutique. Toc, toc, silence… puis toc. C’est exactement le bruit que fait quelqu’un qui vient de comprendre comment ça marche.\n\nGarde ce tabouret. La prochaine fois, je viens regarder.','tabouret');
- add('retour',S.days>=2,postStudio,'Le chemin du retour','Au premier passage, il a fallu indiquer le chemin au facteur. Aujourd’hui, il a reconnu tes traces tout seul.\n\nUn conseil pour tes promenades. Une photo du petit voilier de l’étang réserve une surprise au tirage.',35);
- add('peche',st.poisson>0,'La poste du ponton','Avis de recherche','Un poisson prétend avoir vu une silhouette immense, les pieds bien au sec, au bout de son fil. Si tu reconnais cette personne, merci de lui remettre la prime.',25);
- add('toit',st.maison>0,'Côme Songetoit','Une clé en trop','Dans ma poche, après le chantier, il restait une clé en papier. Elle ne tourne dans aucune serrure.\n\nRegarde l’enveloppe sur le mur du fond, chez toi. Je crois que le premier locataire t’a laissé un mot.','lanterne');
- add('cinq',S.lv>=5,postStudio,'Cinq petites lignes','Sur le premier plan de Bourg il y avait cinq traits. Un pour la rivière, quatre pour les murs de ta maison. Au niveau 5, tu en as déjà fait tout un lieu de vie.\n\nVoici de quoi tracer la suite.',50);
- add('mer',st.ticket>0,'La poste du ponton','Retour à l’expéditeur','Le sac postal est revenu plein de sable. Au fond, une étiquette porte la mention « Phare, en cinq colis ». Sur ta prochaine île, inspecte la plage avant de repartir.',40);
- add('image',Object.keys(S.prints||{}).length>=1,'Le laboratoire de Bourg','Un défaut de pellicule ?','Le tirage que tu as rapporté montre quelque chose que le viseur n’a pas vu. On a nettoyé la lentille trois fois. Ça persiste.\n\nSur chaque tirage, un détail indique où aller ensuite. En attendant, ne répare surtout rien.',30);
- add('semaine',S.days>=7,postStudio,'Sept jours à ton adresse','Une semaine de visites, même espacées, ça laisse des traces. Le facteur a pris l’habitude de déjeuner près de chez toi.\n\nIl laisse une place à côté de lui.','banc');
- add('dix',S.lv>=10,postStudio,'Le plan déborde','Niveau 10. Nous avons dû ajouter une feuille au premier plan de Bourg. Cette fois, nous avons laissé les bords blancs. C’est à toi de décider où la route s’arrête.',100);
- add('ciel',f.geant,'Le capitaine de La Miette','Poste restante, étang de Bourg','Bien arrivé. La traversée sur le dos de ma nouvelle amie fut excellente. Seul incident, la tasse de la cabine a glissé par-dessus bord. Si tu la retrouves, elle est à toi.\n\nP.-S. La fourmi qui porte ce pli est ma sœur. Merci de ne pas souffler.',15);
- const read=id=>S.post?.items.some(x=>x.id===id&&x.read);
- add('sans_numero',read('bonjour'),'Le facteur','Une lettre sans numéro','En relevant le petit drapeau de ta boîte, j’ai trouvé un pli coincé dessous. Il est adressé « À la maison qui n’existe pas encore ». L’encre est ancienne, mais le papier sent le bois frais.\n\nJe l’ai glissé sous le papier peint chez toi. Si tu trouves le nom de la personne qui l’a écrit, préviens-moi.',null);
- add('trace',read('sans_numero')&&f.galerie&&f.bric,'Le facteur','La trace du crayon','Barnabé m’a prêté le double de son bon de livraison. J’ai frotté la feuille avec un crayon. Sous les lignes du toit, un mot est apparu.\n\n« Retour ». Pour la première fois depuis trente ans de tournée, j’ai oublié de finir ma tartine.',25);
- add('signature',read('trace')&&f.maison&&mailComplete(f)&&S.foldTime>=7200,'Le facteur','L’écriture du premier jour','J’ai comparé le pli et le registre de ton arrivée. La même façon de faire danser les lettres sur la ligne. Tu t’étais écrit avant même de connaître ton adresse !\n\nJe te laisse ma guirlande. Accroche-la où tu veux. Quand je la verrai, je saurai que je suis arrivé.','fanion');
- for(const v of vils){
-  const key=v.hab||v.id.replace(/^h_/,''),letter=postFriends[key];
-  if(v.met&&letter&&flvl(v)>=2)add('ami_'+key,true,v.name,letter[0],letter[1],key==='noah'?41:20)
- }
+ const st=S.stats||{},f=S.folds||{},T=window.LETTRES,out=[],had=id=>S.post.items.some(x=>x.id===id),read=id=>S.post.items.some(x=>x.id===id&&x.read);
+ const put=(id,L,from,v)=>{if(!L||had(id))return;let b=L.b;if(v&&L.ps){const g=postSouv(v);if(g)b+='\n\n'+L.ps.replace('{o}',memObj(g))}
+  const n=S.name||'toi';out.push({id,from,title:L.t,body:b.replace(/\{nom\}/g,(q,i)=>i?n:n.charAt(0).toUpperCase()+n.slice(1)),...(L.g?{gift:L.g}:{}),...(L.f?{f:L.f}:{})})};
+ for(const [k,ok] of [['bonjour',1],['an',S.days>=365],['cent',S.days>=100],['mois',S.days>=30],['signature',read('trace')&&f.maison&&mailComplete(f)&&S.foldTime>=7200],['trace',read('sans_numero')&&f.galerie&&f.bric],['ciel',f.geant],['mer',st.ticket>0],['toit',st.maison>0],['sans_numero',read('bonjour')],['miette',S.days>=5&&!had('retour')]])if(ok)put(k,T.poste[k],T.poste[k].de);
+ /* les amis, du plus proche au plus récent ; une lettre du facteur ne passe jamais deux fois de suite devant eux */
+ const am=[...vils].filter(v=>v.met&&flvl(v)>=3).sort((a,b)=>b.fp-a.fp),n=out.length;for(const v of am){const k=v.hab||v.id.replace(/^h_/,'');put('pli_'+k,T.ami[k],v.name,v)}
+ if(n&&out.length>n&&S.post.items[0]&&!/^(ami|pli)_/.test(S.post.items[0].id))out.unshift(...out.splice(n,1));
  return out
 }
-let postSelected='',postFilter='tout',postPulse=0;
+/* le dernier cadeau offert à cet habitant (mémoire des habitants) */
+function postSouv(v){const g=isDict(S.mem)&&isDict(S.mem[v.id])&&S.mem[v.id].g;if(!isDict(g))return null;const L=Object.keys(g).filter(k=>Array.isArray(g[k])&&(BEASTZ[k]||MEM_O[k]));return L.sort((a,b)=>g[b][1]-g[a][1])[0]||null}
+let postSelected='',postFilter='tout',postPulse=0,postMir='';
 function postDue(){
- const box=S.post||={items:[],queue:[],wait:0};
- const known=new Set([...box.items,...box.queue].map(m=>m.id));
- for(const m of postOffers())if(!known.has(m.id)){
-  known.add(m.id);box.queue.push({...m,to:S.name||'Voisin'})
- }
- if(!box.queue.length||box.wait>0&&box.day===S.day)return;
- const first=!postCount(),m=box.queue.shift();m.day=S.days||1;box.items.unshift(m);
- box.wait=120;box.day=S.day;save();
- /* un seul message quand la boîte était vide : ensuite, le drapeau levé suffit */if(first&&!sheet)toast('Le facteur est passé. Une lettre t’attend dans ta boîte.',IC.mail)
+ const box=S.post||={items:[],queue:[],wait:0};box.queue=[];
+ if(!window.LETTRES)return;/* en mode test, le jour du jeu fait foi : on peut avancer la date */
+ const d=TEST?S.day:dayIdx(new Date()),first=!box.items.length,ok=(l,n)=>!isNum(l)||d-l>=n||l>d+1;
+ if(!first&&!ok(box.rd,1))return;box.rd=d;
+ const m=(first||ok(box.last,POST_GAP))&&postOffers()[0];if(!m)return void save();
+ m.to=S.name||'Voisin';m.day=S.days||1;box.items.unshift(m);box.last=d;save();
+ if(!sheet)toast(m.from==='Le facteur'?'Le facteur t’a laissé une lettre, signée de sa main.':`Le facteur est passé. ${m.from} t’a écrit.`,IC.mail)
 }
 function postTick(dt){
  if(!S.intro||!tutoDone()||document.hidden||sheet||D.on||cine||fading||lvOn||dmode||pmode)return;
- if(S.post?.wait>0)S.post.wait=Math.max(0,S.post.wait-dt);
  if((postPulse-=dt)>0&&S.post)return;
  postPulse=3;if(!MB)mboxPut();postDue()
 }
@@ -3602,20 +3567,18 @@ function postCount(){
  const items=S.post?.items||[];
  let n=0;for(const m of items)if(!m.read||m.gift&&!m.taken)n++;return n
 }
+/* cadeau : une liste [[quoi, combien]] ; les anciennes lettres ont un nombre de pièces ou une seule décoration */
+const postGift=m=>Array.isArray(m.gift)?m.gift:typeof m.gift==='number'?[['coin',m.gift]]:m.gift?[[m.gift,1]]:[];
 function postClaim(m){
  if(stale||!m.gift||m.taken||!S.post?.items.includes(m))return false;
- const k=m.gift,money=typeof k==='number',bag=money?S:S.dinv,key=money?'coins':k;
- if(!money&&!DECO[k])return false;
- const old=bag[key];bag[key]=(old||0)+(money?k:1);m.taken=true;
- if(!save()){
-  if(old===undefined)delete bag[key];else bag[key]=old;
-  delete m.taken;return false
- }
+ const L=postGift(m);if(L.some(([k,n])=>!isNum(n)||k!=='coin'&&k!=='star'&&!DECO[k]))return false;
+ const old=[S.coins,S.stars,{...S.dinv}];for(const [k,n] of L)if(k==='coin')S.coins+=n;else if(k==='star')S.stars+=n;else S.dinv[k]=(S.dinv[k]||0)+n;
+ m.taken=true;if(!save()){[S.coins,S.stars,S.dinv]=old;delete m.taken;return false}
  return true
 }
 function openPost(){
  if(!tutoDone())return toast('Termine ton installation pour recevoir ton courrier.');
- postSelected='';postDue();postFilter=postCount()?'neuf':'tout';openSheet('poste')
+ postSelected='';postFilter=postCount()?'neuf':'tout';openSheet('poste')
 }
 /* ===== Boîte aux lettres : accrochée à la façade de la maison (demande de Noah), jamais un bouton de l'écran =====
    MB = la boîte (ni case, ni collision : elle n'est pas dans occ). MB_AT = sa place sur chacune des 8 maisons, depuis le centre du dessin : [x, hauteur, façade], entre la porte et une fenêtre.
@@ -3633,6 +3596,7 @@ function mboxSpr(fl,post){const sn=TH.snow?1:0,k=[fl,post?1:0,sn].join();if(mbox
  r(12,y+4,1,2,'#8a5a1c');if(fl===2){r(12,y-4,1,8,'#c88a2c');r(13,y-4,2,3,'#ffd36b')}else if(fl){r(12,y+2,1,2,'#c88a2c');r(13,y,2,3,'#ffd36b')}else{r(12,y+6,1,3,'#c88a2c');r(12,y+8,2,2,'#ffd36b')}
  return mboxS[k]={c,w:15,h:24,ax:6,ay:post?23:y+9}}
 function mboxPlace(){const [x,z,w,d]=homeFoot(),a=MB_AT[H().lv]||MB_AT[0];return{x:x+w/2+a[0],y:H().lv?a[1]:0,z:z+d/2+a[2],k:z+d+.002}}
+const MB_TXT='Ta boîte aux lettres est accrochée à ta maison, près de la porte. Quand une enveloppe en sort, quelque chose t’attend dedans.\n\nVoici une jardinière, pour fleurir ton entrée.',postStudio='L’équipe de Bourg';
 /* anciennes parties : la première lettre ne demande plus de poser la boîte. Un cadeau déjà reçu reste au joueur ; s'il ne l'est pas, la jardinière le remplace. */
 function mboxOld(){delete S.mbx;for(const m of [...S.post?.items||[],...S.post?.queue||[]])if(m.id==='bonjour'&&(m.gift==='boite_lettres'||/plantée devant/.test(m.body))){if(!m.taken)m.gift='bac_fleurs';m.body=String(m.body).split('\n\n')[0]+'\n\n'+(m.gift==='boite_lettres'?MB_TXT.split('\n\n')[0]:MB_TXT)}}
 function mboxPut(){
@@ -3665,7 +3629,7 @@ const MB_FROM={'Barnabé Farfouille':['#f0c890',()=>kpS('bric',{}),[19,25,27]/* 
 MB_FROM[postStudio]=['#f6c0a0',()=>IC.house];
 const MB_BG=['#f6c0a0','#a8d8b8','#c8b8ec','#f4d488','#a8c4e8','#f0b0c0'];
 function mbBoat(){return spr(['.....k.....','.....kw....','....rkww...','...rrkwww..','..rrrkwwww.','.....k.....','kkkkkkkkkkk','ktttttttttk','.kTTTTTTTk.','..kkkkkkk..'],{k:'#5a3a28',w:'#fffdf6',r:'#e04040',t:'#c8945e',T:'#a8744e'})}
-const mbHero=m=>{const k=m.id.startsWith('ami_')&&m.id.slice(4),v=k&&vils.find(v=>(v.hab||v.id)===k&&v.S),h=k&&HAB.find(h=>h.id===k);return v?v.S:h?habSet(h):null};
+const mbHero=m=>{const k=/^(ami|pli)_/.test(m.id)&&m.id.slice(4),v=k&&vils.find(v=>(v.hab||v.id)===k&&v.S),h=k&&HAB.find(h=>h.id===k);return v?v.S:h?habSet(h):null};
 /* n'importe quel dessin, centré, à la plus grande taille entière qui tient ; un personnage est cadré sur la tête */
 function mbFit(g,c,x,y,w,h){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;
  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>40){a=Math.min(a,i);e=Math.max(e,i+1);b=Math.min(b,j);f=Math.max(f,j+1)}
@@ -3684,12 +3648,43 @@ function mbStamp(m,big){
 /* tête et épaules, à la taille du dessin d'origine */
 function mbHead(g,s,x,y,at){const c=s.c||s;if(at)return g.drawImage(c,at[0],at[1],at[2],Math.round(at[2]*22/18),x,y,18,22);const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let top=c.height,a=c.width,b=0;
  for(let j=0;j<c.height&&top===c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>120){top=j;break}
+ /* un chignon haut ne doit pas pousser le visage hors du timbre */for(let j=top;j<Math.min(c.height,top+8);j++){let n=0;for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>120)n++;if(n>=12){top=Math.max(top,j-1);break}}
  for(let j=top;j<Math.min(c.height,top+20);j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>120){a=Math.min(a,i);b=Math.max(b,i+1)}
  const w=b-a>22?b-a:18,h=Math.round(w*22/18);g.drawImage(c,Math.round((a+b)/2-w/2),top-1,w,h,x,y,18,22)}
 /* enveloppe fermée par un cachet de cire, ou ouverte */
 function mbEnv(open){const c=open?spr(['...kkkkkkkk...','..kwwwwwwwwk..','..kwllllllwk..','.kkwwwwwwwwkk.','kakwlllllwwkak','kaakwwwwwwkaak','kaaakkkkkkaaak','kaaaaaaaaaaaak','kaaaaaaaaaaaak','kAAAAAAAAAAAAk','.kkkkkkkkkkkk.'],{k:'#5a3a28',w:'#fffdf6',l:'#d8b890',a:'#f2dcb4',A:'#dcbc8c'})
  :spr(['.kkkkkkkkkkkk.','kAaaaaaaaaaaAk','kaAaaaaaaaaAak','kaaAaaaaaaAaak','kaaaArrrrAaaak','kaaaarRRraaaak','kaaaarRRraaaak','kaaaaarraaaaak','kaaaaaaaaaaaak','kAAAAAAAAAAAAk','.kkkkkkkkkkkk.'],{k:'#5a3a28',a:'#ffeec8',A:'#dcbc8c',r:'#a03038',R:'#e05a50'});
  const cv=pick(c);cv.style.cssText='width:36px';return cv}
+/* le vrai objet, tel qu'il sera posé dehors */
+const postPic=k=>{const [c,g]=mk(64,64);g.imageSmoothingEnabled=false;mbFit(g,(GRAND[k]&&grdBase({k,x:0,z:0,r:0})||decoS(k)).c,0,0,64,64);return c};
+const postGt=(k,n)=>k==='coin'?`${nFr(n)} pièces`:k==='star'?`${n} diamant${n>1?'s':''}`:DECO[k]?DECO[k][0]:'Surprise';
+/* papiers particuliers : une feuille propre à certains habitants (clé f de lettres.js). Rien n'est à gagner ni à rater, c'est la façon d'écrire de chacun. */
+function postForm(m,btnOf,txt){
+ const body=del('div','mbBody',txt),art=(W,H,draw,cls)=>{const [c,g]=mk(W,H);g.imageSmoothingEnabled=false;draw(g,c);c.className='mbArt'+(cls||'');return c};
+ if(m.f==='miroir'){const on=postMir===m.id;body.classList.toggle('mir',!on);const b=btnOf('mbDo',()=>{const v=body.classList.toggle('mir');postMir=v?'':m.id;b.textContent=v?'Lire dans le miroir':'Remettre à l’envers';sfx.sel()},on?'Remettre à l’envers':'Lire dans le miroir');return[b,body]}
+ if(m.f==='film'){const A=mbHero(m),P=txt.split('\n\n');return P.map((t,i)=>{const e=del('div','mbCard');if(A){const s=[A.down[0],A.side?.[1],A.down[0],A.up?.[0]][i%4]||A.down[0];e.append(art(26,34,g=>g.drawImage(s.c||s,Math.round(13-(s.w||(s.c||s).width)/2),34-(s.c||s).height)))}e.append(del('p','',t));return e})}
+ if(m.f==='cache'){const [,a,h,z]=txt.match(/^([^]*?)\[([^]*)\]([^]*)$/)||[0,txt,'',''];if(!h)return[body];body.textContent=a.trim();const open=()=>{const e=del('div','mbBody',(h+z).trim());return e};if(m.taken||postMir===m.id)return[body,open()];
+  const b=btnOf('mbInk',()=>{postMir=m.id;sfx.pick();b.replaceWith(open())},'Frotter la tache');return[body,b]}
+ if(m.f==='tableau')return[art(140,74,postPond),body];
+ if(m.f==='flocon'){let n=postMir===m.id?6:5;const c=art(75,75,g=>postFlake(g,n)),b=btnOf('mbPic',()=>{if(n>5)return;n=6;postMir=m.id;postFlake(c.getContext('2d'),6);sfx.up()},c);b.setAttribute('aria-label','Dessiner la sixième branche');return[b,body]}
+ if(m.f==='carte'){const w=wmBourg(357).c;return[art(w.width,w.height,g=>g.drawImage(w,0,0),' big'),body]}
+ if(m.f==='portee'){let on=0,raf=0;const c=art(140,46,g=>postNotes(g,-1)),b=btnOf('mbDo',()=>{if(on)return;on=1;b.textContent='…';POST_AIR.forEach(([n,,t])=>tone(POST_HZ[n],.32,'triangle',.06,t*.3));const t0=performance.now(),st=now=>{const q=(now-t0)/300;if(!c.isConnected)return;if(q>17){on=0;postNotes(c.getContext('2d'),-1);b.textContent='Rejouer';return}postNotes(c.getContext('2d'),q);raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)},'Jouer la portée');return[c,b,body]}
+ return[body]
+}
+/* l'étang de Monet, à cinq heures : ciel doré, reflets et nénuphars en touches */
+function postPond(g){const W=140,H=74,q=(i,j,k)=>hash3(i,j,k),S1=['#f6c8a8','#f0b0b8','#c8a8dc','#a8b8e8'],E1=['#7a8cc8','#6a9ab8','#8a84c4','#5a8a9c'];
+ for(let j=0;j<H;j+=2)for(let i=0;i<W+4;i+=4){const o=j<26?0:1,a=o?E1:S1,k=o?(q(i>>3,j,3)*4|0):Math.min(3,Math.max(0,Math.round(j/9+q(i,j,4)*1.6-.8)));g.fillStyle=a[o?k:3-k];g.fillRect(i-(j>>1)%4,j,5,2)}
+ for(let i=0;i<W;i+=3){const h=5+q(i>>3,1,9)*9;g.fillStyle=['#4a7a68','#5c8c6a','#6a6a9c'][q(i,2,9)*3|0];g.fillRect(i,27-h,4,h);g.fillStyle='#4a6a8c88';g.fillRect(i,28,3,h*.8)}
+ for(let k=0;k<16;k++){const x=q(k,5,2)*W|0,y=40+q(k,6,2)*30|0,w=7+(y-38)/5|0;g.fillStyle='#3f7a66';g.fillRect(x,y,w,2);g.fillStyle='#7cb088';g.fillRect(x+1,y,w-3,1);if(k%2){g.fillStyle='#f4a0b8';g.fillRect(x+2,y-2,3,2);g.fillStyle='#fff4d6';g.fillRect(x+3,y-2,1,1)}}
+ /* le pont laissé en blanc */g.fillStyle='#fff9e8';for(let i=0;i<54;i++){const y=30-Math.round(Math.sin(i/53*Math.PI)*8);g.fillRect(43+i,y,1,3);if(i%9===0)g.fillRect(43+i,y-6,1,6);g.fillRect(43+i,y-6,1,1)}
+}
+/* le flocon de Bentley : cinq branches, la sixième attend */
+function postFlake(g,n){g.fillStyle='#3a4a7c';g.fillRect(0,0,75,75);for(let b=0;b<6;b++){const a=-Math.PI/2+b*Math.PI/3+Math.PI/3,on=b<n,dot=(r,s,c)=>{g.fillStyle=c;g.fillRect(Math.round(37+Math.cos(a)*r+Math.cos(a+Math.PI/2)*s)-1,Math.round(37+Math.sin(a)*r+Math.sin(a+Math.PI/2)*s)-1,2,2)};
+  if(!on){for(let r=8;r<32;r+=5)dot(r,0,'#6a7cb0');continue}for(let r=3;r<33;r++)dot(r,0,'#f4f8ff');for(const [r0,l] of [[12,5],[19,9],[26,5]])for(let k=1;k<=l;k++)for(const s of[-1,1])dot(r0+k*.6,s*k*.85,k===l?'#a8d0ff':'#dce8ff')}
+ g.fillStyle='#fff4d6';g.fillRect(35,35,4,4)}
+/* « Ah ! vous dirai-je, maman », chanson du domaine public que Mozart a variée : [note, durée, temps] */
+const POST_HZ={do:523,re:587,mi:659,fa:698,sol:784,la:880},POST_AIR=(()=>{let t=0;return'do do sol sol la la sol. fa fa mi mi re re do.'.split(' ').map(x=>{const d=x.endsWith('.')?2:1,r=[x.replace('.',''),d,t];t+=d;return r})})();
+function postNotes(g,q){g.fillStyle='#fffdf6';g.fillRect(0,0,140,46);g.fillStyle='#c8a888';for(let i=0;i<5;i++)g.fillRect(2,11+i*5,136,1);for(const [n,d,t] of POST_AIR){const i=Object.keys(POST_HZ).indexOf(n),x=8+t*8,y=36-Math.round(i*2.5),on=q>=t&&q<t+d,c=on?'#d84a3a':'#4a2e3a',u=on?1:0;g.fillStyle=c;if(!i)g.fillRect(x-2,y+1,9,1);g.fillRect(x,y-u,5,3);g.fillRect(x+1,y-1-u,3,5);g.fillRect(x+4,y-12-u,1,12);if(d>1){g.fillStyle='#fffdf6';g.fillRect(x+1,y-u,3,2)}}}
 /* en-tête : la vraie maison, la vraie boîte et le facteur Cheval, sous le ciel du moment */
 function mbScene(){
  const el=del('div','mbHead'),W=300,D=78,hs=homeSpr(H()),[c,sk]=mk(W,D),[c2,g]=mk(W,D),V=cielView(W,D,.72);cielDraw(sk,V,{h:hour(),wx:S.wx,ph:moonPh(nowD())},0);
@@ -3709,13 +3704,13 @@ function postTab(B){
   const nav=del('div','mbNav');nav.append(btnOf('sback',()=>{sfx.sel();go('')},'← Boîte aux lettres'),btnOf(m.star?'on':'',()=>{m.star=!m.star;sfx.sel();save();go(m.id)},m.star?'★ Gardée':'☆ Garder'));B.append(nav);
   const paper=del('article','mbPaper'),top=del('div','mbTop'),tx=del('div'),sg=del('div','mbSign');
   tx.append(del('h3','',m.title),del('div','mbTo','Pour '+m.to));top.append(tx,mbStamp(m,1));sg.append(del('b','',m.from));
-  paper.append(top,del('div','mbBody',m.body.replace(/ ([»!?:;])/g,'\u00a0$1').replace(/« /g,'«\u00a0')),sg);B.append(paper);
+  if(m.f)paper.classList.add('f-'+m.f);paper.append(top,...postForm(m,btnOf,m.body.replace(/ ([»!?:;])/g,'\u00a0$1').replace(/« /g,'«\u00a0')),sg);B.append(paper);
   if(m.gift){
-   const coins=typeof m.gift==='number',label=coins?m.gift+' pièces':DECO[m.gift][0],tx=del('span','',label);tx.prepend(del('small','',m.taken?'Cadeau reçu':'Un cadeau dans l’enveloppe'));
+   const L=postGift(m),tx=del('span'),ics=del('span','mbIcs');tx.append(del('small','',m.taken?'Cadeau reçu':'Dans l’enveloppe'),...L.map(([k,n])=>del('b','',postGt(k,n))));ics.append(...L.map(([k])=>pick(k==='coin'?IC.coin:k==='star'?IC.star:postPic(k))));
    const b=btnOf('mbGift',()=>{
     if(!postClaim(m))return toast('Le cadeau est toujours dans ta lettre. Vérifie la sauvegarde.');
-    sfx.up();go(m.id);toast(coins?'+'+label:label+' · Décoration rangée dans ton inventaire.')
-   },pick(coins?IC.coin:decoThumb(m.gift)),tx);b.disabled=!!m.taken;B.append(b)
+    sfx.up();go(m.id);sync();toast(L.map(([k,n])=>postGt(k,n)).join(' · ')+(L.some(([k])=>DECO[k])?', dans ton inventaire':''),IC.gift)
+   },ics,tx);b.disabled=!!m.taken;B.append(b)
   }
   return
  }
@@ -3730,7 +3725,7 @@ function postTab(B){
   tx.append(del('b','',x.from),del('i','',x.title),del('small','',(x.star?'★ ':'')+'Jour '+x.day+(gift&&x.read?' · Cadeau à prendre':'')));
   inn.append(btnOf('mbRow'+(x.read&&!gift?' old':''),()=>{sfx.sel();go(x.id)},mbStamp(x),tx,x.read&&gift?mbGiftIc():mbEnv(x.read)))
  }
- red.append(inn);B.append(red,del('p','mbNote','Tes lettres restent dans la boîte, même après lecture.'))
+ red.append(inn);B.append(red,del('p','mbNote','Le facteur passe de temps en temps, avant ta première visite du jour.'))
 }
 const mbGiftIc=()=>{const c=pick(IC.gift);c.style.cssText='width:32px';return c};
 function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={poste:[['poste','Boîte aux lettres']],profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
