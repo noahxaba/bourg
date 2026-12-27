@@ -10236,7 +10236,7 @@ function isleObjects(seed){if(ISK)return fiObjs();if(cove())return coveObjects(c
 const curMap=()=>S.isle===3?'fete':S.isle===2?'myst':S.isle?'ile':S.city?'galerie':'bourg';
 let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key);if(occ[ix(visObj.x,visObj.z)]===visObj)occ[ix(visObj.x,visObj.z)]=null;visObj=null}if(S)delete S.vis}
 /* le visiteur de l'île (S.vis = son identifiant) : il est toujours là si on ferme le jeu avant de lui avoir parlé */
-function visPut(){const id=S.vis,h=id&&(petDef(id)||HAB.find(x=>x.id===id));if(!h||h.sp?PS().got[id]:!h||HS().got[id])return;const o=addBld('visiteur',VIX,VIZ,1,1);if(h.sp){visS=petSet(h).down;o.s=visS[0];o.pet=id}else{visS=habSet(h);o.s=visS.down[0];o.hab=id}visObj=o}
+function visPut(){const id=S.vis,h=id&&(petDef(id)||HAB.find(x=>x.id===id));if(!h||(h.sp?PS():HS()).got[id])return;/* pas de visiteur, ou déjà accueilli : l'île reste vide */const o=addBld('visiteur',VIX,VIZ,1,1);if(h.sp){visS=petSet(h).down;o.s=visS[0];o.pet=id}else{visS=habSet(h);o.s=visS.down[0];o.hab=id}visObj=o}
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
 function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=habL().filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!x.secret&&!x.ev&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
 const MYST_P=2500;
