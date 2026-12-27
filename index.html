@@ -1109,6 +1109,8 @@ button:disabled{cursor:default}
  <div id="std" role="img" aria-label="Studio Nova"><i class="s1"></i><i class="s2"></i><i class="x" style="left:88%;top:36%;--d:1s"></i><i class="x" style="left:12%;top:21%;--d:1.7s"></i><i class="x" style="left:24%;top:81%;--d:.6s"></i><i class="lg"></i><i class="et"></i><i class="tk"><i class="so"></i><i class="vw"><i class="pl"></i></i></i></div>
  
 </div>
+<script async src="souvenirs.js"></script>
+<script async src="dialogues.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2996,7 +2998,7 @@ function parseVillage(raw){if(!raw)return null;try{const v=JSON.parse(raw);retur
 const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(C,v),()=>'france'],seed:[isNum,()=>(Math.random()*1e9)|0],coins:[isNum,()=>150],stars:[isNum,()=>0],lv:[v=>isNum(v)&&v>=1,()=>1],xp:[isNum,()=>0],off:[isNum,()=>0],tuto:[isNum,v=>v.intro?9:0],
  ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
- add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
+ add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
  o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
@@ -3655,12 +3657,8 @@ const HELLO_BOURG={
 };
 function greetNeighbor(v){
  const m=v.memo||{},f=flvl(v),name=S.name||'toi';
- if(m.giftKey&&RES[m.giftKey]){
-  const item=rn(m.giftKey).toLowerCase();delete m.giftKey;
-  if(isNoah(v))return 'J’ai écrit « '+item+' » dans mon cahier de maths. Roman, Joseph et Roméo veulent déjà savoir si ça se divise par quatre.';
-  const words={noisette:'J’ai mis une étiquette « Pas à vendre ».',lilas:'J’ai souri en y repensant ce matin.',galet:'J’ai failli le montrer à un poisson !',basalte:'Ça m’a fait plaisir. Voilà, c’est dit.',brume:'Je l’emporte dans ma ronde, chaque nuit.'};
-  return 'Merci encore pour ton cadeau ('+item+'). '+(words[v.id]||'Ça me fait plaisir que tu aies pensé à moi.')
- }
+ if(m.giftKey&&RES[m.giftKey]){const k=m.giftKey;delete m.giftKey;const l=memThanks(v,k);if(l)return l}
+ if(m.story==null){const l=memGreet(v);if(l)return l}/* souvenir ou bonjour d'un nouveau jour */
  if(v.walkLine&&m.story==null&&m.lastTopic==null){const line=v.walkLine;v.toldWalk=line;v.walkLine=null;return line}
  if(isNoah(v)){
   if(m.lastTopic!=null&&NOAH_STORIES[m.lastTopic]){const k=m.lastTopic;delete m.lastTopic;return ['Roman veut savoir si je t’ai raconté sa version ou la mienne.','Joseph a recompté. Il dit que c’est moi qui me trompe.','Roméo voudrait raconter la suite lui-même. Je crains le pire.','On reparle de Jouy-en-Josas ? J’ai encore raté le virage en bas de la côte.','J’ai refait le calcul à Jouy. Cette fois, j’ai même mis les parenthèses.'][k]}
@@ -3668,6 +3666,7 @@ function greetNeighbor(v){
  }
  if(m.story!=null&&NEIGHBOR_TALES[v.id])return {noisette:'Ton conseil a fait des merveilles à la boutique !',lilas:'Ton conseil a porté ses fruits… Je pourrais presque le peindre.',galet:'Hé ! J’ai testé ton conseil. Quelle aventure !',basalte:'Ton conseil… Hmpf. Tu veux le verdict ?',brume:'Ton conseil a fait son chemin. Écoute…'}[v.id];
  if(v.talk&&v.chat<S.day&&m.returnDay!==S.day){m.returnDay=S.day;v.memo=m;return (hour()<12?'Bonjour':hour()<18?'Salut':'Bonsoir')+', '+name+' ! '+(f>=5?'Ça m’a manqué de discuter avec toi.':'Ça fait plaisir de te revoir.')}
+ const own=v.talk&&talkLine(v,'hi');if(own)return own;
  const hi=HELLO_BOURG[v.id];if(hi)return hi[Math.min(2,tier(v))];
  return v.talk?(f>=5?'Ah, '+name+' ! Je me disais justement que ça faisait du bien de te voir.':'On reprend notre conversation ?'):'Bonjour ! Moi, c’est '+v.name+'. Tu as un moment ?'
 }
@@ -3679,7 +3678,7 @@ function adviceChat(v,stories){
 function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}];
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
  if(v.id==='noisette')ch.push({l:'Vendre',fn:()=>sellMenu(v)},{l:'Boutique',fn:()=>shop(v)});if(flvl(v)>=5&&!v.res&&!v.hab)ch.push({l:'Inviter au bourg',fn:()=>invite(v)});
- ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);clearStroll(v);v.wait=1.6;ask(v,hi,ch)}
+ ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):talkLine(v,'bye')||any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);clearStroll(v);v.wait=1.6;ask(v,hi,ch)}
 /* Une réponse, puis une conséquence après une autre conversation ou le lendemain.
    Chaque ligne : question, choix A, réponse A, suite A, choix B, réponse B, suite B. */
 const BOURG_STORIES={
@@ -3714,22 +3713,66 @@ function bourgStory(v,m){
  const a=m.postChoice;
  if(a===1||a===4){
   if(v.talk<m.postAt&&S.day===m.postDay)return false;
-  say(v,story[a+2],()=>{m.postDone=1;delete m.postChoice;delete m.postAt;delete m.postDay;finishChat(v)});return true
+  say(v,story[a+2],()=>{m.postDone=1;m.postPath=a;m.postEnd=S.day;delete m.postChoice;delete m.postAt;delete m.postDay;finishChat(v)});return true
  }
  const answer=i=>say(v,story[i+1],()=>{
   m.postChoice=i;m.postAt=v.talk+2;m.postDay=S.day;v.memo=m;finishChat(v)
  });
  ask(v,story[0],[{l:story[1],fn:()=>answer(1)},{l:story[4],fn:()=>answer(4)},{l:'Je vais y réfléchir',fn:null}]);return true
 }
+/* ===== Conversations : les textes et leur mode d'emploi sont dans dialogues.js =====
+   Sauvegarde : v.memo.dl[clé] = jour × 10 + choix (1, 2, 3 ; 0 sans choix). Une conversation n'est retenue qu'une fois finie.
+   Sans le fichier, ou pour un habitant qui n'y est pas encore, les anciennes phrases servent seules. */
+const talkBook=v=>isNoah(v)?null:window.DIALOGUES?.[v.hab||v.id]||null;
+const TALK_IF={pluie:()=>S.wx==='Pluie'||S.wx==='Orage',orage:()=>S.wx==='Orage',neige:()=>S.wx==='Neige',gel:()=>!!TH.snow,soleil:()=>S.wx==='Soleil'&&hour()>8&&hour()<18,
+ tot:()=>hour()>=5&&hour()<10,midi:()=>hour()>=11.5&&hour()<14,aprem:()=>hour()>=14&&hour()<18,soir:()=>hour()>=18||hour()<5,tard:()=>hour()>=20||hour()<5,
+ noel:()=>noelOn(),fleurs:()=>curEvent()?.id==='printemps',plage:()=>curEvent()?.id==='ete',recoltes:()=>curEvent()?.id==='automne',carnaval:()=>curEvent()?.id==='carnaval',
+ samedi:()=>nowD().getDay()===6,dimanche:()=>nowD().getDay()===0,chez:v=>!!v.hin,rare:()=>true};
+const talkIf=(si,v)=>!si||si.split(' ').every(a=>a.split('/').some(w=>TALK_IF[w]?!!TALK_IF[w](v):TH.season===w));
+const talkTxt=t=>t.replaceAll('{nom}',S.name||'toi').replaceAll('{bourg}',S.town||'Bourg');
+/* une phrase de salutation ou d'au revoir : celles du moment d'abord, jamais deux fois la même de suite */
+function talkLine(v,k){const L=(talkBook(v)?.[k]||[]).filter(l=>talkIf(l[0],v)&&l[1]!==v['_'+k]);if(!L.length)return null;const now=L.filter(l=>l[0]),l=any(now.length&&Math.random()<.45?now:L);v['_'+k]=l[1];return talkTxt(l[1])}
+/* suite d'une autre conversation : le choix fait alors (0 si aucun), ou -1 si ce n'est pas encore le moment */
+function talkAfter(e,m){
+ if(e.ap==='post')return m.postDone&&S.day-(m.postEnd||0)>=(e.d||1)?m.postPath===4?2:m.postPath===1?1:0:-1;
+ const q=m.dl?.[e.ap];return isNum(q)&&S.day-Math.floor(q/10)>=(e.d||1)?q%10:-1
+}
+function talkPick(v,m){
+ const B=talkBook(v);if(!B?.t)return null;
+ const f=flvl(v),L=B.t.filter(e=>!isNum(m.dl?.[e.k])&&f>=(e.am||1)&&talkIf(e.si,v)&&(!e.ap||talkAfter(e,m)>=0)),r=Math.random();
+ const rare=e=>/rare/.test(e.si||''),of=q=>L.filter(e=>!rare(e)&&q(e));
+ let Q=r<.07?L.filter(rare):[];
+ if(!Q.length)Q=of(e=>e.ap);/* une histoire en cours passe d'abord */
+ if(!Q.length&&Math.random()<.6)Q=of(e=>e.si);/* puis ce qui ne se dit que maintenant */
+ if(!Q.length&&Math.random()<.4)Q=of(e=>e.am>=3);/* une confidence débloquée par l'amitié */
+ if(!Q.length)Q=of(e=>!e.si&&!(e.am>=3)).slice(0,5);
+ if(!Q.length)Q=of(()=>true);
+ if(!Q.length&&v.talk%2){/* tout est lu : une conversation d'il y a plus d'un mois peut revenir */
+  Q=B.t.filter(e=>!e.ap&&!(e.am>=3)&&isNum(m.dl?.[e.k])&&S.day-Math.floor(m.dl[e.k]/10)>30&&talkIf(e.si,v))}
+ return Q.length?any(Q):null
+}
+/* v : 1 = vérifié, 2 = raconté mais pas prouvé ; l'étiquette remplace la ligne d'amitié le temps de la bulle */
+function talkTag(n){if(n.v)$('dr').textContent=n.v===2?'Légende':'Histoire vraie'}
+function talkGo(v,m){
+ const e=talkPick(v,m);if(!e)return false;
+ let c0=0;const end=()=>{(m.dl||={})[e.k]=S.day*10+c0;v.memo=m;finishChat(v)};
+ const node=(n,top)=>{if(typeof n==='string')n={t:n};
+  const pages=talkTxt(n.t).split('|');
+  if(n.c)ask(v,pages,n.c.map(([l,a],i)=>({l:talkTxt(l),fn:()=>{if(top)c0=i+1;node(a)}})));else say(v,pages,end);
+  talkTag(n)};
+ const w=e.ap?talkAfter(e,m):0;node(e.s&&(w||!e.t)?{...e,t:e.s[Math.max(0,w-1)]||e.s[0]}:e,1);return true
+}
 function chat(v){if(isNoah(v))return noahTopics(v);
  const m=v.memo||={},stories=NEIGHBOR_TALES[v.id];
  if(stories&&[1,4].includes(m.story)){const id=(m.next||0)%stories.length;return say(v,stories[id][m.story+2],()=>{delete m.story;m.next=(id+1)%stories.length;if(!m.next)m.cycleDay=S.day;finishChat(v)})}
  if(bourgStory(v,m))return;
+ /* une fois sur cinq, un mot plus court, pour respirer */
+ if(v.talk%5!==4&&talkGo(v,m))return;
  if(stories&&v.talk%4===1&&(m.next===1||m.cycleDay!==S.day))return adviceChat(v,stories);
  const other=m.neighbor&&vils.find(o=>o.id===m.neighbor&&o.met&&!isNoah(o));
  if(other&&v.talk%3===0){const line={noisette:'On a essayé de décider combien vaut un bon fou rire. On a fini par en avoir un gratuit.',lilas:'On a regardé une fourmi porter une miette. On a fait tout le chemin avec elle.',galet:'On a fait la course jusqu’au bout du chemin. On a oublié de dire où était le bout.',basalte:'On est restés un moment sans rien dire. Excellente conversation.',brume:'On a fermé les yeux pour écouter le bourg. Il est bien plus grand comme ça.'};
   return say(v,'J’ai croisé '+other.name+'. '+(line[v.id]||'On a parlé de nos premiers jours ici. Tu te souviens du jour où on s’est rencontrés ?'),()=>{delete m.neighbor;finishChat(v)})}
- const pool=v.L[tier(v)],idx=m.tier===tier(v)?((m.line||0)+1)%pool.length:0;
+ const pool=v.L[tier(v)];let idx=m.tier===tier(v)?((m.line||0)+1)%pool.length:0;if(!idx&&!tier(v)&&v.talk&&pool.length>1)idx=1;/* il ne se présente qu'une fois */
  say(v,pool[idx],()=>{m.tier=tier(v);m.line=idx;finishChat(v)})}
 function newReq(v){const r=Math.random;const n=1+(r()<.5);const need={};for(let i=0;i<n;i++){const k=any(v.need);need[k]=(need[k]||0)+(k==='luciole'||k==='fer'?1+(r()*2|0):2+(r()*4|0))}const val=Object.entries(need).reduce((s,[k,q])=>s+price(k)*q,0);v.req={need,coins:Math.round(val*1.6+15),xp:8+n*3};v.reqAt=0}
 function giveReq(v){if(!has(v.req.need)){sfx.no();return say(v,isNoah(v)?`Il manque encore ${needTxt(v.req.need)}. Joseph a compté. Deux fois.`:`Il te manque encore un peu : ${needTxt(v.req.need)}. Pas de souci, je patiente !`)}{const g=Object.keys(v.req.need)[0];anReact(v,'aime',ico(g))}pay(v.req.need);const q=v.req;S.coins+=q.coins;addXP(q.xp);friend(v,8);stat('help');P.joyT=.9;v.req=null;v.reqAt=gt()+90;sfx.coin();
@@ -3758,7 +3801,7 @@ const NOAH_STORIES=[
   ["Petite colle : combien de pattes pour 3 poules et 2 chats ?","14 !","Bravo ! 6 pattes de poule et 8 pattes de chat.","10 ?","Presque ! Tu as oublié un chat. Comme Roméo oublie ses chaussettes.","Joseph a répondu « ça dépend si les chats sont assis ». Je n’ai pas su quoi dire."],
   ["Pense à un nombre. Double-le, ajoute 6, divise par 2, puis enlève ton nombre. Il reste combien ?","3 !","Bravo ! Ça marche avec tous les nombres. C’est magique.","Ça dépend du nombre !","C’est le piège : il reste toujours 3.","Roméo a essayé avec un milliard. Il a fini mardi."]]]];
 const isNoah=v=>v.hab==='noah'||v.id==='h_noah';
-function finishChat(v){v.talk++;v.chat=S.day;stat('talk');friend(v,3);addXP(1);save()}
+function finishChat(v){memTalk(v);v.talk++;v.chat=S.day;stat('talk');friend(v,3);addXP(1);save()}
 function noahTopics(v){ask(v,any(['Salut ! Une histoire sur mes frères, ou une colle de maths ?','J’ai trois frères et zéro minute de calme. Je te raconte ?','Roman, Joseph ou Roméo ? Choisis, ils ont tous fait une bêtise.']),NOAH_STORIES.map(([l],i)=>({l,fn:()=>noahStory(v,i)})).concat({l:'Retour',fn:()=>talk(v)}))}
 function noahStory(v,i){
  const [topic,stories]=NOAH_STORIES[i],idx=(v.noahRead?.[i]||0)%stories.length,[intro,a,ra,b,rb,end]=stories[idx];
@@ -3770,9 +3813,9 @@ function giftMenu(v,page=0){
  const size=5,last=Math.ceil(ks.length/size)-1;page=Math.min(page,last);
  const ch=ks.slice(page*size,page*size+size).map(k=>({l:rn(k)+' ×'+S.inv[k],fn:()=>{
  if(!(S.inv[k]>0))return giftMenu(v,page);
- S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k)||v.likes.includes('peche')&&FISH.includes(BEASTZ[k]);
+ S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;const again=memGift(v,k);stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k)||v.likes.includes('peche')&&FISH.includes(BEASTZ[k]);
  const gain=fav?12:lk?6:2;friend(v,gain);anReact(v,fav?'adore':lk?'aime':'poli',ico(k));addXP(2);sfx.pick();save();
- const msg=n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.';
+ const msg=again||(n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.');
  if(ks.some(j=>S.inv[j]>0))ask(v,msg,[{l:'Offrir encore',fn:()=>giftMenu(v,page)},{l:'Terminer',fn:null}]);else say(v,msg);giftPortrait()}}));
  if(last)ch.push({l:'Page suivante · '+(page+1)+'/'+(last+1),fn:()=>giftMenu(v,(page+1)%(last+1))});
  ch.push({l:'Annuler',fn:null});ask(v,n?'Pour moi ? Vite, avant que Roman le voie !':'Oh ? Pour moi ?',ch)}
@@ -6220,6 +6263,70 @@ function dayTurn(){S.days=(S.days||1)+1;S.fr={}}
 function newDay(){buildSide();dayTurn();for(const o of objs.values())if(o.kind==='tree'&&(o.fr||o.pd!==undefined))refreshObj(o);const hb=checkHome(true);pickWx();ensureDaily();morningMsg=[...(hb?[`Ta nouvelle maison (${HOMES[H().lv][0].toLowerCase()}) est prête ! Va la visiter.`]:[]),`Nouvelle journée : ${fmtDate(nowD())} · ${S.wx}. Nouveaux défis du jour disponibles.`];{const tp=tourPayout();if(tp)morningMsg.push(tp);if(merchDay())morningMsg.push('Un marchand ambulant s’est installé sur la Galerie de Bourg, jusqu’à 20 h !');if(nowD().getDay()===6)morningMsg.push('C’est samedi : tournoi de pêche de 9 h à 18 h !')}const rt=renteDay();if(rt)morningMsg.push(`Tes habitants t’offrent ${rt} pièces.`)}
 /* pièces offertes par les habitants : une fois par jour, à minuit si le jeu est ouvert, sinon à la première ouverture (une fois par vrai jour, comme le cadeau) */
 let renteN=0;function renteDay(){const rd=dayIdx(new Date());if((S.days||1)<2||!realDue(S.rente))return 0;S.rente={day:S.day,rd};const n=perk('rente')+vils.filter(v=>v.res).length*20*(rankI()+1);S.coins+=n;return n}
+/* ===== Mémoire des habitants =====
+   Ce dont chacun se souvient (cadeaux, choix, habitudes, absences, moments vécus ensemble, réussites du joueur) et le moment où ça lui revient. Les phrases sont dans souvenirs.js (MEM_T, une ligne par habitant).
+   Tout est dans S.mem, une fiche par id d'habitant : g = cadeaux { objet: [combien, dernier jour] }, m = premier jour vécu sous la pluie, la neige, la nuit, chez lui, à la Galerie, h = heures des visites (une par jour, 5 tranches),
+   c = choix de BOURG_STORIES [A|B, jour], q = jour de sa demande personnelle, d0 = jour de la rencontre, n = S.days à la dernière discussion, u = jour où chaque souvenir a été dit, t = jour du dernier souvenir, bye = amitié gardée quand il quitte l'île.
+   S.mem['*'] = le joueur : rd = dernier vrai jour vu, gap et back = dernière longue absence et jour du retour, w = relevé des activités, hb = activité préférée, hl, rk, dx = déjà connu, ev = réussites à raconter.
+   Un souvenir est la phrase d'accueil (memGreet) : un par jour et par habitant au plus. Rien n'est affiché ailleurs, et rien n'est donné ni retiré au joueur. */
+const memAgo=d=>isNum(d)&&d<=S.day?S.day-d:Infinity;/* une date du jeu avancée puis remise ne bloque rien */
+const memIn=(o,k,f)=>f(o[k])?o[k]:(o[k]=f===isDict?{}:[]);
+function memOf(v){const r=memIn(isDict(S.mem)?S.mem:(S.mem={}),v.id,isDict);for(const k of['g','m','u'])memIn(r,k,isDict);if(!Array.isArray(r.h)||r.h.length!==5)r.h=[0,0,0,0,0];return r}
+function memMe(){const G=memIn(isDict(S.mem)?S.mem:(S.mem={}),'*',isDict);memIn(G,'ev',Array.isArray);if(!isNum(G.rd))G.rd=dayIdx(new Date());return G}
+/* appelé par syncClock. Changer la date du jeu n'est pas une absence (sauf en mode test, pour essayer) */
+function memDay(was){const seen=isDict(S.mem)&&isDict(S.mem['*'])&&S.mem['*'].rd,G=memMe();if(!was||was===S.day)return;const rd=dayIdx(new Date()),n=S.day-was,gap=TEST||!isNum(seen)?n:Math.min(n,rd-seen);G.rd=rd;if(gap>=5){G.gap=gap;G.back=S.day}}
+const MEM_A={poisson:['pêcher',4],insecte:['attraper des insectes',4],bois:['couper du bois',24],pierre:['casser des cailloux',18],fleur:['cueillir des fleurs',12],fruit:['cueillir des fruits',18],deco:['décorer l’île',6],craft:['bricoler',6]};
+const MEM_H=['le matin','à l’heure du déjeuner','l’après-midi','le soir','la nuit'],memBand=()=>{const h=hour();return h<5||h>=22?4:h<11.5?0:h<14?1:h<18?2:3};
+const MEM_HOME=['une tente','une cabane','une chaumière','une maisonnette','une maison à colombages','une grande maison','une demeure','un manoir'],MEM_RANK=['un campement','un hameau','un village','une bourgade','une ville','une cité','un empire'];
+const MEM_O={bois:'une belle bûche',pierre:'une pierre',fruit:'une poignée de baies',f_pomme:'une pomme',f_poire:'une poire',f_peche:'une pêche',f_cerise:'une cerise',f_orange:'une orange',fruitor:'un fruit doré',neige:'une boule de neige',fleur:'une fleur',champi:'un champignon',coquille:'un coquillage',fer:'un morceau de fer',luciole:'une luciole',pepite:'une pépite d’or',eclat:'un éclat d’étoile'};
+const MEM_F=new Set('ablette perche sardine truite carpe dorade raie anguille lanterne abeille coccinelle cigale chenille punaise mante neige rosalie wallace alexandra'.split(' '));
+const memBeast=s=>(MEM_F.has(s[0])?'une ':'un ')+s[1][0].toLowerCase()+s[1].slice(1),memObj=k=>BEASTZ[k]?memBeast(BEASTZ[k]):MEM_O[k]||'une surprise';
+/* remplit une phrase ; une valeur en début de phrase prend sa majuscule */
+function memFill(s,o={}){const h=hour(),V={s:h>=5&&h<12?'Bonjour':h>=12&&h<18?'Salut':'Bonsoir',n:S.name||'toi',...o};return s.replace(/\{(\w)\}/g,(q,k,i)=>{const w=String(V[k]??'');return!i||/[.!?] $/.test(s.slice(0,i))?w.charAt(0).toUpperCase()+w.slice(1):w})}
+const memFav=(v,k)=>k===v.fav||v.fav==='fruit'&&isFr(k);
+/* ce que l'on vit en ce moment avec lui */
+function memNow(v){const L=[],h=hour();if(v.hin)L.push('chez');else{if(v.gal)L.push('gal');if(/Pluie|Orage/.test(S.wx||''))L.push('pluie');if(S.wx==='Neige')L.push('neige')}if(h>=20.5||h<5)L.push('nuit');return L}
+/* réussites et activité préférée du joueur : relevées au début d'une discussion. La première fois, on note sans rien raconter */
+function memScan(){const G=memMe(),d=S.day,add=(t,x)=>{G.ev.push({t,x,d});G.ev=G.ev.slice(-6)},hl=H().lv,rk=rankI(),dx=[];
+ for(const[k,L]of[['f',FISH],['b',BUGS]])for(const s of L)if(s[5]>2&&S.dex&&S.dex[k+':'+s[0]])dx.push(s[0]);
+ if(isNum(G.hl)&&Array.isArray(G.dx)){if(hl>G.hl)add('maison',hl);if(rk>G.rk)add('rang',rk);for(const x of dx)if(!G.dx.includes(x))add('prise',x)}
+ G.hl=Math.max(hl,G.hl||0);G.rk=Math.max(rk,G.rk||0);G.dx=dx;
+ const pick=()=>Object.fromEntries(Object.keys(MEM_A).map(k=>[k,S.stats[k]||0]));
+ if(!isDict(G.w)||!isDict(G.w.s)||memAgo(G.w.d)===Infinity)G.w={d,s:pick()};
+ else if(memAgo(G.w.d)>=5){const s=pick(),T=Object.keys(MEM_A).map(k=>[k,(s[k]-(G.w.s[k]||0))/MEM_A[k][1]]).sort((a,b)=>b[1]-a[1]);G.hb=T[0][1]>=2&&T[0][1]>=T[1][1]*1.3?T[0][0]:null;G.w={d,s}}
+ return G}
+/* à la fin d'une discussion (finishChat), avant que v.talk et v.chat changent */
+function memTalk(v){const r=memOf(v),d=S.day,m=v.memo||{};if(!v.talk&&!r.d0)r.d0=d;if(r.hd!==d){r.hd=d;r.h[memBand()]++}
+ for(const k of memNow(v))if(!isNum(r.m[k]))r.m[k]=d;
+ const c=[m.postChoice,m.postPath].find(x=>x===1||x===4);if(c&&!r.c)r.c=[c===1?'A':'B',d];if(v.qd&&!r.q)r.q=d;r.n=S.days||1}
+/* un cadeau : rend une phrase quand c'est la 3e, la 10e, la 20e fois… */
+function memGift(v,k){const r=memOf(v),g=Array.isArray(r.g[k])?r.g[k]:[0,0],x=g[0]+1,T=(window.MEM_T||{})[v.id];r.g[k]=[x,S.day];return T&&T.encore&&(x===3||x===10||x%20===0)?memFill(T.encore,{o:memObj(k),x}):null}
+/* le merci de la discussion suivante ; pas tous les jours, sinon la même phrase reviendrait sans cesse */
+function memThanks(v,k){const T=(window.MEM_T||{})[v.id],r=memOf(v);if(!T||!T.merci)return'Merci encore pour ton cadeau. Ça me fait plaisir que tu aies pensé à moi.';if(memAgo(r.u.merci)<4)return null;r.u.merci=S.day;return memFill(T.merci,{o:memObj(k)})}
+/* le souvenir qui lui revient quand on lui parle, ou null */
+function memGreet(v){const T=(window.MEM_T||{})[v.id];if(!T||!v.talk||!isNum(v.chat))return null;const m=v.memo||={},r=memOf(v),G=memScan(),d=S.day,new1=v.chat<d&&m.returnDay!==d;
+ const tell=(k,o,key=k)=>{if(!T[k])return null;r.u[key]=r.t=d;m.returnDay=d;return memFill(T[k],o)};
+ if(r.t!==d){
+  if(G.gap&&memAgo(G.back)<=3&&r.back!==G.back&&v.chat<=G.back-G.gap){r.back=G.back;r.n=S.days||1;return tell(G.gap>=14?'long':'abs',{j:G.gap})}
+  if(new1&&memAgo(v.chat)>=8&&isNum(r.n)&&(S.days||1)-r.n>=4)return tell('ici');
+  const L=[],due=(k,cool,w,o,key=k)=>{if(T[k]&&memAgo(r.u[key])>=cool)L.push([k,o,key,w])},once=1e6;
+  for(const k of memNow(v))if(memAgo(r.m[k])>=2&&isNum(r.m[k]))due(k,30,6);
+  for(const e of G.ev)if(isDict(e)&&memAgo(e.d)<=12&&v.chat<=e.d){const s=e.t==='prise'&&[...FISH,...BUGS].find(q=>q[0]===e.x),o=e.t==='maison'?{m:MEM_HOME[e.x]}:e.t==='rang'?{r:MEM_RANK[e.x]}:s?{p:memBeast(s)}:null;if(o)due(e.t,once,8,o,e.t+'_'+e.x)}
+  if(isNum(r.d0)){const a=memAgo(r.d0),q=[[365,'un an'],[100,'cent jours'],[30,'un mois']].find(x=>a>=x[0]&&a<x[0]+30);if(q)due('temps',once,8,{d:q[1]},'temps_'+q[0])}
+  /* les autres souvenirs laissent passer au moins un jour entre deux */
+  if(memAgo(r.t)>=2){
+   if(Array.isArray(r.c)&&memAgo(r.c[1])>=5)due(r.c[0],once,4);if(r.q&&memAgo(r.q)>=4)due('quete',once,3);
+   const gs=Object.keys(r.g).filter(k=>RES[k]&&memAgo(r.g[k][1])>=4),f=gs.filter(k=>memFav(v,k)),a=gs.filter(k=>!memFav(v,k)&&(!v.likes.includes(k)||RES[k][1]>=60));
+   if(f.length)due('cher',40,3,{o:memObj(any(f))});if(a.length)due('autre',40,3,{o:memObj(any(a))});
+   const n=r.h.reduce((s,x)=>s+x,0),b=memBand();if(n>=6&&r.h[b]>=n*.6)due('heure',45,2,{h:MEM_H[b]});
+   if(G.hb&&MEM_A[G.hb])due('gout',60,2,{a:MEM_A[G.hb][0]},'gout_'+G.hb)}
+  if(L.length){let q=Math.random()*L.reduce((s,x)=>s+x[3],0);const x=L.find(y=>(q-=y[3])<0)||L[0];return tell(x[0],x[1],x[2])}
+ }
+ if(new1&&Array.isArray(T.jour)){/* « hier » seulement si c'était vraiment hier, ni deux fois de suite le même */const J=T.jour.filter((s,i)=>i!==r.j&&(v.chat===d-1||!/hier|deux jours de suite/.test(s)));if(J.length){const s=any(J);r.j=T.jour.indexOf(s);m.returnDay=d;return memFill(s)}delete r.j}
+ return null}
+/* retiré de l'île puis réinstallé : il n'a pas oublié le joueur */
+function memLeave(v){if(v&&v.talk)memOf(v).bye={fp:v.fp,talk:v.talk,chat:v.chat,qd:v.qd,met:v.met,...(v.memo?{memo:v.memo}:{}),...(v.noahRead?{noahRead:v.noahRead}:{})}}
+function memBack(v){const r=v&&memOf(v);if(!r||!isDict(r.bye))return;if(!v.talk){Object.assign(v,r.bye);r.n=S.days||1}delete r.bye}
 function morning(){if(morningMsg.length){say(SYS,morningMsg);morningMsg=[]}}
 function ensureDaily(){
  claimMig();ensureWeek();
@@ -8003,7 +8110,7 @@ const dayIdx=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86
 const fmtDate=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const p2=n=>String(n).padStart(2,'0');const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;const hmS=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const WXI={Soleil:'☀️',Nuages:'☁️',Pluie:'🌧️',Orage:'⛈️',Neige:'❄️','Pétales':'🌸',Sable:'🌪️',Feuilles:'🍂'};
-function syncClock(){const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const di=dayIdx(d);if(S.day!==di){const first=!S.day;S.day=di;if(!first&&!P)dayTurn();/* jeu rouvert un autre jour */if(!first&&P){newDay();if(sheet==='objectifs')openSheet('objectifs');if(mode==='play'&&!D.on&&!sheet&&!lvOn)morning()}}
+function syncClock(){const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const di=dayIdx(d),was=S.day;if(was!==di){const first=!S.day;S.day=di;if(!first&&!P)dayTurn();/* jeu rouvert un autre jour */if(!first&&P){newDay();if(sheet==='objectifs')openSheet('objectifs');if(mode==='play'&&!D.on&&!sheet&&!lvOn)morning()}}memDay(was);
  const b=Math.floor(d.getHours()/6);if(b!==S.wxb){S.wxb=b;pickWx()}if(P&&(seasonOf(d,S.ck)!==TH.season||themeFor(S.ck,TH.season,d).snow!==TH.snow))reseason();checkLogin();checkNote();joyTick();if(S.tour&&!S.tour.paid&&!tourOn()&&mode==='play'&&!D.on&&!sheet&&!lvOn&&!fading){const m=tourPayout();if(m){say(SYS,m);save()}}if(tourOn()&&S.tourMsg!==S.day&&mode==='play'&&!D.on){S.tourMsg=S.day;toast('Tournoi de pêche ! Jusqu’à 18 h, tes 3 plus gros poissons comptent.',IC.rod)}}
 function reseason(){const se=TH.season;save();S.wxb=-1;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));buildWorld();S.wxb=Math.floor(nowD().getHours()/6);pickWx();toast(se===TH.season?TH.snow?'La neige est revenue sur l’île.':'La neige a fondu sur toute l’île.':`Nouvelle saison : ${SEASONS[TH.season]} !`)}
 function twilight(){if(!S||S.inside)return 0;const h=hour(),[a,b]=TH.day;return Math.max(0,1-Math.abs(h-b)/1.3,1-Math.abs(h-a)/1.1)}
@@ -8652,11 +8759,68 @@ function trailSites(){
  }
  const near=(L,x,z)=>L.reduce((best,p)=>!best||Math.hypot(p[0]-x,p[1]-z)<Math.hypot(best[0]-x,best[1]-z)?p:best,null);
  const north=near(beach,54,24),south=near(beach.filter(p=>!north||p[1]>north[1]+4),54,44);
- return trailMap={ground:gnd,world:objs,north,south,woods,near}
+ const clear=woods.filter(([x,z])=>[-1,1].every(d=>gnd[ix(x+d,z)]===GR&&!occ[ix(x+d,z)]&&!solidAt(x+d,z))&&Math.hypot(x-PDX,z-PDZ)>4);
+ return trailMap={ground:gnd,world:objs,north,south,grove:near(clear,12,35)}
+}
+/* S3 — Les veilleuses de la clairière */
+const capArt=[
+ ['.....kkk.....','....krrrk....','...krrrrrk...','..krwwrwwrk..','.krrwwrwwrrk.','krrrrrrrrrrrk','kkkkkkkkkkkkk','....kwyk.....','....kwyk.....','...kwwwyk....','...kkkkkk....'],
+ ['....kkkkk....','..kkaaawaakk.','kaawwaaawwaak','kaawwwwwwwaak','kkkkkkkkkkkkk','...kwwyyk....','...kkkkkk....'],
+ ['.....kkk.....','....kyyyk....','....kyyyk....','...kyyyyyk...','...kywwyyk...','..kyywwyyyk..','..kyyyyyyyk..','.kkkkkkkkkkk.','.....kwk.....','.....kwk.....','.....kwk.....','....kwwyk....','....kkkkk....']
+];
+function groveDraw(t,M){
+ if(!M.grove)return;
+ const [x,z]=M.grove,a=Math.round((x+.5)*TW-cam.x),b=Math.round((z+.5)*TD-cam.y);
+ if(a< -40||b< -12||a>VW+40||b>VH+60)return;
+ const night=hour()>=18||hour()<6,u=RM?0:t,done=S.folds?.luciole;
+ cx.save();cx.imageSmoothingEnabled=false;
+ for(let i=0;i<3;i++){
+  const id='chapeau'+i,X=a+(i-1)*25,Y=b+(i===1?4:0),n=[2,3,1][i];
+  const lit=night&&(done||n<=(S.folds?.chant||0));
+  const im=trailSprite(id,capArt[i],{k:'#432b40',w:'#fffde4',r:'#f47761',a:'#36bdad',y:'#ffbe48'});
+  cx.fillStyle=lit?'#ffeb8566':'#42213f44';cx.fillRect(X-8,Y+4,16,3);
+  cx.drawImage(im,X-6,Y+6-im.height);
+  if(night){
+   const H=Y-8-im.height+Math.round(Math.sin(u*2+i));
+   for(let j=0;j<n;j++){
+    const L=X+(j-(n-1)/2)*6;
+    cx.fillStyle='#594457';cx.fillRect(L-2,H-2,5,5);
+    cx.fillStyle=lit?'#ffe152':'#fffde4';cx.fillRect(L-1,H-1,3,3)
+   }
+  }
+  foldHits.push({id,a:X,b:Y})
+ }
+ if(night&&done){
+  for(const [i,[dx,dy]] of [[-25,2],[-16,-3],[-7,-6],[2,-7],[12,-5],[21,0],[27,6],[1,-14],[4,2],[-1,7]].entries()){
+   const X=a+dx+Math.round(Math.sin(u+i)*2),Y=b-40+dy+Math.round(Math.cos(u*2+i)*2);
+   cx.fillStyle='#fff4a343';cx.fillRect(X-3,Y-3,7,7);
+   cx.fillStyle='#fff8bb';cx.fillRect(X-1,Y-1,3,3)
+  }
+ }
+ cx.restore()
+}
+function groveTap(id){
+ const f=S.folds||={},n=[2,3,1][Number(id.slice(-1))];
+ let pages;
+ if(hour()>=6&&hour()<18)pages=['Une inscription court sous le chapeau. « Après 18 h, compte les lumières. La plus solitaire chante en premier. »'];
+ else if(f.luciole)pages=[f.geant?'Les lucioles imitent le dos du géant. Sur sa bosse, une fourmi danse la valse.':'Les lucioles dessinent une grande ombre. À l’est, la mer répond par un souffle.'];
+ else{
+  const ok=n===(f.chant||0)+1;
+  f.chant=ok?n:n===1?1:0;
+  if(f.chant===3){
+   f.luciole=1;delete f.chant;
+   pages=['Trois notes. Une à une, les lumières se détachent des chapeaux.','Les lucioles dessinent une baleine au-dessus de la mousse. Elle nage entre deux branches, sans froisser une feuille.']
+  }else if(!ok)pages=['Les notes s’emmêlent. Dans les feuilles, une petite voix reprend la mesure. « Une lumière, puis deux, puis trois… »'];
+  save()
+ }
+ tone([0,440,554,659][n],.38,'sine',.045);
+ if(pages)say(SYS,pages);
+ return true
 }
 function coastDraw(t){
  if(S.isle||S.inside||S.city||inShop())return;
  const M=trailSites(),sea=S.folds||{},u=RM?0:t;
+ groveDraw(t,M);
  const paint=(id,x,z,water=false)=>{
   const a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y+(water?Math.sin(u*1.7)*1.5:0));
   if(a< -20||b<0||a>VW+20||b>VH)return;
@@ -8690,11 +8854,139 @@ function shoreLetter(id){
  if(id==='geant')return ['Le dos immense effleure le bois. Un souffle soulève ta manche.','Dans le hublot, le capitaine fourmi te fait signe. Il a trouvé comment rentrer à l’étang.','Au fond de la tasse, le dessin de trois chapeaux lumineux, à l’ouest du bourg.']
 }
 
+/* S4 — La minute qui manque */
+const smallTales={
+ veilleur:[['k.............k','krk.........krk','korkkkkkkkkkrok','krrrooooooorrrk','kkwwwwkkkwwwwkk','kwwkkwwywwkkwwk','kwwkkwwywwkkwwk','krwwwwyyywwwwrk','krrrowwywworrrk','.krkowwwwyokrk.','.krkoyowyookrk.','..kkwwwwwwwkk..','...kkoyyyokk...','....kyk.kyk....'],'Son œil gauche reflète le soleil de demain.'],
+ cadran:[['....kkk....','...kyyyk...','....kkk....','..kkyyykk..','.kywwkwwyk.','kywwwkwwwyk','kywwwkkkwyk','kywwwwwwwyk','.kywwwwwyk.','..kkyyykk..','....kkk....'],'Sur le cadran, une treizième heure écrite au crayon.'],
+ plumeNuit:[['.........kk.','.......kkwk.','......kwawk.','.....kwawkk.','....kwawkk..','...kwawkk...','...kawkk....','..kawkk.....','..kykk......','.kyk........','kk..........'],'Dans les barbes de la plume, un ciel étoilé en miniature.']
+};
+function taleMark(id,x,z,t,drift=0){
+ const a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y+(RM?0:drift*Math.sin(t*1.6)));
+ if(a<0||b<0||a>=VW||b>=VH)return;
+ const [art]=smallTales[id],im=trailSprite(id,art,{k:'#392c48',r:'#88506a',o:'#cd794d',y:'#ffcb60',w:'#fff4ce',a:'#71d7d1',v:'#6782bc',g:'#6eae74'});
+ cx.save();cx.imageSmoothingEnabled=false;
+ cx.fillStyle='#37243c55';cx.fillRect(a-7,b+7,15,2);
+ cx.drawImage(im,a-(im.width>>1),b-(im.height>>1));
+ if(!S.folds?.[id]&&(RM||Math.sin(2*t)>.1)){cx.fillStyle='#ffeca1';cx.fillRect(a+7,b-11,1,7);cx.fillRect(a+4,b-8,7,1)}
+ cx.restore();foldHits.push({id,a,b})
+}
+function nightTale(t){
+ if(inShop()||S.city||S.isle)return;
+ const f=S.folds||{};
+ if(S.inside){
+  if(f.cadran)taleMark('plumeNuit',RX+roomWD()[0]-1.2,RZ+.45,t);
+  return
+ }
+ if(hour()>=5)return;
+ taleMark('veilleur',PDX+.35,PDZ-1.6,t,2);
+ if(f.veilleur)taleMark('cadran',PDX+1.6,PDZ+.45,t,1)
+}
+function taleRead(id){
+ const f=S.folds||{};
+ if(id==='veilleur'){
+  if(f.plumeNuit)return ['« Chut. J’écoute pousser ta minute. »','Le hibou te fait une place sur la branche. Vous restez là, deux silhouettes dans le même reflet.'];
+  if(f.cadran)return ['« J’ai glissé le reçu chez toi. Tout en haut, à droite. Attention, ça chatouille. »'];
+  return ['« J’ai perdu une minute en rentrant de ma tournée. Il était minuit moins une. J’ai cligné des yeux et… minuit. »','« Là, à droite du reflet ! Tu vois quelque chose qui brille ? »']
+ }
+ if(id==='cadran')return ['Au lieu de faire tic-tac, la montre fait hou-hou.','« Ma minute ! Garde-la. Tu sauras mieux que moi comment la dépenser. J’ai laissé une plume chez toi, en haut à droite. »'];
+ if(id==='plumeNuit')return [hour()<5?'La pointe écrit toute seule sur la vitre embuée.':'Un rayon de soleil traverse la plume. Une ligne apparaît sur le mur.',f.luciole?'« À dépenser sans compter, de préférence sous une baleine de lumière. »':'« Bon pour une minute à ne rien faire. Valable même les jours où tu es pressé. »']
+}
+/* S5 — Les cinq morceaux du phare */
+const beacon={
+ brise:['verreDepoli',71,50,'Le verre est encore tiède. Quand tu souffles dessus, cinq petites îles apparaissent dans la buée.','Sur le bord, une adresse gravée à l’envers. C’est la tienne.'],
+ grande:['roseVents',64,51,'L’aiguille refuse le nord. Elle suit ta poche, même quand tu changes de côté.','Tu retournes la boussole. Le mot « maison » a remplacé les quatre points cardinaux.'],
+ jardin:['lanterneBleue',76,51,'Une fleur de cuivre tintinnabule. Entre ses pétales, une luciole bleue raccommode sa lanterne.','Elle te confie une étincelle. À travers le verre, ta main devient transparente.'],
+ dent:['dentLune',78,55,'Une dent de lait grande comme ta main ! Un fil de varech la rattache à un petit mot.','« Petite souris, je grandis vite. Une pièce ne suffira plus. Je voudrais voir le port. »'],
+ or:['cleSoleil',64,55,'Une clé tourne toute seule dans le sable. En dessous, rien. Au-dessus, un rayon de soleil fait un tour complet.','Le panneton a la forme d’un escalier en colimaçon.']
+};
+Object.assign(smallTales,{
+ verreDepoli:[['...kkkk...','..kaawwk..','.kaawwaak.','kaawwaaavk','kawwaaaavk','kaaaaaavvk','.kavvvvkk.','..kkkkkk..'],'Un sixième point scintille dans le verre.'],
+ roseVents:[['.....k.....','....krk....','..kkkrkkk..','..kwrrwwk..','.kkwrywwkk.','krrryyyvvvk','.kkwwyvkkk.','..kwwvvwk..','..kkkvkkk..','....kvk....','.....k.....'],'L’aiguille pointe hors du cadre.'],
+ lanterneBleue:[['...kkk...','.k.kak.k.','kokoakook','koywwwyok','.kowwwok.','..koyok..','...kgk...','.kkkgk...','.kgggk...','..kkkk...'],'Une luciole a cousu ses initiales dans le cuivre.'],
+ dentLune:[['..kkkkkkk..','.koyyyyyok.','kwwwwwwwwkk','.kwwwwwwak.','..kwwwwak..','...kwwak...','....kwak...','....kak....','.....k.....'],'Une minuscule souris a signé le reçu.'],
+ cleSoleil:[['..kkk.....','.kywyk....','kyk.kok...','.kyyyk....','..kkkyk...','.....kyk.k','......kyyk','.......kyk','........k.'],'Un escalier enroulé autour d’un rayon.'],
+ pharePoche:[['.....k.....','....kyk....','...krrrk...','..kkkkkkk..','...kywyk...','..kkkkkkk..','...kwwwk...','...krrrk...','..krrrrrk..','..kwwwwwk..','..kwwkwwk..','.kkkkkkkkk.'],'Au bout du faisceau, la silhouette d’un tout petit requin.']
+});
+let beaconSite;
+function beaconDraw(t){
+ if(inShop()||S.city)return;
+ if(S.inside){
+  const count=Object.values(beacon).filter(([id])=>S.folds?.[id]).length;
+  if(!count)return;
+  const x=RX+roomWD()[0]/2,z=RZ+.45,a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y);
+  cx.save();
+  if(count===5){
+   const dir=RM?1:Math.cos(t*1.25);
+   cx.fillStyle='#ffeb9555';
+   for(let i=1;i<=8;i++)cx.fillRect(a+Math.round(dir*i*6)-3,b-4-(i>>1),7,1+2*(i>>1))
+  }
+  for(let i=0;i<5;i++){cx.fillStyle=i<count?'#ffde72':'#553956';cx.fillRect(a-11+5*i,b+9,3,2)}
+  cx.restore();taleMark('pharePoche',x,z,t);
+  return
+ }
+ const trip=cove();if(!trip)return;
+ const [id,X,Z]=beacon[trip.k];
+ if(beaconSite?.trip!==trip||beaconSite.world!==objs||beaconSite.land!==gnd){
+  const site={trip,world:objs,land:gnd,d:Infinity};
+  for(let z=IZ0;z<=IZ1;z++)for(let x=IX0;x<=IX1;x++){
+   const i=ix(x,z),d=Math.hypot(X-x,Z-z);
+   if(d<site.d&&gnd[i]===SA&&!occ[i]&&z<IDZ-2)Object.assign(site,{x,z,d})
+  }
+  beaconSite=site
+ }
+ if(isFinite(beaconSite.d))taleMark(id,beaconSite.x+.5,beaconSite.z+.5,t,1)
+}
+function beaconRead(id){
+ const all=Object.values(beacon),found=all.filter(([key])=>S.folds?.[key]),entry=all.find(([key])=>id===key);
+ if(entry)return [entry[3],entry[4],found.length===5?'Le dernier morceau vibre. Rentre chez toi, le phare attend au milieu du mur du fond.':'Un petit phare prend forme chez toi, au milieu du mur du fond.'];
+ if(id!=='pharePoche')return;
+ if(found.length===5)return ['Les cinq pièces s’emboîtent. Le faisceau glisse sur le mur et découpe une fenêtre dans la nuit.','Un jeune requin approche. Pour la première fois, il voit le port. Il te montre le trou dans son sourire.',S.folds.geant?'Une baleine attend au large. Sur son dos, le capitaine fourmi lève sa tasse.':'La fenêtre se referme. Une petite flaque salée reste sur le parquet.'];
+ const k=Object.keys(beacon).find(k=>!S.folds?.[beacon[k][0]]);
+ return ['Le phare de poche a retrouvé '+found.length+' de ses cinq pièces. Une carte se déroule à ses pieds.',COVES[k][0]+'. '+({brise:'La brume se lève au nord.',grande:'Une aiguille tremble au nord-ouest.',jardin:'Au nord-est, une fleur se prend pour une lampe.',dent:'À l’est, cherche le sourire auquel il manque une dent.',or:'Le soleil a perdu sa clé sur la plage ouest.'})[k]]
+}
+/* S6 — Le théâtre des deux tiroirs */
+Object.assign(smallTales,{
+ bobine:[['.kkkkkkkkk.','kyyyyyyyyyk','.kkrrrrrkk.','..kwwwrrk..','..krrwwwk..','..kwwwrrk..','..krrwwwk..','.kkrrrrrkk.','kyyyyyyyyyk','.kkkkkkkkk.'],'Un fil rouge traverse le mur.'],
+ manivelle:[['....kkk....','...kyyyk...','..kykwkyk..','...kyyyk...','....kok....','....kykkkk.','....kyyyyrk','.....kkkkrk','........krk','........kkk'],'Sur le cuivre, deux noms gravés avec le même clou.'],
+ castelet:[['kkkkkkkkkkkkkkk','kryrryrrryrryrk','krrrkkkkkkkrrrk','krrkkkkkkkkkrrk','krkkkkkkkkkkkrk','krkkkkkkkkkkkrk','kykkkkkkkkkkkyk','krkkkkkkkkkkkrk','krrkkkkkkkkkrrk','krrrkkkkkkkrrrk','kyyyyyyyyyyyyyk','kkkkkkkkkkkkkkk'],'Dans la dernière rangée, deux places réservées à Barnabé et Côme.']
+});
+function shopTale(t){
+ if(!inShop()||SHI.h||!['bric','toit'].includes(SHI.k))return;
+ const br=SHI.k==='bric',R=SHI.R,f=S.folds||{};
+ taleMark(br?'bobine':'manivelle',SHX+(br?-.25:R.w+.25),SHZ+5,t);
+ if(!f.bobine||!f.manivelle)return;
+ const x=SHX+R.w/2+2,z=SHZ+R.d+12/TD;
+ taleMark('castelet',x,z,t);
+ const a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y);
+ if(a<0||b<0||a>=VW||b>=VH)return;
+ const dx=RM?0:Math.round(Math.sin(t*1.7)*2);
+ cx.save();cx.fillStyle='#ffdf86';cx.fillRect(a+2,b-3,2,2);
+ if(f.scene==='mer'){
+  cx.fillStyle='#6ebfcf';cx.fillRect(a-4,b+2,9,1);
+  cx.fillStyle='#fff5cb';cx.fillRect(a-2+dx,b+1,4,1);cx.fillRect(a-1+dx,b-2,1,3);cx.fillRect(a+dx,b-1,1,2)
+ }else{
+  cx.fillStyle='#88cd8f';cx.fillRect(a-3,b,3,2);cx.fillRect(a-2,b-2,1,5);
+  cx.fillStyle='#fffac4';cx.fillRect(a+2+dx,b,1,1);cx.fillRect(a+1,b+2,1,1)
+ }
+ cx.restore()
+}
+function shopStory(id){
+ const f=S.folds||{};
+ if(id==='bobine')return ['Tu tires le fil rouge. Une petite voix ronchonne derrière la cloison. « Barnabé, tu viens encore de me décrocher la lune ! »',f.manivelle?'Un rideau se lève à droite de la sortie, sur le mur du bas.':'Le fil court jusqu’à Toit Douillet. Il doit y avoir une manivelle sur le mur de droite, vers le fond.'];
+ if(id==='manivelle')return ['Un tour, deux tours… Côme a écrit sur la poignée. « Monter la lune avant le lever de rideau. Redescendre doucement. »',f.bobine?'Les planches craquent à droite de la sortie. Un petit théâtre vient de s’ouvrir dans les deux boutiques.':'Il manque le fil rouge. Barnabé range ses bobines sur le mur de gauche, au fond de Bric-à-Bourg.']
+}
+function stageChoice(){
+ const play=scene=>{
+  S.folds.castelet=1;S.folds.scene=scene;save();sfx.pick();
+  say(SYS,scene==='mer'?['Un marin de papier jette son ancre. La lune descend avec elle.','« Côme, remonte ! » Trop tard. Le marin saute à terre et plante un drapeau sur la lune.',S.folds.pharePoche?'Le phare de poche éclaire les saluts.':'Barnabé passe la tête sous le rideau pour récupérer son mouchoir. C’était la voile.']:['Un sapin refuse de quitter la scène. « Je suis enraciné dans mon rôle. »','Côme dévisse le plancher. Le sapin salue avec toute la forêt.',S.folds.luciole?'Trois petits chapeaux s’allument au premier rang.':'Au dernier rappel, une pomme de pin tombe dans la fosse.'])
+ };
+ ask(SYS,'Deux décors tiennent dans ce tiroir. Quelle pièce veux-tu jouer ?',[{l:'La lune à quai',fn:()=>play('mer')},{l:'Le sapin têtu',fn:()=>play('bois')},{l:'Une autre fois',fn:null}])
+}
 function foldDraw(t){
  foldHits.length=0;
  if(foldFlight&&!RM){const u=(performance.now()-foldFlight)/1900;if(u>=1)foldFlight=0;else{cx.save();for(let i=0;i<9;i++){const a=i*2.4,r=u*VW*.48;cx.fillStyle=['#fbe7a1','#9be4ce','#ffbdcb'][i%3];cx.globalAlpha=1-u;cx.fillRect(Math.round(VW/2+r*Math.cos(a)),Math.round(VH*.46+r*Math.sin(a)-u*45),4,2)}cx.restore()}}
  if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
- coastDraw(t);
+ coastDraw(t);nightTale(t);beaconDraw(t);shopTale(t);
  for(const [id,x,z] of foldSpots()){
   const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
   const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
@@ -8707,7 +8999,7 @@ function foldDraw(t){
  }
 }
 function foldRead(id){
- const note=shoreLetter(id);if(note)return note;
+ const note=shopStory(id)||beaconRead(id)||taleRead(id)||shoreLetter(id);if(note)return note;
  const marks=S.folds||={},pages=FOLDS[id].slice(1);
  if(id==='maison'){
   const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
@@ -8715,7 +9007,11 @@ function foldRead(id){
   if(ready)pages.push('Le papier boit lentement l’encre de tes promenades. Reviens après quelques heures passées à explorer Bourg.');
   else if(marks.ile)pages.push('Il manque des plis. Suis le trajet du courrier depuis ta gouttière, puis la galerie et les deux boutiques.')
  }
+ if(id==='bric'&&!marks.bobine)pages.push('Une bobine dépasse du mur de gauche, vers le fond.');
+ if(id==='chantier'&&!marks.manivelle)pages.push('Au fond de la boutique, une manivelle dépasse du mur de droite.');
+ if(id==='eau'&&!marks.veilleur)pages.push('Entre minuit et cinq heures, un hibou vient ici compter les minutes.');
  if(id==='eau'&&marks.ile)pages.push('Une seconde voile devrait apparaître près de cet étang après deux heures de promenade.');
+ if(id==='ile'&&cove()&&!marks[beacon[cove().k][0]])pages.push('Un fragment de phare repose dans le sable de cette île.');
  if(id==='ile')pages.push(({or:'La clé laisse une poussière d’or sur tes doigts.',dent:'Trois morsures parfaitement alignées. Même le papier a dû nager vite.',jardin:'Une feuille bleue sert de marque-page.',grande:'Il faut retourner la carte pour trouver le nord.'})[cove()?.k]||'La brume a effacé le nom du facteur.');
  if(id==='maison'&&hour()>=19)pages.push('Une minuscule lanterne s’allume au creux du pli.');
  return pages
@@ -8723,11 +9019,13 @@ function foldRead(id){
 function foldTap(px,py){
  if(dmode||pmode||fsh||cine||fading||lvOn||sheet||grdRide())return false;
  const h=foldHits.find(o=>Math.abs(o.a-px)<=(o.w?o.w/2:11)&&Math.abs(o.b-py)<=10);if(!h)return false;
- P.goal=null;P.vx=P.vz=0;(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
+ P.goal=null;P.vx=P.vz=0;if(h.id.startsWith('chapeau'))return groveTap(h.id);if(h.id==='castelet'){stageChoice();return true}(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
 }
 function foldPhoto(x,y,w,h){
  const o=foldHits.find(p=>{const a=p.id==='geant'?p.w/2:p.id==='coque'?10:7,b=p.id==='geant'?10:6;return p.a>=x+a&&p.a<=x+w-a&&p.b>=y+b&&p.b<=y+h-b});
  if(!o)return '';
+ if(Object.hasOwn(smallTales,o.id))return smallTales[o.id][1];
+ if(o.id.startsWith('chapeau'))return S.folds?.luciole?'Au creux de la mousse, une ancre minuscule.':'Sous le chapeau, une portée attend ses trois notes.';
  return ({verre:'Un grain de sable a la forme d’une ancre.',coque:'Sur la voile on lit le nom du navire. La Miette.',geant:'Sous la surface, une autre petite silhouette suit la grande.',eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',toit:'Dans le reflet de la voile, on devine les vitrines de la galerie.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
 }
 function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;if(inShop()){shDraw(t,dt);foldDraw(t);return hudDraw()}drawW(t,dt);foldDraw(t)}
@@ -9311,7 +9609,7 @@ function addHabHouse(id){const p=HS().plot[id];if(!p)return null;const[x,z]=p;
  for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++){const i=ix(xx,zz),o=occ[i]||objs.get(xx+','+zz);if(o&&o.key&&o.kind!=='bld'&&o.kind!=='deco'){objs.delete(o.key);occ[i]=null;if(o.pd!==undefined)S.plant=(S.plant||[]).filter(q=>q.x!==o.x||q.z!==o.z)}}
  const o={kind:'bld',type:'hab_'+id,hid:id,x,z,w:2,d:2,key:'h_'+id};o.s=habHouseS(id);for(let zz=z;zz<z+2;zz++)for(let xx=x;xx<x+2;xx++)occ[ix(xx,zz)]=o;objs.set(o.key,o);return o}
 function habHouseDel(id){const o=objs.get('h_'+id);if(!o)return;for(let zz=o.z;zz<o.z+2;zz++)for(let xx=o.x;xx<o.x+2;xx++)if(occ[ix(xx,zz)]===o)occ[ix(xx,zz)]=null;objs.delete(o.key)}
-function habRemove(id){const H=HS();H.on=H.on.filter(x=>x!==id);delete H.plot[id];habHouseDel(id);refreshVils();save()}
+function habRemove(id){const H=HS();memLeave(vils.find(v=>v.hab===id));H.on=H.on.filter(x=>x!==id);delete H.plot[id];habHouseDel(id);refreshVils();save()}
 /* anciennes parties : au plus 6 habitants, et ceux déjà installés reçoivent une maison près de leur ancien coin */
 function habMigrate(){const H=HS();if(H.on.length>HAB_MAX)H.on=H.on.slice(0,HAB_MAX);if(!S.habMig){S.habMig=1;H.on.forEach((id,i)=>{if(H.plot[id])return;const[hx,hz]=HOMEH[i%HOMEH.length];
   for(let r=0;r<9&&!H.plot[id];r++)for(let dz=-r;dz<=r&&!H.plot[id];dz++)for(let dx=-r;dx<=r;dx++){const x=Math.floor(hx)-1+dx,z=Math.floor(hz)-2+dz;if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;
@@ -9320,7 +9618,7 @@ function habPlaceStart(id){const h=HAB.find(x=>x.id===id);if(!h)return;closeShee
  const p=HS().plot[id];dmode={k:'__hab',id,r:0,x:p?p[0]:Math.floor(P.x)-1,z:p?p[1]:Math.floor(P.z)-3,move:!!p};$('deco').hidden=false;updDeco();sync()}
 function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmode.x,dmode.z,id);if(err){sfx.no();return toast(err)}const H=HS(),move=dmode.move,x=dmode.x,z=dmode.z;if(!H.on.includes(id))H.on.push(id);
  habHouseDel(id);H.plot[id]=[x,z];const o=addHabHouse(id);stopDeco();if(P.x>=x-.2&&P.x<x+2.2&&P.z>=z-.2&&P.z<z+2.2){P.x=x+1;P.z=z+2.7}
- refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false}if(o)o.sh=.5;sfx.up();save();
+ refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false;memBack(v)}if(o)o.sh=.5;sfx.up();save();
  say({name:h.n,voice:h.voice||600},h.id==='noah'?(move?'Encore un déménagement ? Roman va dire qu’il a mal au dos. Il n’a rien porté.':h.home):move?['C’est fait, ma maison a déménagé ! J’aime bien ce nouveau coin.']:[h.home||`Merci ! Je m’installe ici, ma maison est déjà prête.`,`Tu me trouveras souvent dans les parages. Mon talent est actif : ${pkTxt(h).toLowerCase()}.`])}
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
 let habAskT=8;function habNag(dt){habAskT-=dt;if(habAskT>0)return;habAskT=6;if(mode!=='play'||!S||!S.intro||D.on||sheet||lvOn||dmode||pmode||fsh||cine||fading||!pathsHere())return;const H=HS(),id=H.on.find(x=>!H.plot[x]);if(!id)return;const h=HAB.find(x=>x.id===id);if(!h)return;habAskT=240;
