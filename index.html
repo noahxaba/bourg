@@ -1077,7 +1077,7 @@ button:disabled{cursor:default}
 #lvup .finished .jset canvas{background:#fffaf0;border-color:#9bbf97}
 @media(prefers-reduced-motion:no-preference){#toast .dexFirst,.dexHero.firstFind canvas{animation:dexStamp .22s ease-out}#lvup .finished .jstat{animation:lvRow .25s ease-out .12s both}}
 #ctx{background:linear-gradient(#fffdf1 55%,#ffe4a3 56%);border-color:#563142;box-shadow:0 3px #563142,inset 0 0 0 2px #fff9db}
-#ctx img[data-k="hand"]{width:30px;image-rendering:pixelated}
+#ctx img[data-k="hand"]{width:32px;image-rendering:pixelated}
 #ctx:active{scale:.93}
 #cin.quick .cp{max-height:calc(100% - 24px - env(safe-area-inset-top));overflow:auto;padding:5px}
 </style>
@@ -1220,9 +1220,9 @@ function mkIcons(){const I=(rows,pal)=>spr(rows,{k:K,...pal});
  /* diamant : la monnaie premium (clé S.stars inchangée), taille brillant avec table, ceinture et pointe */
  IC.star=I(["...kkkkkkk...","..kwLLwMMDk..",".kwLLLwMMMDk.","kLLLLLwMMMMDk","kwwwwwwwwwwwk",".kLLLwMMMDDk.","..kLLwMMDVk..","...kLwMDVk...","....kLwVk....",".....kwk.....","......k......"],{k:'#2a3a84',w:'#f4fdff',L:'#bdf0ff',M:'#6cc8f8',D:'#3a86e0',V:'#5a5ac0'});IC.diamant=IC.star;
  IC.talk=I(["kkkkkkk.","kwwwwwk.","kwkwkwk.","kwwwwwk.",".kkwkk..","...k...."],{w:'#fff'});
- /* Deux feuilles et un éclat pour les interactions sans outil. */
+ /* Gant ivoire à manchette verte pour les interactions sans outil. */
  IC.pepite=I(['....kkk....','..kkwwakk..','.kwyyyaak..','.kyyyyaakk.','kyyaayyyak.','kyyaaayyak.','.kaaaoook..','..kkookk...','....kk.....'],{w:'#fffbd1',y:'#ffda46',a:'#ed972a',o:'#ae5321'});
- IC.hand=I(["...........a...","..........awa..","...kk......a...","..klgkk........","..kwllgk..kkkk.","..kgllgk.kllwk.","...kgggkkllggk.","....kkgklgggk..","......kgkkk....",".....akak......","....akwwka.....","...akwwwwka....","....akwwka.....",".....akka......","......a........"],{l:'#a5df70',g:'#379368',a:'#ed9a2c',w:'#fff4bb'});
+ IC.hand=I([".....kk.........","....kwwk....y...",".y..kwwk...ywy..","ywy.kwwk....y...",".y..kwwkkkk.....","....kwwkwkwkkk..","....kwwkwkwkwsk.",".kk.kwwwwwwwwsk.","kwwkkwwwwwwwwsk.","kswwwwwwwwwwssk.",".kswwwwwwwwsssk.","..kswwwwwwsssk..","...kksssssssk...","....kkkkkkkkk...","....klgggglyk...","....kkkkkkkkk..."],{k:'#503142',w:'#fffbea',s:'#efbb83',l:'#a9efac',g:'#379578',y:'#f5ad36'});
  IC.axe=I(["..kkk...",".kgggk..",".kggkbk.","..kkb...","...kb...","...kb...","....k..."],{g:'#c8d0e0',b:'#a8744e'});
  IC.pick=I([".kkkkk..","kgggggk.",".k.b.k..","...b....","...b....","...b...."],{g:'#c8d0e0',b:'#a8744e'});
  IC.rod=I(["......k.",".....k.w","....k..w","...k...w","..k....w",".k....kk"],{w:'#fff'});
@@ -8725,7 +8725,6 @@ function noahGalaxy(W2S,o,t){if(RM)t=0;const[gx,gy]=W2S(o.x+1,3.4,o.z+1),k=.82+.
  cx.restore()}
 /* La poste des plis. Aucun objet de collision, aucune monnaie, aucun marqueur de quête. */
 const FOLDS={
- toit:['#ffc667','Un bateau de papier est coincé sous la gouttière. Sur la voile, quelqu’un a écrit « À la maison qui n’existe pas encore ».','Au dos, un plan de la galerie. Une croix minuscule au milieu du passage, entre les vitrines.'],
  eau:['#82d8ea','Un tout petit voilier fait le tour de l’étang. Le capitaine est une fourmi.','Sur son pavillon, trois traits et une instruction. « Photographier avant de déplier. »'],
  galerie:['#f596a5','Une grue de papier garde un ticket de caisse. Une fenêtre, une poignée, trois mètres de clair de lune. Total payé en boutons.','Le ticket porte le tampon du marchand de meubles. Cherche près de l’entrée de sa boutique.'],
  bric:['#a8dc8f','Ce papier vient du fond d’un tiroir qui ne ferme plus. Chaque fois qu’on le pousse, une lettre part ailleurs.','Sur le bon de livraison, le toit de la maison est dessiné à l’envers. Cherche chez le bâtisseur.'],
@@ -8737,6 +8736,7 @@ const FOLDS={
  rive:['#82e1c4','Une bouteille sans bouchon abrite un bateau sec. À l’intérieur, une lettre du gardien des marées.','« J’ai vu passer ton premier bateau. Cette fois, la mer te répond. »']
 };
 const foldArt={
+ lettre:['..............','..............','kkkkkkkkkkkkkk','kKwwwwwwwwwwKk','kwKwwwwwwwwKwk','kwwKKwwwwKKwwk','kwwwwKccKwwwwk','kwwwsKccKswwwk','kwwswwwwwwswwk','kwswwwwwwwwswk','kkkkkkkkkkkkkk','..............'],
  sail:['........k.....','.......kwk....','......kwwk....','.....kwkwkk...','....kwwkwkck..','...kwwwkwkcck.','..kkkkkkkkkkkk','.......k......','kkkkkkkkkkkkkk','.kcccccccccck.','..kcsssssssK..','...kkkkkkkk...'],
  wing:['k..........k..','kwk.......kwk.','kwwk.....kwwk.','.kwwk...kwwk..','..kcwkkkwwk...','...kcckwwk..kk','..kwwccckkkkcK','.kwwkscccccK..','kwkk.kssckk...','kk....kck.....','.......k......']
 };
@@ -8754,7 +8754,7 @@ function foldSpots(){
  if(S.inside)return [['maison',RX+1.4,RZ+.45]];
  if(S.city)return [['galerie',GDX+1.9,34]];
  if(S.isle)return [[S.isle===3?'fete':'ile',IDX+1.45,IDZ-.6]];
- const [x,z]=S.ha||[30,32],list=[['toit',x-.15,z-1.6],['eau',PDX+.35,PDZ+.2]];
+ const list=[['eau',PDX+.35,PDZ+.2]];
  if(S.foldTime>=7200&&S.folds?.eau&&S.folds?.ile)list.push(['rive',PDX-1.6,PDZ+1.1]);
  return list
 }
@@ -9070,26 +9070,27 @@ function foldDraw(t){
  if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
  coastDraw(t);nightTale(t);beaconDraw(t);shopTale(t);loomDraw(t);
  for(const [id,x,z] of foldSpots()){
-  const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
+  const sail=['eau','rive','ile'].includes(id),q=RM?0:Math.sin(t*1.7+x);
   const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
   if(a<0||b<0||a>=VW||b>=VH)continue;
-  if(!foldCache.has(id))foldCache.set(id,spr(sail?foldArt.sail:foldArt.wing,{k:'#462e47',K:'#462e47',w:'#fffae5',s:'#b87c61',c:FOLDS[id][0]}));
+  if(!foldCache.has(id))foldCache.set(id,spr(id==='maison'?foldArt.lettre:sail?foldArt.sail:foldArt.wing,{k:'#462e47',K:'#462e47',w:'#fffae5',s:'#b87c61',c:FOLDS[id][0]}));
   const im=foldCache.get(id);cx.save();cx.imageSmoothingEnabled=false;
   cx.fillStyle='#37243c44';cx.fillRect(a-7,b+7,15,2);cx.drawImage(im,a-7,b-6);
   if(!S.folds?.[id]&&(RM||q>.48)){cx.fillStyle='#fff5aa';cx.fillRect(a+7,b-9,1,5);cx.fillRect(a+5,b-7,5,1)}
   cx.restore();foldHits.push({id,a,b})
  }
 }
+const mailComplete=f=>['galerie','bric','chantier','ile'].every(k=>f[k]);
 function foldRead(id){
  if(id==='tenture')return loomRead();
  const note=shopStory(id)||beaconRead(id)||taleRead(id)||shoreLetter(id);if(note)return note;
  const marks=S.folds||={},pages=FOLDS[id].slice(1);
  if(id==='maison'){
   if(!S.loom)pages.push('Un fil dépasse du mur du fond. Les promenades lui donnent des couleurs.');
-  const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
-  if(ready&&S.foldTime>=7200)return ['Cette fois, la clé de papier tourne. Une petite chambre s’ouvre entre deux pages.',(S.name||'Voyageur')+', le premier bateau, celui de ta gouttière… c’est toi qui l’as envoyé. Il cherchait où tu habiterais.','Au fond de l’enveloppe, une consigne pour le prochain locataire. « Laisse toujours un peu de ciel sous le toit. »'];
+  const ready=mailComplete(marks);
+  if(ready&&S.foldTime>=7200)return ['Cette fois, la clé de papier tourne. Une petite chambre s’ouvre entre deux pages.',(S.name||'Voyageur')+', cette lettre sans adresse, c’est toi qui l’as écrite. Elle a trouvé ta maison avant toi.','Au fond de l’enveloppe, une consigne pour le prochain locataire. « Laisse toujours un peu de ciel sous le toit. »'];
   if(ready)pages.push('Le papier boit lentement l’encre de tes promenades. Reviens après quelques heures passées à explorer Bourg.');
-  else if(marks.ile)pages.push('Il manque des plis. Suis le trajet du courrier depuis ta gouttière, puis la galerie et les deux boutiques.')
+  else pages.push(!marks.galerie?'Au dos, un plan de la galerie. Cherche une grue en papier au milieu du passage, entre les vitrines.':!marks.bric?'Le ticket de la grue porte le tampon de Bric-à-Bourg. Regarde près de l’entrée.':!marks.chantier?'Le dessin du toit mène chez le bâtisseur. Cherche un pli près de l’entrée de Toit Douillet.':'La dernière lettre a pris la mer. Regarde près du ponton de l’île mystère.')
  }
  if(id==='bric'&&!marks.bobine)pages.push('Une bobine dépasse du mur de gauche, vers le fond.');
  if(id==='chantier'&&!marks.manivelle)pages.push('Au fond de la boutique, une manivelle dépasse du mur de droite.');
@@ -9104,7 +9105,7 @@ function foldRead(id){
 function foldTap(px,py){
  if(dmode||pmode||fsh||cine||fading||lvOn||sheet||grdRide())return false;
  const h=foldHits.find(o=>Math.abs(o.a-px)<=(o.w?o.w/2:11)&&Math.abs(o.b-py)<=10);if(!h)return false;
- P.goal=null;P.vx=P.vz=0;if(h.id.startsWith('chapeau'))return groveTap(h.id);if(h.id==='castelet'){stageChoice();return true}(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
+ P.goal=null;P.vx=P.vz=0;if(h.id.startsWith('chapeau'))return groveTap(h.id);if(h.id==='castelet'){stageChoice();return true}(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&mailComplete(S.folds)){foldFlight=performance.now();sfx.up()}});return true
 }
 function foldPhoto(x,y,w,h){
  const o=foldHits.find(p=>{const a=p.id==='tenture'?15:p.id==='geant'?p.w/2:p.id==='coque'?10:7,b=p.id==='tenture'?14:p.id==='geant'?10:6;return p.a>=x+a&&p.a<=x+w-a&&p.b>=y+b&&p.b<=y+h-b});
@@ -9112,7 +9113,7 @@ function foldPhoto(x,y,w,h){
  if(o.id==='tenture')return S.loom.tiles.length===4?'Dans la doublure, une minuscule étiquette porte ton nom.':'L’aiguille est encore chaude.';
  if(Object.hasOwn(smallTales,o.id))return smallTales[o.id][1];
  if(o.id.startsWith('chapeau'))return S.folds?.luciole?'Au creux de la mousse, une ancre minuscule.':'Sous le chapeau, une portée attend ses trois notes.';
- return ({verre:'Un grain de sable a la forme d’une ancre.',coque:'Sur la voile on lit le nom du navire. La Miette.',geant:'Sous la surface, une autre petite silhouette suit la grande.',eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',toit:'Dans le reflet de la voile, on devine les vitrines de la galerie.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
+ return ({verre:'Un grain de sable a la forme d’une ancre.',coque:'Sur la voile on lit le nom du navire. La Miette.',geant:'Sous la surface, une autre petite silhouette suit la grande.',eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
 }
 function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;if(inShop()){shDraw(t,dt);foldDraw(t);return hudDraw()}drawW(t,dt);foldDraw(t)}
 /* fumée douce qui monte des cheminées : quelques bouffées lavande qui grossissent, dérivent avec le vent et s'effacent */
