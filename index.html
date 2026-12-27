@@ -1129,6 +1129,7 @@ button:disabled{cursor:default}
 <script async src="dialogues.js"></script>
 <script async src="relations.js"></script>
 <script async src="quotidien.js"></script>
+<script async src="secrets.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2937,7 +2938,7 @@ function parseVillage(raw){if(!raw)return null;try{const v=JSON.parse(raw);retur
 const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(C,v),()=>'france'],seed:[isNum,()=>(Math.random()*1e9)|0],coins:[isNum,()=>150],stars:[isNum,()=>0],lv:[v=>isNum(v)&&v>=1,()=>1],xp:[isNum,()=>0],off:[isNum,()=>0],tuto:[isNum,v=>v.intro?9:0],
  ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
- add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem rel');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
+ add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem rel sec');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
  o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
@@ -3723,7 +3724,7 @@ const HELLO_BOURG={
 function greetNeighbor(v){
  const m=v.memo||{},f=flvl(v),name=S.name||'toi';
  if(m.giftKey&&RES[m.giftKey]){const k=m.giftKey;delete m.giftKey;const l=memThanks(v,k);if(l)return l}
- if(m.story==null){const l=memGreet(v);if(l)return l}/* souvenir ou bonjour d'un nouveau jour */
+ if(m.story==null){const l=secEcho(v)||memGreet(v);if(l)return l}/* souvenir ou bonjour d'un nouveau jour */
  if(v.walkLine&&m.story==null&&m.lastTopic==null){const line=v.walkLine;v.toldWalk=line;v.walkLine=null;return line}
  if(isNoah(v)){
   if(m.lastTopic!=null&&NOAH_STORIES[m.lastTopic]){const k=m.lastTopic;delete m.lastTopic;return ['Roman veut savoir si je t’ai raconté sa version ou la mienne.','Joseph a recompté. Il dit que c’est moi qui me trompe.','Roméo voudrait raconter la suite lui-même. Je crains le pire.','On reparle de Jouy-en-Josas ? J’ai encore raté le virage en bas de la côte.','J’ai refait le calcul à Jouy. Cette fois, j’ai même mis les parenthèses.'][k]}
@@ -3740,7 +3741,7 @@ function adviceChat(v,stories){
  const answer=i=>say(v,story[i+1],()=>{v.memo=m;m.story=i;finishChat(v)});
  ask(v,story[0],[{l:story[1],fn:()=>answer(1)},{l:story[4],fn:()=>answer(4)},{l:'À plus tard',fn:null}])
 }
-function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}],rl=relTold(v);if(rl)ch.unshift({l:'À propos : '+rl.o.name,fn:()=>relTell(v,rl)});
+function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);{const e=secTalk(v);if(e){clearStroll(v);v.wait=1.6;return secGo(v,e)}}const ch=[{l:'Discuter',fn:()=>chat(v)}],rl=relTold(v);if(rl)ch.unshift({l:'À propos : '+rl.o.name,fn:()=>relTell(v,rl)});
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
  if(v.id==='noisette')ch.push({l:'Vendre',fn:()=>sellMenu(v)},{l:'Boutique',fn:()=>shop(v)});if(flvl(v)>=5&&!v.res&&!v.hab)ch.push({l:'Inviter au bourg',fn:()=>invite(v)});
  ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):talkLine(v,'bye')||any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);clearStroll(v);v.wait=1.6;ask(v,hi,ch)}
@@ -3882,6 +3883,7 @@ function giftMenu(v,page=0){
  if(!(S.inv[k]>0))return giftMenu(v,page);
  S.inv[k]--;v.gift=S.day;(v.memo||={}).giftKey=k;const again=memGift(v,k);stat('gift');const fav=k===v.fav||v.fav==='fruit'&&isFr(k),lk=v.likes.includes(k)||v.likes.includes('fruit')&&isFr(k)||v.likes.includes('peche')&&FISH.includes(BEASTZ[k]);
  const gain=fav?12:lk?6:2;friend(v,gain);anReact(v,fav?'adore':lk?'aime':'poli',ico(k));addXP(2);sfx.pick();save();
+ {const e=secPick(v,k);if(e)return secGo(v,e)}
  const msg=again||(n?(fav?any(['Une pomme ! Ma préférée. Ne le dis pas à Roman.','Une pomme ! Roméo va vouloir la couper en quatre. Moi, je la mange en un.']):lk?'Merci ! Roméo va vouloir le même.':any(['Merci ! Joseph dirait que c’est « beaucoup ». Il dit ça pour tout.','Merci ! Je le range loin de mes frères.','Trop gentil ! Je vais le montrer à Roméo. De loin.'])):fav?rn(k)+' ! C’est exactement ce que j’adore !':lk?'Oh, j’aime beaucoup ça. Merci !':'C’est gentil, merci.');
  if(ks.some(j=>S.inv[j]>0))ask(v,msg,[{l:'Offrir encore',fn:()=>giftMenu(v,page)},{l:'Terminer',fn:null}]);else say(v,msg);giftPortrait()}}));
  if(last)ch.push({l:'Page suivante · '+(page+1)+'/'+(last+1),fn:()=>giftMenu(v,(page+1)%(last+1))});
@@ -6483,6 +6485,54 @@ function relTell(v,b){const id=relId(v),end=()=>{const r=relOf(b.q.k,1);if(r.t)d
  if(b.f){if(id!=='lafontaine')return node(b.f[3]);const l=s=>s.replace('\n',' ');return node({t:any(window.RELATIONS.fab).replaceAll('{x}',b.o.name),c:[['Récite-la-moi',l(b.f[0])+'|'+l(b.f[1])],['Une autre fois','Elle attendra. Elle est bien plus patiente que le lièvre.']]})}
  if(b.adv)return ask(v,b.n.split('|'),b.e.c.map(([l,a],i)=>({l,fn:()=>{relOf(b.q.k,1).c=i+1;node(a)}})).concat({l:'Je vais y réfléchir',fn:null}));
  node(b.n)}
+/* ===== Secrets personnels =====
+   Chaque habitant garde quelques scènes qui n'arrivent que dans des circonstances particulières (une heure, un objet offert, un lieu, une présence, un silence, une longue amitié…). Textes et conditions dans secrets.js (window.SECRETS), rien ne change sans lui.
+   Rien ne les annonce au joueur : ni liste, ni compteur, ni indice, ni message. Un secret n'arrive qu'une fois. Un cadeau garde toujours son effet normal sur l'amitié ; le secret remplace seulement la réponse.
+   S.sec[id] (id sans « h_ ») : s = scènes vécues {clé: jour × 10 + réponse choisie}, m = jour où chacune est revenue dans une phrase d'accueil, d = jour de la dernière, z = nombre de rêves entendus. S.sec['*'] = {d, n} : combien aujourd'hui, pour qu'ils restent rares.
+   SEC (jamais sauvegardé) : im = secondes passées en silence près de chacun, r = {v, n, t} : fois où on lui a parlé coup sur coup, fx = ce qui flotte dans l'air. */
+const SEC={im:new WeakMap(),r:null,fx:[],ic:{}},secBook=v=>window.SECRETS?.[relId(v)]||null;
+function secOf(id,w){if(!isDict(S.sec)){if(!w)return{s:{},m:{}};S.sec={}}let r=S.sec[id];if(!isDict(r)){r={};if(w)S.sec[id]=r}if(!isDict(r.s))r.s={};if(!isDict(r.m))r.m={};return r}
+/* dehors, l'endroit où il est ; chez lui, le devant de sa maison */
+const secAt=v=>v.hin&&v.home?v.home:[v.x,v.z];
+const SEC_IF={
+ g:(L,v,k)=>L.split(' ').includes(k),si:(q,v)=>talkIf(q,v),am:(n,v)=>flvl(v)>=n,h:([a,b])=>{const h=hour();return a<b?h>=a&&h<b:h>=a||h<b},
+ j:L=>{const d=nowD();return L.split(' ').includes(d.getDate()+'/'+(d.getMonth()+1))},
+ de:(L,v)=>{if(v.gal)return false;const[x,z]=secAt(v),K=L.split(' ');return decos.some(d=>d.x<OW&&K.includes(d.k)&&Math.hypot(d.x+.5-x,d.z+.5-z)<6)},
+ av:(L,v)=>{const K=L.split(' ');return vils.some(o=>o!==v&&K.includes(relId(o))&&!!o.out===!!v.out&&!!o.gal===!!v.gal&&!o.hin&&!v.hin&&Math.hypot(o.x-v.x,o.z-v.z)<6)},
+ du:k=>Object.keys(relOf(k).k).length>0,im:(n,v)=>(SEC.im.get(v)||0)>=n,re:(n,v)=>SEC.r?.v===v&&SEC.r.n>=n,
+ bord:(b,v)=>{if(v.gal||v.hin)return false;const x=Math.floor(v.x),z=Math.floor(v.z);for(let a=-2;a<3;a++)for(let c=-2;c<3;c++)if(inb(x+a,z+c)&&gnd[ix(x+a,z+c)]===WA)return true;return false},
+ sk:L=>L.split(' ').includes(cos().eq.skin),pe:q=>!!pet&&pet.d.sp===q&&Math.hypot(pet.x-P.x,pet.z-P.z)<8,
+ ap:([k,d],v,g,r)=>isNum(r.s[k])&&memAgo(Math.floor(r.s[k]/10))>=d};
+/* le secret qui convient à cet instant, ou null. gift = l'objet offert ; sans lui, on lui parle */
+function secPick(v,gift){const B=secBook(v);if(!B?.s||S.tuto<9)return null;const r=secOf(relId(v)),G=secOf('*'),n=G.d===S.day?G.n||0:0,ago=memAgo(r.d);
+ const L=B.s.filter(e=>!!e.g===!!gift&&!isNum(r.s[e.k])&&Object.keys(SEC_IF).every(c=>e[c]===undefined||SEC_IF[c](e[c],v,gift,r)));
+ if(gift||!L.length)return L[0]||null;
+ /* un geste voulu ou un jour particulier passe toujours ; le reste vient au compte-gouttes */
+ const now=L.find(e=>e.j)||L.find(e=>e.re||e.im);if(now)return now;if(ago<1||n>=3)return null;
+ const near=L.filter(e=>e.de||e.sk||e.pe||e.av||e.ap);if(near.length)return any(near);return ago>=2&&n<2?any(L):null}
+function secTalk(v){const t=performance.now()/1000,q=SEC.r;SEC.r=q&&q.v===v&&t-q.t<25?{v,n:q.n+1,t}:{v,n:1,t};const e=v.talk>=3&&!isNum(v.memo?.story)?secPick(v):null;SEC.im.delete(v);return e}
+const secTxt=(e,s)=>talkTxt(s).replaceAll('{age}',nowD().getFullYear()-(e.an||0));
+/* joue la scène. Un cadeau est déjà donné : le secret est retenu tout de suite. Une discussion compte une fois finie, comme les autres */
+function secGo(v,e){let c0=0;const id=relId(v),keep=()=>{const r=secOf(id,1),G=secOf('*',1),new1=!isNum(r.s[e.k]);r.s[e.k]=S.day*10+c0;if(!new1)return;r.d=S.day;G.n=G.d===S.day?(G.n||0)+1:1;G.d=S.day;if(e.don)addInv(e.don[0],e.don[1],true)},
+  end=()=>{keep();friend(v,6);if(e.don)toast(`+${e.don[1]} ${rnN(e.don[0],e.don[1])}`,ico(e.don[0]));if(e.g)save();else finishChat(v)};
+ if(e.g){keep();if(v.memo)delete v.memo.giftKey;save()}
+ const node=(n,top)=>{if(typeof n==='string')n={t:n};const p=secTxt(e,n.t).split('|');
+  if(n.c)ask(v,p,n.c.map(([l,a],i)=>({l:talkTxt(l),fn:()=>{if(top){c0=i+1;if(e.g){keep();save()}}node(a)}})));else say(v,p,end);talkTag(n)};
+ node(e,1);if(e.rx)anReact(v,e.rx);if(e.fx)secFx(v,e.fx);if(e.mu)secMu(e.mu)}
+/* quelques jours plus tard, il en reparle une fois */
+function secEcho(v){const B=secBook(v),r=secOf(relId(v));if(!B?.s||r.e===S.day)return null;const L=B.s.filter(e=>e.m&&isNum(r.s[e.k])&&!isNum(r.m[e.k])&&memAgo(Math.floor(r.s[e.k]/10))>=2);if(!L.length||Math.random()<.4)return null;
+ const e=L[0],q=secOf(relId(v),1);q.m[e.k]=q.e=S.day;if(isDict(S.mem))memOf(v).t=S.day;(v.memo||={}).returnDay=S.day;return secTxt(e,Array.isArray(e.m)?e.m[Math.max(0,r.s[e.k]%10-1)]||e.m[0]:e.m)}
+/* la nuit, ce qu'il marmonne en dormant : un rêve par nuit */
+function secSleep(v){const B=secBook(v);if(!B?.z?.length)return null;const r=secOf(relId(v),1);if(r.zd!==S.day){r.zd=S.day;r.z=(r.z||0)+1}return B.z[(r.z-1)%B.z.length]}
+function secTick(dt){if(D.on||sheet||fading||mode!=='play')return;for(const v of vils){if(!(v.out||v.hin)||!!v.gal!==!!S.city){SEC.im.delete(v);continue}const d=Math.hypot(v.x-P.x,v.z-P.z);if(d>3.2)SEC.im.delete(v);else if(!P.mv)SEC.im.set(v,(SEC.im.get(v)||0)+dt)}}
+function secMu(m){const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11};m.split(' ').forEach((q,i)=>tone(440*2**((N[q[0]]+12*(+q[1]+1)-69)/12),.34,'triangle',.05,.25+i*.27))}
+/* ce qui flotte autour de lui un instant : ce qui monte, ce qui tombe (et suit le vent dehors) */
+const SEC_I={note:['..ooo','..o.o','..o.o','ooo.o','oo.oo'],coeur:['.o.o.','ooooo','ooooo','.ooo.','..o..'],etoile:['..o..','..o..','ooooo','..o..','..o..'],flocon:['o.o.o','.ooo.','ooooo','.ooo.','o.o.o'],petale:['.oo.','oooo','.oo.'],bulle:['.ooo.','o..wo','o...o','o...o','.ooo.'],feuille:['..oo','.ooo','ooo.','o...'],plume:['....o','..oo.','.ooo.','.oo..','o....'],lueur:['.o.','owo','.o.']};
+const SEC_C={note:'#c0761a',coeur:'#f0788c',etoile:'#ffd36b',flocon:'#e8f4ff',petale:'#f6b8cc',bulle:'#a8dcf0',feuille:'#d8924a',plume:'#fff4d6',lueur:'#ffe48a'};
+function secFx(v,k){if(RM)return;for(let i=0;i<22;i++)SEC.fx.push({v,k,a:Math.random()*2.8-1.4,b:Math.random()*1.2-.6,t:-i*.24,l:2.6+Math.random()*1.2,s:Math.random()*7,x:0})}
+function secDraw(W2S,t,dt){if(!SEC.fx.length)return;for(const f of SEC.fx){f.t+=Math.min(dt||0,.05);const u=f.t/f.l,v=f.v;if(u<0||u>=1||!(v.out||v.hin)||!!v.gal!==!!S.city)continue;const up=/note|coeur|etoile|bulle|lueur/.test(f.k);if(!up&&!v.hin)f.x+=ventF(v.x,v.z,t)*VENT.d*dt*.5;
+  const im=SEC.ic[f.k]||=spr(SEC_I[f.k],{o:SEC_C[f.k],w:'#fffbea'}),[x,y]=W2S(v.x+f.a+f.x+Math.sin(f.s+f.t*2)*.12,up?.3+u*2.9:3.3*(1-u),v.z+f.b);cx.globalAlpha=Math.min(1,u*6,(1-u)*4)*(f.k==='lueur'?.6+.4*Math.sin(f.s+f.t*5):1);cx.drawImage(im,Math.round(x-im.width/2),Math.round(y))}
+ cx.globalAlpha=1;SEC.fx=SEC.fx.filter(f=>f.t<f.l)}
 /* ===== Maison évolutive, intérieur, Bureau de l'Habitat, Galerie de Bourg ===== */
 const OW=60,VO=7,IW=8,FL=9,PV=10,RX=64,RZ=4;
 const inTown=(x,z)=>x>=20&&x<=36&&z>=44&&z<=51;
@@ -7088,7 +7138,7 @@ function shDraw(t,dt){const R=SHI.R,[tx,ty]=FC.on?fcTarget():shCam();if(FC.on){c
  if(pv)veil(...pv,pvH);
  if(R.nt){/* le soir : pénombre violette et halos chauds des lampes */const sl=rv&&rv.slp;cx.fillStyle=sl?'rgba(38,26,92,.38)':'rgba(44,30,96,.26)';cx.fillRect(ox-SHM,oy-R.wh,R.c.width,R.c.height);cx.globalCompositeOperation='lighter';if(sl)cx.globalAlpha=.45;const G=shGlow();for(const[a,b,c]of R.lum){const[x,y]=pt(a,b,c);cx.drawImage(G,x-80,y-80)}for(const e of R.ent)if(e.s&&(e.s===SHB.f_lampe||e.s===SHB.f_lampeb||e.s===SHB.f_bureau)){const b=e.s===SHB.f_bureau,[x,y]=pt(e.x+(b?1.4:0),b?1.6:1.6,e.z);if(x>-90&&x<VW+90&&y>-90&&y<VH+90)cx.drawImage(G,x-80,y-70)}cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
  cx.font="9px Tiny5,'Pixelify Sans'";for(const f of R.fx)if(f.t==='tag'){if(!(f.nx>t&&f.nx<t+1)){f.v=f.fn();f.nx=t+.4}const v=f.v;if(!v)continue;const[x,y]=pt(f.e.x,0,f.e.z+(f.e.it.dd||1)/2);if(x>-60&&x<VW+60&&y>-20&&y<VH+20)shTxt(cx,v,x,y+(f.e.it.rar>=0?f.e.it.top===3?25:15:2),v==='Vendu'?'#b8a8b0':v[0]==='−'?'#e8503c':'#4a9a5a','#ffffff')}
- if(stard.length&&!phoNo())cosDraw(W2S,t);feteDraw(W2S,t,dt);drawGains(W2S);if(phoOn())phoMask(W2S);else kpBubble(shKp(),pt,t);
+ if(stard.length&&!phoNo())cosDraw(W2S,t);feteDraw(W2S,t,dt);secDraw(W2S,t,dt);drawGains(W2S);if(phoOn())phoMask(W2S);else kpBubble(shKp(),pt,t);
  /* bouton d'action, avec le nom et le prix de ce qu'on regarde */
  if(ctxT&&!cine&&!fading){const o=ctxT.shi,kp=o&&o.kp,[sx,sy]=kp?rv?pt(rv.x-SHX,2.3+(rv.up||0)/TY,rv.z-SHZ):pt(R.kp.x,R.k==='toit'?4.1:R.k==='bric'?3.2:3.5,R.kp.z):pt(o.x,o.top||1.5,o.z),[X,Y,ctxW]=toCss(clamp(sx,60,VW-60),Math.max(sy,150));ctxPlace(X,Y,ctxW);const ik=kp?'talk':'hand';if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}const p=o.pr?o.pr():'',l=kp?rv?rv.name:KP[R.k].n:o.n+(p?' · '+p:''),e=$('ctxl'),rr=!kp&&o.rar>=0;e.classList.toggle('rr',rr);if(rr)e.style.setProperty('--rc',COS_RAR[o.rar][1]);if(e.dataset.t!==l||!e.textContent){e.dataset.t=l;curTxt(e,l)}}else ctxEl.style.display='none';
  }
@@ -7699,7 +7749,7 @@ function hsTick(v,dt){const k=SHI&&SHI.res;if(!k||fading)return;if(hsSleep(v)!==
 /* l'intérieur, à chaque image */
 function hsRoom(dt){const v=hsVil();if(!v){if(!fading)shLeave();return}if(!v.hin||SHI.res.v!==v){SHI.res=hsRes(v);hsPlace(v)}const R=SHI.R;SHI.t+=dt;if(!fading&&P.z>SHZ+R.d-.28&&((P.vz||0)>.4||P.goal))return shLeave();
  if(!sheet&&!D.on&&!fading&&(SHI.ck=(SHI.ck||0)-dt)<=0){SHI.ck=1;if(R.key!==shKey(SHI.k))SHI.R=shRoom(SHI.k)}}
-function hsTalk(){const v=hsVil();if(!v)return;SHI.res.bt=0;if(v.slp){stopForChat(v);return say({name:v.name,voice:v.voice},isNoah(v)?'Zzz… encore cinq minutes, Joseph…':'Zzz… (Doucement ! Ça dort profondément. Reviens plus tard.)')}v.hp=null;talk(v)}
+function hsTalk(){const v=hsVil();if(!v)return;SHI.res.bt=0;if(v.slp){stopForChat(v);return say({name:v.name,voice:v.voice},secSleep(v)||(isNoah(v)?'Zzz… encore cinq minutes, Joseph…':'Zzz… (Doucement ! Ça dort profondément. Reviens plus tard.)'))}v.hp=null;talk(v)}
 /* sous la couette : la tête sur l'oreiller, les yeux fermés, et la couverture qui respire */
 function hsBed(v,x,y,t){const L=hsE(v).lit,s=v.S.f('0_0',0,'ferme',''),b=RM?0:Math.round(Math.sin(t*1.5)),h=Math.round(s.ay*.84);cx.drawImage(s.c,0,0,s.w,h,x-s.ax,y-h+3,s.w,h);
  const c=L[4],w=34;cx.fillStyle=shade(c,-.22);cx.fillRect(x-w/2-1,y+1-b,w+2,17+b);cx.fillStyle=c;cx.fillRect(x-w/2,y-b,w,16+b);cx.fillStyle=shade(c,.14);cx.fillRect(x-w/2+2,y-b,w-4,3);cx.fillStyle=L[5];cx.fillRect(x-w/2,y-b+3,w,2);
@@ -8798,7 +8848,7 @@ function lifeGal(v){if(v.sl.p==='stand'){const st=GAL_SELL.find(d=>'h_'+d.h===v.
  const g=any(L);lifeGo(v,{p:ix(Math.floor(g[0]),Math.floor(g[1])),f:g[2],q:'galerie'})}
 /* le joueur passe : l'habitant fait un petit pas de côté */
 function lifeYield(v,dt){if(!P.mv||!v.gal!==!S.city||S.inside||inShop())return;const dx=v.x-P.x,dz=(v.z-P.z)*1.4,d=Math.hypot(dx,dz);if(d>.46)return;const s=P.vx*dz-P.vz*dx<0?-1:1,m=Math.hypot(P.vx,P.vz)||1,q=dt*2.4,nx=v.x-P.vz/m*s*q,nz=v.z+P.vx/m*s*q;for(const k of[1,-1]){const a=v.x+(nx-v.x)*k,b=v.z+(nz-v.z)*k;if(lifeTile(Math.floor(a+(a-v.x)*4),Math.floor(b+(b-v.z)*4),!!v.gal)){v.x=a;v.z=b;return}}}
-function vilsTick(dt){relTick(dt);vieTick(dt);
+function vilsTick(dt){relTick(dt);vieTick(dt);secTick(dt);
  for(const v of vils){
   const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,busy=talking||approach,aw=(awakeV(v)||v.call>0)&&unlockedFor(v);
   if(v.call>0&&!busy)v.call-=dt;
@@ -9704,7 +9754,7 @@ function drawW(t,dt){const TT=mode==='title';
  // fantôme de décoration
  if(dmode&&dmode.k){const[w,d]=decoFootOf(dmode.k,dmode.r);const[sx,sy]=W2S(dmode.x,0,dmode.z);cx.fillStyle=dmode.err?'rgba(255,60,80,.35)':'rgba(120,255,150,.35)';cx.fillRect(sx,sy,w*TW,d*TD);cx.strokeStyle='#fff';cx.strokeRect(sx+.5,sy+.5,w*TW-1,d*TD-1);const s=dmode.k==='__tent'?bake('hghost',()=>bldParts('tente'),BAT):habHouseS(dmode.id);const[gx,gy]=W2S(dmode.x+w/2,0,dmode.z+d/2);cx.globalAlpha=.7;cx.drawImage(s.c,gx-s.ax,gy-s.ay);cx.globalAlpha=1}
  // objets ramassés qui s'envolent
- if(!S.inside){roofTick(roofs,dt);chuteDraw(W2S,t)}drawSmoke(smokes,t);vieFx(W2S,t);feteDraw(W2S,t,dt);drawGains(W2S);
+ if(!S.inside){roofTick(roofs,dt);chuteDraw(W2S,t)}drawSmoke(smokes,t);vieFx(W2S,t);feteDraw(W2S,t,dt);secDraw(W2S,t,dt);drawGains(W2S);
  // météo
  if(sky)airVeil(t);
  // crépuscule et nuit : teinte douce (multiplication) et halos chauds
