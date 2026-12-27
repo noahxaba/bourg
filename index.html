@@ -1118,6 +1118,10 @@ button:disabled{cursor:default}
 .f-vers .mbBody{font-size:16px;text-align:center}
 .mbGift small{display:block;font-size:14px;color:#8a5a28}
 #ctx img[data-k="mail"]{width:26px;image-rendering:pixelated}
+.postReply,.postBirth{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.postReply strong,.postReply button.mbDo{width:100%;margin:0;white-space:normal;height:auto;min-height:44px}
+.postReply strong{min-height:0;color:#694032}
+.postBirth select{background:#fffaed;color:#543043;font:700 16px system-ui;border:2px solid #774534;border-radius:10px;padding:8px;min-height:44px;flex:1}
 </style>
 </head>
 <body>
@@ -3538,6 +3542,94 @@ const lack=(have,cost,one,many)=>{const n=cost-have,e=document.createElement('p'
    Le facteur passe une seule fois par vrai jour, à la première connexion : une lettre au plus, et trois jours au moins entre deux lettres. Rien n'arrive dans la journée.
    S.post = {items: lettres reçues (texte gardé en entier), rd: jour du dernier passage, last: jour de la dernière lettre}. queue et wait ne servent plus, on les garde pour les anciennes parties. */
 const POST_GAP=3;
+/* Poste V2 — réponses et cartes du calendrier */
+const returnPost={
+ noisette:['fe_foin','Cette botte de foin me servait de cachette pour surveiller les gourmands du potager.'],
+ lilas:['bassin','Un nymphéa de mon petit bassin a fait le voyage. Ne le peins pas tout de suite. Attends que l’eau se calme.'],
+ galet:['ma_barre','Je te confie la barre de réserve de la Calypso. Le premier virage est à toi.'],
+ basalte:['statue','Garde cette première étude. Le nez reste à l’atelier, je ne suis pas satisfait de la narine gauche.'],
+ brume:['j_theiere','Deux tasses attendent la fin de ma tournée. Mets la bouilloire à chauffer.'],
+ pepin:['fe_citrouilles','Les citrouilles du potager royal ont fini par bloquer la porte. Je t’envoie les coupables.'],
+ mirabelle:['mo_raquettes','Ces raquettes connaissent un sentier que je ne trouve jamais deux fois.'],
+ praline:['ca_machine','Le café de ma pâtisserie a meilleur goût quand on partage la dernière part.'],
+ cabestan:['mo_luge','La luge de mon camp est à toi. Les miettes sous les patins, c’étaient mes provisions.'],
+ griotte:['ch_chandelier','Mon chandelier éclaire exactement trois pages de conte. À la quatrième, le loup souffle.'],
+ boussole:['globe','J’ai marqué notre banc sur ce globe. Le point est un peu gros. On dirait un continent.'],
+ cerfeuil:['j_bonsai','Ce petit arbre aurait pu tenir entre deux pages de mon herbier. Il a préféré ta fenêtre.'],
+ sesame:['ballon','Ces ballons ont servi au dernier numéro. Si quelque chose tinte à l’intérieur, applaudis.'],
+ aurore:['co_globe','Ce globe est le jumeau de celui de mon observatoire. Le ciel de ce soir est déjà dessus.'],
+ majolique:['pot','La petite spirale dans l’émail de ce pot est la signature de mon associé, l’escargot.'],
+ givre:['mo_fauteuil','Installe ce fauteuil comme le mien, devant la fenêtre. Un seul flocon et tu y passeras la matinée.'],
+ lafontaine:['pot','Une fourmi vient d’accoster dans le pot du salon. Je t’envoie le port entier.'],
+ eiffel:['banc_fer','J’ai utilisé assez de rivets pour une petite tour. Ce banc devrait tenir.'],
+ curie:['velo','Voici un vélo comme celui de mon voyage de noces. Il reste à mesurer la vitesse d’une luciole.'],
+ verne:['ma_coffre','J’ai rangé un manuscrit dans un coffre du Nautilus. Ouvre-le chez toi. C’est là que se termine mon livre.'],
+ vinci:['co_fusee_mini','Mon dernier engin vole surtout en rêve. Installe-le près de ton lit.'],
+ cleopatre:['ch_trone','J’ai fait reproduire mon trône. Il est à toi, à condition de me garder une place sur la plage.'],
+ einstein:['horloge','Cette horloge devrait nous permettre de mesurer combien de temps dure réellement une conversation de cinq minutes.'],
+ hugo:['ch_chandelier','Voici le chandelier de mon cabinet. À toi de trouver la première phrase.'],
+ chaplin:['ca_portemanteau','Sur le portemanteau du cinéma, une colombe dort dans mon chapeau. Ne le secoue pas trop.'],
+ baker:['gramophone','J’ai trouvé le frère jumeau du gramophone de ma loge. Invente le premier pas, je me charge du deuxième.'],
+ noah:['jo_cubes','À Jouy-en-Josas, Roman, Joseph et Roméo ont vérifié mes calculs avec ces cubes. Trois avis différents. À toi de trancher.'],
+ mozart:['mu_pupitre','Je te confie le pupitre de ma salle de travail. La page blanche est pour les silences.']
+};
+const postCards={
+ printemps:['Un nid dans la boîte','Le facteur a trouvé trois brindilles parmi les enveloppes. Voici de quoi reloger les nouveaux locataires.','nichoir'],
+ ete:['Le goûter de seize heures','La glace fondait avant le pont. On t’envoie le chariot entier. Garde-nous deux cornets !','glacier'],
+ automne:['Un peu de rouge','Une feuille est tombée sur le registre de la poste. Nous avons retrouvé son arbre. À toi de choisir son nouveau coin de ciel.','j_erable'],
+ hiver:['Le banc sous la neige','Les pas de Bourg se croisent tous devant ta porte. Voici une lumière pour celles et ceux qui rentreront tard.','j_chochin']
+};
+const postKey=m=>/^(ami|pli)_/.test(m.id)?m.id.slice(4):'';
+const postDay=()=>TEST?S.day:dayIdx(new Date());
+function postText(m){
+ const n=m.to&&m.to!=='Voisin'?m.to:S.name;
+ if(!n||m.body.toLowerCase().includes(n.toLowerCase()))return m.body;
+ return (m.id==='signature'?'Pour toi, ':m.id==='mer'?'Du large, pour ':'Bonjour ')+n+',\n\n'+m.body
+}
+function postCalendar(d){
+ const b=S.post,dt=new Date(d*86400000),year=dt.getUTCFullYear(),month=dt.getUTCMonth()+1,day=dt.getUTCDate(),bd=S.postBirth;
+ if(bd&&month===bd.month&&day===(month===2&&bd.day===29?new Date(Date.UTC(year,2,0)).getUTCDate():bd.day)&&!b.items.some(m=>m.id==='bougies_'+year))b.birthdayDue=year;
+ const y=b.birthdayDue;
+ if(y&&!b.items.some(m=>m.id==='bougies_'+y))return {id:'bougies_'+y,from:postStudio,title:'On a gardé ta part',body:'Joyeux anniversaire, '+(S.name||'notre ami')+' !\n\nLe facteur avait demandé une signature. Tout le village a signé. Il a fallu une deuxième feuille, puis une troisième. Le gâteau, lui, tient encore dans la boîte.',gift:[['ca_gateaux',1],['ballon',1]]};
+ if(!b.items.length)return;
+ const key=TH.season,card=postCards[key],id='saison_'+key+'_'+(key==='hiver'&&month===12?year+1:year);
+ if(card&&!b.items.some(m=>m.id===id))return {id,from:'Le facteur',title:card[0],body:card[1],gift:[[card[2],1]]}
+}
+function postAnswer(d){
+ for(const m of S.post.items){
+  const k=postKey(m),obj=returnPost[k];
+  if(!obj||!m.answer||m.sentDay>=d||S.post.items.some(a=>a.id==='suite_'+k))continue;
+  const v=vils.find(x=>(x.hab||x.id.replace(/^h_/,''))===k);
+  if(!v||flvl(v)<4)continue;
+  const line=k==='noah'?(m.answer===1?'Roman a aussi choisi le calcul mental.':'Joseph et Roméo ont aussi choisi les cubes.'):(m.answer===1?'Ton petit mot est plié dans ma poche. À force de le relire, je le connais par cœur.':'Tu voulais un souvenir de chez moi. Pendant une heure, j’ai fait le tour de la pièce avec ton enveloppe à la main.');
+  return {id:'suite_'+k,from:m.from,title:k==='noah'?'La preuve par quatre':'De chez moi à chez toi',body:line+'\n\n'+obj[1],gift:[[obj[0],1]]}
+ }
+}
+function postReplyUI(B,m,btnOf,go){
+ const k=postKey(m);if(!returnPost[k])return;
+ const prev=S.post.items.find(x=>postKey(x)===k&&x.answer),choices=k==='noah'?['Je vote pour le calcul mental.','Essayons avec les cubes.']:['Ta lettre m’a fait sourire.','Quel objet te rappelle chez toi ?'];
+ if(prev){B.append(del('p','mbTo','Ta réponse · '+choices[prev.answer-1]));return}
+ const group=del('div','postReply');group.append(del('strong','','Répondre à '+m.from));
+ choices.forEach((txt,i)=>group.append(btnOf('mbDo',()=>{
+  if(stale||m.answer||!S.post.items.includes(m))return;
+  m.answer=i+1;m.sentDay=postDay();
+  if(!save()){delete m.answer;delete m.sentDay;return toast('Réponse non enregistrée.')}
+  sfx.sel();go(m.id);toast('Réponse confiée au facteur.')
+ },txt)));B.append(group)
+}
+function postBirthdayUI(B){
+ const row=del('div','postBirth'),birth=S.postBirth||{};
+ const sel=(label,n,current)=>{const a=del('select');a.setAttribute('aria-label',label);a.append(new Option(label,''));for(let i=1;i<=n;i++)a.append(new Option(String(i).padStart(2,'0'),i,false,i===current));return a};
+ const j=sel('Jour',31,birth.day),m=sel('Mois',12,birth.month);
+ row.append(j,m,btn('OK',()=>{
+  const day=+j.value,month=+m.value,old=S.postBirth;
+  if((day||month)&&(!day||!month||new Date(Date.UTC(2000,month-1,day)).getUTCMonth()!==month-1))return toast('Vérifie le jour et le mois.');
+  if(day)S.postBirth={day,month};else delete S.postBirth;
+  if(!save()){S.postBirth=old;return toast('Date non enregistrée.')}
+  if(day&&S.post){postCalendar(postDay());save()}
+  toast(day?'Anniversaire enregistré.':'Anniversaire effacé.')
+ }));B.append(row,del('p','mbTo','Facultatif. Laisse les deux cases vides pour effacer la date.'))
+}
 function postOffers(){
  const st=S.stats||{},f=S.folds||{},T=window.LETTRES,out=[],had=id=>S.post.items.some(x=>x.id===id),read=id=>S.post.items.some(x=>x.id===id&&x.read);
  const put=(id,L,from,v)=>{if(!L||had(id))return;let b=L.b;if(v&&L.ps){const g=postSouv(v);if(g)b+='\n\n'+L.ps.replace('{o}',memObj(g))}
@@ -3556,7 +3648,8 @@ function postDue(){
  if(!window.LETTRES)return;/* en mode test, le jour du jeu fait foi : on peut avancer la date */
  const d=TEST?S.day:dayIdx(new Date()),first=!box.items.length,ok=(l,n)=>!isNum(l)||d-l>=n||l>d+1;
  if(!first&&!ok(box.rd,1))return;box.rd=d;
- const m=(first||ok(box.last,POST_GAP))&&postOffers()[0];if(!m)return void save();
+ const card=postCalendar(d);
+ const m=first?postOffers()[0]:ok(box.last,POST_GAP)&&(card?.id.startsWith('bougies_')?card:postAnswer(d)||card||postOffers()[0]);if(!m)return void save();
  m.to=S.name||'Voisin';m.day=S.days||1;box.items.unshift(m);box.last=d;save();
  if(!sheet)toast(m.from==='Le facteur'?'Le facteur t’a laissé une lettre, signée de sa main.':`Le facteur est passé. ${m.from} t’a écrit.`,IC.mail)
 }
@@ -3705,8 +3798,8 @@ function postTab(B){
   if(!m.read){m.read=true;save()}
   const nav=del('div','mbNav');nav.append(btnOf('sback',()=>{sfx.sel();go('')},'← Boîte aux lettres'),btnOf(m.star?'on':'',()=>{m.star=!m.star;sfx.sel();save();go(m.id)},m.star?'★ Gardée':'☆ Garder'));B.append(nav);
   const paper=del('article','mbPaper'),top=del('div','mbTop'),tx=del('div'),sg=del('div','mbSign');
-  tx.append(del('h3','',m.title),del('div','mbTo','Pour '+m.to));top.append(tx,mbStamp(m,1));sg.append(del('b','',m.from));
-  if(m.f)paper.classList.add('f-'+m.f);paper.append(top,...postForm(m,btnOf,m.body.replace(/ ([»!?:;])/g,'\u00a0$1').replace(/« /g,'«\u00a0')),sg);B.append(paper);
+  tx.append(del('h3','',m.title),del('div','mbTo','Pour '+(m.to&&m.to!=='Voisin'?m.to:S.name||'toi')));top.append(tx,mbStamp(m,1));sg.append(del('b','',m.from));
+  if(m.f)paper.classList.add('f-'+m.f);paper.append(top,...postForm(m,btnOf,postText(m).replace(/ ([»!?:;])/g,'\u00a0$1').replace(/« /g,'«\u00a0')),sg);B.append(paper);
   if(m.gift){
    const L=postGift(m),tx=del('span'),ics=del('span','mbIcs');tx.append(del('small','',m.taken?'Cadeau reçu':'Dans l’enveloppe'),...L.map(([k,n])=>del('b','',postGt(k,n))));ics.append(...L.map(([k])=>pick(k==='coin'?IC.coin:k==='star'?IC.star:postPic(k))));
    const b=btnOf('mbGift',()=>{
@@ -3714,7 +3807,7 @@ function postTab(B){
     sfx.up();go(m.id);sync();toast(L.map(([k,n])=>postGt(k,n)).join(' · ')+(L.some(([k])=>DECO[k])?', dans ton inventaire':''),IC.gift)
    },ics,tx);b.disabled=!!m.taken;B.append(b)
   }
-  return
+  postReplyUI(B,m,btnOf,go);return
  }
  B.append(mbScene());
  const seg=del('div','seg');
@@ -3738,7 +3831,7 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
  if(tab==='sac')invTab(B,h3,p);
 
  if(tab==='objectifs'){if(was!==tab){if(!achGo)achPro=0;goalView=goalGo||'day';achCat='tous';achSel=achGo}goalGo=achGo=null;goalsTab(B,h3,p)}
- if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='frimas')friShopTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);medTab(B,h3,p);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);
+ if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='frimas')friShopTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);h3('Ton anniversaire');postBirthdayUI(B);medTab(B,h3,p);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);
  if(tab==='craft')craftTab(B,h3,p);if(tab==='planter')plantTab(B,h3,p);
  if(tab==='deco'){const ks=Object.keys(S.dinv).filter(k=>S.dinv[k]>0);h3(`Charme du bourg : ${charm()} · ${RANKS[rankI()][0]}`);if(!ks.length)p('Tu n’as aucune décoration. Fabrique-en à ton établi !');
   const gr=document.createElement('div');gr.className='grid';for(const k of ks){const c=document.createElement('div');c.className='cell';c.append(pick(decoThumb(k)));const b=document.createElement('b');b.textContent='×'+S.dinv[k];c.append(b,document.createTextNode(DECO[k][0]));c.onclick=()=>{closeSheet();startDeco(k)};gr.append(c)}B.append(gr);
