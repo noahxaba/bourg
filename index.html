@@ -8864,11 +8864,49 @@ function beaconRead(id){
  const k=Object.keys(beacon).find(k=>!S.folds?.[beacon[k][0]]);
  return ['Le phare de poche a retrouvé '+found.length+' de ses cinq pièces. Une carte se déroule à ses pieds.',COVES[k][0]+'. '+({brise:'La brume se lève au nord.',grande:'Une aiguille tremble au nord-ouest.',jardin:'Au nord-est, une fleur se prend pour une lampe.',dent:'À l’est, cherche le sourire auquel il manque une dent.',or:'Le soleil a perdu sa clé sur la plage ouest.'})[k]]
 }
+/* S6 — Le théâtre des deux tiroirs */
+Object.assign(smallTales,{
+ bobine:[['.kkkkkkkkk.','kyyyyyyyyyk','.kkrrrrrkk.','..kwwwrrk..','..krrwwwk..','..kwwwrrk..','..krrwwwk..','.kkrrrrrkk.','kyyyyyyyyyk','.kkkkkkkkk.'],'Un fil rouge traverse le mur.'],
+ manivelle:[['....kkk....','...kyyyk...','..kykwkyk..','...kyyyk...','....kok....','....kykkkk.','....kyyyyrk','.....kkkkrk','........krk','........kkk'],'Sur le cuivre, deux noms gravés avec le même clou.'],
+ castelet:[['kkkkkkkkkkkkkkk','kryrryrrryrryrk','krrrkkkkkkkrrrk','krrkkkkkkkkkrrk','krkkkkkkkkkkkrk','krkkkkkkkkkkkrk','kykkkkkkkkkkkyk','krkkkkkkkkkkkrk','krrkkkkkkkkkrrk','krrrkkkkkkkrrrk','kyyyyyyyyyyyyyk','kkkkkkkkkkkkkkk'],'Dans la dernière rangée, deux places réservées à Barnabé et Côme.']
+});
+function shopTale(t){
+ if(!inShop()||SHI.h||!['bric','toit'].includes(SHI.k))return;
+ const br=SHI.k==='bric',R=SHI.R,f=S.folds||{};
+ taleMark(br?'bobine':'manivelle',SHX+(br?-.25:R.w+.25),SHZ+5,t);
+ if(!f.bobine||!f.manivelle)return;
+ const x=SHX+R.w/2+2,z=SHZ+R.d+12/TD;
+ taleMark('castelet',x,z,t);
+ const a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y);
+ if(a<0||b<0||a>=VW||b>=VH)return;
+ const dx=RM?0:Math.round(Math.sin(t*1.7)*2);
+ cx.save();cx.fillStyle='#ffdf86';cx.fillRect(a+2,b-3,2,2);
+ if(f.scene==='mer'){
+  cx.fillStyle='#6ebfcf';cx.fillRect(a-4,b+2,9,1);
+  cx.fillStyle='#fff5cb';cx.fillRect(a-2+dx,b+1,4,1);cx.fillRect(a-1+dx,b-2,1,3);cx.fillRect(a+dx,b-1,1,2)
+ }else{
+  cx.fillStyle='#88cd8f';cx.fillRect(a-3,b,3,2);cx.fillRect(a-2,b-2,1,5);
+  cx.fillStyle='#fffac4';cx.fillRect(a+2+dx,b,1,1);cx.fillRect(a+1,b+2,1,1)
+ }
+ cx.restore()
+}
+function shopStory(id){
+ const f=S.folds||{};
+ if(id==='bobine')return ['Tu tires le fil rouge. Une petite voix ronchonne derrière la cloison. « Barnabé, tu viens encore de me décrocher la lune ! »',f.manivelle?'Un rideau se lève à droite de la sortie, sur le mur du bas.':'Le fil court jusqu’à Toit Douillet. Il doit y avoir une manivelle sur le mur de droite, vers le fond.'];
+ if(id==='manivelle')return ['Un tour, deux tours… Côme a écrit sur la poignée. « Monter la lune avant le lever de rideau. Redescendre doucement. »',f.bobine?'Les planches craquent à droite de la sortie. Un petit théâtre vient de s’ouvrir dans les deux boutiques.':'Il manque le fil rouge. Barnabé range ses bobines sur le mur de gauche, au fond de Bric-à-Bourg.']
+}
+function stageChoice(){
+ const play=scene=>{
+  S.folds.castelet=1;S.folds.scene=scene;save();sfx.pick();
+  say(SYS,scene==='mer'?['Un marin de papier jette son ancre. La lune descend avec elle.','« Côme, remonte ! » Trop tard. Le marin saute à terre et plante un drapeau sur la lune.',S.folds.pharePoche?'Le phare de poche éclaire les saluts.':'Barnabé passe la tête sous le rideau pour récupérer son mouchoir. C’était la voile.']:['Un sapin refuse de quitter la scène. « Je suis enraciné dans mon rôle. »','Côme dévisse le plancher. Le sapin salue avec toute la forêt.',S.folds.luciole?'Trois petits chapeaux s’allument au premier rang.':'Au dernier rappel, une pomme de pin tombe dans la fosse.'])
+ };
+ ask(SYS,'Deux décors tiennent dans ce tiroir. Quelle pièce veux-tu jouer ?',[{l:'La lune à quai',fn:()=>play('mer')},{l:'Le sapin têtu',fn:()=>play('bois')},{l:'Une autre fois',fn:null}])
+}
 function foldDraw(t){
  foldHits.length=0;
  if(foldFlight&&!RM){const u=(performance.now()-foldFlight)/1900;if(u>=1)foldFlight=0;else{cx.save();for(let i=0;i<9;i++){const a=i*2.4,r=u*VW*.48;cx.fillStyle=['#fbe7a1','#9be4ce','#ffbdcb'][i%3];cx.globalAlpha=1-u;cx.fillRect(Math.round(VW/2+r*Math.cos(a)),Math.round(VH*.46+r*Math.sin(a)-u*45),4,2)}cx.restore()}}
  if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
- coastDraw(t);nightTale(t);beaconDraw(t);
+ coastDraw(t);nightTale(t);beaconDraw(t);shopTale(t);
  for(const [id,x,z] of foldSpots()){
   const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
   const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
@@ -8881,7 +8919,7 @@ function foldDraw(t){
  }
 }
 function foldRead(id){
- const note=beaconRead(id)||taleRead(id)||shoreLetter(id);if(note)return note;
+ const note=shopStory(id)||beaconRead(id)||taleRead(id)||shoreLetter(id);if(note)return note;
  const marks=S.folds||={},pages=FOLDS[id].slice(1);
  if(id==='maison'){
   const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
@@ -8889,6 +8927,8 @@ function foldRead(id){
   if(ready)pages.push('Le papier boit lentement l’encre de tes promenades. Reviens après quelques heures passées à explorer Bourg.');
   else if(marks.ile)pages.push('Il manque des plis. Suis le trajet du courrier depuis ta gouttière, puis la galerie et les deux boutiques.')
  }
+ if(id==='bric'&&!marks.bobine)pages.push('Une bobine dépasse du mur de gauche, vers le fond.');
+ if(id==='chantier'&&!marks.manivelle)pages.push('Au fond de la boutique, une manivelle dépasse du mur de droite.');
  if(id==='eau'&&!marks.veilleur)pages.push('Entre minuit et cinq heures, un hibou vient ici compter les minutes.');
  if(id==='eau'&&marks.ile)pages.push('Une seconde voile devrait apparaître près de cet étang après deux heures de promenade.');
  if(id==='ile'&&cove()&&!marks[beacon[cove().k][0]])pages.push('Un fragment de phare repose dans le sable de cette île.');
@@ -8899,7 +8939,7 @@ function foldRead(id){
 function foldTap(px,py){
  if(dmode||pmode||fsh||cine||fading||lvOn||sheet||grdRide())return false;
  const h=foldHits.find(o=>Math.abs(o.a-px)<=(o.w?o.w/2:11)&&Math.abs(o.b-py)<=10);if(!h)return false;
- P.goal=null;P.vx=P.vz=0;if(h.id.startsWith('chapeau'))return groveTap(h.id);(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
+ P.goal=null;P.vx=P.vz=0;if(h.id.startsWith('chapeau'))return groveTap(h.id);if(h.id==='castelet'){stageChoice();return true}(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
 }
 function foldPhoto(x,y,w,h){
  const o=foldHits.find(p=>{const a=p.id==='geant'?p.w/2:p.id==='coque'?10:7,b=p.id==='geant'?10:6;return p.a>=x+a&&p.a<=x+w-a&&p.b>=y+b&&p.b<=y+h-b});
