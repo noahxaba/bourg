@@ -8666,7 +8666,8 @@ function foldClock(dt){
  if(!S.intro||!tutoDone()||document.hidden||D.on||sheet||lvOn||fading||cine||dmode||pmode)return;
  if(P.mv||P.goal||fishing)foldActive=30;
  if(foldActive<=0)return;foldActive-=dt;
- if(!(S.foldTime>=7200))S.foldTime=Math.min(7200,(S.foldTime||0)+dt)
+ if(!(S.foldTime>=14400))S.foldTime=Math.min(14400,(S.foldTime||0)+dt);
+ loomStep()
 }
 function foldSpots(){
  if(inShop()){const {k,R,h}=SHI;return [[h?'voisin':k==='bric'?'bric':'chantier',SHX+R.w/2-2,SHZ+R.d-3]]}
@@ -8934,11 +8935,60 @@ function stageChoice(){
  };
  ask(SYS,'Deux décors tiennent dans ce tiroir. Quelle pièce veux-tu jouer ?',[{l:'La lune à quai',fn:()=>play('mer')},{l:'Le sapin têtu',fn:()=>play('bois')},{l:'Une autre fois',fn:null}])
 }
+/* S8 — La tenture des promenades. Une seule empreinte des compteurs par étape. */
+const loomTimes=[1800,3600,7200,14400];
+const loomThreads={
+ peche:['#62b9cb',['.....','.#..#','#####','.#..#','.....'],'Un poisson tire le fil bleu. Il a enfin réussi à attraper quelqu’un.'],
+ voisin:['#df7880',['.#.#.','#####','#####','.###.','..#..'],'Un cœur cousu à deux mains. Les points sont irréguliers du côté où quelqu’un riait.'],
+ atelier:['#db9354',['..#..','.###.','#####','.#.#.','.#.#.'],'Une maison avec une porte qui s’ouvre vraiment. Derrière, un tout petit établi.'],
+ verger:['#76a76a',['..#..','.###.','#####','..#..','.###.'],'Sous cet arbre, une poche. Elle contient un pépin qui rêve déjà de faire de l’ombre.'],
+ image:['#9678b2',['.##..','#####','#...#','#.#.#','#####'],'Un appareil à soufflet. À travers le viseur, tu aperçois ton propre œil en train de regarder.'],
+ large:['#557cc0',['..#..','.##..','###..','..#..','#####'],'Un voilier sur l’ourlet. Le vent qui gonfle sa voile vient de l’autre côté du tissu.'],
+ pas:['#ac7c69',['.##..','.##..','...##','...##','.....'],'Deux traces de pas. Le fil s’interrompt à chaque endroit où tu as pris le temps de rêver.']
+};
+function loomCounts(){
+ const s=S.stats||{};
+ return {peche:(s.poisson||0)+(s.parfait||0),voisin:(s.talk||0)+(s.gift||0)+2*(s.help||0),atelier:(s.deco||0)+(s.craft||0),verger:(s.fruit||0)/3+(s.plante||0)+(s.insecte||0),image:4*Object.keys(S.prints||{}).length,large:3*(s.ticket||0)}
+}
+function loomStep(){
+ const n=S.loom?.tiles.length||0;
+ if(n>=4||!(S.foldTime>=loomTimes[n]))return;
+ const L=S.loom||={tiles:[]},counts=loomCounts();
+ // Anciennes parties : restituer les habitudes connues sans inventer leur chronologie.
+ const order=Object.keys(counts).filter(k=>counts[k]>(L.last?.[k]||0)).sort((a,b)=>(counts[b]-(L.last?.[b]||0))-(counts[a]-(L.last?.[a]||0)));
+ while(L.tiles.length<4&&S.foldTime>=loomTimes[L.tiles.length])L.tiles.push(order.shift()||'pas');
+ L.last=counts;save()
+}
+function loomDraw(t){
+ if(!S.inside||inShop()||!S.loom?.tiles.length)return;
+ const L=S.loom,a=Math.round((RX+roomWD()[0]/2)*TW-cam.x),b=Math.round((RZ-1.25)*TD-cam.y);
+ if(a<0||b<0||a>=VW||b>=VH)return;
+ cx.save();cx.fillStyle='#522d43';cx.fillRect(a-15,b-11,30,3);cx.fillRect(a-12,b-9,24,20);
+ cx.fillStyle='#e7b670';cx.fillRect(a-14,b-11,28,1);
+ for(let i=0;i<4;i++){
+  const x=a-10+i%2*10,y=b-8+(i>>1)*9,M=loomThreads[L.tiles[i]];
+  cx.fillStyle=M?M[0]:'#a48276';cx.fillRect(x,y,9,8);
+  cx.fillStyle='#fff0c8';
+  if(M){for(let j=0;j<5;j++)for(let k=0;k<5;k++)if(M[1][j][k]==='#')cx.fillRect(x+k+2,y+j+1,1,1)}
+  else cx.fillRect(x+4,y+3,1,1)
+ }
+ for(let i=0;i<8;i++){cx.fillStyle=i%2?'#f8e6ab':'#cb855c';cx.fillRect(a-11+i*3,b+11,1,2+i%2)}
+ if((L.read||0)<L.tiles.length&&(RM||Math.sin(2*t)>0)){cx.fillStyle='#ffe99d';cx.fillRect(a+12,b-12,1,7);cx.fillRect(a+9,b-9,7,1)}
+ cx.restore();foldHits.push({id:'tenture',a,b})
+}
+function loomRead(){
+ const L=S.loom,tiles=L.tiles;
+ L.read=tiles.length;
+ const pages=[...new Set(tiles)].map(k=>loomThreads[k][2]);
+ if(tiles.length<4)pages.push('Une aiguille attend au bord du tissu. Elle avance pendant tes promenades et brode ce que tu fais le plus souvent.');
+ else pages.push(new Set(tiles).size===1?'Quatre fois le même motif. À force de repasser sur tes traces, tu as cousu un chemin jusqu’ici.':'Les coutures se rejoignent. De loin, les quatre carrés forment le plan d’un bourg qui ne ressemble qu’au tien.',Object.keys(S.prints||{}).length===5?'Au dos, cinq petits négatifs forment une fenêtre. De l’autre côté, une maison sur pattes te fait signe.':'Une inscription au dos. « Pour voir la fenêtre, rapporte les cinq images impossibles. Commence à l’étang. »');
+ return pages
+}
 function foldDraw(t){
  foldHits.length=0;
  if(foldFlight&&!RM){const u=(performance.now()-foldFlight)/1900;if(u>=1)foldFlight=0;else{cx.save();for(let i=0;i<9;i++){const a=i*2.4,r=u*VW*.48;cx.fillStyle=['#fbe7a1','#9be4ce','#ffbdcb'][i%3];cx.globalAlpha=1-u;cx.fillRect(Math.round(VW/2+r*Math.cos(a)),Math.round(VH*.46+r*Math.sin(a)-u*45),4,2)}cx.restore()}}
  if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
- coastDraw(t);nightTale(t);beaconDraw(t);shopTale(t);
+ coastDraw(t);nightTale(t);beaconDraw(t);shopTale(t);loomDraw(t);
  for(const [id,x,z] of foldSpots()){
   const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
   const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
@@ -8951,9 +9001,11 @@ function foldDraw(t){
  }
 }
 function foldRead(id){
+ if(id==='tenture')return loomRead();
  const note=shopStory(id)||beaconRead(id)||taleRead(id)||shoreLetter(id);if(note)return note;
  const marks=S.folds||={},pages=FOLDS[id].slice(1);
  if(id==='maison'){
+  if(!S.loom)pages.push('Un fil dépasse du mur du fond. Les promenades lui donnent des couleurs.');
   const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
   if(ready&&S.foldTime>=7200)return ['Cette fois, la clé de papier tourne. Une petite chambre s’ouvre entre deux pages.',(S.name||'Voyageur')+', le premier bateau, celui de ta gouttière… c’est toi qui l’as envoyé. Il cherchait où tu habiterais.','Au fond de l’enveloppe, une consigne pour le prochain locataire. « Laisse toujours un peu de ciel sous le toit. »'];
   if(ready)pages.push('Le papier boit lentement l’encre de tes promenades. Reviens après quelques heures passées à explorer Bourg.');
@@ -8975,8 +9027,9 @@ function foldTap(px,py){
  P.goal=null;P.vx=P.vz=0;if(h.id.startsWith('chapeau'))return groveTap(h.id);if(h.id==='castelet'){stageChoice();return true}(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
 }
 function foldPhoto(x,y,w,h){
- const o=foldHits.find(p=>{const a=p.id==='geant'?p.w/2:p.id==='coque'?10:7,b=p.id==='geant'?10:6;return p.a>=x+a&&p.a<=x+w-a&&p.b>=y+b&&p.b<=y+h-b});
+ const o=foldHits.find(p=>{const a=p.id==='tenture'?15:p.id==='geant'?p.w/2:p.id==='coque'?10:7,b=p.id==='tenture'?14:p.id==='geant'?10:6;return p.a>=x+a&&p.a<=x+w-a&&p.b>=y+b&&p.b<=y+h-b});
  if(!o)return '';
+ if(o.id==='tenture')return S.loom.tiles.length===4?'Dans la doublure, une minuscule étiquette porte ton nom.':'L’aiguille est encore chaude.';
  if(Object.hasOwn(smallTales,o.id))return smallTales[o.id][1];
  if(o.id.startsWith('chapeau'))return S.folds?.luciole?'Au creux de la mousse, une ancre minuscule.':'Sous le chapeau, une portée attend ses trois notes.';
  return ({verre:'Un grain de sable a la forme d’une ancre.',coque:'Sur la voile on lit le nom du navire. La Miette.',geant:'Sous la surface, une autre petite silhouette suit la grande.',eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',toit:'Dans le reflet de la voile, on devine les vitrines de la galerie.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
