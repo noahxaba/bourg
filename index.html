@@ -8774,11 +8774,48 @@ function shoreLetter(id){
  if(id==='geant')return ['Le dos immense effleure le bois. Un souffle soulève ta manche.','Dans le hublot, le capitaine fourmi te fait signe. Il a trouvé comment rentrer à l’étang.','Au fond de la tasse, le dessin de trois chapeaux lumineux, à l’ouest du bourg.']
 }
 
+/* S4 — La minute qui manque */
+const smallTales={
+ veilleur:[['k.............k','krk.........krk','korkkkkkkkkkrok','krrrooooooorrrk','kkwwwwkkkwwwwkk','kwwkkwwywwkkwwk','kwwkkwwywwkkwwk','krwwwwyyywwwwrk','krrrowwywworrrk','.krkowwwwyokrk.','.krkoyowyookrk.','..kkwwwwwwwkk..','...kkoyyyokk...','....kyk.kyk....'],'Son œil gauche reflète le soleil de demain.'],
+ cadran:[['....kkk....','...kyyyk...','....kkk....','..kkyyykk..','.kywwkwwyk.','kywwwkwwwyk','kywwwkkkwyk','kywwwwwwwyk','.kywwwwwyk.','..kkyyykk..','....kkk....'],'Sur le cadran, une treizième heure écrite au crayon.'],
+ plumeNuit:[['.........kk.','.......kkwk.','......kwawk.','.....kwawkk.','....kwawkk..','...kwawkk...','...kawkk....','..kawkk.....','..kykk......','.kyk........','kk..........'],'Dans les barbes de la plume, un ciel étoilé en miniature.']
+};
+function taleMark(id,x,z,t,drift=0){
+ const a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y+(RM?0:drift*Math.sin(t*1.6)));
+ if(a<0||b<0||a>=VW||b>=VH)return;
+ const [art]=smallTales[id],im=trailSprite(id,art,{k:'#392c48',r:'#88506a',o:'#cd794d',y:'#ffcb60',w:'#fff4ce',a:'#71d7d1',v:'#6782bc',g:'#6eae74'});
+ cx.save();cx.imageSmoothingEnabled=false;
+ cx.fillStyle='#37243c55';cx.fillRect(a-7,b+7,15,2);
+ cx.drawImage(im,a-(im.width>>1),b-(im.height>>1));
+ if(!S.folds?.[id]&&(RM||Math.sin(2*t)>.1)){cx.fillStyle='#ffeca1';cx.fillRect(a+7,b-11,1,7);cx.fillRect(a+4,b-8,7,1)}
+ cx.restore();foldHits.push({id,a,b})
+}
+function nightTale(t){
+ if(inShop()||S.city||S.isle)return;
+ const f=S.folds||{};
+ if(S.inside){
+  if(f.cadran)taleMark('plumeNuit',RX+roomWD()[0]-1.2,RZ+.45,t);
+  return
+ }
+ if(hour()>=5)return;
+ taleMark('veilleur',PDX+.35,PDZ-1.6,t,2);
+ if(f.veilleur)taleMark('cadran',PDX+1.6,PDZ+.45,t,1)
+}
+function taleRead(id){
+ const f=S.folds||{};
+ if(id==='veilleur'){
+  if(f.plumeNuit)return ['« Chut. J’écoute pousser ta minute. »','Le hibou te fait une place sur la branche. Vous restez là, deux silhouettes dans le même reflet.'];
+  if(f.cadran)return ['« J’ai glissé le reçu chez toi. Tout en haut, à droite. Attention, ça chatouille. »'];
+  return ['« J’ai perdu une minute en rentrant de ma tournée. Il était minuit moins une. J’ai cligné des yeux et… minuit. »','« Là, à droite du reflet ! Tu vois quelque chose qui brille ? »']
+ }
+ if(id==='cadran')return ['Au lieu de faire tic-tac, la montre fait hou-hou.','« Ma minute ! Garde-la. Tu sauras mieux que moi comment la dépenser. J’ai laissé une plume chez toi, en haut à droite. »'];
+ if(id==='plumeNuit')return [hour()<5?'La pointe écrit toute seule sur la vitre embuée.':'Un rayon de soleil traverse la plume. Une ligne apparaît sur le mur.',f.luciole?'« À dépenser sans compter, de préférence sous une baleine de lumière. »':'« Bon pour une minute à ne rien faire. Valable même les jours où tu es pressé. »']
+}
 function foldDraw(t){
  foldHits.length=0;
  if(foldFlight&&!RM){const u=(performance.now()-foldFlight)/1900;if(u>=1)foldFlight=0;else{cx.save();for(let i=0;i<9;i++){const a=i*2.4,r=u*VW*.48;cx.fillStyle=['#fbe7a1','#9be4ce','#ffbdcb'][i%3];cx.globalAlpha=1-u;cx.fillRect(Math.round(VW/2+r*Math.cos(a)),Math.round(VH*.46+r*Math.sin(a)-u*45),4,2)}cx.restore()}}
  if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
- coastDraw(t);
+ coastDraw(t);nightTale(t);
  for(const [id,x,z] of foldSpots()){
   const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
   const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
@@ -8791,7 +8828,7 @@ function foldDraw(t){
  }
 }
 function foldRead(id){
- const note=shoreLetter(id);if(note)return note;
+ const note=taleRead(id)||shoreLetter(id);if(note)return note;
  const marks=S.folds||={},pages=FOLDS[id].slice(1);
  if(id==='maison'){
   const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
@@ -8799,6 +8836,7 @@ function foldRead(id){
   if(ready)pages.push('Le papier boit lentement l’encre de tes promenades. Reviens après quelques heures passées à explorer Bourg.');
   else if(marks.ile)pages.push('Il manque des plis. Suis le trajet du courrier depuis ta gouttière, puis la galerie et les deux boutiques.')
  }
+ if(id==='eau'&&!marks.veilleur)pages.push('Entre minuit et cinq heures, un hibou vient ici compter les minutes.');
  if(id==='eau'&&marks.ile)pages.push('Une seconde voile devrait apparaître près de cet étang après deux heures de promenade.');
  if(id==='ile')pages.push(({or:'La clé laisse une poussière d’or sur tes doigts.',dent:'Trois morsures parfaitement alignées. Même le papier a dû nager vite.',jardin:'Une feuille bleue sert de marque-page.',grande:'Il faut retourner la carte pour trouver le nord.'})[cove()?.k]||'La brume a effacé le nom du facteur.');
  if(id==='maison'&&hour()>=19)pages.push('Une minuscule lanterne s’allume au creux du pli.');
@@ -8812,6 +8850,7 @@ function foldTap(px,py){
 function foldPhoto(x,y,w,h){
  const o=foldHits.find(p=>{const a=p.id==='geant'?p.w/2:p.id==='coque'?10:7,b=p.id==='geant'?10:6;return p.a>=x+a&&p.a<=x+w-a&&p.b>=y+b&&p.b<=y+h-b});
  if(!o)return '';
+ if(Object.hasOwn(smallTales,o.id))return smallTales[o.id][1];
  if(o.id.startsWith('chapeau'))return S.folds?.luciole?'Au creux de la mousse, une ancre minuscule.':'Sous le chapeau, une portée attend ses trois notes.';
  return ({verre:'Un grain de sable a la forme d’une ancre.',coque:'Sur la voile on lit le nom du navire. La Miette.',geant:'Sous la surface, une autre petite silhouette suit la grande.',eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',toit:'Dans le reflet de la voile, on devine les vitrines de la galerie.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
 }
