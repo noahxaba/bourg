@@ -1079,6 +1079,11 @@ button:disabled{cursor:default}
 #ctx{background:linear-gradient(#fffdf1 55%,#ffe4a3 56%);border-color:#563142;box-shadow:0 3px #563142,inset 0 0 0 2px #fff9db}
 #ctx img[data-k="hand"]{width:32px;image-rendering:pixelated}
 #ctx:active{scale:.93}
+/* parler : une petite bulle, sans rond autour. Zone à toucher : tout le carré de 46 px */
+#ctx.say,#ctx.say:active{background:none;border:0;border-radius:0;box-shadow:none;place-items:end center;margin-top:-34px}
+#ctx.say :is(img,b){display:none}
+#ctx.say::before{content:'';width:38px;height:32px;background:var(--say) 0 0/304px 32px no-repeat;image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){#ctx.say::before{animation:sayDots 1.76s steps(8) infinite}@keyframes sayDots{to{background-position:-304px 0}}}
 #cin.quick .cp{max-height:calc(100% - 24px - env(safe-area-inset-top));overflow:auto;padding:5px}
 /* Courrier : la boîte aux lettres ouverte, puis la lettre dépliée. Coins en marches d'escalier (ombres plates), aucun dégradé. */
 .mbHead{position:relative;height:156px;margin:3px 3px 12px;overflow:hidden;background:#b8c4ea;box-shadow:0 -3px #5a3a28,0 3px #5a3a28,-3px 0 #5a3a28,3px 0 #5a3a28}
@@ -6563,11 +6568,28 @@ function relTick(dt){const m=REL.m;if(!m){if(!relFree()||fishing)return;if((REL.
 /* visages : celui qui parle suit sa phrase, l'autre écoute (ou boude) */
 function relPose(R,e,u){const f=REL.m?.mood==='f'&&REL.m.i>0,M=MOOD[anMood(e.rtx||'')],q=REL.m?REL.m.t:9;if(e.rsp){const w=(REL.m?.d||0)-q>1.1;R.eye=f?'bougon':q<1.2?M[0]:'';R.mouth=w?(beat(u,.24,.12)?'parle':'plat'):f?'moue':'sourire';R.hy=w&&anH(Math.floor(u*3.4))>.6?1:0;if(/!/.test(e.rtx||'')&&q<.4)R.ty=R.hy=-1}
  else{R.mouth=f?'moue':'sourire';if(f)R.eye='bougon';else if(M===MOOD.surpris&&q<1){R.eye='grand';R.mouth='o'}R.hy=q>1.1&&q<1.3||q>1.5&&q<1.7?1:0}}
+/* ---- une seule bulle à la fois au-dessus des têtes : d'abord une phrase dite tout haut, puis la petite bulle « parler », puis une humeur (une seule, et jamais loin du joueur) ----
+   BUL.em = l'humeur montrée en ce moment ; BUL.box = la phrase à l'écran (la toucher = parler à celui qui la dit). */
+const BUL={em:null,box:null};
+/* celui dont une phrase est à l'écran, ou null ; entre deux répliques d'une rencontre, la place reste prise */
+function bulWho(){if(relWait())return null;if(inShop()){const k=shKp();return k&&k.v&&k.bt>0?k.v:null}const m=REL.m;return m&&m.say?m.L[Math.max(0,m.i)]?.[0]||m.v:VIE.b?VIE.b.v:null}
+const ctxTalk=()=>!!ctxT&&!!(ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr||ctxT.shi?.kp);
+/* cette humeur peut-elle se montrer ? Pendant un dialogue, seulement celle de l'habitant qui parle */
+function bulMood(em,talk,near,t){if(D.on)return talk;if(ctxTalk()||bulWho()||mode==='play'&&near>9)return false;if(BUL.em!==em&&BUL.em&&t<BUL.em.e)return false;BUL.em=em;return true}
+const bulBox=(v,x,y,w,h)=>{BUL.box={v,x,y,w,h,t:performance.now()}};
+function bulTap(px,py){const b=BUL.box;if(!b||performance.now()-b.t>200||!bulWho()||px<b.x||py<b.y||px>b.x+b.w||py>b.y+b.h)return false;const v=b.v;if(inShop())kpGo();else if(relNear(v)<=1.7)act({npc:v,x:v.x,z:v.z});else vilApproach({npc:v,x:v.x,z:v.z});return true}
+/* le bouton d'action : son image, ou la bulle « parler » (même dessin que les phrases, trois points qui ondulent) */
+function ctxFace(ik){const say=ik==='talk';if(say&&!ctxFace.k){ctxFace.k=1;const[c,g]=mk(152,16),p=(q,x,y,w,h)=>{g.fillStyle=q;g.fillRect(x,y,w,h)};
+  for(let f=0;f<8;f++){const X=f*19;p('#5a3a28',X+2,0,15,13);p('#5a3a28',X+1,1,17,11);p('#5a3a28',X,2,19,9);p('#5a3a28',X+7,13,5,1);p('#5a3a28',X+8,14,3,1);p('#5a3a28',X+9,15,1,1);
+   p('#fff6e2',X+2,1,15,11);p('#fff6e2',X+1,2,17,9);p('#f6dfb4',X+2,11,15,1);p('#f6dfb4',X+1,10,1,1);p('#f6dfb4',X+17,10,1,1);p('#fff6e2',X+8,11,3,2);p('#fff6e2',X+9,13,1,1);
+   for(let i=0;i<3;i++)p(f===i+4?'#c0761a':'#4a2e3a',X+4+i*4,f===i+4?4:5,3,3)}
+  ctxEl.style.setProperty('--say',`url(${c.toDataURL()})`)}
+ ctxEl.classList.toggle('say',say);if(!say&&ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}}
 function relBubble(W2S){const m=REL.m;if(m&&m.say&&m.i>=0&&m.i<m.L.length&&!relWait())sayBubble(W2S,m,...m.L[m.i])}
 /* m = {t: secondes depuis le début, l: secondes restantes} ; garde aussi la mise en lignes */
-function sayBubble(W2S,m,v,s){const[x,y]=W2S(v.x,ctxT?.npc===v?3.7:2.35,v.z);cx.textAlign='center';cx.font="13px Tiny5,'Pixelify Sans'";
+function sayBubble(W2S,m,v,s){const[x,y]=W2S(v.x,2.35,v.z);cx.textAlign='center';cx.font="13px Tiny5,'Pixelify Sans'";
  if(m.ws!==s){m.ws=s;m.wl=[];for(const p of s.split('\n')){let l='';for(const w of p.split(' ')){const q=l?l+' '+w:w;if(l&&cx.measureText(q).width>196){m.wl.push(l);l=w}else l=q}m.wl.push(l)}m.ww=Math.ceil(Math.max(cx.measureText(v.name).width,...m.wl.map(l=>cx.measureText(l).width)))+16}
- const w=m.ww,L=m.wl,h=(L.length+1)*16+8,Y=Math.round(clamp(y-h-6,96,VH-200)),X=Math.round(clamp(x-w/2,Y<264?92:6,VW-w-(Y<264?74:6))),px=Math.round(clamp(x,X+8,X+w-8));cx.globalAlpha=RM?1:Math.min(1,m.t*7,Math.max(0,m.l)*7);
+ const w=m.ww,L=m.wl,h=(L.length+1)*16+8,Y=Math.round(clamp(y-h-6,96,VH-200)),X=Math.round(clamp(x-w/2,Y<264?92:6,VW-w-(Y<264?74:6))),px=Math.round(clamp(x,X+8,X+w-8));bulBox(v,X,Y,w,h);cx.globalAlpha=RM?1:Math.min(1,m.t*7,Math.max(0,m.l)*7);
  cx.fillStyle='#5a3a28';cx.fillRect(X-2,Y,w+4,h);cx.fillRect(X,Y-2,w,h+4);cx.fillStyle='#fff6e2';cx.fillRect(X,Y,w,h);if(y>Y+h-6&&y<Y+h+40){cx.fillStyle='#5a3a28';cx.fillRect(px-4,Y+h+2,8,2);cx.fillRect(px-2,Y+h+4,4,2);cx.fillStyle='#fff6e2';cx.fillRect(px-2,Y+h,4,3)}
  cx.fillStyle='#c0761a';cx.fillText(v.name,X+w/2,Y+14);cx.fillStyle='#4a2e3a';L.forEach((l,i)=>cx.fillText(l,X+w/2,Y+30+i*16));cx.textAlign='left';cx.globalAlpha=1}
 /* ce que cet habitant a encore à raconter d'un autre, installé lui aussi : la plus récente d'abord */
@@ -7233,7 +7255,7 @@ function shDraw(t,dt){const R=SHI.R,[tx,ty]=FC.on?fcTarget():shCam();if(FC.on){c
  cx.font="9px Tiny5,'Pixelify Sans'";for(const f of R.fx)if(f.t==='tag'){if(!(f.nx>t&&f.nx<t+1)){f.v=f.fn();f.nx=t+.4}const v=f.v;if(!v)continue;const[x,y]=pt(f.e.x,0,f.e.z+(f.e.it.dd||1)/2);if(x>-60&&x<VW+60&&y>-20&&y<VH+20)shTxt(cx,v,x,y+(f.e.it.rar>=0?f.e.it.top===3?25:15:2),v==='Vendu'?'#b8a8b0':v[0]==='−'?'#e8503c':'#4a9a5a','#ffffff')}
  if(stard.length&&!phoNo())cosDraw(W2S,t);feteDraw(W2S,t,dt);secDraw(W2S,t,dt);drawGains(W2S);if(phoOn())phoMask(W2S);else kpBubble(shKp(),pt,t);
  /* bouton d'action, avec le nom et le prix de ce qu'on regarde */
- if(ctxT&&!cine&&!fading){const o=ctxT.shi,kp=o&&o.kp,[sx,sy]=kp?rv?pt(rv.x-SHX,2.3+(rv.up||0)/TY,rv.z-SHZ):pt(R.kp.x,R.k==='toit'?4.1:R.k==='bric'?3.2:3.5,R.kp.z):pt(o.x,o.top||1.5,o.z),[X,Y,ctxW]=toCss(clamp(sx,60,VW-60),Math.max(sy,150));ctxPlace(X,Y,ctxW);const ik=kp?'talk':'hand';if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}const p=o.pr?o.pr():'',l=kp?rv?rv.name:KP[R.k].n:o.n+(p?' · '+p:''),e=$('ctxl'),rr=!kp&&o.rar>=0;e.classList.toggle('rr',rr);if(rr)e.style.setProperty('--rc',COS_RAR[o.rar][1]);if(e.dataset.t!==l||!e.textContent){e.dataset.t=l;curTxt(e,l)}}else ctxEl.style.display='none';
+ if(ctxT&&!cine&&!fading&&!(ctxTalk()&&bulWho())){const o=ctxT.shi,kp=o&&o.kp,[sx,sy]=kp?rv?pt(rv.x-SHX,2.3+(rv.up||0)/TY,rv.z-SHZ):pt(R.kp.x,R.k==='toit'?4.1:R.k==='bric'?3.2:3.5,R.kp.z):pt(o.x,o.top||1.5,o.z),[X,Y,ctxW]=toCss(clamp(sx,60,VW-60),Math.max(sy,150));ctxPlace(X,Y,ctxW);const ik=kp?'talk':'hand';ctxFace(ik);const p=o.pr?o.pr():'',l=kp?rv?rv.name:KP[R.k].n:o.n+(p?' · '+p:''),e=$('ctxl'),rr=!kp&&o.rar>=0;e.classList.toggle('rr',rr);if(rr)e.style.setProperty('--rc',COS_RAR[o.rar][1]);if(e.dataset.t!==l||!e.textContent){e.dataset.t=l;curTxt(e,l)}}else ctxEl.style.display='none';
  }
 let SHGW=null;function shGlow(){if(SHGW)return SHGW;const[c,g]=mk(160,160),q=g.createRadialGradient(80,80,4,80,80,80);q.addColorStop(0,'rgba(255,206,120,.42)');q.addColorStop(.35,'rgba(255,190,110,.18)');q.addColorStop(1,'rgba(255,180,100,0)');g.fillStyle=q;g.fillRect(0,0,160,160);return SHGW=c}
 const shHal=new WeakMap();function shHalo(s){const src=s.c;let o=shHal.get(src);if(o)return o;const[c,g]=mk(s.w+2,s.h+2);for(const[a,b]of[[0,1],[2,1],[1,0],[1,2],[0,0],[2,2],[0,2],[2,0]])g.drawImage(src,a,b);g.globalCompositeOperation='source-in';g.fillStyle='#fff4b0';g.fillRect(0,0,s.w+2,s.h+2);shHal.set(src,c);return c}
@@ -7268,8 +7290,8 @@ function kpFrame(k,t){const dir=dirOf(k.face),v=dir==='down'?'f':dir==='up'?'b':
  if(k.mv)return kpS(k.k,{v,r,w:Math.floor(k.ph)%8,bl});const sp=talk?!RM&&D.shown<tx.length&&Math.floor(D.shown/3)%2===1:k.bt>0&&!RM&&performance.now()-k.b0<tx.length*45&&Math.floor(t*8)%2===1,m=talk||k.bt>0?KP_MOOD[anMood(talk?anLine(tx,D.shown):tx)]||'':'';let wv=k.hi>0;if(talk){const l=anLine(tx,D.shown);if(k.gl!==l){k.gl=l;k.gt=t}wv=/!/.test(l)&&t-k.gt<.9}else k.gl='';/* il appuie ses mots : un geste sur une exclamation */
  const o=!talk&&k.bt<=0&&k.hi<=0&&k.occ&&k.path.length===0&&Math.hypot(P.x-SHX-k.x,P.z-SHZ-k.z)>=1.5?1+Math.floor(t*2.6)%3:0;return kpS(k.k,{v,r,br:talk&&!RM&&D.shown<tx.length?anH(Math.floor(t*3.4)+k.sd)>.55:br,bl,sp,m:sp?'':m,a:wv?Math.floor(t*5)%2?1:2:0,o})}
 function kpSmoke(x,y,t){for(let i=0;i<3;i++){const u=(t*.4+i/3)%1,r=1+Math.round(u*2);cx.globalAlpha=.8*(1-u);cx.fillStyle='#e4e8fa';cx.fillRect(Math.round(x+u*7-r),Math.round(y-u*15-r),r*2,r*2)}cx.globalAlpha=1}
-function kpBubble(k,pt,t){if(!k||k.bt<=0||D.on||sheet||ctxT?.shi?.kp&&!k.v)return;const[x,y]=pt(k.x,k.v?(ctxT?.shi?.kp?3.7:2.35):k.k==='toit'?4.25:k.k==='bric'?3.4:3.6,k.z);cx.font="11px Tiny5,'Pixelify Sans'";cx.textAlign='center';const words=k.bub.split(' '),L=[''];for(const w of words){const q=L[L.length-1]?L[L.length-1]+' '+w:w;if(cx.measureText(q).width>138)L.push(w);else L[L.length-1]=q}
- const w=Math.ceil(Math.max(...L.map(l=>cx.measureText(l).width)))+16,h=L.length*13+8,Y=Math.round(clamp(y-h-4,150,VH-190)),m=Y<230?84:6,X=Math.round(clamp(x-w/2,m,VW-w-m+(Y<230?10:0)));cx.globalAlpha=Math.min(1,k.bt*4);cx.fillStyle='#5a3a28';cx.fillRect(X-2,Y,w+4,h);cx.fillRect(X,Y-2,w,h+4);cx.fillStyle='#fff6e2';cx.fillRect(X,Y,w,h);const px=clamp(x,X+8,X+w-8);if(y>Y+h-6&&y<Y+h+40){cx.fillStyle='#5a3a28';cx.fillRect(px-4,Y+h+2,8,2);cx.fillRect(px-2,Y+h+4,4,2);cx.fillStyle='#fff6e2';cx.fillRect(px-2,Y+h,4,3)}cx.fillStyle='#4a2e3a';L.forEach((l,i)=>cx.fillText(l,X+w/2,Y+14+i*13));cx.textAlign='left';cx.globalAlpha=1}
+function kpBubble(k,pt,t){if(!k||k.bt<=0||D.on||sheet||ctxT?.shi?.kp&&!k.v)return;const[x,y]=pt(k.x,k.v?2.35:k.k==='toit'?4.25:k.k==='bric'?3.4:3.6,k.z);cx.font="11px Tiny5,'Pixelify Sans'";cx.textAlign='center';const words=k.bub.split(' '),L=[''];for(const w of words){const q=L[L.length-1]?L[L.length-1]+' '+w:w;if(cx.measureText(q).width>138)L.push(w);else L[L.length-1]=q}
+ const w=Math.ceil(Math.max(...L.map(l=>cx.measureText(l).width)))+16,h=L.length*13+8,Y=Math.round(clamp(y-h-4,150,VH-190)),m=Y<230?84:6,X=Math.round(clamp(x-w/2,m,VW-w-m+(Y<230?10:0)));if(k.v)bulBox(k.v,X,Y,w,h);cx.globalAlpha=Math.min(1,k.bt*4);cx.fillStyle='#5a3a28';cx.fillRect(X-2,Y,w+4,h);cx.fillRect(X,Y-2,w,h+4);cx.fillStyle='#fff6e2';cx.fillRect(X,Y,w,h);const px=clamp(x,X+8,X+w-8);if(y>Y+h-6&&y<Y+h+40){cx.fillStyle='#5a3a28';cx.fillRect(px-4,Y+h+2,8,2);cx.fillRect(px-2,Y+h+4,4,2);cx.fillStyle='#fff6e2';cx.fillRect(px-2,Y+h,4,3)}cx.fillStyle='#4a2e3a';L.forEach((l,i)=>cx.fillText(l,X+w/2,Y+14+i*13));cx.textAlign='left';cx.globalAlpha=1}
 function kpGo(){const k=shKp(),x=P.x-SHX,z=P.z-SHZ;if(Math.hypot(k.x-x,k.z-z)<1.6)return kpTalk();shWalk(shPath(x,z,(a,b)=>Math.hypot(a-k.x,b-k.z)<1.15,P),kpTalk);if(P.goal)P.goal.kp=1}
 function kpTalk(){if(SHI&&SHI.h)return hsTalk();const k=SHI&&SHI.R.kp;if(!k)return;const Q=KP[k.k],tab=SH_DEF[k.k].sheet;stopForChat({x:SHX+k.x,z:SHZ+k.z});k.path=[];k.bt=0;
  const hello=hour()<6?'Tu ne dors pas ? Moi non plus. ':hour()<11?'Bonjour ! ':hour()>=18?'Bonsoir ! ':'';
@@ -7871,7 +7893,7 @@ const hudTap=fn=>()=>{if(mode!=='play'||D.on)return;sheet?closeSheet():fn()};$('
 const cam={x:0,y:0};let hits=[];
 function toCanvas(cxp,cyp){const r=cv.getBoundingClientRect();return[(cxp-r.left)/r.width*VW,(cyp-r.top)/r.height*VH]}
 function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py]=toCanvas(cxp,cyp);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const tx=Math.floor(wx),tz=Math.floor(wz);
- if(grdRide())return grdEnd();if(foldTap(px,py))return;if(inShop())return shTap(px,py);if(dmode)return decoTap(tx,tz);if(fsh)return fishTap();if(pmode)return pathTap(tx,tz);
+ if(grdRide())return grdEnd();if(foldTap(px,py)||!dmode&&!pmode&&!fsh&&bulTap(px,py))return;if(inShop())return shTap(px,py);if(dmode)return decoTap(tx,tz);if(fsh)return fishTap();if(pmode)return pathTap(tx,tz);
  let tgt=mboxHit(px,py)?MB:null;for(let i=tgt?-1:hits.length-1;i>=0;i--){const h=hits[i];const u=Math.floor(px-h.x),v=Math.floor(py-h.y);if(u<0||v<0||u>=h.s.w||v>=h.s.h)continue;if(h.s.mask[v*h.s.w+u]){tgt=h.t;break}}
  if(tgt&&tgt.pet)return petTap();if(tgt&&tgt.fri)return friGo();if(tgt&&tgt.vr)return vrGo();
  if(!tgt){const o=inb(tx,tz)&&(occ[ix(tx,tz)]||objs.get(tx+','+tz));if(o&&o.kind)tgt=o}
@@ -8547,7 +8569,7 @@ const anHead=(dir,d,dx)=>d===dir?null:dir==='down'||dir==='up'?(d==='left'||d===
 /* geste qui accompagne une phrase, avec les poses de la planche d'origine : [pose, durée] */
 const anGest=(l,m)=>/bonjour|bonsoir|salut|coucou|au revoir|à plus|à bientôt|reviens vite|bonne route/i.test(l)?['salut',1.1]:/voici|voilà|regarde|^tiens/i.test(l)?['6_4',1.2]:/bravo|hourra|youpi|génial|quelle aventure/i.test(l)?['6_3',.8]:m==='pense'?['3_10',2.2]:m==='gene'||m==='tendre'?['3_9',2]:null;
 function anim(e,A,t,o){
- const a=anSt(e,t),me=e===P,near=mode==='play'&&P&&!me?Math.hypot(P.x-e.x,P.z-e.z):99,R=anR(),dt=clamp(t-a.lt,0,.1);R.me=me?1:0;a.lt=t;
+ const a=anSt(e,t),me=e===P,near=mode==='play'&&P&&!me?Math.hypot(P.x-e.x,P.z-e.z):99,R=anR(),dt=clamp(t-a.lt,0,.1);R.me=me?1:0;a.lt=t;a.nem=me||!!o.nem;a.par=!!o.talk;
  let dir=o.dir||dirOf(e.face||0);
  /* hors de l'écran : une seule image, aucun calcul */
  if(!me&&(Math.abs(e.x*TW-cam.x-VW/2)>VW*.5+70||Math.abs(e.z*TD-cam.y-VH/2)>VH*.5+110)){a.dir=dir;a.hd=null;R.s=A.down[0];return R}
@@ -8638,7 +8660,7 @@ function anEnd(R,A,e,a,dir,t,T,near){const me=R.me,mv=!!a.mv&&!a.re;
  if(!RM&&!shut.test(R.eye)){const q=(t-a.bl)/a.bw;if(q>=0&&q<1)R.eye=!mv&&!R.eye&&a.bw>.14&&(q<.22||q>.8)?'mi':'ferme'}
  if(RM){R.bob=R.dx=R.tx=R.ty=R.hx=R.hy=0;if(!R.sit)R.sq=0}
  R.bob=Math.round(R.bob);R.sq=Math.round(R.sq);
- if(typeof R.em==='string'){if(!(a.em&&t<a.em.e))anEm(a,R.em,t,1.6);R.em=null}R.em=a.em&&t<a.em.e?a.em:null;
+ if(typeof R.em==='string'){if(!(a.em&&t<a.em.e))anEm(a,R.em,t,1.6);R.em=null}if(a.em&&t<a.em.e&&!a.nem&&!bulMood(a.em,a.par,near,t))a.em=null;R.em=a.em&&t<a.em.e?a.em:null;
  R.dir=dir;anFrame(R,A,dir,t*T.e+a.sd,sw?HD:null,a,mv?Math.floor(e.ph)%8:-1,t);return R}
 /* un visage est peint la première fois qu'il sert : deux au plus par image à l'écran, sinon on garde le précédent un instant de plus */
 const anB={t:0,n:0};
@@ -8664,7 +8686,7 @@ function anTick(dt,t){
  const w=D.on?D.who.gn||(D.who.id&&D.who.S?D.who:null):null;if(w)w.bye=0;else if(anWho&&!D.on&&!sheet)anWho.bye=1.3;anWho=w;
  if(visObj&&visS){if(visObj.pet)visObj.s=visS[Math.floor(t*3)%8];else anObj(visObj,visS,t,'gai')}
  if(merchObj&&merchS){if(merchOn())anObj(merchObj,merchS,t,'vif');else{merchObj.s=null;merchObj.an=null}}}
-function anObj(o,A,t,pers){const e=o.ae||(o.ae={x:o.x+.5,z:o.z+.7,face:0}),a=anim(e,A,t,{pers,talk:D.on&&!!o.who&&D.who.name===o.who});a.em=null;o.s=a.s;o.an=a}
+function anObj(o,A,t,pers){const e=o.ae||(o.ae={x:o.x+.5,z:o.z+.7,face:0}),a=anim(e,A,t,{pers,nem:1,talk:D.on&&!!o.who&&D.who.name===o.who});a.em=null;o.s=a.s;o.an=a}
 /* ---- dessin ---- */
 const PRC={o:'#4a2e3a',b:'#a8744e',B:'#7a4f38',w:'#fff4d6',W:'#e4d2b4',r:'#c8403c',y:'#ffd36b',Y:'#e0a040',g:'#5aa444',m:'#c4cfe8',M:'#8b96b8',p:'#f6a8a4',u:'#5296cf',U:'#3a6aa0'};
 /* objets tenus : [dessin, dessin du second temps, décalage x de face, y de face, x de profil, y de profil] (depuis les pieds) */
@@ -9886,7 +9908,7 @@ function drawW(t,dt){const TT=mode==='title';
  if(phoOn())phoMask(W2S);
  guideMark(W2S,t);mboxDraw(W2S,t);relBubble(W2S);vieBubble(W2S);
  // icône contextuelle
- if(ctxT&&!cine&&!fading){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr?'talk':ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'mail':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'Courrier':ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
+ if(ctxT&&!cine&&!fading&&!(ctxTalk()&&bulWho())){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxTalk()?'talk':ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'mail':(OB[ctxT.kind]||OB.bld).ic;ctxFace(ik);{const l=ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'Courrier':ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  hudDraw()}
 function hudXp(el){
  const w=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%',changed=el._xpLv!==S.lv;
