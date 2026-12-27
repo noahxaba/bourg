@@ -1163,7 +1163,7 @@ function themeFor(ck,se,d=nowD()){const b=C[ck],t={...b,season:se,day:[...b.day]
  return t}
 
 /* ================= DONNÉES ================= */
-const RES={bois:['Bois',4],pierre:['Pierre',5],fruit:['Baies',20],f_pomme:['Pommes',20],f_poire:['Poires',20],f_peche:['Pêches',20],f_cerise:['Cerises',20],f_orange:['Oranges',20],fruitor:['Fruit doré',300],neige:['Boules de neige',8],fleur:['Fleurs',7],champi:['Champignons',14],coquille:['Coquillages',16],fer:['Fer',18],luciole:['Luciole',40]};
+const RES={bois:['Bois',4],pierre:['Pierre',5],fruit:['Baies',20],f_pomme:['Pommes',20],f_poire:['Poires',20],f_peche:['Pêches',20],f_cerise:['Cerises',20],f_orange:['Oranges',20],fruitor:['Fruit doré',300],neige:['Boules de neige',8],fleur:['Fleurs',7],champi:['Champignons',14],coquille:['Coquillages',16],fer:['Fer',18],luciole:['Luciole',40],pepite:['Pépites d’or',1000]};
 const rn=k=>RES[k][0];/* au milieu d'une phrase, accordé */const rnN=(k,n)=>rn(k).toLowerCase()+(n>1&&/^(pierre|luciole)$/.test(k)?'s':'');
 const isFr=k=>k==='fruit'||k.startsWith('f_');
 /* Outils : deux familles, quatre raretés. u = usages avant la casse (0 : ne casse jamais), w = bois par arbre abattu, g = jours pour qu'un arbre planté grandisse.
@@ -1219,6 +1219,7 @@ function mkIcons(){const I=(rows,pal)=>spr(rows,{k:K,...pal});
  IC.star=I(["...kkkkkkk...","..kwLLwMMDk..",".kwLLLwMMMDk.","kLLLLLwMMMMDk","kwwwwwwwwwwwk",".kLLLwMMMDDk.","..kLLwMMDVk..","...kLwMDVk...","....kLwVk....",".....kwk.....","......k......"],{k:'#2a3a84',w:'#f4fdff',L:'#bdf0ff',M:'#6cc8f8',D:'#3a86e0',V:'#5a5ac0'});IC.diamant=IC.star;
  IC.talk=I(["kkkkkkk.","kwwwwwk.","kwkwkwk.","kwwwwwk.",".kkwkk..","...k...."],{w:'#fff'});
  /* Deux feuilles et un éclat pour les interactions sans outil. */
+ IC.pepite=I(['....kkk....','..kkwwakk..','.kwyyyaak..','.kyyyyaakk.','kyyaayyyak.','kyyaaayyak.','.kaaaoook..','..kkookk...','....kk.....'],{w:'#fffbd1',y:'#ffda46',a:'#ed972a',o:'#ae5321'});
  IC.hand=I(["...........a...","..........awa..","...kk......a...","..klgkk........","..kwllgk..kkkk.","..kgllgk.kllwk.","...kgggkkllggk.","....kkgklgggk..","......kgkkk....",".....akak......","....akwwka.....","...akwwwwka....","....akwwka.....",".....akka......","......a........"],{l:'#a5df70',g:'#379368',a:'#ed9a2c',w:'#fff4bb'});
  IC.axe=I(["..kkk...",".kgggk..",".kggkbk.","..kkb...","...kb...","...kb...","....k..."],{g:'#c8d0e0',b:'#a8744e'});
  IC.pick=I([".kkkkk..","kgggggk.",".k.b.k..","...b....","...b....","...b...."],{g:'#c8d0e0',b:'#a8744e'});
@@ -1509,6 +1510,11 @@ const W_={m:'win'},GL={m:'glow'};
 
 /* ---- modèles ---- */
 function treeParts(st,fruit,alt){const t=TH,L=[];const tr=t.trunk;
+ if(st==='saule'||st==='ambre'){
+  const blue=st==='saule',B={b:1},c=blue?'#409997':'#da7340';
+  L.push([0,0,0,.24,1,.24,tr],[0,.85,0,1.26,.68,1.1,c,B],[0,1.35,0,.84,blue?.33:.66,.8,c,B]);
+  for(let i=0;i<7;i++){const a=i*6.28/7;L.push([Math.cos(a)*.56,blue?.33+(i%3)*.1:.99,Math.sin(a)*.48,.3,blue?.94:.5,.33,c,B])}return L
+ }
  if(st==='pine'){L.push([0,0,0,.22,.55,.22,tr]);[[1.05,.38],[.84,.78],[.62,1.14],[.38,1.46]].forEach(([s,y],i)=>{L.push([0,y,0,s,.5,s,i%2?t.leaf2:t.leaf,{b:1}]);if(TH.snow)L.push([0,y+.3,0,s*.62,.16,s*.62,'#f4f6fc',{b:1}])});L.push([0,1.75,0,.14,.2,.14,t.leaf,{b:1}]);if(fruit)L.push([.3,.55,.4,.1,.1,.1,t.fruitC],[-.2,.95,.3,.1,.1,.1,t.fruitC]);return L}
  if(st==='palm'){for(let i=0;i<7;i++)L.push([Math.sin(i*.4)*.12,i*.24,0,.2,.25,.2,i%2?tr:shade(tr,-.2)]);for(let i=0;i<6;i++){const a=i*Math.PI/3+.3;L.push([Math.cos(a)*.4,1.62-.05,Math.sin(a)*.4,.85,.09,.24,i%2?t.leaf:t.leaf2,{ry:-a,rz:i<3?-.25:.25}])}L.push([0,1.62,0,.3,.16,.3,t.leaf]);if(fruit){L.push([.12,1.45,.12,.13,.13,.13,t.fruitC],[-.1,1.43,.1,.13,.13,.13,t.fruitC])}return L}
  const lf=st==='blossom'?t.leaf:(alt?'#5aa444':t.leaf),lf2=st==='blossom'?t.leaf2:(alt?'#38803a':t.leaf2);
@@ -2378,7 +2384,7 @@ const vegEl=([x,y,z,w,h,d])=>[x*TW,z*TDW-(y+h/2)*TYW,w/2*TW,Math.hypot(h/2*TYW,d
 const vegRamp=(a,b)=>[mix(b,'#3a2c5c',.33),mix(b,'#3a2c5c',.05),a,mix(a,'#fff4d6',.36)];
 /* arbre rond, sapin ou cerisier : la silhouette vient de treeParts ; k = taille, o.dots = fleurs d'un jeune arbre */
 function vegTree(st,alt,v,k,o={}){const sn=TH.snow,P=scaleP(treeVar(treeParts(st,false,alt),v),k),L=P.filter(p=>p[7]&&p[7].b&&p[6]!=='#f4f6fc'&&p[6]!=='#eef2fb'&&p[6]!=='#ffffff'),dl=TVAR[v][2],pin=st==='pine';
- let a=TH.leaf,b=TH.leaf2;if(st==='round'&&alt){a=sn?'#6aa06a':'#6aae54';b=sn?'#4a8058':'#418746'}if(pin&&TH.season==='automne'&&TH.tree!=='pine'){/* un sapin ne roussit pas */a='#76a07c';b='#527e66'}if(dl){a=shade(a,dl);b=shade(b,dl)}
+ let a=TH.leaf,b=TH.leaf2;if(st==='saule'){a='#78d9bd';b='#216479'}if(st==='ambre'){a='#ffb844';b='#ae3f38'}if(st==='round'&&alt){a=sn?'#6aa06a':'#6aae54';b=sn?'#4a8058':'#418746'}if(pin&&TH.season==='automne'&&TH.tree!=='pine'){/* un sapin ne roussit pas */a='#76a07c';b='#527e66'}if(dl){a=shade(a,dl);b=shade(b,dl)}
  const c=vegRamp(a,b);return vegLeaf(L.map(vegEl).map(pin?e=>e:([x,y,p,q])=>[x*.94,y+1,p*.91,q*.93]),{c,sp:o.sp||(pin?6.2:7.4),pin,snow:sn,tr:[TH.trunk,o.tw||(pin?5:5.6)*k/1.55*TVAR[v][0],Math.round((pin?14:30)*k/1.55)],foot:Math.round(4*k/1.55),seed:v*7+(alt?3:1)+(pin?11:0),dots:o.dots||(st==='blossom'?['#ffffff','#fff4d6',9,2]:null),sh:vegShade([[0,0,0,.3*k,.5,.3*k],...L])})}
 /* palmier : volume cuit, une palme par secteur autour du cœur */
 function vegPalm(s){const{w,h}=s,px=new Uint32Array(s.c.getContext('2d').getImageData(0,0,w,h).data.buffer),P=6,W=w+P*2,H=h+P*2,q=new Uint32Array(W*H),id=new Uint8Array(W*H),am=[0],th=[0],sd=[0],X=s.ax+P+4,Y=s.ay+P-62;for(let k=0;k<30;k++){am.push(.4+Math.floor(k/10)*.55);th.push(.1+vegR(k%10,4,2)*.8);sd.push(Math.cos((k%10)/10*Math.PI*2))}
@@ -2825,10 +2831,10 @@ function updPaths(){if(!pmode)return;$('pst').replaceChildren(...pathSws(pmode.s
 const OB={tree:{ic:'axe'},rock:{ic:'pick'},bush:{ic:'hand'},flower:{ic:'hand'},champi:{ic:'hand'},shell:{ic:'hand'},fish:{ic:'rod'},fly:{ic:'hand'},log:{ic:'axe'},bld:{ic:'hand'},deco:{ic:'hand'},brokenbridge:{ic:'ham'}};
 function addObj(kind,x,z,extra={}){if(kind==='tree'&&S&&S.cut&&S.cut.includes(x+','+z))return null;const key=x+','+z;const o={kind,x,z,key,...extra};if(kind==='tree'){const h=((Math.imul(x,374761393)^Math.imul(z,668265263)^(S?S.seed:0))>>>0);if(o.fr===undefined)o.fr=h%1000<25?2:h%1000<560?1:0;if(!o.ft){const V=S&&S.vf;o.ft=V&&(x<OW?V.b:V.isle)||FRT[(h>>>11)%FRT.length]}}objs.set(key,o);occ[ix(x,z)]=o;o.s=objSprite(o);return o}
 const gt=()=>S?S.day*1440+S.min:0;
-function objSprite(o){const t=TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt();
+function objSprite(o){const t=o.gold?{...TH,rock:'#d89a26',rock2:'#ffce53'}:TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt();
  switch(o.kind){
- case'tree':{const st=o.alt?(t.tree2||t.tree):t.tree;if(treeYoung(o)){const g=o.pg?clamp(S.day-o.pd,0,2):2;return vegKeep('ty'+st+(o.alt?1:0)+g+o.ft,()=>vegYoung(g,st,o.alt,o.ft))}const b=treeS(st,0,o.alt,((Math.floor(o.x)*7+Math.floor(o.z)*13)%3+3)%3);return fruitOk(o)?treeFruit(b,st,o.ft,o.fr===2):b}
- case'rock':{const rv=((Math.floor(o.x)*5+Math.floor(o.z)*11)%3+3)%3;return bake('rk'+(o.ore?1:0)+ready+'v'+rv+(TH.snow?'s':''),()=>{const B={b:1},L=ready?(rv===1?[[0,-.08,0,1.0,.46,.74,t.rock,B],[-.18,.16,-.04,.56,.3,.46,shade(t.rock,.1),B],[.36,-.04,.28,.26,.2,.22,t.rock2,B]]:rv===2?[[-.06,-.06,0,.66,.78,.6,t.rock,B],[.06,.36,-.04,.38,.36,.34,shade(t.rock,.1),B],[.36,-.04,.24,.3,.26,.26,t.rock2,B],[-.38,-.06,.3,.18,.14,.16,t.rock2,B]]:[[0,-.06,0,.86,.62,.7,t.rock,B],[.12,.3,-.06,.5,.36,.44,shade(t.rock,.1),B],[-.28,-.04,.26,.34,.3,.26,t.rock2,B]]):[[0,-.04,0,.52,.26,.44,t.rock2,B],[.2,-.02,.16,.22,.16,.2,t.rock,B]];if(ready&&o.ore)L.push([.22,.28,.32,.12,.12,.03,'#d8e2f0'],[-.2,.18,.32,.1,.1,.03,'#7fe0ff',GL]);if(ready&&TH.snow){const top=rv===1?.32:rv===2?.62:.5;L.push([rv===2?0:.06,top,-.04,rv===1?.7:.5,.1,rv===1?.5:.4,'#f4f6fc',B])}return L},{noise:.05})}
+ case'tree':{const st=o.st||(o.alt?(t.tree2||t.tree):t.tree);if(treeYoung(o)){const g=o.pg?clamp(S.day-o.pd,0,2):2;return vegKeep('ty'+st+(o.alt?1:0)+g+o.ft,()=>vegYoung(g,st,o.alt,o.ft))}const b=treeS(st,0,o.alt,((Math.floor(o.x)*7+Math.floor(o.z)*13)%3+3)%3);return fruitOk(o)?treeFruit(b,st,o.ft,o.fr===2):b}
+ case'rock':{const rv=((Math.floor(o.x)*5+Math.floor(o.z)*11)%3+3)%3;return bake((o.gold?'aur':'rk')+(o.ore?1:0)+ready+'v'+rv+(TH.snow?'s':''),()=>{const B={b:1},L=ready?(rv===1?[[0,-.08,0,1.0,.46,.74,t.rock,B],[-.18,.16,-.04,.56,.3,.46,shade(t.rock,.1),B],[.36,-.04,.28,.26,.2,.22,t.rock2,B]]:rv===2?[[-.06,-.06,0,.66,.78,.6,t.rock,B],[.06,.36,-.04,.38,.36,.34,shade(t.rock,.1),B],[.36,-.04,.24,.3,.26,.26,t.rock2,B],[-.38,-.06,.3,.18,.14,.16,t.rock2,B]]:[[0,-.06,0,.86,.62,.7,t.rock,B],[.12,.3,-.06,.5,.36,.44,shade(t.rock,.1),B],[-.28,-.04,.26,.34,.3,.26,t.rock2,B]]):[[0,-.04,0,.52,.26,.44,t.rock2,B],[.2,-.02,.16,.22,.16,.2,t.rock,B]];if(ready&&o.gold)L.push([.06,.22,.38,.38,.12,.08,'#fff28d',GL],[-.18,.34,.34,.16,.23,.09,'#ffec6b',GL],[.25,.48,.12,.14,.18,.16,'#fff9b4',GL]);if(ready&&o.ore)L.push([.22,.28,.32,.12,.12,.03,'#d8e2f0'],[-.2,.18,.32,.1,.1,.03,'#7fe0ff',GL]);if(ready&&TH.snow){const top=rv===1?.32:rv===2?.62:.5;L.push([rv===2?0:.06,top,-.04,rv===1?.7:.5,.1,rv===1?.5:.4,'#f4f6fc',B])}return L},{noise:.05})}
  case'bush':return vegKeep('bu'+ready,()=>{const L=[[0,-.02,0,.96,.56,.66],[-.13,.2,0,.56,.4,.44],[.2,.12,.04,.54,.36,.42]];return vegLeaf(L.map(vegEl),{c:vegRamp(mix(t.leaf,t.leaf2,.5),shade(t.leaf2,-.06)),sp:5,am:.8,snow:t.snow,seed:23,dots:ready?[t.season==='automne'?shade(t.fruitC,-.2):t.fruitC,'#fff4e6',6,4]:null,sh:vegShade(L)})});
  case'flower':return ready?vegKeep('fl'+(o.v||0),()=>vegFlower(o.v||0)):null;
  case'champi':return ready?vegKeep('ch',vegChampi):null;
@@ -3712,7 +3718,7 @@ const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’h
 
    if(gold)sfx.coin();else fruitFound(f);addXP(1);refreshObj(o);if(!ready)return save()}
   if(!ready)return;evDrop(.22);tryBug('t');o.sh=.35;sfx.hit();shake(.1);puff(o.x+.5,o.z+.5,4,'#b07a4a');gather('bois',(1+(Math.random()<.4))*(Math.random()<perk('bois')/100?2:1));addXP(1);S.cd[o.key]=gt()+regrow(2);setTimeout(()=>refreshObj(o),250);return}
- case'rock':if(!ready)return toast('Ce rocher est épuisé pour l’instant.');evDrop(.22);tryBug('r');o.sh=.35;sfx.hit();shake(.12);puff(o.x+.5,o.z+.5,5,'#9a90b0');if(o.ore&&Math.random()<.5)gather('fer');else gather('pierre',1+(Math.random()<.4));addXP(1);S.cd[o.key]=gt()+regrow(3);setTimeout(()=>refreshObj(o),250);return;
+ case'rock':if(!ready)return toast('Ce rocher est épuisé pour l’instant.');evDrop(.22);tryBug('r');o.sh=.35;sfx.hit();shake(.12);puff(o.x+.5,o.z+.5,5,'#9a90b0');if(o.gold&&cove()&&!cove().used[o.key]){cove().used[o.key]=1;gather('pepite',1,IC.pepite,'pépite d’or');sfx.coin()}else if(o.ore&&Math.random()<.5)gather('fer');else gather('pierre',1+(Math.random()<.4));addXP(1);S.cd[o.key]=o.gold?Number.MAX_SAFE_INTEGER:gt()+regrow(3);setTimeout(()=>refreshObj(o),250);return;
  case'bush':if(!ready)return toast('Les fruits repoussent…');evDrop(.22);sfx.pick();gather('fruit',2);addXP(1);S.cd[o.key]=gt()+regrow(4);refreshObj(o);return;
  case'flower':if(!ready)return;evDrop(.22);tryBug('f');sfx.pick();gather('fleur');addXP(1);S.cd[o.key]=gt()+regrow(5);refreshObj(o);return;
  case'champi':if(!ready)return;sfx.pick();gather('champi');addXP(1);S.cd[o.key]=gt()+regrow(8);refreshObj(o);return;
@@ -3930,7 +3936,7 @@ function catchFish(pre,perfect){const R=pre||fishRoll(),s=R.s,size=R.size;
 let fsh=null;
 const FSZ=s=>s[6][1]<=25?0:s[6][1]<=60?1:2;
 function fishRoll(){const L=activeNow(FISH),s=beastRoll(L,Math.min(10,S.fst||0))||FISH[0],[a,b]=s[6];return{s,size:Math.round(a+(b-a)*Math.pow(Math.random(),1.6))}}
-function fishPre(o){if(!o.pre)o.pre=fishRoll();return o.pre}
+function fishPre(o){if(!o.pre){if(o.fin&&cove()&&!cove().used[o.key]){const s=FISH.find(f=>f[0]==='requin'),[a,b]=s[6];o.pre={s,size:Math.round(a+Math.random()*(b-a))}}else o.pre=fishRoll()}return o.pre}
 const fishWin=s=>[0,1.05,.8,.6,.6][s[5]];
 function startFish(o){if(fsh||P.nt)return;const rk=toolOf('canne');if(!rk)return noRod(o);const pr=fishPre(o);P.goal=null;P.vx=P.vz=0;P.mv=false;const q=rodAim(o);P.dir=q.d;P.face=DIRS[q.d];fsh={o,pr,rk,s:q.s,ph:'cast',t:0,nib:Math.floor(Math.random()*3),wait:1+Math.random()*2.2,bx:q.x/TW,bz:q.y/TD,dip:0};fishing=1;
  if(!S.fhint){S.fhint=1;toast('Attends que le poisson morde : dès que « ! » apparaît, touche l’écran !',IC.rod)}}
@@ -3948,7 +3954,7 @@ function fishEnd(ok,info){const f=fsh,o=f.o;
  if(!ok&&f.pr.s[5]>3&&!f.pr.sec){f.pr.sec=1;f.ph='wait';f.t=0;f.nib=1;f.wait=1.6+Math.random();sfx.splash();return void toast('Quelque chose d’énorme tourne encore autour de ton bouchon… Attends le « ! »',IC.rod)}
  if(!ok){f.ph='back';f.t=0;f.dip=0;const had=(S.fst||0)>=2;S.fst=0;o.pre=null;S.cd[o.key]=gt()+regrow(.5);sfx.no();toast((info==='early'?'Trop tôt ! Le poisson a filé. Attends le « ! »':'Trop tard, il s’est décroché ! Touche dès que « ! » apparaît.')+(had?' Série perdue…':''),IC.rod);return}
  const perfect=info===true;let size=f.pr.size;if(perfect)size=Math.round(size*1.15);S.fst=(S.fst||0)+1;S.fbest=Math.max(S.fbest||0,S.fst);
- const nf=fly.length;catchFish({s:f.pr.s,size},perfect);/* il file vers le sac après avoir été montré, pas avant */for(let i=nf;i<fly.length;i++)fly[i].t-=2.05;addXP(2+(perfect?1:0));o.pre=null;S.cd[o.key]=gt()+regrow(1);f.ph='got';f.t=0;f.size=size;f.perfect=perfect;sfx.splash();if(toolUse(f.rk))setTimeout(()=>{sfx.no();toast(toolOf('canne')?'Crac… ta canne s’est cassée ! Tu en as une autre dans ton sac.':'Crac… ta canne s’est cassée ! Tu peux en fabriquer une autre à l’établi.',ico(f.rk))},2300);tone(1047,.1,'square',.04,.1);tone(1568,.14,'square',.04,.2);
+ if(o.fin&&cove())cove().used[o.key]=1;const nf=fly.length;catchFish({s:f.pr.s,size},perfect);/* il file vers le sac après avoir été montré, pas avant */for(let i=nf;i<fly.length;i++)fly[i].t-=2.05;addXP(2+(perfect?1:0));o.pre=null;S.cd[o.key]=gt()+regrow(1);f.ph='got';f.t=0;f.size=size;f.perfect=perfect;sfx.splash();if(toolUse(f.rk))setTimeout(()=>{sfx.no();toast(toolOf('canne')?'Crac… ta canne s’est cassée ! Tu en as une autre dans ton sac.':'Crac… ta canne s’est cassée ! Tu peux en fabriquer une autre à l’établi.',ico(f.rk))},2300);tone(1047,.1,'square',.04,.1);tone(1568,.14,'square',.04,.2);
  if(S.fst%5===0){const c=40*S.fst/5;S.coins+=c;setTimeout(()=>{toast(`Série de ${S.fst} prises ! +${c} pièces`,IC.coin);sfx.coin()},1800)}save()}
 /* la prise sort de l'eau : gerbe, ronds qui s'élargissent, puis quelques gouttes sous le poisson ; les plus rares éclaboussent à leur couleur */
 const FISH_D=['#ffffff','#d6f0fb','#ffffff'];
@@ -6347,7 +6353,7 @@ function cineFx(W2S,t){if(!cine)return;const c=cine;
  for(const f of c.fx){const[sx,sy]=W2S(f.x,f.y,f.z);cx.globalAlpha=1-f.t/f.l;cx.fillStyle=f.c;cx.fillRect(sx-1,sy-1,2,2)}cx.globalAlpha=1;
  if(c.bub){const[sx,sy]=W2S(c.a.x,2.5,c.a.z);cx.font="10px Tiny5,'Pixelify Sans'";const tw=Math.round(cx.measureText(c.bub[0]).width)+12,X=Math.round(sx-tw/2),Y=sy-14;cx.fillStyle='rgba(30,20,30,.5)';cx.fillRect(X+1,Y+1,tw,15);cx.fillStyle='#fff8ec';cx.fillRect(X,Y,tw,15);cx.fillRect(sx-2,Y+15,4,3);cx.fillStyle='#3a2a30';cx.textAlign='center';cx.fillText(c.bub[0],sx,Y+11);cx.textAlign='left'}
  if(c.flash>0&&!RM){cx.fillStyle=`rgba(255,255,255,${c.flash*.8})`;cx.fillRect(0,0,VW,VH)}}
-function camTarget(){if(inShop())return shCam();if(grdRide())return grdCam();if(cine){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
+function camTarget(){if(inShop())return shCam();if(grdRide())return grdCam();if(cine){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){if(cove())return[(ICX+(P.x-ICX)*.88)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.88)*TD-VH*.5];/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
  return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD+SEA_S+barPx()-VH)]}
 /* au sud du Bourg, la caméra descend assez pour que la plage et l'eau restent au-dessus de la barre du bas ; la mer continue sous la carte (seaSouth) */
@@ -8687,7 +8693,7 @@ function drawW(t,dt){const TT=mode==='title';
  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||seenO.has(o))continue;seenO.add(o);if(GBk&&(o.x<GX0||o.x>GX1||o.z<GZ0||o.z>GZ1))continue;
   if(o.kind==='fish'){const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();const F=fsh&&fsh.o===o;if(rdy&&!(F&&fsh.ph==='got')){const pr=fishPre(o),sz=FSZ(pr.s),sp=seaSpot(o);let fx=o.x+.5+sp[0]+Math.cos(t*.6+o.x)*.3*o.sr,fz=o.z+.5+sp[1]+Math.sin(t*.8+o.z)*.18*o.sr,a=Math.cos(t*.6+o.x)>0?1:-1;
    if(F&&fsh.ph!=='cast'&&fsh.ph!=='back'){const k=fsh.ph==='bite'?1:Math.min(.85,.3+fsh.t/fsh.wait*.55);fx=fsh.bx+(fx-fsh.bx)*(1-k);fz=fsh.bz+.15+(fz-fsh.bz)*(1-k)}
-   const[sx,sy]=W2S(fx,-.3,fz),L2=[4,6,9][sz];seaFish(sx,sy,sz,a,RM?0:Math.floor(t*(F?7:3.2)+o.x)&3);
+   const[sx,sy]=W2S(fx,-.3,fz),L2=[4,6,9][sz];seaFish(sx,sy,sz,a,RM?0:Math.floor(t*(F?7:3.2)+o.x)&3);coveWake(pr.s,sx,sy,a,t);
    /* une fois la ligne lancée, des reflets trahissent un épique (mauve) ou un légendaire (doré) */if(F&&pr.s[5]>2&&fsh.ph!=='cast')for(let i=0;i<(pr.s[5]>3?4:2);i++){const q=RM?.5:(t*.7+i*.31)%1,X=Math.round(sx+Math.cos(i*2.4+t*.5)*L2),Y=Math.round(sy-q*7);cx.globalAlpha=Math.sin(q*Math.PI);cx.fillStyle=pr.s[5]>3?'#ffd34a':'#d6a8ff';cx.fillRect(X,Y-1,1,3);cx.fillRect(X-1,Y,3,1);cx.globalAlpha=1}
    /* il frôle la surface de temps en temps, jamais au même rythme que son voisin */{const h=vegR(o.x,o.z,3),q=RM?1.1:(t*(.62+h*.3)+h*9)%(3.4+h*2);if(q<1.5){const n=sx+a*(L2-1);seaRing(n,sy,2+q*(5+sz*2.4),.62-q*.41);if(q>.35)seaRing(n,sy,2+(q-.35)*(4+sz*2),.4-q*.26)}if(F&&fsh.ph!=='cast'&&!RM){const w=t*1.1%1;seaRing(sx-a*3,sy,L2+w*7,.3*(1-w))}}}continue}
   if(!o.s||o.lift)continue;let wx,wz,key;if(o.kind==='bld'){wx=o.x+o.w/2;wz=o.z+o.d/2;key=o.z+o.d-(o.kind2?1:0)}else if(o.kind==='deco'){const[sw,sd]=decoFootOf(o.k,o.r||0,o.x);wx=o.x+sw/2;wz=o.z+sd/2;key=o.z+sd}else if(o.kind==='log'){wx=16;wz=9;key=10}else if(o.kind==='brokenbridge'){wx=28.5;wz=18.5;key=18.2}else{wx=o.x+.5;wz=o.z+.5;key=o.z+.62}
@@ -9072,8 +9078,8 @@ function habGallery(B){const H=HS(),sl=habSlots(),list=habL().filter(h=>!h.soon&
  B.append(g);lockLoop()}
 /* cartes */
 const IX0=61,IX1=82,IZ0=46,IZ1=63,ICX=71.5,ICZ=55,IDX=72,IDZ=60.4,VIX=71,VIZ=53;
-function genIsle(){ISK=isleK();if(ISK)return fiTerr();for(let z=IZ0-1;z<MH;z++)for(let x=OW;x<MW;x++){const i=ix(x,z);hgt[i]=0;if(z<IZ0){gnd[i]=VO;continue}const a=Math.atan2(z+.5-ICZ,x+.5-ICX),wob=1+.07*Math.sin(a*3+1.3)+.05*Math.sin(a*5),d=Math.hypot((x+.5-ICX)/5.8,(z+.5-ICZ)/4)/wob;gnd[i]=d<.7?GR:d<1?SA:WA}for(const x of[71,72])for(let z=57;z<=61;z++)if(gnd[ix(x,z)]===WA)gnd[ix(x,z)]=BR}
-function isleObjects(seed){if(ISK)return fiObjs();const r=rng(seed+77);for(let z=IZ0;z<=IZ1;z++)for(let x=IX0;x<=IX1;x++){const i=ix(x,z),g=gnd[i],q=r(),a=r(),b=r();if(occ[i])continue;if(Math.abs(x+.5-IDX)<1.6&&z>=IDZ-4)continue;if(Math.abs(x-VIX)<=2&&z>=VIZ-1&&z<=VIZ+3)continue;/* clairière du visiteur : rien devant lui ne le cache */
+function genIsle(){ISK=isleK();if(ISK)return fiTerr();if(cove())return coveTerrain(cove());for(let z=IZ0-1;z<MH;z++)for(let x=OW;x<MW;x++){const i=ix(x,z);hgt[i]=0;if(z<IZ0){gnd[i]=VO;continue}const a=Math.atan2(z+.5-ICZ,x+.5-ICX),wob=1+.07*Math.sin(a*3+1.3)+.05*Math.sin(a*5),d=Math.hypot((x+.5-ICX)/5.8,(z+.5-ICZ)/4)/wob;gnd[i]=d<.7?GR:d<1?SA:WA}for(const x of[71,72])for(let z=57;z<=61;z++)if(gnd[ix(x,z)]===WA)gnd[ix(x,z)]=BR}
+function isleObjects(seed){if(ISK)return fiObjs();if(cove())return coveObjects(cove());const r=rng(seed+77);for(let z=IZ0;z<=IZ1;z++)for(let x=IX0;x<=IX1;x++){const i=ix(x,z),g=gnd[i],q=r(),a=r(),b=r();if(occ[i])continue;if(Math.abs(x+.5-IDX)<1.6&&z>=IDZ-4)continue;if(Math.abs(x-VIX)<=2&&z>=VIZ-1&&z<=VIZ+3)continue;/* clairière du visiteur : rien devant lui ne le cache */
  if(g===GR){if(q<.17)addObj('tree',x,z,{alt:a<.5,fr:b<.5?1:b<.58?2:0});else if(q<.23)addObj('bush',x,z);else if(q<.31)addObj('flower',x,z,{v:a*4|0});else if(q<.36)addObj('rock',x,z,{ore:a<.5})}
  else if(g===SA){if(q<.13)addObj('shell',x,z);else if(q<.16)addObj('rock',x,z,{ore:a<.3})}
  else if(g===WA&&q<.1){let sh=false;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(inb(x+dx,z+dz)&&gnd[ix(x+dx,z+dz)]===SA)sh=true;if(sh&&!byBridge(x,z))addObj('fish',x,z)}}
@@ -9086,12 +9092,65 @@ let visObj=null,visS=null;function visClear(){if(visObj){objs.delete(visObj.key)
 function visPut(){const id=S.vis,h=id&&(petDef(id)||HAB.find(x=>x.id===id));if(!h||h.sp?PS().got[id]:!h||HS().got[id])return;const o=addBld('visiteur',VIX,VIZ,1,1);if(h.sp){visS=petSet(h).down;o.s=visS[0];o.pet=id}else{visS=habSet(h);o.s=visS.down[0];o.hab=id}visObj=o}
 const MYR=[[4,3],[3,10],[2,20],[1,32]];
 function mystRoll(){let q=Math.random()*100;for(const[r,w]of MYR){q-=w;if(q<0){const c=habL().filter(h=>h.r===r&&!h.soon&&!h.secret&&!HS().got[h.id]);const a=PETS.filter(x=>x.r===r&&!x.soon&&!x.secret&&!x.ev&&!PS().got[x.id]);const L=a.length&&(!c.length||Math.random()<.5)?a:c;return L.length?L[Math.floor(Math.random()*L.length)]:null}}return null}
-const MYST_P=1000;
+const MYST_P=2500;
+const COVES={
+ brise:['Anse des Brumes','Le courant déplace le sable à chaque traversée.'],
+ grande:['Grande Traverse','La forêt continue bien au-delà du débarcadère. Pense à longer la côte nord.'],
+ jardin:['Bois des lanternes','Les arbres aux feuilles de cuivre et les saules bleus portent parfois des fruits dorés.'],
+ dent:['Récif des Trois Dents','Trois ailerons fendent le courant chaud. Ici, les grands blancs viennent même en hiver.'],
+ or:['Faille du couchant','Quatre rochers veinés d’or. Chaque filon ne donne qu’une pépite par escale.']
+};
+const cove=()=>S&&S.isle===2&&S.vf?.trip&&Object.hasOwn(COVES,S.vf.trip.k)?S.vf.trip:null;
+function newCove(V){
+ const forced=V.calmTrips>=3,r=Math.random()*(forced?.45:1),k=r<.05?'or':r<.12?'dent':r<.25?'jardin':r<.45?'grande':'brise';
+ V.calmTrips=k==='brise'?(V.calmTrips||0)+1:0;
+ return V.trip={k,seed:Math.floor(Math.random()*2147483647),used:{}}
+}
+function coveTerrain(T){
+ const big=T.k==='grande',rx=big?10:T.k==='brise'?6.1:8.3,rz=big?7.8:T.k==='brise'?4.6:6.4,phase=rng(T.seed)()*6.28;
+ for(let z=IZ0-1;z<MH;z++)for(let x=OW;x<MW;x++){
+  const i=ix(x,z),dx=(x+.5-ICX)/rx,dz=(z+.5-ICZ)/rz,a=Math.atan2(dz,dx),r=Math.hypot(dx,dz)/(1+.055*Math.sin(3*a+phase)+.04*Math.sin(5*a-phase));
+  hgt[i]=0;gnd[i]=z<IZ0?VO:r<.74?GR:r<1?SA:WA
+ }
+ for(const x of[71,72])for(let z=57;z<=61;z++)if(gnd[ix(x,z)]===WA)gnd[ix(x,z)]=BR
+}
+function coveObjects(T){
+ const r=rng(T.seed+77),spots=[],shore=[],trees=[],rich=T.k==='grande'||T.k==='jardin';
+ const shuffle=L=>{for(let i=L.length-1;i>0;i--){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L};
+ for(let z=IZ0;z<=IZ1;z++)for(let x=IX0;x<=IX1;x++){
+  const i=ix(x,z),g=gnd[i];
+  if(g===WA){if([1,-1,MW,-MW].some(d=>gnd[i+d]===SA)&&!byBridge(x,z))shore.push([x,z]);continue}
+  if((x===71||x===72)&&z>=VIZ||Math.abs(x-VIX)<=2&&z>=VIZ-1&&z<=VIZ+3)continue;
+  if(g===GR)spots.push([x,z]);else if(g===SA&&r()<(rich?.32:.17))addObj('shell',x,z)
+ }
+ const rocks=[],gold=T.k==='or';
+ for(const [x,z] of shuffle(spots)){
+  if(rocks.length<(gold?4:rich?10:3)&&rocks.every(([a,b])=>Math.max(Math.abs(x-a),Math.abs(z-b))>1)){
+   rocks.push([x,z]);addObj('rock',x,z,{gold,ore:!gold&&r()<.65});continue
+  }
+  const q=r();
+  if(trees.length<(T.k==='jardin'?6:4)||q<(rich?.31:.18)){
+   const exotic=T.k==='jardin'||T.k==='grande'&&r()<.42,st=exotic?(trees.length%2?'ambre':'saule'):null;
+   const o=addObj('tree',x,z,{alt:r()<.5,st,fr:trees.length<3?1:T.k==='jardin'&&trees.length<6?2:r()<(T.k==='jardin'?.23:.045)?2:r()<.66?1:0});if(o)trees.push(o)
+  }else if(q<(rich?.55:.29))addObj('flower',x,z,{v:r()*4|0});
+  else if(q>(rich?.89:.96))addObj('champi',x,z)
+ }
+ shuffle(shore).slice(0,T.k==='dent'?12:rich?8:5).forEach(([x,z],i)=>addObj('fish',x,z,{fin:T.k==='dent'&&i<3}))
+}
+function coveWake(s,x,y,dir,t){
+ const shark=s[0]==='requin';if(!shark&&s[5]!==4)return;
+ const u=RM?.5:(t*.83)%1;cx.save();cx.translate(Math.round(x),Math.round(y));cx.scale(dir,1);
+ if(shark){cx.fillStyle='#21334c';for(let i=0;i<6;i++)cx.fillRect(-3,-7+i,1+i,1);
+  cx.fillStyle='#92bbca';cx.fillRect(-3,-7,1,3);cx.fillStyle='#d5faff';cx.fillRect(-5,-2,9,1);
+  for(let i=0;i<2;i++)cx.fillRect(-8-Math.round(4*u),i?1:-4,4,1)
+ }else{cx.fillStyle='#ffe899';cx.globalAlpha=.6+.4*Math.sin(u*Math.PI);const a=Math.round(4*u);cx.fillRect(-2,-6-a,5,1);cx.fillRect(0,-8-a,1,5);cx.fillRect(6,-3,1,1)}
+ cx.restore()
+}
 function mystAsk(){closeSheet();confirmChoice('Île mystère','Le voyage coûte '+nFr(MYST_P)+' pièces. Tu veux partir ?','Payer et partir',mystGo,'Retour à la carte',()=>openSheet('carte'))}
 function mystGo(){if(S.coins<MYST_P||fading)return;closeSheet();let h,f,nf;
  /* payer, arriver et enregistrer se font d'un seul coup : fermer le jeu en route ne fait perdre ni pièces ni voyage */
- fade(()=>{const V=VF();S.coins-=MYST_P;sfx.coin();stat('ticket');h=mystRoll();f=V.isle=isleFruit();nf=!V.got[f];visClear();S.inside=0;S.city=0;S.isle=2;isleSet();P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];if(o.kind==='tree')o.ft=f;refreshObj(o)}
-  if(h){S.vis=h.id;visPut()}save()},()=>{save();say(SYS,['Le bateau accoste sur l’Île mystère…',...(h?[h.sp?'Un petit animal gambade au milieu de l’île. Va le voir !':'Quelqu’un se promène au milieu de l’île. Va lui parler !']:nf?[]:['Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !']),...(nf?[`Oh ! Les arbres portent des ${FRN[f][1]}. Ce fruit ne pousse pas chez toi : approche-toi pour en cueillir !`]:[])])})}
+ fade(()=>{const V=VF();S.coins-=MYST_P;sfx.coin();stat('ticket');h=mystRoll();f=V.isle=isleFruit();nf=!V.got[f];visClear();S.inside=0;S.city=0;S.isle=2;if(V.trip)for(const key of Object.keys(V.trip.used))if(S.cd[key]===Number.MAX_SAFE_INTEGER)delete S.cd[key];newCove(V);isleSet(true);P.x=IDX;P.z=IDZ;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const o of objs.values())if(o.x>=OW&&o.z>=IZ0){delete S.cd[o.key];if(S.fr)delete S.fr[o.key];if(o.kind==='tree')o.ft=f;refreshObj(o)}
+  if(h){S.vis=h.id;visPut()}save()},()=>{save();say(SYS,[...COVES[cove().k],...(h?[h.sp?'Un petit animal gambade au milieu de l’île. Va le voir !':'Quelqu’un se promène au milieu de l’île. Va lui parler !']:nf?[]:['Personne aujourd’hui… mais l’île regorge de ressources toutes fraîches !']),...(nf?[`Oh ! Les arbres portent des ${FRN[f][1]}. Ce fruit ne pousse pas chez toi : approche-toi pour en cueillir !`]:[])])})}
 function visTalk(o){if(o.pet){const d=petDef(o.pet);if(!d)return;return ask({name:d.n,voice:d.sp==='chat'?1150:880},`Un ${d.desc} te renifle les chaussures et ${d.sp==='chat'?'miaule':'jappe'} doucement. Tu l’adoptes ?`,[{l:`Oui ! (${RAR[d.r][0]})`,fn:()=>{visClear();petAdopt(d.id)}},{l:'Pas maintenant',fn:null}])}const h=HAB.find(x=>x.id===o.hab);if(!h)return;const R=RAR[h.r];ask({name:h.n,voice:h.voice||600},`${S.isl&&h.id==='verne'?`${S.name||'Toi'} ! Tu n’aurais pas vu une chaussette ? Je la cherche depuis notre atterrissage.`:`Bonjour ! Je suis ${h.n}, ${h.role}. ${h.r>=3?'On me connaît un peu partout, paraît-il.':'Je me promène.'}`} Tu m’invites à vivre dans ton bourg ?`,[{l:`Oui ! (${R[0]})`,fn:()=>{const H=HS();H.got[h.id]=1;let inst='';if(H.on.length<habSlots()){H.on.push(h.id);inst=' Rentre au Bourg : tu choisiras où sa maison se construit.'}else inst=` Ton île compte déjà ${HAB_MAX} habitants : fais-lui de la place dans « Habitants ».`;visClear();refreshVils();sfx.up();save();say(SYS,[`✦ ${R[0].toUpperCase()} ✦ ${h.n} rejoint ${S.town||'Bourg'} !`,`Son talent : ${pkTxt(h)}.${inst}`])}},{l:'Pas maintenant',fn:()=>say({name:h.n,voice:h.voice||600},'Dommage ! Je ne resterai pas longtemps sur cette île…')}])}
 /* visiteur de l'Île mystère : halo de sa rareté au sol et bulle « ! » qui flotte au-dessus, par-dessus les arbres */
 function visR(o){const d=o.pet?petDef(o.pet):HAB.find(x=>x.id===o.hab);return RAR[d&&d.r]||RAR[1]}
@@ -9353,7 +9412,7 @@ function wmVeil(b){if(!b.veil){const[c,v]=mk(b.W,b.H);v.drawImage(b.c,0,0);v.glo
 const WM_INFO=()=>{const e=curEvent();return{
  bourg:{n:S.town||'Le Bourg',d:(TH.snow?'Ton île enneigée : ta maison, tes habitants, la forêt, l’étang gelé et la plage.':'Ton île : ta maison, tes habitants, la forêt, l’étang et la plage.')+' Une hache permet d’ouvrir les Terres Blanches derrière la lisière.'},
  galerie:{n:'Galerie de Bourg',d:`Bric-à-Bourg et Toit Douillet${e&&!e.isle&&!noelOn()?', plus le stand de la fête':''}.${nightPrice()?' Tarif de nuit : +25 %.':''}`},
- myst:{n:'Île mystère',d:'Un habitant, parfois célèbre, ou un petit animal s’y promène… ou personne ! Ressources toujours fraîches. Chances : légendaire 3 %, épique 10 %, rare 20 %, commun 32 %, personne 35 %.'+(FRT.some(f=>!VF().got[f])?` Et ${FR_NEW*100} % de chances d’y trouver un fruit nouveau, à coup sûr au ${FR_PITY+1}e voyage.`:'')},
+ myst:{n:'Île mystère',d:'Cinq escales possibles. Après trois anses des Brumes, la prochaine île est spéciale. Visiteur : légendaire 3 %, épique 10 %, rare 20 %, commun 32 %, personne 35 %.'+(FRT.some(f=>!VF().got[f])?` Et ${FR_NEW*100} % de chances d’y trouver un fruit nouveau, à coup sûr au ${FR_PITY+1}e voyage.`:'')},
  fete:{n:fiM()?fiM().n:'Île du mois'}}};
 function carteTab(B,h3,p){const cur=S.inside?'bourg':curMap()==='ile'?'myst':curMap();if(!wmSel)wmSel=cur;
  const box=document.createElement('div');box.className='wmap atlas';B.append(box);
@@ -9377,7 +9436,7 @@ function carteTab(B,h3,p){const cur=S.inside?'bourg':curMap()==='ile'?'myst':cur
 function wmGo(k){wmSel=null;travel(k)}
 // un appui suffit : Bourg et Galerie partent tout de suite, l'Île mystère affiche ses tickets
 function wmPick(k,cur){if(fading)return;if(k==='fete'){if(!fiEv()){const n=fiNext();sfx.no();return toast(`L’île du mois dort encore. Elle ouvre le ${n.t} : ${n.e.n} !`,evIcon(n.e))}if(!tutoDone()){sfx.no();return toast('Termine d’abord ton installation : l’île du mois t’attendra.')}}if(k==='myst'){if(S.lv<3){sfx.no();return toast('L’Île mystère s’ouvre au niveau 3.')}wmSel='myst';sfx.sel();openSheet('carte');requestAnimationFrame(()=>{const w=document.querySelector('.wmi');if(w&&sheet==='carte')w.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})});return}if(k===cur&&!S.inside&&!SHI?.h)return toast('Tu es déjà ici.');sfx.sel();wmGo(k)}
-function travel(k,done){closeSheet();if(k===curMap()&&!S.inside&&S.isle!==2&&!(SHI&&SHI.h))return;fade(()=>{visClear();S.inside=0;S.city=k==='galerie'?1:0;S.isle=k==='ile'?1:k==='fete'?3:0;if(k==='fete')isleSet();if(k==='galerie'){P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI}else if(k==='ile'||k==='fete'){P.x=IDX;P.z=IDZ;P.face=Math.PI}else{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6;P.face=0}P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(k==='galerie'?(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'):k==='ile'?'Île des Brises · tout repousse chaque jour':k==='fete'&&fiM()?`Bienvenue ! ${fiM().host.name} t’attend sur la place.`:'Retour au Bourg');save();if(done)done()})}
+function travel(k,done){closeSheet();if(k===curMap()&&!S.inside&&S.isle!==2&&!(SHI&&SHI.h))return;fade(()=>{if(cove())for(const key of Object.keys(cove().used))if(S.cd[key]===Number.MAX_SAFE_INTEGER)delete S.cd[key];visClear();S.inside=0;S.city=k==='galerie'?1:0;S.isle=k==='ile'?1:k==='fete'?3:0;if(k==='fete')isleSet();if(k==='galerie'){P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI}else if(k==='ile'||k==='fete'){P.x=IDX;P.z=IDZ;P.face=Math.PI}else{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6;P.face=0}P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(k==='galerie'?(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'):k==='ile'?'Île des Brises · tout repousse chaque jour':k==='fete'&&fiM()?`Bienvenue ! ${fiM().host.name} t’attend sur la place.`:'Retour au Bourg');save();if(done)done()})}
 /* interface */
 /* Icône de l'évènement de Noël : petite scène de nuit (27×23), deux images pour la guirlande qui s'allume en alternance */
 const EVN_T=["........y........",".......yyy.......",".....yyyWyyy.....","......yyyyy......","......yYkYy......","......kwwsk......",".....kwwlgdk.....","....kwlgrggdk....","....kgagggbdk....",".....kwwlgdk.....","....kwwlgggdk....","...kwlgggbgddk...","..kwlgaggggrgdk..","..kggggggagggdk..","...kkwwlgggdkk...","..kwwlggbgggddk..",".kwlrggggggagddk.","kwlggggagggggbddk","kgbgggggggrggdddk",".kkkkkkkkkkkkkkk.","......kttTk......"];
@@ -10072,7 +10131,7 @@ function fiTerr(){const M=ISLM[ISK];for(let z=IZ0-1;z<MH;z++)for(let x=OW;x<MW;x
  for(const x of[71,72])for(let z=59;z<=62;z++)if(gnd[ix(x,z)]===WA)gnd[ix(x,z)]=BR}
 /* repeindre la zone de l'île aux couleurs du mois (ou à celles du pays pour l'Île mystère) */
 function islePaint(){const{W,H}=GP,X0=OW*TW,Y0=IZ0*TD,T0=TH;if(ISK)TH={...TH,...ISLM[ISK].pal};try{gpCls(X0,Y0,W,H);SEA_K0++;GP.isl=seaMake(GP.cls,W,X0,Y0,W-X0,H-Y0);gpPix(X0,Y0,W,H);gpDetails(X0,Y0,W,H)}finally{TH=T0}if(GP.g){GP.g=gnd.slice();GP.ik=ISK}}
-function isleSet(){if(ISK===isleK())return;for(const o of[...objs.values()])if(o.x>=OW&&o.z>=IZ0)objs.delete(o.key);for(let z=IZ0;z<MH;z++)for(let x=OW;x<MW;x++)occ[ix(x,z)]=null;
+function isleSet(force=false){if(!force&&ISK===isleK())return;for(const o of[...objs.values()])if(o.x>=OW&&o.z>=IZ0)objs.delete(o.key);for(let z=IZ0;z<MH;z++)for(let x=OW;x<MW;x++)occ[ix(x,z)]=null;
  genIsle();for(let i=ix(0,IZ0-1);i<gnd.length;i++)if(i%MW>=OW)gnd0[i]=gnd[i];islePaint();const s=bake('g'+BR,()=>groundParts(BR,0),{noise:.04,outline:false,shadow:false});
  for(let z=IZ0;z<MH;z++)for(let x=OW;x<MW;x++)if(gnd[ix(x,z)]===BR)gcx.drawImage(s.c,Math.round((x+.5)*TW-s.ax),Math.round((z+.5)*TD-s.ay)+GP.PAD);OCK='';isleObjects(S.seed)}
 const FI_LAMPS=[[66,57],[68,59],[75,59],[77,57]];
