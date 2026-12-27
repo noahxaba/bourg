@@ -8538,10 +8538,83 @@ function foldSpots(){
  if(S.foldTime>=7200&&S.folds?.eau&&S.folds?.ile)list.push(['rive',PDX-1.6,PDZ+1.1]);
  return list
 }
+/* S2 — Le courrier du large. Deux caps choisis sur la côte est accessible. */
+const coastArt={
+ verre:['....kkk....','....kok....','....kwk....','...kwack...','..kwaccck..','.kwacwwcck.','.kawwywcck.','.kawyyacck.','.kaccccssk.','..ksssssk..','...kkkkk...'],
+ coque:['.........k.........','........kok........','.......kwok........','......kwyok........','.....kwwyok........','....kkkkkok........','.........ko....ko..','..kkk....ko...ko...','..kooykkkkokkkokkk.','...kssoooooyoooosk.','....kkkkssosskkk...','..aa...akkkka..aa..'],
+ geant:['......................kk......','....................kkkk......','kkk.............kkkkkkkkkk....','.kkkkk......kkkkkkkkkkkkkkkk..','...kkkkkkkkkkkkkkkkkkkkkkkkkk.','....kkkkkkkkkkkkkkkkkkkkkkkkkk','..kkkkk.....kkkkkkkkkkkkkkk...','.kk...........kkkkkk..........','.................kkk..........','..................kkk.........']
+};
+const coastCache=new Map();
+function trailSprite(id,rows,pal){
+ if(!coastCache.has(id))coastCache.set(id,spr(rows,pal));
+ return coastCache.get(id)
+}
+let trailMap=null;
+function trailSites(){
+ if(trailMap?.ground===gnd&&trailMap.world===objs)return trailMap;
+ const seen=new Set(),start=ix(Math.floor(P.x),Math.floor(P.z)),q=[start],beach=[],woods=[];
+ seen.add(start);
+ for(let a=0;a<q.length;a++){
+  const i=q[a],x=i%MW,z=i/MW|0;
+  if(x>=OW)continue;
+  if(x>35&&z>15&&z<MH-3&&!occ[i]&&gnd[i]!==BR){
+   let j=x+1;while(j<OW&&gnd[ix(j,z)]===ICE)j++;
+   if(j<OW&&gnd[ix(j,z)]===WA){
+    let u=j;while(u<OW&&gnd[ix(u,z)]===WA)u++;
+    if(u===OW)beach.push([x,z,j])
+   }
+  }
+  if(x>5&&x<22&&z>17&&z<55&&gnd[i]===GR&&!occ[i])woods.push([x,z]);
+  for(const [a,b] of [[x+1,z],[x-1,z],[x,z+1],[x,z-1]]){
+   const h=ix(a,b);if(a<0||a>=OW||b<0||b>=MH||seen.has(h)||solidAt(a,b))continue;
+   seen.add(h);q.push(h)
+  }
+ }
+ const near=(L,x,z)=>L.reduce((best,p)=>!best||Math.hypot(p[0]-x,p[1]-z)<Math.hypot(best[0]-x,best[1]-z)?p:best,null);
+ const north=near(beach,54,24),south=near(beach.filter(p=>!north||p[1]>north[1]+4),54,44);
+ return trailMap={ground:gnd,world:objs,north,south,woods,near}
+}
+function coastDraw(t){
+ if(S.isle||S.inside||S.city||inShop())return;
+ const M=trailSites(),sea=S.folds||{},u=RM?0:t;
+ const paint=(id,x,z,water=false)=>{
+  const a=Math.round(x*TW-cam.x),b=Math.round(z*TD-cam.y+(water?Math.sin(u*1.7)*1.5:0));
+  if(a< -20||b<0||a>VW+20||b>VH)return;
+  const im=trailSprite(id,coastArt[id],{k:'#3f2941',s:'#754443',o:'#bb7740',w:'#fff8ca',y:'#ffcb6b',a:'#94ffed',c:'#359f9c'});
+  cx.save();cx.imageSmoothingEnabled=false;
+  if(water){cx.fillStyle='#fffbda99';cx.fillRect(a-11,b+6,21,1)}
+  if(id==='verre'){cx.fillStyle='#76503977';cx.fillRect(a-6,b+6,12,2)}
+  cx.drawImage(im,a-(im.width>>1),b-(im.height>>1));
+  if(!sea[id]&&(RM||Math.sin(u*2)>.25)){cx.fillStyle='#fff9be';cx.fillRect(a+6,b-10,1,5);cx.fillRect(a+4,b-8,5,1)}
+  cx.restore();foldHits.push({id,a,b})
+ };
+ if(M.north)paint('verre',M.north[0]+.5,M.north[1]+.5);
+ if(!M.south||!sea.verre)return;
+ const [x,z,j]=M.south;
+ paint('coque',j+.36,z+.5,true);
+ if(!sea.coque||hour()>=6&&hour()<18)return;
+ const drift=Math.sin(u*.32)*11+36,row=Math.floor(z+.5+drift/TD);
+ let edge=OW;
+ while(edge>j-1&&[row-1,row,row+1].every(r=>gnd[ix(edge-1,r)]===WA))edge--;
+ if(edge===OW)edge=OW-1;
+ const w=Math.min(60,(OW-edge)*TW-2),a=Math.round(edge*TW+w/2+1-cam.x),b=Math.round((z+.5)*TD-cam.y+drift);
+ if(a< -45||a>VW+45||b<0||b>VH)return;
+ const im=trailSprite('geant',coastArt.geant,{k:'#15254c'});
+ cx.save();cx.globalAlpha=.5;cx.imageSmoothingEnabled=false;cx.drawImage(im,a-w/2,b-10,w,20);
+ cx.fillStyle='#9df5ef';for(let i=0;i<5;i++){const f=(i*.2+u*.36)%1;cx.globalAlpha=1-f;cx.fillRect(a+Math.round(.22*w)+i*2,b-8-Math.round(18*f),2,2)}cx.restore();
+ foldHits.push({id:'geant',a,b,w})
+}
+function shoreLetter(id){
+ if(id==='verre')return ['Un bouchon de liège, un peu de sable et un billet roulé autour d’une plume.','« Ma cabine prend l’eau. Depuis cette bouteille, suis le rivage vers le sud. Cherche un morceau de voile couleur de miel. »'];
+ if(id==='coque')return ['Le bateau tient dans tes mains. Dans la cabine, une tasse minuscule est encore chaude.','Le journal de bord se termine par ces mots. « Dès 18 h, la mer soulève le bateau sur son dos. Regarde les bulles. »'];
+ if(id==='geant')return ['Le dos immense effleure le bois. Un souffle soulève ta manche.','Dans le hublot, le capitaine fourmi te fait signe. Il a trouvé comment rentrer à l’étang.','Au fond de la tasse, le dessin de trois chapeaux lumineux, à l’ouest du bourg.']
+}
+
 function foldDraw(t){
  foldHits.length=0;
  if(foldFlight&&!RM){const u=(performance.now()-foldFlight)/1900;if(u>=1)foldFlight=0;else{cx.save();for(let i=0;i<9;i++){const a=i*2.4,r=u*VW*.48;cx.fillStyle=['#fbe7a1','#9be4ce','#ffbdcb'][i%3];cx.globalAlpha=1-u;cx.fillRect(Math.round(VW/2+r*Math.cos(a)),Math.round(VH*.46+r*Math.sin(a)-u*45),4,2)}cx.restore()}}
  if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
+ coastDraw(t);
  for(const [id,x,z] of foldSpots()){
   const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
   const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
@@ -8554,6 +8627,7 @@ function foldDraw(t){
  }
 }
 function foldRead(id){
+ const note=shoreLetter(id);if(note)return note;
  const marks=S.folds||={},pages=FOLDS[id].slice(1);
  if(id==='maison'){
   const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
@@ -8568,13 +8642,13 @@ function foldRead(id){
 }
 function foldTap(px,py){
  if(dmode||pmode||fsh||cine||fading||lvOn||sheet||grdRide())return false;
- const h=foldHits.find(o=>Math.abs(o.a-px)<=11&&Math.abs(o.b-py)<=10);if(!h)return false;
+ const h=foldHits.find(o=>Math.abs(o.a-px)<=(o.w?o.w/2:11)&&Math.abs(o.b-py)<=10);if(!h)return false;
  P.goal=null;P.vx=P.vz=0;(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
 }
 function foldPhoto(x,y,w,h){
- const o=foldHits.find(p=>p.a>=x+7&&p.a<=x+w-7&&p.b>=y+6&&p.b<=y+h-6);
+ const o=foldHits.find(p=>{const a=p.id==='geant'?p.w/2:p.id==='coque'?10:7,b=p.id==='geant'?10:6;return p.a>=x+a&&p.a<=x+w-a&&p.b>=y+b&&p.b<=y+h-b});
  if(!o)return '';
- return ({eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',toit:'Dans le reflet de la voile, on devine les vitrines de la galerie.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
+ return ({verre:'Un grain de sable a la forme d’une ancre.',coque:'Sur la voile on lit le nom du navire. La Miette.',geant:'Sous la surface, une autre petite silhouette suit la grande.',eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',toit:'Dans le reflet de la voile, on devine les vitrines de la galerie.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
 }
 function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;if(inShop()){shDraw(t,dt);foldDraw(t);return hudDraw()}drawW(t,dt);foldDraw(t)}
 /* fumée douce qui monte des cheminées : quelques bouffées lavande qui grossissent, dérivent avec le vent et s'effacent */
