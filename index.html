@@ -1109,6 +1109,7 @@ button:disabled{cursor:default}
  <div id="std" role="img" aria-label="Studio Nova"><i class="s1"></i><i class="s2"></i><i class="x" style="left:88%;top:36%;--d:1s"></i><i class="x" style="left:12%;top:21%;--d:1.7s"></i><i class="x" style="left:24%;top:81%;--d:.6s"></i><i class="lg"></i><i class="et"></i><i class="tk"><i class="so"></i><i class="vw"><i class="pl"></i></i></i></div>
  
 </div>
+<script async src="dialogues.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -3589,6 +3590,7 @@ function greetNeighbor(v){
  }
  if(m.story!=null&&NEIGHBOR_TALES[v.id])return {noisette:'Ton conseil a fait des merveilles à la boutique !',lilas:'Ton conseil a porté ses fruits… Je pourrais presque le peindre.',galet:'Hé ! J’ai testé ton conseil. Quelle aventure !',basalte:'Ton conseil… Hmpf. Tu veux le verdict ?',brume:'Ton conseil a fait son chemin. Écoute…'}[v.id];
  if(v.talk&&v.chat<S.day&&m.returnDay!==S.day){m.returnDay=S.day;v.memo=m;return (hour()<12?'Bonjour':hour()<18?'Salut':'Bonsoir')+', '+name+' ! '+(f>=5?'Ça m’a manqué de discuter avec toi.':'Ça fait plaisir de te revoir.')}
+ const own=v.talk&&talkLine(v,'hi');if(own)return own;
  const hi=HELLO_BOURG[v.id];if(hi)return hi[Math.min(2,tier(v))];
  return v.talk?(f>=5?'Ah, '+name+' ! Je me disais justement que ça faisait du bien de te voir.':'On reprend notre conversation ?'):'Bonjour ! Moi, c’est '+v.name+'. Tu as un moment ?'
 }
@@ -3600,7 +3602,7 @@ function adviceChat(v,stories){
 function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}];
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
  if(v.id==='noisette')ch.push({l:'Vendre',fn:()=>sellMenu(v)},{l:'Boutique',fn:()=>shop(v)});if(flvl(v)>=5&&!v.res&&!v.hab)ch.push({l:'Inviter au bourg',fn:()=>invite(v)});
- ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);clearStroll(v);v.wait=1.6;ask(v,hi,ch)}
+ ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):talkLine(v,'bye')||any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);clearStroll(v);v.wait=1.6;ask(v,hi,ch)}
 /* Une réponse, puis une conséquence après une autre conversation ou le lendemain.
    Chaque ligne : question, choix A, réponse A, suite A, choix B, réponse B, suite B. */
 const BOURG_STORIES={
@@ -3635,22 +3637,66 @@ function bourgStory(v,m){
  const a=m.postChoice;
  if(a===1||a===4){
   if(v.talk<m.postAt&&S.day===m.postDay)return false;
-  say(v,story[a+2],()=>{m.postDone=1;delete m.postChoice;delete m.postAt;delete m.postDay;finishChat(v)});return true
+  say(v,story[a+2],()=>{m.postDone=1;m.postPath=a;m.postEnd=S.day;delete m.postChoice;delete m.postAt;delete m.postDay;finishChat(v)});return true
  }
  const answer=i=>say(v,story[i+1],()=>{
   m.postChoice=i;m.postAt=v.talk+2;m.postDay=S.day;v.memo=m;finishChat(v)
  });
  ask(v,story[0],[{l:story[1],fn:()=>answer(1)},{l:story[4],fn:()=>answer(4)},{l:'Je vais y réfléchir',fn:null}]);return true
 }
+/* ===== Conversations : les textes et leur mode d'emploi sont dans dialogues.js =====
+   Sauvegarde : v.memo.dl[clé] = jour × 10 + choix (1, 2, 3 ; 0 sans choix). Une conversation n'est retenue qu'une fois finie.
+   Sans le fichier, ou pour un habitant qui n'y est pas encore, les anciennes phrases servent seules. */
+const talkBook=v=>isNoah(v)?null:window.DIALOGUES?.[v.hab||v.id]||null;
+const TALK_IF={pluie:()=>S.wx==='Pluie'||S.wx==='Orage',orage:()=>S.wx==='Orage',neige:()=>S.wx==='Neige',gel:()=>!!TH.snow,soleil:()=>S.wx==='Soleil'&&hour()>8&&hour()<18,
+ tot:()=>hour()>=5&&hour()<10,midi:()=>hour()>=11.5&&hour()<14,aprem:()=>hour()>=14&&hour()<18,soir:()=>hour()>=18||hour()<5,tard:()=>hour()>=20||hour()<5,
+ noel:()=>noelOn(),fleurs:()=>curEvent()?.id==='printemps',plage:()=>curEvent()?.id==='ete',recoltes:()=>curEvent()?.id==='automne',carnaval:()=>curEvent()?.id==='carnaval',
+ samedi:()=>nowD().getDay()===6,dimanche:()=>nowD().getDay()===0,chez:v=>!!v.hin,rare:()=>true};
+const talkIf=(si,v)=>!si||si.split(' ').every(a=>a.split('/').some(w=>TALK_IF[w]?!!TALK_IF[w](v):TH.season===w));
+const talkTxt=t=>t.replaceAll('{nom}',S.name||'toi').replaceAll('{bourg}',S.town||'Bourg');
+/* une phrase de salutation ou d'au revoir : celles du moment d'abord, jamais deux fois la même de suite */
+function talkLine(v,k){const L=(talkBook(v)?.[k]||[]).filter(l=>talkIf(l[0],v)&&l[1]!==v['_'+k]);if(!L.length)return null;const now=L.filter(l=>l[0]),l=any(now.length&&Math.random()<.45?now:L);v['_'+k]=l[1];return talkTxt(l[1])}
+/* suite d'une autre conversation : le choix fait alors (0 si aucun), ou -1 si ce n'est pas encore le moment */
+function talkAfter(e,m){
+ if(e.ap==='post')return m.postDone&&S.day-(m.postEnd||0)>=(e.d||1)?m.postPath===4?2:m.postPath===1?1:0:-1;
+ const q=m.dl?.[e.ap];return isNum(q)&&S.day-Math.floor(q/10)>=(e.d||1)?q%10:-1
+}
+function talkPick(v,m){
+ const B=talkBook(v);if(!B?.t)return null;
+ const f=flvl(v),L=B.t.filter(e=>!isNum(m.dl?.[e.k])&&f>=(e.am||1)&&talkIf(e.si,v)&&(!e.ap||talkAfter(e,m)>=0)),r=Math.random();
+ const rare=e=>/rare/.test(e.si||''),of=q=>L.filter(e=>!rare(e)&&q(e));
+ let Q=r<.07?L.filter(rare):[];
+ if(!Q.length)Q=of(e=>e.ap);/* une histoire en cours passe d'abord */
+ if(!Q.length&&Math.random()<.6)Q=of(e=>e.si);/* puis ce qui ne se dit que maintenant */
+ if(!Q.length&&Math.random()<.4)Q=of(e=>e.am>=3);/* une confidence débloquée par l'amitié */
+ if(!Q.length)Q=of(e=>!e.si&&!(e.am>=3)).slice(0,5);
+ if(!Q.length)Q=of(()=>true);
+ if(!Q.length&&v.talk%2){/* tout est lu : une conversation d'il y a plus d'un mois peut revenir */
+  Q=B.t.filter(e=>!e.ap&&!(e.am>=3)&&isNum(m.dl?.[e.k])&&S.day-Math.floor(m.dl[e.k]/10)>30&&talkIf(e.si,v))}
+ return Q.length?any(Q):null
+}
+/* v : 1 = vérifié, 2 = raconté mais pas prouvé ; l'étiquette remplace la ligne d'amitié le temps de la bulle */
+function talkTag(n){if(n.v)$('dr').textContent=n.v===2?'Légende':'Histoire vraie'}
+function talkGo(v,m){
+ const e=talkPick(v,m);if(!e)return false;
+ let c0=0;const end=()=>{(m.dl||={})[e.k]=S.day*10+c0;v.memo=m;finishChat(v)};
+ const node=(n,top)=>{if(typeof n==='string')n={t:n};
+  const pages=talkTxt(n.t).split('|');
+  if(n.c)ask(v,pages,n.c.map(([l,a],i)=>({l:talkTxt(l),fn:()=>{if(top)c0=i+1;node(a)}})));else say(v,pages,end);
+  talkTag(n)};
+ const w=e.ap?talkAfter(e,m):0;node(e.s&&(w||!e.t)?{...e,t:e.s[Math.max(0,w-1)]||e.s[0]}:e,1);return true
+}
 function chat(v){if(isNoah(v))return noahTopics(v);
  const m=v.memo||={},stories=NEIGHBOR_TALES[v.id];
  if(stories&&[1,4].includes(m.story)){const id=(m.next||0)%stories.length;return say(v,stories[id][m.story+2],()=>{delete m.story;m.next=(id+1)%stories.length;if(!m.next)m.cycleDay=S.day;finishChat(v)})}
  if(bourgStory(v,m))return;
+ /* une fois sur cinq, un mot plus court, pour respirer */
+ if(v.talk%5!==4&&talkGo(v,m))return;
  if(stories&&v.talk%4===1&&(m.next===1||m.cycleDay!==S.day))return adviceChat(v,stories);
  const other=m.neighbor&&vils.find(o=>o.id===m.neighbor&&o.met&&!isNoah(o));
  if(other&&v.talk%3===0){const line={noisette:'On a essayé de décider combien vaut un bon fou rire. On a fini par en avoir un gratuit.',lilas:'On a regardé une fourmi porter une miette. On a fait tout le chemin avec elle.',galet:'On a fait la course jusqu’au bout du chemin. On a oublié de dire où était le bout.',basalte:'On est restés un moment sans rien dire. Excellente conversation.',brume:'On a fermé les yeux pour écouter le bourg. Il est bien plus grand comme ça.'};
   return say(v,'J’ai croisé '+other.name+'. '+(line[v.id]||'On a parlé de nos premiers jours ici. Tu te souviens du jour où on s’est rencontrés ?'),()=>{delete m.neighbor;finishChat(v)})}
- const pool=v.L[tier(v)],idx=m.tier===tier(v)?((m.line||0)+1)%pool.length:0;
+ const pool=v.L[tier(v)];let idx=m.tier===tier(v)?((m.line||0)+1)%pool.length:0;if(!idx&&!tier(v)&&v.talk&&pool.length>1)idx=1;/* il ne se présente qu'une fois */
  say(v,pool[idx],()=>{m.tier=tier(v);m.line=idx;finishChat(v)})}
 function newReq(v){const r=Math.random;const n=1+(r()<.5);const need={};for(let i=0;i<n;i++){const k=any(v.need);need[k]=(need[k]||0)+(k==='luciole'||k==='fer'?1+(r()*2|0):2+(r()*4|0))}const val=Object.entries(need).reduce((s,[k,q])=>s+price(k)*q,0);v.req={need,coins:Math.round(val*1.6+15),xp:8+n*3};v.reqAt=0}
 function giveReq(v){if(!has(v.req.need)){sfx.no();return say(v,isNoah(v)?`Il manque encore ${needTxt(v.req.need)}. Joseph a compté. Deux fois.`:`Il te manque encore un peu : ${needTxt(v.req.need)}. Pas de souci, je patiente !`)}{const g=Object.keys(v.req.need)[0];anReact(v,'aime',ico(g))}pay(v.req.need);const q=v.req;S.coins+=q.coins;addXP(q.xp);friend(v,8);stat('help');P.joyT=.9;v.req=null;v.reqAt=gt()+90;sfx.coin();
