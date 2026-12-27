@@ -2950,7 +2950,7 @@ const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
  add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem rel sec');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
- o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=o.mbx=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);o.post=v=>isDict(v)&&Array.isArray(v.items)&&v.items.every(isDict)&&Array.isArray(v.queue);return o})();
+ o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);o.post=v=>isDict(v)&&Array.isArray(v.items)&&v.items.every(isDict)&&Array.isArray(v.queue);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
 /* répare une partie champ par champ : la valeur de la copie de secours si elle est bonne, sinon la valeur de départ. Rend la liste des champs touchés (vide = partie saine) */
 function mendVillage(v,b){const bad=[],from=b&&(!isNum(v.seed)||!isNum(b.seed)||b.seed===v.seed)?b:{},good=(k,f)=>from[k]!=null&&f(from[k]);
@@ -3550,7 +3550,7 @@ const postFriends={
  noah:['Le partage de Roméo','À Jouy-en-Josas, Roman, Joseph, Roméo et moi avons voulu partager 41 en quatre parts égales. Roméo a proposé de garder le reste. Depuis, il choisit tous les nombres impairs.'],
  mozart:['Le silence du milieu','J’avais laissé une mesure vide en attendant une idée. Tu as ri juste à cet instant. Maintenant que j’ai entendu ce qui manquait, je ne sais plus comment le noter.']
 };
-const postStudio='L’équipe de Bourg',MB_TXT='Ta boîte aux lettres est plantée devant chez toi. Quand son drapeau est levé, quelque chose t’attend dedans.\n\nVoici une jardinière, pour fleurir son pied.';
+const postStudio='L’équipe de Bourg',MB_TXT='Ta boîte aux lettres est accrochée à ta maison, près de la porte. Quand une enveloppe en sort, quelque chose t’attend dedans.\n\nVoici une jardinière, pour fleurir ton entrée.';
 function postOffers(){
  const st=S.stats||{},f=S.folds||{},out=[];
  function add(id,ok,from,title,body,gift){if(ok)out.push({id,from,title,body,gift})}
@@ -3585,7 +3585,7 @@ function postDue(){
  if(!box.queue.length||box.wait>0&&box.day===S.day)return;
  const first=!postCount(),m=box.queue.shift();m.day=S.days||1;box.items.unshift(m);
  box.wait=120;box.day=S.day;save();
- /* un seul message quand la boîte était vide : ensuite, le drapeau levé suffit */if(first&&!sheet)toast('Le facteur est passé. Une lettre t’attend devant chez toi.',IC.mail)
+ /* un seul message quand la boîte était vide : ensuite, le drapeau levé suffit */if(first&&!sheet)toast('Le facteur est passé. Une lettre t’attend dans ta boîte.',IC.mail)
 }
 function postTick(dt){
  if(!S.intro||!tutoDone()||document.hidden||sheet||D.on||cine||fading||lvOn||dmode||pmode)return;
@@ -3610,48 +3610,49 @@ function postClaim(m){
 }
 function openPost(){
  if(!tutoDone())return toast('Termine ton installation pour recevoir ton courrier.');
- postSelected='';postFilter='tout';postDue();openSheet('poste')
+ postSelected='';postDue();postFilter=postCount()?'neuf':'tout';openSheet('poste')
 }
-/* ===== Boîte aux lettres : plantée devant la maison (demande de Noah), jamais un bouton de l'écran =====
-   MB = la boîte posée dans le monde (kind 'bld', type 'courrier'), S.mbx = sa case. La maison grandit vers la gauche et vers le fond : le coin avant droit ne bouge jamais.
-   Elle n'apparaît qu'une fois l'installation finie. Drapeau levé et enveloppe = du courrier (mboxDraw). */
+/* ===== Boîte aux lettres : accrochée à la façade de la maison (demande de Noah), jamais un bouton de l'écran =====
+   MB = la boîte (ni case, ni collision : elle n'est pas dans occ). MB_AT = sa place sur chacune des 8 maisons, depuis le centre du dessin : [x, hauteur, façade], entre la porte et une fenêtre.
+   Elle n'apparaît qu'une fois l'installation finie. Du courrier = elle tremble, le drapeau se lève et une enveloppe en sort (mboxEnt). */
 let MB=null;
-const mboxParts=up=>{const r='#d84a3a',dk='#a83440',w='#8a5a3a',g='#ffd36b',L=[
- [0,0,0,.34,.07,.3,'#b4aa9c',{t:'pierre'}],[0,.05,0,.13,.62,.13,w,{t:'bois'}],[0,.55,.02,.4,.07,.42,'#a8744e'],
- [0,.62,0,.5,.24,.6,r],[0,.56,0,.5,.6,.5,r,{rx:Math.PI/2,rd:1}],
- [0,.64,.31,.4,.22,.03,dk,{ns:1}],[0,.845,.31,.4,.03,.4,dk,{rx:Math.PI/2,rd:1,ns:1}],[0,.86,.335,.28,.05,.03,'#4a2440',{ns:1}],[0,.7,.335,.08,.05,.03,g,{ns:1}]];
- if(up)L.push([.02,.88,.36,.22,.13,.03,'#fff6e2',{ns:1}],[.02,.9,.38,.05,.05,.02,r,{ns:1}],[.29,.8,.06,.04,.52,.06,g,{ns:1}],[.29,1.16,.14,.05,.18,.22,g,{ns:1}]);
- else L.push([.29,.78,.02,.04,.06,.36,g,{ns:1}],[.29,.72,-.14,.05,.18,.12,g,{ns:1}]);
- return L};
-const mboxSpr=up=>bake('mbox'+(up?1:0),()=>mboxParts(up),BAT);
-/* la case : celle d'avant si elle est toujours libre, sinon la meilleure près du coin avant droit (ni porte, ni passage, ni arbre juste devant) */
-function mboxCell(){
- const [hx,hz,hw,hd]=homeFoot(),ax=hx+hw,az=hz+hd,soft=o=>!o||['tree','rock','bush','flower','champi','shell','boule'].includes(o.kind);
- const ok=(x,z,kept)=>{if(!inb(x,z)||x>=OW||x>=ax-4&&x<ax&&z>=az-3&&z<az+2)return false;const g=gnd[ix(x,z)];
-  return![WA,CL,BR,VO,ICE,IW].includes(g)&&!edPass(x,z)&&soft(occ[ix(x,z)])&&(kept||!(P&&Math.floor(P.x)===x&&Math.floor(P.z)===z)&&!vils.some(v=>v.out&&Math.floor(v.x)===x&&Math.floor(v.z)===z))
-   &&!hsDoorL().some(d=>!d.me&&Math.abs(d.x-x-.5)<1.2&&z>=d.z-.5&&z<d.z+1.5)};
- if(S.mbx&&Math.abs(S.mbx[0]-ax)+Math.abs(S.mbx[1]-az)<14&&ok(...S.mbx,1))return S.mbx;
- let b=null,bd=1e9;
- for(let z=az-3;z<=az+4;z++)for(let x=ax-9;x<=ax+4;x++){if(!ok(x,z))continue;
-  let d=Math.hypot(x-ax,(z-az)*1.2)+(x<ax-4?-2:0)+(z<az?1:0);if(occ[ix(x,z)])d+=1.5;if(gnd[ix(x,z)]===PA)d+=1;
-  for(const [i,j] of [[0,1],[-1,1],[1,1],[0,2]])if(inb(x+i,z+j)&&occ[ix(x+i,z+j)]?.kind==='tree')d+=1.5;
-  if(d<bd){bd=d;b=[x,z]}}
- return b
-}
+const MB_AT=[[.7,.3,.92],[.64,.3,.62],[.38,.34,.77],[.37,.34,.87],[.66,.32,1.03],[.96,.34,.88],[1.18,.36,1.08],[.79,.4,1.18]];
+const mboxS={};
+/* image de la boîte : drapeau de 0 (baissé) à 2 (levé) ; la tente n'a pas de mur, elle a un petit poteau */
+function mboxSpr(fl,post){const sn=TH.snow?1:0,k=[fl,post?1:0,sn].join();if(mboxS[k])return mboxS[k];
+ const [c,g]=mk(15,24),r=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)},O='#6a2036',y=6;
+ if(post){r(5,y+9,3,8,'#5a3a28');r(5,y+9,2,8,'#a8744e')}else r(2,y+9,10,1,'#3a2c5c55');
+ r(2,y,9,10,O);r(1,y+1,11,8,O);r(2,y+1,9,8,'#d84a3a');r(3,y+1,7,1,'#f58a74');r(2,y+2,1,5,'#f58a74');r(10,y+2,1,7,'#a83440');r(2,y+8,9,1,'#a83440');
+ r(3,y+3,7,2,'#4a2440');r(6,y+6,1,2,'#ffd36b');
+ if(sn){r(2,y-1,9,2,'#f4f6fc');r(2,y+1,3,1,'#f4f6fc');r(8,y+1,2,1,'#d0daf0')}
+ r(12,y+4,1,2,'#8a5a1c');if(fl===2){r(12,y-4,1,8,'#c88a2c');r(13,y-4,2,3,'#ffd36b')}else if(fl){r(12,y+2,1,2,'#c88a2c');r(13,y,2,3,'#ffd36b')}else{r(12,y+6,1,3,'#c88a2c');r(12,y+8,2,2,'#ffd36b')}
+ return mboxS[k]={c,w:15,h:24,ax:6,ay:post?23:y+9}}
+function mboxPlace(){const [x,z,w,d]=homeFoot(),a=MB_AT[H().lv]||MB_AT[0];return{x:x+w/2+a[0],y:H().lv?a[1]:0,z:z+d/2+a[2],k:z+d+.002}}
 /* anciennes parties : la première lettre ne demande plus de poser la boîte. Un cadeau déjà reçu reste au joueur ; s'il ne l'est pas, la jardinière le remplace. */
-function mboxOld(){for(const m of [...S.post?.items||[],...S.post?.queue||[]])if(m.id==='bonjour'&&m.gift==='boite_lettres'){if(!m.taken)m.gift='bac_fleurs';m.body=String(m.body).split('\n\n')[0]+'\n\n'+(m.taken?MB_TXT.split('\n\n')[0]:MB_TXT)}}
+function mboxOld(){delete S.mbx;for(const m of [...S.post?.items||[],...S.post?.queue||[]])if(m.id==='bonjour'&&(m.gift==='boite_lettres'||/plantée devant/.test(m.body))){if(!m.taken)m.gift='bac_fleurs';m.body=String(m.body).split('\n\n')[0]+'\n\n'+(m.gift==='boite_lettres'?MB_TXT.split('\n\n')[0]:MB_TXT)}}
 function mboxPut(){
- MB=null;mboxOld();if(!S.ha&&!S.intro||!tutoDone())return;const c=mboxCell();if(!c)return;
- const [x,z]=c,i=ix(x,z),old=occ[i];if(old&&old.key)objs.delete(old.key);
- S.mbx=[x,z];const up=postCount()>0,o={kind:'bld',type:'courrier',x,z,w:1,d:1,key:'b'+x+','+z,up,s:mboxSpr(up)};
- occ[i]=o;objs.set(o.key,o);MB=o
+ MB=null;mboxOld();if(!S.ha&&!S.intro||!tutoDone())return;const p=mboxPlace(),[,z,,d]=homeFoot();
+ MB={kind:'bld',type:'courrier',key:'courrier',x:p.x-.5,z:z+d-1,w:1,d:1}
 }
+const mboxHere=()=>MB&&!S.inside&&!S.city&&!S.isle&&!inShop()&&!H().pend&&!cine;
+/* à l'arrêt juste devant : le bouton rond habituel ; rien ne s'affiche quand on ne fait que passer */
+function mboxNear(){if(!mboxHere()||P.mv||P.goal||(P.idleT||0)<.35)return false;const c=tcenter(MB);return Math.hypot(c[0]-P.x,c[1]+.3-P.z)<(postCount()?.95:.6)}
+/* toucher la petite boîte : zone plus large que le dessin, mais la porte garde la sienne */
+function mboxHit(px,py){if(!mboxHere())return false;const p=mboxPlace(),x=p.x*TW-Math.round(cam.x),y=p.z*TD-p.y*TY-Math.round(cam.y);return px>x-6&&px<x+17&&py>y-20&&py<y+12}
+/* un tour de 3 secondes : la boîte tremble, l'enveloppe sort, flotte, brille, puis rentre */
+function mboxEnt(L,t){
+ if(!mboxHere())return;const p=mboxPlace(),up=postCount()>0&&!phoNo(),post=!H().lv,q=t%3,shake=up&&!RM&&q<.55?Math.round(Math.sin(q*34)*1.3):0;
+ const fl=!up?0:!RM&&q<.55&&Math.sin(q*17)<-.2?1:2,s=mboxSpr(fl,post);
+ if(up){const e=mboxEnv(),k=RM?.55:q<.5?0:q<.85?1-(1-(q-.5)/.35)**2:q<2.5?1:Math.max(0,1-(q-2.5)/.3),h=(post?21:12)+k*13+(k===1&&!RM?Math.round(Math.sin(q*5)*1.4):0);
+  if(k>0)L.push({key:p.k,s:e,wx:p.x,wz:p.z,bob:Math.round(p.y*TY+h-6)})}
+ L.push({key:p.k+.001,s:shake?{...s,ax:s.ax-shake}:s,wx:p.x,wz:p.z,bob:Math.round(p.y*TY)})
+}
+function mboxEnv(){return mboxS.env||=(()=>{const c=spr(['.kkkkkkkkkkkkk.','kAwwwwwwwwwwwAk','kwAwwwwwwwwwAwk','kwwAwwwwwwwAwwk','kwwwAwwwwwAwwwk','kwwwwAwrwAwwwwk','kwwwwwrrrwwwwwk','kwwwwwwrwwwwwwk','kaaaaaaaaaaaaak','.kkkkkkkkkkkkk.'],{k:'#4a2440',w:'#fff6e2',a:'#ecd2a4',A:'#cfa874',r:'#d84a3a'});return{c,w:15,h:10,ax:6,ay:9}})()}
+/* deux éclats autour de l'enveloppe, après la teinte de la nuit pour rester lisibles */
 function mboxDraw(W2S,t){
- if(!MB||S.inside||S.city||S.isle||inShop())return;const up=postCount()>0;
- if(MB.up!==up){MB.up=up;MB.s=mboxSpr(up)}
- if(!up||ctxT===MB||dmode||pmode||cine||phoNo()||mode!=='play')return;
- const [sx,sy]=W2S(MB.x+.5,1.5,MB.z+.5),y=sy-13-(RM?0:Math.round(1.5+1.5*Math.sin(t*3))),x=sx-10;
- cx.fillStyle='#5a3a28';cx.fillRect(x+1,y-1,18,17);cx.fillRect(x,y,20,15);cx.fillRect(x+7,y+16,6,1);cx.fillRect(x+8,y+17,4,1);cx.fillStyle='#fff6e2';cx.fillRect(x+1,y,18,15);cx.fillRect(x+8,y+15,4,1);cx.drawImage(IC.mail,x+4,y+3)
+ if(!mboxHere()||RM||!postCount()||ctxT===MB||dmode||pmode||phoNo()||mode!=='play')return;const q=t%3;if(q<.85||q>2.5)return;
+ const p=mboxPlace(),[sx,sy]=W2S(p.x,p.y,p.z),y=sy-(H().lv?22:31);
+ [[-11,-6,.9],[12,-9,1.4],[-9,4,1.9]].forEach(([a,b,s])=>{const k=(q-s)/.5;if(k<0||k>1)return;const n=k<.3||k>.7?1:2;cx.fillStyle='#ffe27a';cx.fillRect(sx+a-n,y+b,n*2+1,1);cx.fillRect(sx+a,y+b-n,1,n*2+1);cx.fillStyle='#fffbe8';cx.fillRect(sx+a,y+b,1,1)})
 }
 /* qui écrit : dessin de 22 × 24 pour le timbre, et couleur du fond */
 const MB_FROM={'Barnabé Farfouille':['#f0c890',()=>kpS('bric',{}),[19,25,27]/* son visage : son armoire dépasse au-dessus */],'Côme Songetoit':['#a8d8d0',()=>kpS('toit',{})],'Le facteur':['#a8c4e8',()=>(artiS||=heroSet(ARTI_LOOK,null)).down[0]],
@@ -3689,7 +3690,7 @@ function mbScene(){
  const el=del('div','mbHead'),W=300,D=78,hs=homeSpr(H()),[c,sk]=mk(W,D),[c2,g]=mk(W,D),V=cielView(W,D,.72);cielDraw(sk,V,{h:hour(),wx:S.wx,ph:moonPh(nowD())},0);
  const gy=58;g.fillStyle=TH.snow?'#e8eef9':TH.grass;g.fillRect(0,gy,W,D-gy);g.fillStyle=TH.snow?'#ffffff':shade(TH.grass,.14);for(let i=0;i<W;i++)g.fillRect(i,gy-(hash3(i>>2,3,7)>.5?1:0),1,1+(hash3(i,1,7)>.6?1:0));g.fillStyle=TH.snow?'#cfd9ee':shade(TH.grass,-.14);for(let i=0;i<46;i++)g.fillRect(hash3(i,2,5)*W|0,gy+3+hash3(i,4,5)*(D-gy-4)|0,3,1);
  const put=(s,x,y)=>{if(s.sh){g.globalAlpha=.25;g.drawImage(s.sh.c,Math.round(x-s.sh.ax),Math.round(y-s.sh.ay));g.globalAlpha=1}g.drawImage(s.c,Math.round(x-s.ax),Math.round(y-s.ay))};
- put(hs,228-hs.w+hs.ax,57);artiS||=heroSet(ARTI_LOOK,null);put(artiS.down[0],279,70);put(mboxSpr(postCount()>0),246,68);
+ put(hs,228-hs.w+hs.ax,57);artiS||=heroSet(ARTI_LOOK,null);put(artiS.down[0],262,70);{const a=MB_AT[H().lv],s=mboxSpr(postCount()?2:0,!H().lv),X=228-hs.w+hs.ax;put(s,X+a[0]*TW,57+a[2]*TD-(H().lv?a[1]*TY:0));if(postCount()){const e=mboxEnv();g.drawImage(e.c,Math.round(X+a[0]*TW)-6,Math.round(57+a[2]*TD-(H().lv?a[1]*TY+24:33)))}}
  /* la nuit teinte le décor, pas le ciel */{const n=cielNight(hour());if(n>0){g.globalCompositeOperation='source-atop';g.globalAlpha=.42*n;g.fillStyle='#3a2c5c';g.fillRect(0,0,W,D)}}sk.globalAlpha=1;sk.drawImage(c2,0,0);
  el.append(c);c.style.width=W*2+'px';c.style.height=D*2+'px';
  const n=postCount();el.append(del('b','',n?`${n} lettre${n>1?'s':''} à ouvrir`:'Tout est ouvert'));return el
@@ -3715,7 +3716,7 @@ function postTab(B){
  }
  B.append(mbScene());
  const seg=del('div','seg');
- for(const [k,l] of [['tout','Toutes'],['neuf','À ouvrir'],['star','Gardées']]){const b=btnOf(postFilter===k?'on':'',()=>{postFilter=k;sfx.sel();go('')},l);b.setAttribute('aria-pressed',String(postFilter===k));seg.append(b)}
+ for(const [k,l] of [['neuf','À ouvrir'+(postCount()?' · '+postCount():'')],['tout','Toutes'],['star','Gardées']]){const b=btnOf(postFilter===k?'on':'',()=>{postFilter=k;sfx.sel();go('')},l);b.setAttribute('aria-pressed',String(postFilter===k));seg.append(b)}
  B.append(seg);
  const list=box.filter(x=>postFilter==='tout'||(postFilter==='star'?x.star:!x.read||x.gift&&!x.taken)),red=del('div','mbBox'),inn=del('div','mbIn');
  if(!list.length)inn.append(del('p','',postFilter==='star'?'Ouvre une lettre et touche « Garder » pour la retrouver ici.':'Tout ton courrier est ouvert.'));
@@ -7871,7 +7872,7 @@ const cam={x:0,y:0};let hits=[];
 function toCanvas(cxp,cyp){const r=cv.getBoundingClientRect();return[(cxp-r.left)/r.width*VW,(cyp-r.top)/r.height*VH]}
 function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py]=toCanvas(cxp,cyp);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const tx=Math.floor(wx),tz=Math.floor(wz);
  if(grdRide())return grdEnd();if(foldTap(px,py))return;if(inShop())return shTap(px,py);if(dmode)return decoTap(tx,tz);if(fsh)return fishTap();if(pmode)return pathTap(tx,tz);
- let tgt=null;for(let i=hits.length-1;i>=0;i--){const h=hits[i];const u=Math.floor(px-h.x),v=Math.floor(py-h.y);if(u<0||v<0||u>=h.s.w||v>=h.s.h)continue;if(h.s.mask[v*h.s.w+u]){tgt=h.t;break}}
+ let tgt=mboxHit(px,py)?MB:null;for(let i=tgt?-1:hits.length-1;i>=0;i--){const h=hits[i];const u=Math.floor(px-h.x),v=Math.floor(py-h.y);if(u<0||v<0||u>=h.s.w||v>=h.s.h)continue;if(h.s.mask[v*h.s.w+u]){tgt=h.t;break}}
  if(tgt&&tgt.pet)return petTap();if(tgt&&tgt.fri)return friGo();if(tgt&&tgt.vr)return vrGo();
  if(!tgt){const o=inb(tx,tz)&&(occ[ix(tx,tz)]||objs.get(tx+','+tz));if(o&&o.kind)tgt=o}
  if(!tgt&&inb(tx,tz)&&!solidAt(tx,tz)){P.goal={x:wx,z:wz,o:null,t:0};return}
@@ -8731,7 +8732,7 @@ function update(dt,t){if(mode!=='play')return;foldClock(dt);postTick(dt);fcTick(
  for(const o of objs.values())if(o.sh>0)o.sh-=dt;
  for(let i=fly.length-1;i>=0;i--)if((fly[i].t+=dt)>=1)fly.splice(i,1);if(!fly.length)bagTarget=null;
  ctxT=null;if(inShop())ctxT=D.on||sheet||fading||dmode?null:shNear();else if(!D.on&&!sheet&&!dmode&&!pmode&&!fishing&&!grdA){let bd=1.7;for(const v of vils)if(v.out){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<bd){bd=d;ctxT={npc:v,x:v.x,z:v.z}}}if(FRI&&friOn()){const d=Math.hypot(FRI.x-P.x,FRI.z-P.z);if(d<bd){bd=d;ctxT={fri:1,x:FRI.x-.5,z:FRI.z-.5}}}
-  if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc','boite_lettres'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;
+  if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc','boite_lettres'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;if(!ctxT&&mboxNear())ctxT=MB;
    /* pelle en main et un fruit dans le sac : à l'arrêt devant un coin libre, on peut planter */
    if(!ctxT&&VR&&Math.hypot(VR.x-P.x,VR.z-P.z)<1.7)ctxT={vr:1,x:VR.x-.5,z:VR.z-.5};
    if(!ctxT&&toolOf('pelle')&&P.idleT>.7&&pathsHere()&&plantable().length){const q=plantSpot();if(!q.why)ctxT={plant:1,x:q.x,z:q.z}}}}
@@ -9824,7 +9825,7 @@ function drawW(t,dt){const TT=mode==='title';
  if(!GBk&&!S.inside)for(const d of decos)if(!seenO.has(d)&&grdSeen(d,CXr,CYr)){const[sw,sd]=GRAND[d.k].f;L.push({key:d.z+sd,s:grdNow(d,t),wx:d.x+sw/2,wz:d.z+sd/2,o:d})}
  for(const d of decos)if(d.k==='dalles'&&!d.lift&&onFl(d)&&d.x>=x0-1&&d.x<=x1&&d.z>=z0-1&&d.z<=z1){const[sx,sy]=W2S(d.x+.5,0,d.z+.5);cx.drawImage(d.s.c,sx-d.s.ax,sy-d.s.ay)}
  if(!GBk)for(const c of cliffs)if(c.x>=x0-1&&c.x<=x1&&c.z>=z0-1&&c.z<=z1+3)L.push({key:c.z+.98,s:c.sn&&roomSun().day<.3?c.sn:c.s,wx:c.x+.5,wz:c.z+.5,cl:1});
- galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob});vieThing(L,v,t)}
+ mboxEnt(L,t);galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob});vieThing(L,v,t)}
  if(!phoNo()&&!grdRide())L.push(playerEnt(t));
  petDraw(L,t);friDraw(L,t);vrDraw(L,t);cineDraw(L,t);
  L.sort((a,b)=>a.key-b.key);
@@ -9862,7 +9863,7 @@ function drawW(t,dt){const TT=mode==='title';
    if(!phoNo())add(P.x,1.2,P.z,S.lantern?3:1.8,sky.night*(S.lantern?.9:.6));
    for(const d of decos){const l=DLUM[d.k];if(!l||d.x>=OW)continue;const[w,h]=decoFootOf(d.k,d.r||0,d.x);add(d.x+w/2,l[0],d.z+h/2,l[1],lampK(d.x,d.z,.3*vegR(d.x,d.z,18))*(l[2]?flick(d,t):1)*(grdOf(d)?.8:1))}
    for(const o of objs.values()){
-    if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'&&o.type!=='courrier'){
+    if(o.kind==='bld'&&o.type!=='haie'&&o.type!=='massif'&&o.type!=='arbre_v'){
      if(o.type==='lampe_g')add(o.x+.5,1.3,o.z+.5,3,lampK(o.x,o.z,.3*vegR(o.x,o.z,18)));else add(o.x+o.w/2,.6,o.z+o.d+.2,2.6,lampK(o.x,o.z)*.9)
     }else if(o.kind==='fly'&&o.s)add(o.x+.5,.5,o.z+.5,1.4,sky.night)
    }
@@ -9972,7 +9973,7 @@ function buildWorld(){if(S.isle===3&&!fiEv())S.isle=0;VF();VR=null;if(S.isl&&!S.
  genTerrain(S.seed);paintGround();addCity();if(S.ha||S.intro)addHome();genObjects(S.seed);addNpcHouses();habMigrate();for(const id of HS().on)addHabHouse(id);grdGrow();
  for(const d of S.dc||[]){const[sw,sd]=decoFootOf(d.k,d.r||0,d.x);for(let z=d.z;z<d.z+sd;z++)for(let x=d.x;x<d.x+sw;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)];if(o&&o.key&&['tree','rock','bush','flower','champi','shell'].includes(o.kind)){edNatOff(ix(x,z));objs.delete(o.key);occ[ix(x,z)]=null}}}
  {let back=0,ice=0;for(const d of S.dc||[]){if(!onFl(d)){decos.push(d);continue}if(decoBlocked(d)){S.dinv[d.k]=(S.dinv[d.k]||0)+1;if(d.x>=OW)back++;else ice++;continue}decos.push(d);placeDeco(d)}if(back)setTimeout(()=>toast(`Nouvelles cloisons : ${back} meuble${back>1?'s':''} rangé${back>1?'s':''} dans ton Sac`),1800);/* la glace a fondu dessous, ou une maison s'est agrandie */if(ice)setTimeout(()=>toast(`La place n’est plus libre : ${ice} décoration${ice>1?'s':''} rangée${ice>1?'s':''} dans ton Sac`),2200)}{const nz=NPC.find(n=>n.id==='noisette');if(nz&&!(S.npcH&&S.npcH.noisette))nz.home=nz.home0=[33.5,33]}ensureBench();if(S.lvrc===undefined)S.lvrc=S.lv;ecoFriends();vils=[...npcL(),...habDefs()].map(n=>mkVil(n,(S.vs||[]).find(s=>s.id===n.id)));
- P=null;mboxPut();P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;visObj=null;if(S.isle===2)visPut();if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;ecoKeep();S.lastRank=S.lastRank??rankI();joyInit();setTimeout(galWarm,1500)}
+ mboxPut();P={x:S.px||29.5,z:S.pz||33.6,face:0,mv:false,ph:0,goal:null};rebuildPlayer();if(S.isle===1)S.isle=0;visObj=null;if(S.isle===2)visPut();if(solidAt(Math.floor(P.x),Math.floor(P.z))){const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;S.inside=0}if(P.x>=OW&&!S.inside&&!S.city&&!S.isle){P.x=29.5;P.z=33.6}if(S.city&&!(P.x>=OW&&P.z>=GZ0-1&&P.z<=GZ1)){S.city=0;P.x=29.5;P.z=33.6}cam.x=-1e4;ecoKeep();S.lastRank=S.lastRank??rankI();joyInit();setTimeout(galWarm,1500)}
 function preview(ck){const save0=TH;TH=themeFor(ck,seasonOf(new Date(),ck));const[c,g]=mk(60,60);g.fillStyle=TH.grass;g.fillRect(0,0,60,60);g.fillStyle=TH.water;g.fillRect(0,50,60,10);const tr=bakeParts(treeParts(TH.tree,true,false),{shadow:false});g.drawImage(tr.c,Math.round(46-tr.ax),Math.round(44-tr.ay));const hs=bakeParts(houseParts(1,.8,.6,(TH.walls||[TH.wall])[0],{wins:[-.25,.25]}),{shadow:false});g.drawImage(hs.c,Math.round(20-hs.ax),Math.round(42-hs.ay));TH=save0;return c}
 function showTitle(){return start(freshState('france'));mode='title';$('load').hidden=true;$('title').hidden=false;$('hud').hidden=true;sync();const sv=loadSave();$('cont').hidden=!sv;if(sv)$('cont').textContent=`Continuer · ${C[sv.ck].n}`;
  $('countries').replaceChildren(...CK.map(ck=>{const d=document.createElement('div');d.className='cty';d.tabIndex=0;d.append(preview(ck));const m=document.createElement('div');const b=document.createElement('b');b.textContent=C[ck].n;const s=document.createElement('small');s.textContent=C[ck].d;m.append(b,s);d.append(m);
