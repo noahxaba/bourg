@@ -7808,12 +7808,44 @@ function phoFrames(){const s=TH.season,o=k=>k===''?0:k==='creme'?1:k===s||k==='n
 addEventListener('resize',()=>{if(phoOn())setTimeout(phoLayout,90)});
 
 /* --- le déclencheur --- */
-function phoGrab(){draw(performance.now()/1000,0);const R=dmode.r,r=fcR(),k=VW/r.width,[,a,b]=PHO_F[phoP().f];const w=Math.round(R.w*k),h=Math.round(w*b/a),x=clamp(Math.round(R.x*k),0,VW-w),y=clamp(Math.round(R.y*k),0,VH-h);const[c,g]=mk(w,h);g.drawImage(cv,x,y,w,h,0,0,w,h);c.fold=foldPhoto(x,y,w,h);return c}
+/* S7 — Les doubles expositions. Seul le tirage reçoit l’encre. */
+const negatives={
+ eau:[['..........ww.....','....ww....aaaw...','.wwwaaw..waaaaw..','waaaaawwwaaakaaw.','.wwwaaaaaaaawwww.','....wwaaaaayyyw..','......wwwwwwww...','........waw......','.........ww......'],'Un poisson de ciel a mordu au reflet du bateau. Ses écailles dessinent les vitrines de la galerie.'],
+ galerie:[['.......y.......','......yyy......','.ww...yry...ww.','waaw..yry..waaw','.waawwwwwwwaaw.','..wwwwwwwwwww..','....wryyyrrw...','....wrwkwwrw...','....wryyyyrw...','....wwwwwww....','.....y...y.....'],'La caisse a pris son envol. Le dernier ticket indique « un aller simple pour le ponton ».'],
+ ile:[['.....wwwww.....','...wwaaaaaww...','..waawwwwwaaw..','.wawwwyyywwwaw.','wwwwryyyyyrwwww','...wrrrrrrrw...','...wwwwwwwww...','....waw.waw....','....waw.waw....','...wwwwwwwww...'],'Au-dessus du ponton flotte un kiosque. Sous sa verrière, trois champignons attendent la pluie.'],
+ chapeau1:[['.ww.........ww.','wayw.......wyaw','waayww...wwyaaw','.waaaawkwaaaaw.','..wwwwwywwwww..','..wrrwwywwrrw..','.wryrrwywrryrw.','.wrrww.k.wwrrw.','..ww.......ww..'],'Les points sur les ailes du papillon reproduisent les fenêtres de ta maison.'],
+ maison:[['.......y.......','......wyw......','.....wrrrw.....','....wrrrrrw....','...wwwwwwwww...','...wawyywaw...','...wawyywaw...','..wwwwwwwwwww..','...waawwwaaw...','....ww...ww....'],'Une maison sur pattes s’éloigne à petits pas. Elle va boire à l’étang.']
+};
+function developPrint(c,g,x,y,w,h){
+ let best=null,dist=Infinity;
+ for(const p of foldHits){
+  if(!Object.hasOwn(negatives,p.id))continue;
+  const a=p.a-x,b=p.b-y,d=Math.hypot(a-w/2,b-h/2);
+  if(a<14||a>w-14||b<30||b>h-14||d>=dist)continue;
+  best=p;dist=d
+ }
+ if(!best)return;
+ const [rows,line]=negatives[best.id],im=trailSprite('print_'+best.id,rows,{w:'#fff9dd',r:'#ed7785',a:'#59cdc9',k:'#332445',y:'#ffcc54'});
+ const a=best.a-x,b=best.b-y-18;
+ g.save();g.imageSmoothingEnabled=false;
+ for(let i=0;i<2;i++){
+  const u=a+(i?10:-11),v=b+(i?3:-4);
+  g.fillStyle='#ffed9c';g.fillRect(u-2,v,5,1);g.fillRect(u,v-2,1,5)
+ }
+ g.drawImage(im,a-(im.width>>1),b-(im.height>>1));g.restore();
+ c.fold=line+' '+foldPhoto(best.a-8,best.b-7,16,14);c.exposure=best.id
+}
+function keepPrint(c,owner,err){
+ if(err||S!==owner||!c.exposure)return;
+ const book=S.prints||={};
+ if(!book[c.exposure]){book[c.exposure]=1;save()}
+}
+function phoGrab(){draw(performance.now()/1000,0);const R=dmode.r,r=fcR(),k=VW/r.width,[,a,b]=PHO_F[phoP().f];const w=Math.round(R.w*k),h=Math.round(w*b/a),x=clamp(Math.round(R.x*k),0,VW-w),y=clamp(Math.round(R.y*k),0,VH-h);const[c,g]=mk(w,h);g.drawImage(cv,x,y,w,h,0,0,w,h);c.fold=foldPhoto(x,y,w,h);developPrint(c,g,x,y,w,h);return c}
 async function phoShot(){if(dmode.busy||phV)return;dmode.busy=1;const dm=dmode;try{
-  const c=phoGrab(),p=phoP(),[k,l]=phoPlace(),m=phoMid();tone(1800,.03,'square',.03);tone(900,.05,'square',.025,.05);tone(1400,.03,'square',.02,.12);
+  const owner=S,c=phoGrab(),p=phoP(),[k,l]=phoPlace(),m=phoMid();tone(1800,.03,'square',.03);tone(900,.05,'square',.025,.05);tone(1400,.03,'square',.02,.12);
   if(!RM){const f=$('pfl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
   const r={id:Date.now(),t:nowD().getTime(),f:p.f,w:c.width,h:c.height,fr:p.fr,d:p.d,n:p.n,town:phoTown(),k,l,se:TH.season,v:S.seed,at:[Math.round(m[0]),Math.round(m[1]),FC.z],...(dm.ref?{ref:dm.ref}:{})};dm.ref=null;
-  if(c.fold)r.fold=c.fold;r.th=phoThumb(c,r);const err=await phoAdd(r,c);if(dmode!==dm)return;phoShow(()=>phoView(r,{shot:1,err,src:c}))
+  if(c.fold)r.fold=c.fold;r.th=phoThumb(c,r);const err=await phoAdd(r,c);keepPrint(c,owner,err);if(dmode!==dm)return;phoShow(()=>phoView(r,{shot:1,err,src:c}))
  }catch(e){console.error(e);sfx.no();toast('La photo n’a pas pu être prise. Réessaie.')}finally{dm.busy=0}}
 
 /* --- habiller une photo : cadre, nom, date --- */
@@ -8929,6 +8961,7 @@ function foldRead(id){
  }
  if(id==='bric'&&!marks.bobine)pages.push('Une bobine dépasse du mur de gauche, vers le fond.');
  if(id==='chantier'&&!marks.manivelle)pages.push('Au fond de la boutique, une manivelle dépasse du mur de droite.');
+ if(id==='eau'&&!S.prints?.eau)pages.push('Centre le voilier dans une photo. Regarde ensuite le tirage, juste au-dessus du mât.');
  if(id==='eau'&&!marks.veilleur)pages.push('Entre minuit et cinq heures, un hibou vient ici compter les minutes.');
  if(id==='eau'&&marks.ile)pages.push('Une seconde voile devrait apparaître près de cet étang après deux heures de promenade.');
  if(id==='ile'&&cove()&&!marks[beacon[cove().k][0]])pages.push('Un fragment de phare repose dans le sable de cette île.');
