@@ -7403,7 +7403,7 @@ const hudTap=fn=>()=>{if(mode!=='play'||D.on)return;sheet?closeSheet():fn()};$('
 const cam={x:0,y:0};let hits=[];
 function toCanvas(cxp,cyp){const r=cv.getBoundingClientRect();return[(cxp-r.left)/r.width*VW,(cyp-r.top)/r.height*VH]}
 function tap(cxp,cyp){if(D.on||performance.now()-D.closed<240)return;const[px,py]=toCanvas(cxp,cyp);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const tx=Math.floor(wx),tz=Math.floor(wz);
- if(grdRide())return grdEnd();if(inShop())return shTap(px,py);if(dmode)return decoTap(tx,tz);if(fsh)return fishTap();if(pmode)return pathTap(tx,tz);
+ if(grdRide())return grdEnd();if(foldTap(px,py))return;if(inShop())return shTap(px,py);if(dmode)return decoTap(tx,tz);if(fsh)return fishTap();if(pmode)return pathTap(tx,tz);
  let tgt=null;for(let i=hits.length-1;i>=0;i--){const h=hits[i];const u=Math.floor(px-h.x),v=Math.floor(py-h.y);if(u<0||v<0||u>=h.s.w||v>=h.s.h)continue;if(h.s.mask[v*h.s.w+u]){tgt=h.t;break}}
  if(tgt&&tgt.pet)return petTap();if(tgt&&tgt.fri)return friGo();if(tgt&&tgt.vr)return vrGo();
  if(!tgt){const o=inb(tx,tz)&&(occ[ix(tx,tz)]||objs.get(tx+','+tz));if(o&&o.kind)tgt=o}
@@ -7701,12 +7701,12 @@ function phoFrames(){const s=TH.season,o=k=>k===''?0:k==='creme'?1:k===s||k==='n
 addEventListener('resize',()=>{if(phoOn())setTimeout(phoLayout,90)});
 
 /* --- le déclencheur --- */
-function phoGrab(){draw(performance.now()/1000,0);const R=dmode.r,r=fcR(),k=VW/r.width,[,a,b]=PHO_F[phoP().f];const w=Math.round(R.w*k),h=Math.round(w*b/a),x=clamp(Math.round(R.x*k),0,VW-w),y=clamp(Math.round(R.y*k),0,VH-h);const[c,g]=mk(w,h);g.drawImage(cv,x,y,w,h,0,0,w,h);return c}
+function phoGrab(){draw(performance.now()/1000,0);const R=dmode.r,r=fcR(),k=VW/r.width,[,a,b]=PHO_F[phoP().f];const w=Math.round(R.w*k),h=Math.round(w*b/a),x=clamp(Math.round(R.x*k),0,VW-w),y=clamp(Math.round(R.y*k),0,VH-h);const[c,g]=mk(w,h);g.drawImage(cv,x,y,w,h,0,0,w,h);c.fold=foldPhoto(x,y,w,h);return c}
 async function phoShot(){if(dmode.busy||phV)return;dmode.busy=1;const dm=dmode;try{
   const c=phoGrab(),p=phoP(),[k,l]=phoPlace(),m=phoMid();tone(1800,.03,'square',.03);tone(900,.05,'square',.025,.05);tone(1400,.03,'square',.02,.12);
   if(!RM){const f=$('pfl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
   const r={id:Date.now(),t:nowD().getTime(),f:p.f,w:c.width,h:c.height,fr:p.fr,d:p.d,n:p.n,town:phoTown(),k,l,se:TH.season,v:S.seed,at:[Math.round(m[0]),Math.round(m[1]),FC.z],...(dm.ref?{ref:dm.ref}:{})};dm.ref=null;
-  r.th=phoThumb(c,r);const err=await phoAdd(r,c);if(dmode!==dm)return;phoShow(()=>phoView(r,{shot:1,err,src:c}))
+  if(c.fold)r.fold=c.fold;r.th=phoThumb(c,r);const err=await phoAdd(r,c);if(dmode!==dm)return;phoShow(()=>phoView(r,{shot:1,err,src:c}))
  }catch(e){console.error(e);sfx.no();toast('La photo n’a pas pu être prise. Réessaie.')}finally{dm.busy=0}}
 
 /* --- habiller une photo : cadre, nom, date --- */
@@ -7823,7 +7823,7 @@ function phoView(r,o={}){const tok=phTok,L=o.L,j=L?L.findIndex(x=>x.id===r.id):-
   if(!o.shot)A.append(edBtn('photo','Refaire cette photo',()=>phoAgain(r)));
   A.append(edBtn('non','Supprimer',()=>{if(A.dataset.sure!=='1'){A.dataset.sure='1';A.lastChild.classList.add('red');A.lastChild.lastChild.textContent='Toucher encore pour supprimer';sfx.sel();return setTimeout(()=>{if(A.isConnected&&A.dataset.sure==='1'){A.dataset.sure='';A.lastChild.classList.remove('red');A.lastChild.lastChild.textContent='Supprimer'}},3500)}A.dataset.sure='';phoTx(1,(m,i)=>{i.delete(r.id);return m.delete(r.id)}).then(()=>{if(L)L.splice(L.indexOf(r),1);if(tok===phTok)phoBack();toast('Photo supprimée.')}).catch(()=>toast('La photo n’a pas pu être supprimée.'))}))}
  const nav=j>=0&&L.length>1?[edBtn(null,'‹',()=>go(-1),{off:j===0}),edBtn(null,'›',()=>go(1),{off:j===L.length-1})]:[];if(nav[0]){nav[0].setAttribute('aria-label','Photo plus récente');nav[1].setAttribute('aria-label','Photo plus ancienne')}
- phoPage(phoHead(o.shot?(saved?'Dans ton album !':'Photo non rangée'):`${new Date(r.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} · ${r.l}`,o.shot?'Continuer':null,nav),o.err&&edEl('p','pm bad',o.err),im,opts,A);ready()}
+ phoPage(phoHead(o.shot?(saved?'Dans ton album !':'Photo non rangée'):`${new Date(r.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} · ${r.l}`,o.shot?'Continuer':null,nav),o.err&&edEl('p','pm bad',o.err),im,r.fold&&edEl('p','pm',r.fold),opts,A);ready()}
 /* revenir au même endroit, avec le même cadrage, pour montrer le chemin parcouru */
 function phoAgain(r){if(phoPlace()[0]!==r.k||r.v!==S.seed){sfx.no();return toast(r.v!==S.seed?'Cette photo vient d’une autre partie.':`Va d’abord à cet endroit : ${r.l}.`)}
  sfx.sel();phoP().f=r.f;phoShut();phoSync();dmode.r=null;dmode.ref=r.id;phoUi();dmode.go=[r.at[0],r.at[1],fcClampZ(r.at[2])];toast('Même cadrage : à toi de jouer !')}
@@ -8213,7 +8213,7 @@ function anPose(A,o,t){const R=anR(),O=OCC[o.occ],M=MOOD[o.mood];let dir=o.dir||
 /* ================= BOUCLE ================= */
 let ctxT=null,clkT=0;const ctxEl=$('ctx'),ctxImg=ctxEl.firstChild;
 const toCss=(px,py)=>{const r=cv.getBoundingClientRect(),a=app.getBoundingClientRect();return[px/VW*r.width+r.left-a.left,py/VH*r.height+r.top-a.top,a.width]};
-function update(dt,t){if(mode!=='play')return;fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
+function update(dt,t){if(mode!=='play')return;foldClock(dt);fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
  if(!fading){clkT-=dt;if(clkT<=0){clkT=1;syncClock()}}
  let dx=(keys.r?1:0)-(keys.l?1:0)+joy.dx,dz=(keys.d?1:0)-(keys.u?1:0)+joy.dy;let m=Math.hypot(dx,dz);
  const locked=D.on||sheet||lvOn||fading||cine||(dmode&&(dmode.ed||!joy.moved))||grdRide();let approach=1;
@@ -8504,7 +8504,79 @@ function noahGalaxy(W2S,o,t){if(RM)t=0;const[gx,gy]=W2S(o.x+1,3.4,o.z+1),k=.82+.
  cx.globalAlpha=1;cx.fillStyle='#ffffff';cx.fillRect(gx-1,gy-1,3,2);
  for(let i=0;i<7;i++){const h=Math.imul(i+1,2654435761)>>>0,x=gx-30+h%60,y=gy-14+(h>>8)%28,ph=(t*1.3+i*.53)%2;if(ph>1)continue;const s=ph<.5?ph*2:2-ph*2;cx.globalAlpha=s;cx.fillStyle=i%2?'#fff4b0':'#bfe8ff';cx.fillRect(x,y,1,1);if(s>.6){cx.fillRect(x-1,y,3,1);cx.fillRect(x,y-1,1,3)}}
  cx.restore()}
-function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;if(inShop()){shDraw(t,dt);return hudDraw()}drawW(t,dt)}
+/* La poste des plis. Aucun objet de collision, aucune monnaie, aucun marqueur de quête. */
+const FOLDS={
+ toit:['#ffc667','Un bateau de papier est coincé sous la gouttière. Sur la voile, quelqu’un a écrit « À la maison qui n’existe pas encore ».','Au dos, un plan de la galerie. Une croix minuscule au milieu du passage, entre les vitrines.'],
+ eau:['#82d8ea','Un tout petit voilier fait le tour de l’étang. Le capitaine est une fourmi.','Sur son pavillon, trois traits et une instruction. « Photographier avant de déplier. »'],
+ galerie:['#f596a5','Une grue de papier garde un ticket de caisse. Une fenêtre, une poignée, trois mètres de clair de lune. Total payé en boutons.','Le ticket porte le tampon du marchand de meubles. Cherche près de l’entrée de sa boutique.'],
+ bric:['#a8dc8f','Ce papier vient du fond d’un tiroir qui ne ferme plus. Chaque fois qu’on le pousse, une lettre part ailleurs.','Sur le bon de livraison, le toit de la maison est dessiné à l’envers. Cherche chez le bâtisseur.'],
+ chantier:['#f9b672','Le plan d’une maison tient dans une aile. On y voit une petite chambre entre le plafond et le ciel.','Une note au crayon. « La clé a pris le bateau. Chercher près du ponton de l’île mystère. »'],
+ ile:['#b5a2ff','Une clé plate est dessinée sur un bout de carte. On dirait le contour d’une maison.','Une seconde écriture répond. « La serrure est de ton côté. Regarde sous ton propre toit. »'],
+ maison:['#ffd978','Sous le papier peint, une enveloppe attend. Elle est adressée à la première personne qui se sentirait ici chez elle.','L’encre réagit à la lumière du soir. Elle dessine une voile sur l’étang du bourg.'],
+ fete:['#f292ba','Le confetti a des ailes. Il porte les signatures de douze mois, dont un qui a signé deux fois.','Février proteste. Il ne recommencera que dans quatre ans.'],
+ voisin:['#ffce94','Une grue miniature tient un minuscule double de la clé. Au dos, une écriture hésitante.','« Pour la personne qui pense à dire bonjour même quand elle n’a rien à demander. »'],
+ rive:['#82e1c4','Une bouteille sans bouchon abrite un bateau sec. À l’intérieur, une lettre du gardien des marées.','« J’ai vu passer ton premier bateau. Cette fois, la mer te répond. »']
+};
+const foldArt={
+ sail:['........k.....','.......kwk....','......kwwk....','.....kwkwkk...','....kwwkwkck..','...kwwwkwkcck.','..kkkkkkkkkkkk','.......k......','kkkkkkkkkkkkkk','.kcccccccccck.','..kcsssssssK..','...kkkkkkkk...'],
+ wing:['k..........k..','kwk.......kwk.','kwwk.....kwwk.','.kwwk...kwwk..','..kcwkkkwwk...','...kcckwwk..kk','..kwwccckkkkcK','.kwwkscccccK..','kwkk.kssckk...','kk....kck.....','.......k......']
+};
+const foldCache=new Map();
+let foldHits=[],foldActive=0,foldFlight=0;
+function foldClock(dt){
+ if(!S.intro||!tutoDone()||document.hidden||D.on||sheet||lvOn||fading||cine||dmode||pmode)return;
+ if(P.mv||P.goal||fishing)foldActive=30;
+ if(foldActive<=0)return;foldActive-=dt;
+ if(!(S.foldTime>=7200))S.foldTime=Math.min(7200,(S.foldTime||0)+dt)
+}
+function foldSpots(){
+ if(inShop()){const {k,R,h}=SHI;return [[h?'voisin':k==='bric'?'bric':'chantier',SHX+R.w/2-2,SHZ+R.d-3]]}
+ if(S.inside)return [['maison',RX+1.4,RZ+.45]];
+ if(S.city)return [['galerie',GDX+1.9,34]];
+ if(S.isle)return [[S.isle===3?'fete':'ile',IDX+1.45,IDZ-.6]];
+ const [x,z]=S.ha||[30,32],list=[['toit',x-.15,z-1.6],['eau',PDX+.35,PDZ+.2]];
+ if(S.foldTime>=7200&&S.folds?.eau&&S.folds?.ile)list.push(['rive',PDX-1.6,PDZ+1.1]);
+ return list
+}
+function foldDraw(t){
+ foldHits.length=0;
+ if(foldFlight&&!RM){const u=(performance.now()-foldFlight)/1900;if(u>=1)foldFlight=0;else{cx.save();for(let i=0;i<9;i++){const a=i*2.4,r=u*VW*.48;cx.fillStyle=['#fbe7a1','#9be4ce','#ffbdcb'][i%3];cx.globalAlpha=1-u;cx.fillRect(Math.round(VW/2+r*Math.cos(a)),Math.round(VH*.46+r*Math.sin(a)-u*45),4,2)}cx.restore()}}
+ if(!P||!S.intro||!tutoDone()||D.on||sheet||lvOn||fading||cine||fishing||pmode||dmode&&!phoOn()||grdRide())return;
+ for(const [id,x,z] of foldSpots()){
+  const sail=['eau','rive','ile','toit'].includes(id),q=RM?0:Math.sin(t*1.7+x);
+  const a=Math.round(x*TW-cam.x+q*(sail?3:0)),b=Math.round(z*TD-cam.y+q*1.6);
+  if(a<0||b<0||a>=VW||b>=VH)continue;
+  if(!foldCache.has(id))foldCache.set(id,spr(sail?foldArt.sail:foldArt.wing,{k:'#462e47',K:'#462e47',w:'#fffae5',s:'#b87c61',c:FOLDS[id][0]}));
+  const im=foldCache.get(id);cx.save();cx.imageSmoothingEnabled=false;
+  cx.fillStyle='#37243c44';cx.fillRect(a-7,b+7,15,2);cx.drawImage(im,a-7,b-6);
+  if(!S.folds?.[id]&&(RM||q>.48)){cx.fillStyle='#fff5aa';cx.fillRect(a+7,b-9,1,5);cx.fillRect(a+5,b-7,5,1)}
+  cx.restore();foldHits.push({id,a,b})
+ }
+}
+function foldRead(id){
+ const marks=S.folds||={},pages=FOLDS[id].slice(1);
+ if(id==='maison'){
+  const ready=['toit','galerie','bric','chantier','ile'].every(k=>marks[k]);
+  if(ready&&S.foldTime>=7200)return ['Cette fois, la clé de papier tourne. Une petite chambre s’ouvre entre deux pages.',(S.name||'Voyageur')+', le premier bateau, celui de ta gouttière… c’est toi qui l’as envoyé. Il cherchait où tu habiterais.','Au fond de l’enveloppe, une consigne pour le prochain locataire. « Laisse toujours un peu de ciel sous le toit. »'];
+  if(ready)pages.push('Le papier boit lentement l’encre de tes promenades. Reviens après quelques heures passées à explorer Bourg.');
+  else if(marks.ile)pages.push('Il manque des plis. Suis le trajet du courrier depuis ta gouttière, puis la galerie et les deux boutiques.')
+ }
+ if(id==='eau'&&marks.ile)pages.push('Une seconde voile devrait apparaître près de cet étang après deux heures de promenade.');
+ if(id==='ile')pages.push(({or:'La clé laisse une poussière d’or sur tes doigts.',dent:'Trois morsures parfaitement alignées. Même le papier a dû nager vite.',jardin:'Une feuille bleue sert de marque-page.',grande:'Il faut retourner la carte pour trouver le nord.'})[cove()?.k]||'La brume a effacé le nom du facteur.');
+ if(id==='maison'&&hour()>=19)pages.push('Une minuscule lanterne s’allume au creux du pli.');
+ return pages
+}
+function foldTap(px,py){
+ if(dmode||pmode||fsh||cine||fading||lvOn||sheet||grdRide())return false;
+ const h=foldHits.find(o=>Math.abs(o.a-px)<=11&&Math.abs(o.b-py)<=10);if(!h)return false;
+ P.goal=null;P.vx=P.vz=0;(S.folds||={})[h.id]=1;const pages=foldRead(h.id);save();sfx.pick();say(SYS,pages,()=>{if(h.id==='maison'&&S.foldTime>=7200&&['toit','galerie','bric','chantier','ile'].every(k=>S.folds[k])){foldFlight=performance.now();sfx.up()}});return true
+}
+function foldPhoto(x,y,w,h){
+ const o=foldHits.find(p=>p.a>=x+7&&p.a<=x+w-7&&p.b>=y+6&&p.b<=y+h-6);
+ if(!o)return '';
+ return ({eau:'À la loupe, la fourmi salue le photographe.',rive:'Sur le négatif apparaît une seconde bouteille, à ton nom.',fete:'Au dos du confetti, février a dessiné un 29.',toit:'Dans le reflet de la voile, on devine les vitrines de la galerie.',maison:'Sur la photo, la pièce possède une fenêtre de plus.',ile:'Le reflet de la clé a la forme de ta porte.',galerie:'Le numéro du ticket est le même que celui du tiroir.',bric:'Sur le bois apparaît le plan d’un toit.',chantier:'Dans la marge du plan, le dessin d’un ponton.',voisin:'Sur la photo, la grue replie timidement ses ailes.'})[o.id]
+}
+function draw(t,dt){if(mode==='title'){const si=S.inside;S.inside=0;try{drawW(t,dt)}finally{S.inside=si}return}if(mode!=='play')return;if(inShop()){shDraw(t,dt);foldDraw(t);return hudDraw()}drawW(t,dt);foldDraw(t)}
 /* fumée douce qui monte des cheminées : quelques bouffées lavande qui grossissent, dérivent avec le vent et s'effacent */
 /* fumée des cheminées : des bouffées rondes qui grossissent, penchent avec le vent et s'effilochent ; plus fournies par temps de neige et aux heures des repas, tiédies par le feu la nuit */
 const PUFF={};function puff(r,w){const k=r*2+w;if(PUFF[k])return PUFF[k];const n=r*2+3,[c,g]=mk(n,n),o=r+1,C=w?['#b07f92','#e8b79c','#ffe2bd']:['#a294c0','#d2c8e4','#f3eefa'];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=x-o,b=y-o,d=Math.hypot(a,b);if(d>r+.35)continue;const l=(-a-b*1.2)/(r+.5);g.fillStyle=C[l>.35?2:l>-.75?1:0];g.fillRect(x,y,1,1)}c.o=o;return PUFF[k]=c}
