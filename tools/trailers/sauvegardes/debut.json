@@ -1,0 +1,272 @@
+{
+ "ck": "france",
+ "vf": {
+  "b": null,
+  "got": {
+   "poire": 1
+  },
+  "n": 0
+ },
+ "seed": 1408,
+ "day": 20931,
+ "off": 0,
+ "min": 540,
+ "coins": 150,
+ "stars": 5,
+ "lv": 1,
+ "xp": 0,
+ "inv": {},
+ "dinv": {
+  "etabli": 1
+ },
+ "cd": {},
+ "craft": [],
+ "slots": 2,
+ "recipes": [],
+ "bridge": false,
+ "logCut": false,
+ "hat": 0,
+ "lantern": false,
+ "wx": "Soleil",
+ "daily": null,
+ "stats": {},
+ "ach": {},
+ "intro": true,
+ "dc": [],
+ "vs": [
+  {
+   "id": "basalte",
+   "fp": 0,
+   "talk": 0,
+   "req": null,
+   "reqAt": 0,
+   "chat": 0,
+   "gift": 0,
+   "qd": 0,
+   "res": null,
+   "met": false
+  },
+  {
+   "id": "brume",
+   "fp": 0,
+   "talk": 0,
+   "req": null,
+   "reqAt": 0,
+   "chat": 0,
+   "gift": 0,
+   "qd": 0,
+   "res": null,
+   "met": false
+  },
+  {
+   "id": "lilas",
+   "fp": 0,
+   "talk": 0,
+   "req": null,
+   "reqAt": 0,
+   "chat": 0,
+   "gift": 0,
+   "qd": 0,
+   "res": null,
+   "met": false
+  },
+  {
+   "id": "h_mozart",
+   "fp": 0,
+   "talk": 0,
+   "req": null,
+   "reqAt": 0,
+   "chat": 0,
+   "gift": 0,
+   "qd": 0,
+   "res": null,
+   "met": false
+  }
+ ],
+ "tuto": 9,
+ "since": 1808463600950,
+ "days": 1,
+ "lvrc": 1,
+ "nv": 2,
+ "can": 1,
+ "achP": 1,
+ "hv": 0,
+ "isl": "croissant",
+ "name": "Noah",
+ "town": "Bourg",
+ "ha": [
+  32,
+  30
+ ],
+ "dpref": {
+  "g": 1,
+  "fav": []
+ },
+ "hab": {
+  "v2": 1,
+  "got": {
+   "lilas": 1,
+   "mozart": 1
+  },
+  "on": [
+   "lilas",
+   "mozart"
+  ],
+  "ini": [
+   [
+    42,
+    40
+   ],
+   [
+    46,
+    34
+   ]
+  ],
+  "plot": {
+   "lilas": [
+    42,
+    40
+   ],
+   "mozart": [
+    46,
+    34
+   ]
+  }
+ },
+ "habMig": 1,
+ "vr": {
+  "s": 9
+ },
+ "mem": {
+  "*": {
+   "ev": [],
+   "rd": 20931
+  }
+ },
+ "wxb": 1,
+ "gemV1": 1,
+ "pst": [],
+ "snowV1": 1,
+ "home": {
+  "lv": 0,
+  "pend": 0,
+  "ready": 0,
+  "wall": -1,
+  "roof": -1,
+  "floor": 0,
+  "wp": 0
+ },
+ "npcH": {},
+ "grk": {
+  "grande_roue": 1,
+  "carrousel": 1,
+  "montgolfiere": 1,
+  "beffroi": 1,
+  "j_pagode": 1,
+  "j_grand_sakura": 1,
+  "j_pavillon_or": 1,
+  "j_chateau": 1,
+  "sp_coupe": 2,
+  "sp_tribune": 2,
+  "ca_roulotte": 2,
+  "ca_fontaine": 2,
+  "fe_grange": 1,
+  "fe_moulin_eau": 2,
+  "co_observatoire": 1,
+  "co_portail": 2,
+  "ma_voilier": 1,
+  "ma_galion": 1,
+  "ch_carrosse": 2,
+  "ch_licorne": 2,
+  "mu_orgue": 2,
+  "mu_boite": 2,
+  "jo_gonflable": 2,
+  "jo_bonbons": 2,
+  "mo_telepherique": 1,
+  "mo_chalet": 2,
+  "statue": 2,
+  "kiosque": 2,
+  "lampion": 2,
+  "trophee": 2,
+  "aquarium": 2,
+  "ev_sapin": 2,
+  "ev_tonnelle": 2,
+  "ev_traineau": 2,
+  "igloo": 2,
+  "ev_char": 2,
+  "cabane": 2,
+  "fontaine": 2,
+  "arche": 2,
+  "bassin": 1,
+  "rocaille": 2,
+  "bocal": 2,
+  "ev_bonhomme": 2,
+  "ev_chateau": 2,
+  "ev_epouv": 2,
+  "lampe_etoile": 2,
+  "mobile_etoile": 2,
+  "serre": 1,
+  "horloge_rue": 2,
+  "glacier": 2,
+  "phare": 1,
+  "moulin": 1,
+  "gramophone": 2,
+  "horloge": 2,
+  "globe": 2,
+  "j_koi": 1,
+  "j_portique": 1,
+  "sp_but": 2,
+  "sp_podium": 2,
+  "ca_comptoir": 2,
+  "ca_triporteur": 2,
+  "fe_charrette": 2,
+  "fe_eolienne": 1,
+  "co_fusee": 1,
+  "co_soucoupe": 1,
+  "ma_barque": 1,
+  "ma_ponton": 2,
+  "ch_tourelle": 1,
+  "ch_dragon": 2,
+  "mu_scene": 2,
+  "mu_queue": 2,
+  "jo_tipi": 2,
+  "jo_robot": 2,
+  "mo_bain": 2,
+  "mo_coucou": 2,
+  "j_cloche": 2,
+  "j_cascade": 1,
+  "j_chashitsu": 1,
+  "ev_cadeaux": 2,
+  "ev_chocolat": 2,
+  "ev_boulesapin": 2,
+  "ev_globe": 2,
+  "ev_canon": 2,
+  "ev_lampions": 2
+ },
+ "own": {
+  "hat": [
+   0
+  ],
+  "out": [
+   0
+  ],
+  "hair": [
+   0
+  ]
+ },
+ "cos": {
+  "own": [],
+  "eq": {},
+  "v2": 1,
+  "v3": 1
+ },
+ "eco": {
+  "r": 0,
+  "n": 1
+ },
+ "lastRank": 0,
+ "rkM": 0,
+ "col": {},
+ "px": 30,
+ "pz": 31.2
+}
