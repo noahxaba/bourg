@@ -1111,6 +1111,7 @@ button:disabled{cursor:default}
 </div>
 <script async src="souvenirs.js"></script>
 <script async src="dialogues.js"></script>
+<script async src="relations.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2919,7 +2920,7 @@ function parseVillage(raw){if(!raw)return null;try{const v=JSON.parse(raw);retur
 const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(C,v),()=>'france'],seed:[isNum,()=>(Math.random()*1e9)|0],coins:[isNum,()=>150],stars:[isNum,()=>0],lv:[v=>isNum(v)&&v>=1,()=>1],xp:[isNum,()=>0],off:[isNum,()=>0],tuto:[isNum,v=>v.intro?9:0],
  ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
- add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
+ add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem rel');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
  o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
@@ -3596,7 +3597,7 @@ function adviceChat(v,stories){
  const answer=i=>say(v,story[i+1],()=>{v.memo=m;m.story=i;finishChat(v)});
  ask(v,story[0],[{l:story[1],fn:()=>answer(1)},{l:story[4],fn:()=>answer(4)},{l:'À plus tard',fn:null}])
 }
-function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}];
+function talk(v){stopForChat(v);v.bub=0;v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);const ch=[{l:'Discuter',fn:()=>chat(v)}],rl=relTold(v);if(rl)ch.unshift({l:'À propos : '+rl.o.name,fn:()=>relTell(v,rl)});
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
  if(v.id==='noisette')ch.push({l:'Vendre',fn:()=>sellMenu(v)},{l:'Boutique',fn:()=>shop(v)});if(flvl(v)>=5&&!v.res&&!v.hab)ch.push({l:'Inviter au bourg',fn:()=>invite(v)});
  ch.push({l:'Au revoir',fn:()=>say(v,isNoah(v)?any(['À plus !','Je file, Roméo a encore caché mes chaussures.','Salut ! Je vais recompter mes frères, pour voir.']):talkLine(v,'bye')||any(['À plus tard !','Reviens vite !','Bonne route !']))});const hi=greetNeighbor(v);clearStroll(v);v.wait=1.6;ask(v,hi,ch)}
@@ -3686,6 +3687,7 @@ function talkGo(v,m){
 function chat(v){if(isNoah(v))return noahTopics(v);
  const m=v.memo||={},stories=NEIGHBOR_TALES[v.id];
  if(stories&&[1,4].includes(m.story)){const id=(m.next||0)%stories.length;return say(v,stories[id][m.story+2],()=>{delete m.story;m.next=(id+1)%stories.length;if(!m.next)m.cycleDay=S.day;finishChat(v)})}
+ {const b=relTold(v);if(b&&b.r.d<S.day)return relTell(v,b)}/* un voisinage à raconter, pas encore demandé */
  if(bourgStory(v,m))return;
  /* une fois sur cinq, un mot plus court, pour respirer */
  if(v.talk%5!==4&&talkGo(v,m))return;
@@ -6265,6 +6267,76 @@ function ensureDaily(){
 }
 function pickWx(){const tot=TH.wx.reduce((s,w)=>s+w[1],0);let q=rng(S.seed+S.day*31+(S.wxb||0)*7)()*tot;for(const[w,n]of TH.wx){q-=n;if(q<=0){S.wx=w;return}}}
 
+/* ===== Relations entre habitants =====
+   Deux habitants présents se rejoignent près du joueur et parlent en bulles ; ensuite, chacun en donne sa version (choix « À propos » du menu). Les textes sont dans relations.js (window.RELATIONS), rien ne change sans lui.
+   S.rel['a b'] (clé du duo) : k = jour où chaque scène a été entendue, d = jour de la dernière (une nouvelle par jour et par duo au plus), t = ce que chacun a encore à raconter {id: clé de scène, 'ok' ou 'fable'},
+   f = jour d'une brouille en cours, fk = sa scène, c = conseil donné par le joueur (1 ou 2), b = jour où ils se sont croisés sans se parler.
+   Une brouille se répare seule en trois jours, ou dès le lendemain d'un conseil ; une seule à la fois dans le bourg, et elle ne coûte rien au joueur. Noah reste en dehors : il garde ses sujets.
+   REL (jamais sauvegardé) : cd = secondes avant la prochaine rencontre, m = la rencontre en cours {v: celui qui vient, o: celui qui attend, L: répliques [habitant, texte], i, t, say, end}. */
+const REL={cd:35,m:null,said:[]},relId=v=>v.hab||v.id;
+function relDuo(x,y){const R=window.RELATIONS;if(!R||isNoah(x)||isNoah(y))return null;const a=relId(x),b=relId(y),D2=R.duos||{},k=D2[a+' '+b]?a+' '+b:D2[b+' '+a]?b+' '+a:[a,b].sort().join(' '),s=k.split(' ')[0]===a;return{k,a:s?x:y,b:s?y:x,L:D2[k]||[]}}
+/* la fiche d'un duo ; w = la créer si besoin */
+function relOf(k,w){if(!isDict(S.rel)){if(!w)return{k:{}};S.rel={}}let r=S.rel[k];if(!isDict(r)){r={};if(w)S.rel[k]=r}if(!isDict(r.k))r.k={};return r}
+const relOff=(x,y)=>{const q=relDuo(x,y);return!!q&&isNum(relOf(q.k).f)};
+const relAny=()=>vils.some((x,i)=>vils.some((y,j)=>j>i&&relOff(x,y)));
+/* chacun son tour ; « + » = le même continue */
+function relLines(T,p,q){const L=[];let w=p;for(const s of T){if(s[0]==='+')L.push([w===p?q:p,s.slice(1)]);else{L.push([w,s]);w=w===p?q:p}}return L}
+/* ce que ces deux-là ont à se dire : {L, w: intérêt, end} ou null */
+function relNext(x,y){const q=relDuo(x,y);if(!q)return null;const R=window.RELATIONS,{a,b}=q,r=relOf(q.k),d=S.day,ia=relId(a),ib=relId(b);
+ const seen=(k,t,f)=>()=>{const r=relOf(q.k,1);r.k[k]=r.d=d;r.t={[ia]:t,[ib]:t};if(f)f(r)};
+ if(isNum(r.f)){const e=q.L.find(e=>e.k===r.fk);if(!e){return{L:[],w:0,end(){const r=relOf(q.k,1);delete r.f}}}
+  if(memAgo(r.f)>=(r.c?1:3)){const p=e.q?b:a,o=e.q?a:b;return{L:relLines([r.c?e.c[r.c-1][2]:e.p,...e.r2],p,o),w:9,mood:'ok',end:seen(e.k,'ok',r=>{delete r.f;delete r.c;delete r.fk})}}
+  return r.b===d||!R.boude?null:{L:relLines(any(R.boude),x,y),w:2,mood:'f',end(){relOf(q.k,1).b=d}}}
+ if(r.d!==d){
+  const F=R.fables||{},z=ia==='lafontaine'?b:ib==='lafontaine'?a:null,fb=z&&F[relId(z)];
+  if(fb&&!isNum(r.k.fable)&&(Math.random()<.5||!q.L.some(e=>!isNum(r.k[e.k])))){const p=z===a?b:a;return{L:[[p,fb[0]],[p,fb[1]],[z,fb[2]]],w:6,end:seen('fable','fable')}}
+  const e=q.L.find(e=>!isNum(r.k[e.k])&&talkIf(e.si,a)&&!(e.f&&relAny()))||q.L.find(e=>!e.f&&memAgo(r.k[e.k])>60&&isNum(r.k[e.k])&&talkIf(e.si,a));
+  if(e)return{L:relLines(e.r,e.i?b:a,e.i?a:b),w:6,mood:e.f?'f':'',end:seen(e.k,e.k,e.f?r=>{r.f=d;r.fk=e.k;delete r.c}:null)}}
+ const f=(o,T)=>{const L=(T?.[relId(o)]||[]).filter(s=>!REL.said.includes(s));return L.length?any(L):null},s=f(x,R.dit),u=f(y,R.rep);
+ return s&&u?{L:[[x,s],[y,u]],w:1,end(){REL.said.push(s,u);if(REL.said.length>36)REL.said.splice(0,2)}}:null}
+/* le joueur est dehors ; et rien d'autre ne l'occupe (dialogue, page, cadeau du jour…) */
+const relHere=()=>mode==='play'&&!!P&&!S.inside&&!S.isle&&!inShop()&&!(S.tuto<9),relWait=()=>D.on||!!sheet||!!dmode||!!pmode||fading||!!cine||!!lvOn,relFree=()=>relHere()&&!relWait();
+const relNear=v=>Math.hypot(v.x-P.x,v.z-P.z);
+const relCan=v=>v.out&&!isNoah(v)&&!!v.gal===!!S.city&&!v.hin&&!v.door&&!(v.bub>0)&&!(v.call>0)&&!(v.bye>0)&&!v.leave&&!vilBusy(v)&&v.occ!=='dormir';
+/* celui qui vient s'arrête à côté de celui qui attend, à gauche ou à droite */
+function relPlace(v,o){const x=Math.floor(o.x),z=Math.floor(o.z),g=!!v.gal,s=v.x<o.x?-1:1;for(const[a,b]of[[s,0],[-s,0],[s,1],[-s,1]]){const u=x+a,w=z+b;if(!inb(u,w)||!lifeTile(u,w,g))continue;const p=ix(u,w);if(FD[p]>130||gnd[p]===BR||gnd[p]===ICE||lifeTaken(v,u+.5,w+.5)||Math.hypot(P.x-u-.5,P.z-w-.5)<.7)continue;return p}return-1}
+function relPick(){const C=vils.filter(relCan),L=[];for(const o of C)if(!o.tgt&&relNear(o)<6.5)for(const v of C)if(v!==o&&Math.hypot(v.x-o.x,v.z-o.z)<15){const n=relNext(v,o);if(n)L.push([n.w+Math.random()*4-Math.hypot(v.x-o.x,v.z-o.z)*.15,v,o])}
+ L.sort((a,b)=>b[0]-a[0]);for(const[,v,o]of L.slice(0,3)){if(Math.hypot(v.x-o.x,v.z-o.z)<1.8&&!v.tgt)return relStart(v,o);const x=Math.floor(v.x),z=Math.floor(v.z);if(!lifeTile(x,z,!!v.gal))continue;lifeFlood(x,z,!!v.gal);const p=relPlace(v,o);if(p<0)continue;
+  lifeDrop(v);v.wait=0;lifeGo(v,{p,f:Math.atan2(o.x-(p%MW+.5),0),q:'voisin'});v.mid=0;REL.m={v,o,t:0};return true}
+ return false}
+/* face à face : la conversation commence. Rend false si ces deux-là n'ont rien à se dire ici */
+function relStart(v,o){if(REL.m&&REL.m.v!==v||!relFree()||relNear(o)>7)return false;const n=relNext(v,o);if(!n||!n.L.length){n?.end();REL.m=null;return false}
+ lifeDrop(v);v.held=o.held=0;for(const e of[v,o]){e.tgt=null;e.occ='discuter';e.occT=e.work=0;e.walkLine=null}REL.m={v,o,...n,say:1,i:-1,t:0,l:0};return true}
+function relStop(ok){const m=REL.m;REL.m=null;if(!m)return;for(const e of[m.v,m.o]){e.rsp=null;if(m.say){e.bub=0;e.occ=null;e.wait=Math.max(e.wait||0,.6)}}
+ if(!m.say){REL.cd=12;return}
+ if(!ok&&m.i<m.L.length/2){REL.cd=25;return}/* trop peu entendu : ils recommenceront */
+ REL.cd=130+Math.random()*110;m.end();if(ok){if(m.mood==='ok'){anReact(m.v,'aime');anReact(m.o,'aime')}else if(m.mood==='f'){m.v.face=Math.atan2(m.v.x-m.o.x,0);m.o.face=-m.v.face;m.v.wait=m.o.wait=2.4}}save()}
+function relTick(dt){const m=REL.m;if(!m){if(!relFree()||fishing)return;if((REL.cd-=dt)<=0&&!relPick())REL.cd=6;return}
+ const{v,o}=m;if(!relHere()||!vils.includes(v)||!vils.includes(o)||!v.out||!o.out||!!v.gal!==!!o.gal||!!v.gal!==!!S.city||relNear(o)>11)return relStop();
+ if(D.on&&(D.who===v||D.who===o))return relStop();
+ if(!m.say){if(relWait())return;m.t+=dt;if(vilBusy(v)||vilBusy(o)||m.t>40)return relStop();o.wait=Math.max(o.wait||0,.3);if(v.tgt||v.nx||v.route?.length)return;
+  if(Math.hypot(v.x-o.x,v.z-o.z)>1.9||!relStart(v,o))return relStop();return}
+ for(const[e,q]of[[v,o],[o,v]]){e.bub=1;e.tgt=null;e.face=Math.atan2(q.x-e.x,(q.z-e.z)*.4)}
+ if(relWait())return;/* le joueur est occupé : on l'attend */
+ if((m.l-=dt)<=0){if(++m.i>=m.L.length)return relStop(1);const[w,s]=m.L[m.i];m.l=m.d=1.3+s.length*.052;m.t=0;v.rsp=w===v?1:0;o.rsp=w===o?1:0;v.rtx=o.rtx=s;tone(w.voice||420,.04,'square',.01);tone((w.voice||420)*1.12,.04,'square',.01,.07)}
+ m.t+=dt}
+/* visages : celui qui parle suit sa phrase, l'autre écoute (ou boude) */
+function relPose(R,e,u){const f=REL.m?.mood==='f'&&REL.m.i>0,M=MOOD[anMood(e.rtx||'')],q=REL.m?REL.m.t:9;if(e.rsp){const w=(REL.m?.d||0)-q>1.1;R.eye=f?'bougon':q<1.2?M[0]:'';R.mouth=w?(beat(u,.24,.12)?'parle':'plat'):f?'moue':'sourire';R.hy=w&&anH(Math.floor(u*3.4))>.6?1:0;if(/!/.test(e.rtx||'')&&q<.4)R.ty=R.hy=-1}
+ else{R.mouth=f?'moue':'sourire';if(f)R.eye='bougon';else if(M===MOOD.surpris&&q<1){R.eye='grand';R.mouth='o'}R.hy=q>1.1&&q<1.3||q>1.5&&q<1.7?1:0}}
+function relBubble(W2S){const m=REL.m;if(!m||!m.say||m.i<0||m.i>=m.L.length||relWait())return;const[v,s]=m.L[m.i],[x,y]=W2S(v.x,ctxT?.npc===v?3.7:2.35,v.z);cx.textAlign='center';cx.font="13px Tiny5,'Pixelify Sans'";
+ if(m.ws!==s){m.ws=s;m.wl=[];for(const p of s.split('\n')){let l='';for(const w of p.split(' ')){const q=l?l+' '+w:w;if(l&&cx.measureText(q).width>196){m.wl.push(l);l=w}else l=q}m.wl.push(l)}m.ww=Math.ceil(Math.max(cx.measureText(v.name).width,...m.wl.map(l=>cx.measureText(l).width)))+16}
+ const w=m.ww,L=m.wl,h=(L.length+1)*16+8,Y=Math.round(clamp(y-h-6,96,VH-200)),X=Math.round(clamp(x-w/2,Y<264?92:6,VW-w-(Y<264?74:6))),px=Math.round(clamp(x,X+8,X+w-8));cx.globalAlpha=RM?1:Math.min(1,m.t*7,Math.max(0,m.l)*7);
+ cx.fillStyle='#5a3a28';cx.fillRect(X-2,Y,w+4,h);cx.fillRect(X,Y-2,w,h+4);cx.fillStyle='#fff6e2';cx.fillRect(X,Y,w,h);if(y>Y+h-6&&y<Y+h+40){cx.fillStyle='#5a3a28';cx.fillRect(px-4,Y+h+2,8,2);cx.fillRect(px-2,Y+h+4,4,2);cx.fillStyle='#fff6e2';cx.fillRect(px-2,Y+h,4,3)}
+ cx.fillStyle='#c0761a';cx.fillText(v.name,X+w/2,Y+14);cx.fillStyle='#4a2e3a';L.forEach((l,i)=>cx.fillText(l,X+w/2,Y+30+i*16));cx.textAlign='left';cx.globalAlpha=1}
+/* ce que cet habitant a encore à raconter d'un autre, installé lui aussi : la plus récente d'abord */
+function relTold(v){if(isNoah(v)||!window.RELATIONS)return null;let best=null;for(const o of vils){if(o===v)continue;const q=relDuo(v,o);if(!q)continue;const r=relOf(q.k),t=isDict(r.t)&&r.t[relId(v)];if(!t||best&&best.r.d>=r.d)continue;
+  const s=q.a===v?'a':'b';if(t==='fable'){const f=window.RELATIONS.fables?.[relId(relId(v)==='lafontaine'?o:v)];if(f)best={q,r,o,f};continue}
+  const e=t==='ok'?q.L.find(e=>e.oa&&isNum(r.k[e.k])):q.L.find(e=>e.k===t);if(e)best={q,r,o,e,n:t==='ok'?e['o'+s]:e[s],adv:t!=='ok'&&e.f&&r.fk===e.k&&isNum(r.f)&&!r.c&&q[e.q?'b':'a']===v}}
+ return best}
+function relTell(v,b){const id=relId(v),end=()=>{const r=relOf(b.q.k,1);if(r.t)delete r.t[id];finishChat(v)},node=n=>{if(typeof n==='string')n={t:n};const p=talkTxt(n.t).split('|');n.c?ask(v,p,n.c.map(([l,a])=>({l,fn:()=>node(a)}))):say(v,p,end)};
+ if(b.f){if(id!=='lafontaine')return node(b.f[3]);const l=s=>s.replace('\n',' ');return node({t:any(window.RELATIONS.fab).replaceAll('{x}',b.o.name),c:[['Récite-la-moi',l(b.f[0])+'|'+l(b.f[1])],['Une autre fois','Elle attendra. Elle est bien plus patiente que le lièvre.']]})}
+ if(b.adv)return ask(v,b.n.split('|'),b.e.c.map(([l,a],i)=>({l,fn:()=>{relOf(b.q.k,1).c=i+1;node(a)}})).concat({l:'Je vais y réfléchir',fn:null}));
+ node(b.n)}
 /* ===== Maison évolutive, intérieur, Bureau de l'Habitat, Galerie de Bourg ===== */
 const OW=60,VO=7,IW=8,FL=9,PV=10,RX=64,RZ=4;
 const inTown=(x,z)=>x>=20&&x<=36&&z>=44&&z<=51;
@@ -8221,7 +8293,7 @@ function anim(e,A,t,o){
   const z=t-a.gt;if(a.ge&&z<a.ge[1]&&dir==='down'){const g=a.ge[0];if(z<.07||z>a.ge[1]-.07)R.sq=1;else R.k=g==='salut'?(Math.floor(z*4.4)%2?'6_2':'5_9'):g}}
  else if(e.bye>0){/* au revoir : un signe de tête, puis la main */
   dir=toP();const u=1-e.bye/1.3;R.mouth='sourire';a.fw=t+5.5;a.fd=0;if(u<.3){R.hy=u>.08&&u<.22?1:0;R.eye='doux'}else AN_RX.salut.f(R,(u-.3)/.7,T.e,pk);if(R.k&&dir!=='down')R.k=null}
- else if(o.chat){if(!a.ch){a.ch=t}R.turnOf=a.sd*10&1;anChat(R,t-a.ch)}
+ else if(o.chat){if(!a.ch){a.ch=t}if(isNum(e.rsp))relPose(R,e,t-a.ch);else{R.turnOf=a.sd*10&1;anChat(R,t-a.ch)}}
  else{
   a.ch=0;const oc=o.occ&&OCC[o.occ]?o.occ:null;
   if(a.oc!==oc){a.oc=oc;a.o0=t;a.mi=null}
@@ -8573,7 +8645,7 @@ function lifeGal(v){if(v.sl.p==='stand'){const st=GAL_SELL.find(d=>'h_'+d.h===v.
  const g=any(L);lifeGo(v,{p:ix(Math.floor(g[0]),Math.floor(g[1])),f:g[2],q:'galerie'})}
 /* le joueur passe : l'habitant fait un petit pas de côté */
 function lifeYield(v,dt){if(!P.mv||!v.gal!==!S.city||S.inside||inShop())return;const dx=v.x-P.x,dz=(v.z-P.z)*1.4,d=Math.hypot(dx,dz);if(d>.46)return;const s=P.vx*dz-P.vz*dx<0?-1:1,m=Math.hypot(P.vx,P.vz)||1,q=dt*2.4,nx=v.x-P.vz/m*s*q,nz=v.z+P.vx/m*s*q;for(const k of[1,-1]){const a=v.x+(nx-v.x)*k,b=v.z+(nz-v.z)*k;if(lifeTile(Math.floor(a+(a-v.x)*4),Math.floor(b+(b-v.z)*4),!!v.gal)){v.x=a;v.z=b;return}}}
-function vilsTick(dt){
+function vilsTick(dt){relTick(dt);
  for(const v of vils){
   const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,busy=talking||approach,aw=(awakeV(v)||v.call>0)&&unlockedFor(v);
   if(v.call>0&&!busy)v.call-=dt;
@@ -8600,7 +8672,7 @@ function vilsTick(dt){
   if(v.nx||v.route&&v.route.length){lifePop(v);continue}
   if(v.occ){v.occT+=dt;v.work=Math.max(.01,v.occD-v.occT);if(v.occT<v.occD)continue;v.occ=null;v.work=0;v.walkLine=null;v.wait=.8+Math.random()*1.6;
    const o=vils.find(o=>o!==v&&o.out&&!!o.gal===!!v.gal&&!o.tgt&&!o.door&&o.bub<=0&&!vilBusy(o)&&Math.hypot(o.x-v.x,o.z-v.z)<2.2);
-   if(o&&Math.random()<.35){if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}
+   if(o&&!relOff(v,o)&&Math.random()<.35){if(REL.cd<70&&!REL.m&&relCan(v)&&relCan(o)&&relStart(v,o))continue;if(v.met&&o.met&&!isNoah(v)&&!isNoah(o)){(v.memo||={}).neighbor=o.id;(o.memo||={}).neighbor=v.id}
     v.bub=o.bub=3.2;v.occ=o.occ='discuter';v.occT=o.occT=0;v.work=o.work=0;v.walkLine=o.walkLine=null;v.face=Math.atan2(o.x-v.x,o.z-v.z);o.face=Math.atan2(v.x-o.x,v.z-o.z)}
    continue}
   if(v.leave||!v.sl)continue;
@@ -9334,7 +9406,7 @@ function drawW(t,dt){const TT=mode==='title';
  if(zoneAt(Math.floor(P.x),Math.floor(P.z))==='clairiere'&&dk>.4){cx.fillStyle='#d8ff6a';for(let i=0;i<14;i++){const p=parts[i];cx.globalAlpha=.5+.5*Math.sin(t*3+i);cx.fillRect(Math.abs(p.x+Math.sin(t+i)*10)%VW|0,Math.abs(p.y*.5+Math.cos(t*.7+i)*8)%VH|0,1,1)}cx.globalAlpha=1}
  if(!TT&&!S.inside)skyRibbon(cx,VW,VH,t,skyNow(),true);if(ISO&&S.isle===2)mystMist(t);if(ISO&&S.isle===3&&ISK)fiAir(W2S,t);showerDraw();if(!phoOn())drawGauge(W2S);if(GBk){cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="8px Tiny5,'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="10px Tiny5,'Pixelify Sans'"}}cx.textAlign='left'}
  if(phoOn())phoMask(W2S);
- guideMark(W2S,t);
+ guideMark(W2S,t);relBubble(W2S);
  // icône contextuelle
  if(ctxT&&!cine&&!fading){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  hudDraw()}
