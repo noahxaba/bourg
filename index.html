@@ -1080,6 +1080,22 @@ button:disabled{cursor:default}
 #ctx img[data-k="hand"]{width:32px;image-rendering:pixelated}
 #ctx:active{scale:.93}
 #cin.quick .cp{max-height:calc(100% - 24px - env(safe-area-inset-top));overflow:auto;padding:5px}
+/* Courrier */
+#s_post[hidden]{display:none!important}
+#sbody .postBox{display:grid;gap:12px;color:#513043;padding:3px 1px 18px;font:600 16px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+#sbody .postBox button{font:700 14px/1.3 system-ui,sans-serif;color:#553142;white-space:normal;min-height:44px;height:auto;padding:9px 10px;border:2px solid #6c4540;background:#fff9e5;border-radius:12px;box-shadow:0 2px #6c4540;touch-action:manipulation}
+#sbody .postBox button:active{transform:translateY(2px);box-shadow:none}
+.postNav{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+#sbody .postNav button{flex:1;padding:8px 4px;min-width:76px}
+#sbody .postNav [aria-pressed=true],#sbody .postBox .postGift:not(:disabled){background:#28695e;color:#fff9df}
+#sbody .postBox .postRow,#sbody .postBox .postGift{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+#sbody .postBox .postRow.fresh{background:#ffefb9;border-left:7px solid #bd4d49}
+.postBox img,.postBox canvas{width:26px;height:auto;image-rendering:pixelated;flex:none}
+.postRow span{display:grid;gap:3px;min-width:0}.postRow small,.postHint{color:#75544b;font-size:13px}.postRow strong{color:#205d53;font-size:16px}
+.postPaper{padding:18px 16px 21px;background:linear-gradient(#fff9e9ee,#fff9e9ee) padding-box,repeating-linear-gradient(130deg,#b7524e 0 9px,#fff9e9 9px 17px,#39796e 17px 26px,#fff9e9 26px 34px) border-box;border:5px solid transparent;border-radius:8px;box-shadow:0 3px #643f3226}
+.postStamp{width:max-content;margin-left:auto;border:2px dotted #39796e;padding:4px 7px;color:#28665e;letter-spacing:1px;font-size:11px;transform:rotate(3deg)}
+#sbody .postPaper h3{margin:12px 0 8px;font:bold 21px/1.15 Georgia,serif;color:#653746}
+.postTo{color:#8f4440;font-size:14px}.postBody{white-space:pre-line;font:17px/1.52 Georgia,serif;margin:15px 0}.postSign{display:block;text-align:right;color:#28665e}
 </style>
 </head>
 <body>
@@ -3480,7 +3496,7 @@ const btn=(t,fn,dis)=>{const b=document.createElement('button');curTxt(b,t);b.di
 function portraitCanvas(v){const[c,g]=mk(30,30);if(FACES[v.id]){faceArt(g,v.id,'calm',false,false);return c}const s=v.S.down[0],r=s.pr||[5,OY-2,30];g.drawImage(s.c,r[0],r[1],r[2],r[2],0,0,30,30);return c}
 /* V0.32 : place gardée dans chaque liste tant que la page reste ouverte. vueKey nomme la vue affichée ; une fiche ('!') s'ouvre toujours en haut */
 let vueKey='',vuePos={},shBye=0,friFrom=false;
-const viewKey=()=>[sheet,sacSec,lockCat,goalView,achCat+(achSel||''),dexView,habView,craftCat,bricView].join()+(sheet==='bric'&&(bricSel||pathSel!==null)||sheet==='etoile'&&shopSel||sheet==='maison'&&toitSel||sheet==='objectifs'&&goalView==='long'&&achSel?'!':'');
+const viewKey=()=>sheet==='poste'?'poste-'+postFilter+(postSelected?'!':''):[sheet,sacSec,lockCat,goalView,achCat+(achSel||''),dexView,habView,craftCat,bricView].join()+(sheet==='bric'&&(bricSel||pathSel!==null)||sheet==='etoile'&&shopSel||sheet==='maison'&&toitSel||sheet==='objectifs'&&goalView==='long'&&achSel?'!':'');
 /* deux gardes contre les appuis involontaires. 1) uiT : juste après un changement d'écran, le deuxième appui d'un double appui ne compte pas. 2) downEl : un clic ne vaut que si le doigt s'est posé sur le même bouton (sinon il traverse la page qui vient de se fermer) */
 let uiT=-1e9,downEl=null;const uiMark=ms=>{uiT=performance.now()+ms};/* uiT = heure à partir de laquelle on accepte de nouveau un appui */
 const actEl=n=>{for(;n&&n.id!=='app'&&n.nodeType===1;n=n.parentNode)if(n.onclick||n.tagName==='BUTTON')return n;return null};
@@ -3491,10 +3507,136 @@ $('sbody').addEventListener('click',e=>{if(!e.target.closest('.lkcard:not(.more)
 /* paiement : une seule validation à la fois. Seule la même vente répétée (« Vendre 1 ») peut s'enchaîner vite */
 let txT=-1e9,txK=null;const tx=(k,fn)=>{const n=performance.now();if(n-txT<500&&(!k||k!==txK))return;txT=n;txK=k;fn()};
 const lack=(have,cost,one,many)=>{const n=cost-have,e=document.createElement('p');e.className='miss1';e.textContent=`Il te manque ${n.toLocaleString('fr-FR')} ${n>1?many:one}`;return e};
-function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+/* La poste de Bourg. Les identifiants restent stables quand les personnages déménagent. */
+const postFriends={
+ noisette:['Un secret de cuisine','J’ai laissé mes pommes de terre sous bonne garde. Devant chaque cageot, une pancarte « Défense de goûter ». Ce matin, on avait tout pris. Enfin quelqu’un qui a compris mon plan !'],
+ lilas:['Le bleu de cinq heures','Je voulais te peindre l’étang. Le temps de trouver le bon bleu, il était déjà rose. Si tu as un moment demain, viens t’asseoir avec moi. À deux, on devrait pouvoir le surprendre.'],
+ galet:['Bruit de fond','J’ai descendu un micro sous le ponton. Des bulles, une pince de crabe, puis un formidable coup de tonnerre. C’était ton pas sur la première planche. Tu as fait sursauter tout un banc de sardines.'],
+ basalte:['Le petit éclat','En sculptant un géant, j’ai fait sauter un éclat de marbre. Il avait exactement la forme de ton nez. Le géant attendra. J’ai commencé le reste de ton portrait.'],
+ brume:['La dernière lampe','En rentrant de ma tournée, j’ai vu une fenêtre encore éclairée. Je me suis assise un instant sur le seuil. J’avais oublié combien ça repose, de savoir que quelqu’un veille aussi.'],
+ pepin:['Une place au soleil','J’ai déplacé les salades pour faire une place à notre banc. Le roi aurait demandé pourquoi. Toi, je sais que tu te serais déjà assis.'],
+ mirabelle:['Le luxe du détour','Je suis parti chercher du bois. J’ai pris le chemin le plus long, puis le plus long des deux suivants. Je suis rentré sans bois et avec une journée entière à moi.'],
+ praline:['La tour penchée','Mon gâteau de sept étages penche vers ta maison. J’accuse le vent. Mon apprenti affirme que c’est toi qui as mangé le rez-de-chaussée. Je ne lui ai pas dit que c’était moi.'],
+ cabestan:['Une paire de trop','J’ai pris deux paires de moufles pour ma prochaine expédition. Pourtant, j’ai bien compté mes mains. Je crois que j’espérais que tu viendrais.'],
+ griotte:['Il était une deuxième fois','La première fois, le loup a mangé la galette. La deuxième, tu lui as demandé pourquoi il avait si faim. Je dois reprendre tout le conte. Merci.'],
+ boussole:['Erreur de mesure','Sur ma carte, le retour de chez toi est deux fois plus court que l’aller. J’ai refait les calculs. Le temps que nous passons à nous dire au revoir n’entre dans aucune échelle.'],
+ cerfeuil:['Espèce inconnue','Une fleur a poussé entre les pages de mon herbier. Elle n’a ni racines ni parfum. Après examen, c’est un dessin. Je la classe tout de même parmi les vivaces.'],
+ sesame:['Le tour raté','J’ai fait disparaître une pièce pour toi. Impossible de la retrouver. Si quelque chose tinte dans cette enveloppe, applaudis bien fort, je devrais t’entendre.'],
+ aurore:['Le deuxième ciel','J’ai pointé ma lunette vers le bas hier soir. Dans l’étang, une étoile avançait à contre-courant. Il faudra qu’on examine ce petit voilier de plus près. Avec un appareil photo, peut-être ?'],
+ majolique:['L’empreinte','J’avais presque fini mon plat quand un escargot a traversé l’émail frais. Sa trace est la plus belle ligne que j’aie jamais faite. Nous avons signé tous les deux.'],
+ givre:['Six branches','Un flocon a fondu sur ma manche avant la photo. J’ai dessiné de mémoire cinq de ses branches. Je garde la sixième pour le jour où tu me diras ce que tu y voyais.'],
+ lafontaine:['La fourmi et le capitaine','Une fourmi voulut prendre la mer. On lui dit que ses pattes étaient trop courtes. Elle plia cette lettre en quatre et prit le large. La morale arrivera par le prochain bateau.'],
+ eiffel:['La poutre de travers','J’ai vérifié le pont trois fois. Une seule planche grince. J’allais la changer quand j’ai reconnu le bruit de tes pas. J’ai rangé mes outils.'],
+ curie:['Témoin lumineux','J’ai posé deux bocaux vides sur le rebord de la fenêtre. Un seul brille dans le noir. Après une nuit de mesures, je peux l’affirmer, une luciole sait très bien dévisser un couvercle.'],
+ verne:['Chapitre introuvable','Mon navire a traversé sept mers, plongé sous la glace et dépassé la lune. Pour la dernière page, je cherche encore les mots qui racontent la joie de revoir une lumière chez soi.'],
+ vinci:['À lire dans un miroir','J’ai dessiné une machine à plier les lettres. Elle fonctionne à merveille. Pour la déplier, il faudrait reconstruire la machine à l’envers. Je t’écris donc à la main.'],
+ cleopatre:['Décret très confidentiel','J’ai fait apporter deux trônes au bord de l’eau. Les pieds se sont enfoncés dans le sable. Nous nous assiérons par terre. Pour une fois, personne ne saura qui de nous deux règne ici.'],
+ einstein:['Une expérience à refaire','Nous avons parlé cinq minutes. Ma montre en a compté quarante. Pour écarter un défaut de l’instrument, je propose de recommencer demain.'],
+ hugo:['Le mot manquant','J’ai cherché toute la nuit une rime à « toujours ». Un enfant a frappé à ma porte, m’a dit « bonjour » et s’en est allé. Les poètes devraient ouvrir plus souvent.'],
+ chaplin:['Une lettre muette','Je soulève mon chapeau. Une colombe en sort. Je m’incline. Une deuxième en sort. Je regarde dans le chapeau. Deux petits yeux me regardent. Rideau.'],
+ baker:['Les premiers rangs','En répétition, les chaises vides me donnent le trac. Alors je pose ton nom sur la première. Dès que je rate un pas, j’imagine ton rire et tout repart.'],
+ noah:['Le partage de Roméo','À Jouy-en-Josas, Roman, Joseph, Roméo et moi avons voulu partager 41 en quatre parts égales. Roméo a proposé de garder le reste. Depuis, il choisit tous les nombres impairs.'],
+ mozart:['Le silence du milieu','J’avais laissé une mesure vide en attendant une idée. Tu as ri juste à cet instant. Maintenant que j’ai entendu ce qui manquait, je ne sais plus comment le noter.']
+};
+const postStudio='L’équipe de Bourg';
+function postOffers(){
+ const st=S.stats||{},f=S.folds||{},out=[];
+ function add(id,ok,from,title,body,gift){if(ok)out.push({id,from,title,body,gift})}
+ add('bonjour',true,postStudio,'Ta toute première adresse','Le facteur nous a demandé le numéro de ta maison. On lui a répondu « là où quelqu’un commence à se sentir chez soi ». Il t’a trouvé !\n\nVoici ta boîte aux lettres. Pose-la avec Modification, où tu veux. Tu peux aussi lire tes lettres depuis Courrier.','boite_lettres');
+ add('planche',st.craft>0,'Barnabé Farfouille','La première vis','J’ai entendu ton établi depuis la boutique. Toc, toc, silence… puis toc. C’est exactement le bruit que fait quelqu’un qui vient de comprendre comment ça marche.\n\nGarde ce tabouret. La prochaine fois, je viens regarder.','tabouret');
+ add('retour',S.days>=2,postStudio,'Le chemin du retour','Au premier passage, il a fallu indiquer le chemin au facteur. Aujourd’hui, il a reconnu tes traces tout seul.\n\nUn conseil pour tes promenades. Une photo du petit voilier de l’étang réserve une surprise au tirage.',35);
+ add('peche',st.poisson>0,'La poste du ponton','Avis de recherche','Un poisson prétend avoir vu une silhouette immense, les pieds bien au sec, au bout de son fil. Si tu reconnais cette personne, merci de lui remettre la prime.',25);
+ add('toit',st.maison>0,'Côme Songetoit','Une clé en trop','Dans ma poche, après le chantier, il restait une clé en papier. Elle ne tourne dans aucune serrure.\n\nRegarde l’enveloppe sur le mur du fond, chez toi. Je crois que le premier locataire t’a laissé un mot.','lanterne');
+ add('cinq',S.lv>=5,postStudio,'Cinq petites lignes','Sur le premier plan de Bourg il y avait cinq traits. Un pour la rivière, quatre pour les murs de ta maison. Au niveau 5, tu en as déjà fait tout un lieu de vie.\n\nVoici de quoi tracer la suite.',50);
+ add('mer',st.ticket>0,'La poste du ponton','Retour à l’expéditeur','Le sac postal est revenu plein de sable. Au fond, une étiquette porte la mention « Phare, en cinq colis ». Sur ta prochaine île, inspecte la plage avant de repartir.',40);
+ add('image',Object.keys(S.prints||{}).length>=1,'Le laboratoire de Bourg','Un défaut de pellicule ?','Le tirage que tu as rapporté montre quelque chose que le viseur n’a pas vu. On a nettoyé la lentille trois fois. Ça persiste.\n\nSur chaque tirage, un détail indique où aller ensuite. En attendant, ne répare surtout rien.',30);
+ add('semaine',S.days>=7,postStudio,'Sept jours à ton adresse','Une semaine de visites, même espacées, ça laisse des traces. Le facteur a pris l’habitude de déjeuner près de chez toi.\n\nIl laisse une place à côté de lui.','banc');
+ add('dix',S.lv>=10,postStudio,'Le plan déborde','Niveau 10. Nous avons dû ajouter une feuille au premier plan de Bourg. Cette fois, nous avons laissé les bords blancs. C’est à toi de décider où la route s’arrête.',100);
+ add('ciel',f.geant,'Le capitaine de La Miette','Poste restante, étang de Bourg','Bien arrivé. La traversée sur le dos de ma nouvelle amie fut excellente. Seul incident, la tasse de la cabine a glissé par-dessus bord. Si tu la retrouves, elle est à toi.\n\nP.-S. La fourmi qui porte ce pli est ma sœur. Merci de ne pas souffler.',15);
+ const read=id=>S.post?.items.some(x=>x.id===id&&x.read);
+ add('sans_numero',read('bonjour')&&decos.some(d=>d.k==='boite_lettres'&&!d.lift),'Le facteur','Une lettre sans numéro','En relevant le petit drapeau de ta boîte, j’ai trouvé un pli coincé dessous. Il est adressé « À la maison qui n’existe pas encore ». L’encre est ancienne, mais le papier sent le bois frais.\n\nJe l’ai glissé sous le papier peint chez toi. Si tu trouves le nom de la personne qui l’a écrit, préviens-moi.',null);
+ add('trace',read('sans_numero')&&f.galerie&&f.bric,'Le facteur','La trace du crayon','Barnabé m’a prêté le double de son bon de livraison. J’ai frotté la feuille avec un crayon. Sous les lignes du toit, un mot est apparu.\n\n« Retour ». Pour la première fois depuis trente ans de tournée, j’ai oublié de finir ma tartine.',25);
+ add('signature',read('trace')&&f.maison&&mailComplete(f)&&S.foldTime>=7200,'Le facteur','L’écriture du premier jour','J’ai comparé le pli et le registre de ton arrivée. La même façon de faire danser les lettres sur la ligne. Tu t’étais écrit avant même de connaître ton adresse !\n\nJe te laisse ma guirlande. Accroche-la où tu veux. Quand je la verrai, je saurai que je suis arrivé.','fanion');
+ for(const v of vils){
+  const key=v.hab||v.id.replace(/^h_/,''),letter=postFriends[key];
+  if(v.met&&letter&&flvl(v)>=2)add('ami_'+key,true,v.name,letter[0],letter[1],key==='noah'?41:20)
+ }
+ return out
+}
+let postSelected='',postFilter='tout',postPulse=0;
+function postDue(){
+ const box=S.post||={items:[],queue:[],wait:0};
+ const known=new Set([...box.items,...box.queue].map(m=>m.id));
+ for(const m of postOffers())if(!known.has(m.id)){
+  known.add(m.id);box.queue.push({...m,to:S.name||'Voisin'})
+ }
+ if(!box.queue.length||box.wait>0&&box.day===S.day)return;
+ const m=box.queue.shift();m.day=S.days||1;box.items.unshift(m);
+ box.wait=120;box.day=S.day;save()
+}
+function postTick(dt){
+ if(!S.intro||!tutoDone()||document.hidden||sheet||D.on||cine||fading||lvOn||dmode||pmode)return;
+ if(S.post?.wait>0)S.post.wait=Math.max(0,S.post.wait-dt);
+ if((postPulse-=dt)>0&&S.post)return;
+ postPulse=3;postDue()
+}
+function postCount(){
+ const items=S.post?.items||[];
+ let n=0;for(const m of items)if(!m.read||m.gift&&!m.taken)n++;return n
+}
+function postClaim(m){
+ if(stale||!m.gift||m.taken||!S.post?.items.includes(m))return false;
+ const k=m.gift,money=typeof k==='number',bag=money?S:S.dinv,key=money?'coins':k;
+ if(!money&&!DECO[k])return false;
+ const old=bag[key];bag[key]=(old||0)+(money?k:1);m.taken=true;
+ if(!save()){
+  if(old===undefined)delete bag[key];else bag[key]=old;
+  delete m.taken;return false
+ }
+ return true
+}
+function openPost(){
+ if(!tutoDone())return toast('Termine ton installation pour recevoir ton courrier.');
+ postSelected='';postFilter='tout';postDue();openSheet('poste')
+}
+function postTab(B){
+ const box=S.post.items,m=box.find(x=>x.id===postSelected),root=del('div','postBox');
+ B.append(root);
+ const action=(txt,fn,cls='')=>{const b=del('button',cls,txt);b.type='button';b.onclick=fn;return b};
+ const go=id=>{postSelected=id;openSheet('poste')};
+ if(m){
+  if(!m.read){m.read=true;save()}
+  const nav=del('div','postNav');
+  nav.append(action('← Courrier',()=>go('')),action(m.star?'★ Gardée':'☆ Garder',()=>{m.star=!m.star;save();go(m.id)}));root.append(nav);
+  const paper=del('article','postPaper'),stamp=del('div','postStamp','BOURG · JOUR '+m.day);
+  paper.append(stamp,del('h3','',m.title),del('div','postTo','Pour '+m.to),del('div','postBody',m.body),del('strong','postSign',m.from));
+  root.append(paper);
+  if(m.gift){
+   const label=typeof m.gift==='number'?m.gift+' pièces':DECO[m.gift][0];
+   const b=action((m.taken?'Reçu · ':'Ouvrir le cadeau · ')+label,()=>{
+    if(!postClaim(m))return toast('Le cadeau est toujours dans ta lettre. Vérifie la sauvegarde.');
+    sfx.up();go(m.id);toast(typeof m.gift==='number'?'+'+label:label+' · Décoration rangée dans ton inventaire.')
+   },'postGift');b.disabled=!!m.taken;b.prepend(pick(m.taken?IC.mail:IC.gift));root.append(b)
+  }
+  return
+ }
+ const nav=del('div','postNav'),tabs=[['tout','Toutes'],['neuf','À ouvrir'],['star','Gardées']];
+ for(const [k,l] of tabs){const b=action(l,()=>{postFilter=k;go('')});b.setAttribute('aria-pressed',String(postFilter===k));nav.append(b)}
+ root.append(nav);
+ const list=box.filter(x=>postFilter==='tout'||(postFilter==='star'?x.star:!x.read||x.gift&&!x.taken));
+ if(!list.length)root.append(del('p','',postFilter==='star'?'Ouvre une lettre et touche « Garder » pour la retrouver ici.':'Tout ton courrier est ouvert.'));
+ for(const x of list){
+  const b=action('',()=>go(x.id),'postRow'+(x.read?'':' fresh')),body=del('span'),gift=x.gift&&!x.taken;
+  body.append(del('strong','',(x.star?'★ ':'')+x.from),del('span','',x.title),del('small','',('Jour '+x.day)+(x.read?'':' · Non lue')+(gift?' · Cadeau':'')));
+  b.append(pick(gift?IC.gift:IC.mail),body);root.append(b)
+ }
+ root.append(del('p','postHint','Les lettres restent ici, même après ouverture. Les habitants écrivent au fil de vos rencontres.'))
+}
+function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={poste:[['poste','Courrier']],profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  $('sheet').classList.toggle('prefs',tab==='profil'||tab==='opt');const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='carnet'||tab==='infos';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft'){craftCat=S&&(S.tuto===3||S.tuto===5)?'deco':null;craftRes=null}
   $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(groups[tab].length<2?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(groups[tab].length>1){b.setAttribute('aria-pressed',String(k===tab));b.onclick=()=>openSheet(k)}return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.classList.remove('ciel');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
+ if(tab==='poste')postTab(B);
  if(tab==='sac')invTab(B,h3,p);
 
  if(tab==='objectifs'){if(was!==tab){if(!achGo)achPro=0;goalView=goalGo||'day';achCat='tous';achSel=achGo}goalGo=achGo=null;goalsTab(B,h3,p)}
@@ -3829,7 +3971,7 @@ function act(o){if(!o)return;if(o.shi)return shAct(o);if(o.fi)return fiAct(o);if
  case'bld':return bldAct(o);case'deco':return decoAct(o)}}
 function bldAct(o){if(GAL_QUIET.has(o.type))return;if(o.type==='tente'||o.hid||o.nid)return void hsGo(o);if(o.type==='arche')return toast('Derrière l’arche, un sentier file vers la forêt.');if(o.type.startsWith('etal_')||o.type==='chariot'){const n=galN.find(n=>n.id===(o.type==='etal_fleurs'?'gs_fleurs':o.type==='chariot'?'gs_chariot':'gs_ballons'));const w=n&&vils.find(v=>v.hab===n.hid);return n&&n.out?galTalk(n):w&&w.gal&&w.out?talk(w):toast(w?`${w.name} est au Bourg. Son stand ouvre de 10 h à 12 h, puis de 14 h à 18 h.`:'Le stand est fermé pour la nuit.')}if(o.type==='visiteur')return visTalk(o);if(o.type==='shop_bric')return shEnter('bric');if(o.type==='shop_toit')return shEnter('toit');if(o.type==='kiosque')return toast('Un joli kiosque. On y jouerait bien un air de musique.');if(o.type==='fontaine_v')return toast('Une jolie fontaine. L’eau chante doucement.');if(o.type==='banc_v')return toast('Tu te poses un instant pour regarder les passants.');if(o.type==='agence')return agence();if(o.type==='marchand')return merchant();if(o.type==='stand')return evStand();if(o.type==='lampadaire'||o.type==='jardiniere')return;
  if(o.type==='atelier')return openSheet('craft');if(o.type==='etal'){const n=vils.find(v=>v.id==='noisette');return n.out?talk(n):say(SYS,n.in&&awakeV(n)?'Parmentier est chez lui. Pousse sa porte, elle est ouverte.':'L’étal est fermé. Parmentier dort.')}}
-function decoAct(d){if(grdOf(d)?.act)return grdGo(d);if(d.k==='etabli')return openSheet('craft');if(d.k==='fontaine'){if(S.wish===S.day)return say(SYS,'Tu as déjà fait un vœu aujourd’hui.');S.wish=S.day;if(Math.random()<.4){S.coins+=60;sfx.coin();return say(SYS,['Tu fais un vœu…','Des pièces scintillent au fond de l’eau. +60 pièces !'])}return say(SYS,'Tu fais un vœu. Il se réalisera peut-être demain.')}
+function decoAct(d){if(d.k==='boite_lettres')return openPost();if(grdOf(d)?.act)return grdGo(d);if(d.k==='etabli')return openSheet('craft');if(d.k==='fontaine'){if(S.wish===S.day)return say(SYS,'Tu as déjà fait un vœu aujourd’hui.');S.wish=S.day;if(Math.random()<.4){S.coins+=60;sfx.coin();return say(SYS,['Tu fais un vœu…','Des pièces scintillent au fond de l’eau. +60 pièces !'])}return say(SYS,'Tu fais un vœu. Il se réalisera peut-être demain.')}
  if(d.k==='balancoire'||d.k==='hamac'||d.k==='banc')return toast('Tu te poses un instant. Ça fait du bien.');if(d.k==='cabane'){const v=vils.find(v=>v.res&&v.res.id===d.id);return say(SYS,v?`La cabane de ${v.name}.`:'Une cabane libre. Invite une amie à y vivre !')}toast(DECO[d.k][0])}
 function face(x,z){P.face=Math.atan2(x-P.x,z-P.z);P.dir=dirOf(P.face)}
 let fading=false;
@@ -5391,7 +5533,7 @@ const LIVE={
  pot(K,t){const c=p=>p[1]===.42;K.base(c);[[-.1,-.1],[.1,-.1],[-.1,.1],[.1,.1]].forEach(([x,z],i)=>K.sub('f'+i,p=>c(p)&&nr(p[0],x)&&nr(p[2],z),K.push(K.vt(1.2,1.6,i),K.sw(.6,2.1,i))));K.fly(1,...K.at(0,.8,0),20,12)},
  panier(K,t){K.base();K.bee(K.at(0,.6,0)[0]+Math.sin(t*1.1)*11,K.at(0,.62,0)[1]+Math.sin(t*2.3)*5,0);K.twinkle(2,...K.at(0,.3,.1),14,8)},
  fanion(K,t){const c=p=>p[5]===.03;K.base(c);[-.37,-.22,-.08,.07,.22,.38].forEach((x,i)=>K.sub('f'+i,p=>c(p)&&nr(p[0],x),K.push(K.vt(1.3,2.6,i*.7),K.sw(.6,3,i))))},
- boite_lettres(K,t){const c=isP('#ffd36b');K.base(c);const q=RM?0:t*.25%1,u=q>.5&&q<.95?1:0;K.sub('d',c,{dy:u?2:0});if(u&&K.f){const[X,Y]=K.at(0,.86,.26),k=clamp((q-.5)*8,0,1)*3;K.px(X-3,Y-k,6,k+1,'#fff6e2');K.px(X-1,Y-k+1,2,1,'#e8606c')}},
+ boite_lettres(K,t){const c=isP('#ffd36b');K.base(c);if(!S||!postCount())return;const q=RM?.8:.7+.1*Math.sin(t*2),u=1;K.sub('d',c,{dy:u?2:0});if(u&&K.f){const[X,Y]=K.at(0,.86,.26),k=clamp((q-.5)*8,0,1)*3;K.px(X-3,Y-k,6,k+1,'#fff6e2');K.px(X-1,Y-k+1,2,1,'#e8606c')}},
  panneau(K){K.base();K.bird(...K.at(.02,.96,0),'#d8705a')},
  bouche(K,t){K.base();K.drop(...K.at(.2,.32,.06),7)},
  haie(K){K.base();K.fly(2,...K.at(0,.85,.1),34,12)},
@@ -8424,7 +8566,7 @@ function anPose(A,o,t){const R=anR(),O=OCC[o.occ],M=MOOD[o.mood];let dir=o.dir||
 /* ================= BOUCLE ================= */
 let ctxT=null,clkT=0;const ctxEl=$('ctx'),ctxImg=ctxEl.firstChild;
 const toCss=(px,py)=>{const r=cv.getBoundingClientRect(),a=app.getBoundingClientRect();return[px/VW*r.width+r.left-a.left,py/VH*r.height+r.top-a.top,a.width]};
-function update(dt,t){if(mode!=='play')return;foldClock(dt);fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
+function update(dt,t){if(mode!=='play')return;foldClock(dt);postTick(dt);fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
  if(!fading){clkT-=dt;if(clkT<=0){clkT=1;syncClock()}}
  let dx=(keys.r?1:0)-(keys.l?1:0)+joy.dx,dz=(keys.d?1:0)-(keys.u?1:0)+joy.dy;let m=Math.hypot(dx,dz);
  const locked=D.on||sheet||lvOn||fading||cine||(dmode&&(dmode.ed||!joy.moved))||grdRide();let approach=1;
@@ -8441,7 +8583,7 @@ function update(dt,t){if(mode!=='play')return;foldClock(dt);fcTick(dt);grdTick(t
  for(const o of objs.values())if(o.sh>0)o.sh-=dt;
  for(let i=fly.length-1;i>=0;i--)if((fly[i].t+=dt)>=1)fly.splice(i,1);if(!fly.length)bagTarget=null;
  ctxT=null;if(inShop())ctxT=D.on||sheet||fading||dmode?null:shNear();else if(!D.on&&!sheet&&!dmode&&!pmode&&!fishing&&!grdA){let bd=1.7;for(const v of vils)if(v.out){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<bd){bd=d;ctxT={npc:v,x:v.x,z:v.z}}}if(FRI&&friOn()){const d=Math.hypot(FRI.x-P.x,FRI.z-P.z);if(d<bd){bd=d;ctxT={fri:1,x:FRI.x-.5,z:FRI.z-.5}}}
-  if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;
+  if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc','boite_lettres'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;
    /* pelle en main et un fruit dans le sac : à l'arrêt devant un coin libre, on peut planter */
    if(!ctxT&&VR&&Math.hypot(VR.x-P.x,VR.z-P.z)<1.7)ctxT={vr:1,x:VR.x-.5,z:VR.z-.5};
    if(!ctxT&&toolOf('pelle')&&P.idleT>.7&&pathsHere()&&plantable().length){const q=plantSpot();if(!q.why)ctxT={plant:1,x:q.x,z:q.z}}}}
@@ -9408,7 +9550,7 @@ function drawW(t,dt){const TT=mode==='title';
  if(phoOn())phoMask(W2S);
  guideMark(W2S,t);relBubble(W2S);
  // icône contextuelle
- if(ctxT&&!cine&&!fading){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
+ if(ctxT&&!cine&&!fading){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr?'talk':(OB[ctxT.kind]||OB.bld).ic;if(ctxImg.dataset.k!==ik){ctxImg.dataset.k=ik;ctxImg.src=IC[ik].toDataURL()}{const l=ctxT.k==='boite_lettres'?'Courrier':ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  hudDraw()}
 function hudXp(el){
  const w=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%',changed=el._xpLv!==S.lv;
@@ -10093,11 +10235,11 @@ function evNoelIcon(f){const[c,g]=mk(27,23),R=(k,x,y,w,h)=>{g.fillStyle=k;g.fill
  g.drawImage(spr(EVN_T,{k:'#1f4a48',y:'#ffd34a',Y:'#e0a030',W:'#fff4d6',w:'#ffffff',s:'#cfdcf6',l:'#7ccf84',g:'#46a262',d:'#2c7656',r:'#f0505a',a:f?'#ffe88a':'#c98a3c',b:f?'#4a80c0':'#a8e4ff',t:'#a8744e',T:'#7a4a34'}),5,0);
  const G=(x,y,c1,c2,k,n)=>{R(k,x,y,6,5);R(c1,x+1,y+1,4,3);R(c2,x+3,y+1,1,3);R(n,x+1,y+1);R('#ffd34a',x+2,y-1);R('#ffd34a',x+4,y-1)};G(1,17,'#e8505a','#ffd34a','#6a1218','#ff9a98');G(20,17,'#7ab8e8','#fff4d6','#2a3a84','#c8ecff');return c}
 function sideBtn([k,l,ic,fn]){const b=document.createElement('button');b.id='s_'+k;const xn=k==='evt'&&noelOn();const fi=k==='evt'&&fiEv();if(k==='evt')b.className=xn?'ev noel':fi?'ev isle':'ev';if(xn)b.append(evNoelIcon(0),evNoelIcon(1));else b.append(pick(fi?evIcon(fi):ico(ic)));b.append(document.createTextNode(l));b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();au();if(D.on||fading)return;if(dmode)stopDeco();sfx.sel();fn()});b.addEventListener('touchend',ev=>ev.preventDefault());/* sinon le clic fantôme tombe sur la croix de la page qui vient de s'ouvrir */return b}
-function buildSide(){const R=[['def','Défis','trophy',()=>openSheet('objectifs')]];if(curEvent())R.push(['evt','Évènement','star',()=>openSheet('noel')]);$('side').replaceChildren(...R.map(sideBtn));
+function buildSide(){const R=[['def','Défis','trophy',()=>openSheet('objectifs')]];R.push(['post','Courrier','mail',openPost]);if(curEvent())R.push(['evt','Évènement','star',()=>openSheet('noel')]);$('side').replaceChildren(...R.map(sideBtn));
  $('lgrid').replaceChildren(...[['mod','Modification','trav',()=>startDeco(null)],['pho','Photo','photo',phoStart]].map(sideBtn));
  {const b=sideBtn(['car','Carnet','book',carnetOpen]);b.setAttribute('aria-label','Carnet : habitants, poissons, insectes');b.replaceChildren(nookBook());$('nook').replaceChildren(b)}}
 function badgeSet(id,n){const b=$(id);if(!b)return;let e=b.querySelector('em');if(n){if(!e){e=document.createElement('em');e.className='ntf';b.append(e)}const t=n>99?'99+':String(n);if(e.textContent!==t)e.textContent=t}else if(e)e.remove()}
-function side2(){if(!S||!S.daily)return;badgeSet('s_def',goalTodo().all);/* récompenses à réclamer */const a=advToday();badgeSet('s_evt',a&&!advGot(a)&&tutoDone()?'!':0);badgeSet('s_car',(S.invit||0)+(S.invitR||0));badgeSet('b_sac',S.craft.filter(j=>j.end<=Date.now()).length);$('clkw').classList.toggle('new',tutoDone()&&(S.days||1)>1&&S.vu!==S.day&&dayHot())}
+function side2(){if(!S||!S.daily)return;const post=$('s_post');if(post){post.hidden=!tutoDone();badgeSet('s_post',postCount())}badgeSet('s_def',goalTodo().all);/* récompenses à réclamer */const a=advToday();badgeSet('s_evt',a&&!advGot(a)&&tutoDone()?'!':0);badgeSet('s_car',(S.invit||0)+(S.invitR||0));badgeSet('b_sac',S.craft.filter(j=>j.end<=Date.now()).length);$('clkw').classList.toggle('new',tutoDone()&&(S.days||1)>1&&S.vu!==S.day&&dayHot())}
 function townEd(B){const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=18;i.placeholder='Bourg';i.value=S.town||'';i.setAttribute('aria-label','Nom du bourg');w.append(i,btn('OK',()=>{S.town=i.value.trim().slice(0,18);sfx.sel();save();toast(`Bienvenue à ${S.town||'Bourg'} !`)}));B.append(w)}
 function nameEd(B){const w=document.createElement('div');w.className='nmed';const i=document.createElement('input');i.maxLength=14;i.placeholder='Ton prénom';i.value=S.name||'';i.setAttribute('aria-label','Ton prénom');w.append(i,btn('OK',()=>{S.name=i.value.trim().slice(0,14);hudKey='';sfx.sel();save();toast(S.name?`Enchanté, ${S.name} !`:'Nom effacé')}));B.append(w)}
 /* neige */
