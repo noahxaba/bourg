@@ -31,3 +31,13 @@ Pour retoucher un seul plan : `node tools/trailers/tourne.js teaser-1 large`, pu
 ## Un autre teaser
 
 Copier `teaser-1.js` en `teaser-2.js` (plans, titres, durées) et `musique-teaser-1.py` en `musique-teaser-2.py`. Le reste sert tel quel.
+
+## Le film dans le jeu
+
+Le teaser 1 est aussi le rêve du premier habitant (`reve.js`). Après un nouveau montage, refaire ses trois fichiers, puis augmenter `CACHE` dans `reve.js` :
+
+```
+ffmpeg -i /tmp/teasers/teaser-1.mp4 -an -c:v libx264 -preset medium -crf 30 -tune animation -pix_fmt yuv420p -movflags +faststart reve/film.mp4
+ffmpeg -i /tmp/teasers/teaser-1.mp4 -vn -c:a aac -b:a 112k -movflags +faststart reve/film.m4a
+ffmpeg -ss 13.95 -i /tmp/teasers/teaser-1.mp4 -frames:v 1 -q:v 5 reve/film.jpg
+```
