@@ -1175,6 +1175,7 @@ button:disabled{cursor:default}
 <script async src="iles.js"></script>
 <script async src="tente.js"></script>
 <script async src="titre.js"></script>
+<script async src="vivant.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2486,10 +2487,15 @@ function vegYoung(g,st,alt,f){if(g>=2)return st==='palm'?vegPalm(bake('_yp',()=>
  else{/* tuteur et son lien */R(5,-21,2,21,'#a8744e');R(5,-21,1,21,'#d09a6c');R(5,-22,2,1,'#e6c096');const t=[.2,.55,.9].map(m=>T(m));for(let y=0;y<27;y++)R(-1,-y-1,2,1,y%5===3?'#7a5444':y<14?'#94694f':'#7f9a56',y<9?0:t[y<15?0:y<21?1:2]);for(let y=0;y<27;y++)if(y%5!==3)R(-1,-y-1,1,1,y<14?'#b98a68':'#a4ba70',y<9?0:t[y<15?0:y<21?1:2]);R(-2,-15,8,1,'#f0dcb4',t[0]);R(-2,-14,3,1,'#c8a878',t[0]);
   for(const[x,y,d]of[[-2,-12,-1],[1,-16,1],[-2,-19,-1],[1,-22,1],[-2,-25,-1],[1,-27,1]])leaf(x,y,d,T(.5-y*.03,d));const k=T(1.4);R(-1,-30,2,3,L[2],k);R(-1,-31,1,2,L[3],k);if(sn)for(const[x,y]of[[-6,-22],[3,-25],[-6,-28],[-1,-32]])R(x,y,3,1,'#ffffff',T(1.2))}
  return vegSpr(px,w,h,ax,ay,id,am,th,sd,{sh:vegShade(g?[[0,0,0,.6,.06,.4],[0,.3,0,.4,.7,.3]]:[[0,0,0,.6,.1,.4],[0,.1,0,.3,.3,.2]])})}
+/* oiseaux, insectes, canards, lucioles et ce que l'on dérange en passant : vivant.js (mode d'emploi en tête du fichier). VIV : null = pas encore chargé, false = en panne, le jeu continue sans */
+let VIV=null;function viv(){if(VIV===null&&window.VIVANT)try{VIV=VIVANT({cx,mk,spr,clamp,vegR,TW,TD,OW,MW,MH,SOL:{herbe:GR,sable:SA,eau:WA,terre:PA},ventF,VENT,AIR,LUX,seaAt,seaRing,seaDrops,halo,nz,walkTile,cam,now:gt,trace:footPut,flaque:(x,z)=>inb(x,z)&&pudAt(x,z)&&ease01(AIR.wet*1.7-vegR(x,z,96)*.7)>.3,
+ jeu:()=>mode==='play'&&!!P&&!phoNo(),peche:()=>!!fsh,get mer(){return GP&&GP.sea},get S(){return S},get P(){return P},get TH(){return TH},get GP(){return GP},get RM(){return RM},get VW(){return VW},get VH(){return VH},get gnd(){return gnd},get occ(){return occ},get objs(){return objs},get vils(){return vils},get pet(){return pet}})}catch(e){console.error(e);VIV=false}return VIV||null}
+/* un souci dans ce décor ne doit jamais arrêter le jeu */
+function vivDo(k,...a){const v=viv();if(v)try{return v[k](...a)}catch(e){console.error(e);VIV=false}return 0}
 /* deux brins d'herbe sur cinq sont vivants (les autres restent peints au sol, pour la fluidité) : leurs pointes bougent d'un ou deux pixels et s'écartent sous les pas */
-function grassDraw(X,Y,t){if(!GP)return;const{TC,tf,tx,ty,tc}=GP,R=tf.length/TC,i0=Math.max(0,Math.floor(X/24)-1),i1=Math.min(TC-1,Math.floor((X+VW)/24)),j0=Math.max(0,Math.floor(Y/18)-1),j1=Math.min(R-1,Math.floor((Y+VH)/18)+1),px=P.x*TW,py=P.z*TD+GP.PAD,oy=Y+GP.PAD,go=P.mv&&!RM&&!phoNo();cx.fillStyle=tc[TH.snow?1:0];
+function grassDraw(X,Y,t){if(!GP)return;const{TC,tf,tx,ty,tc}=GP,R=tf.length/TC,i0=Math.max(0,Math.floor(X/24)-1),i1=Math.min(TC-1,Math.floor((X+VW)/24)),j0=Math.max(0,Math.floor(Y/18)-1),j1=Math.min(R-1,Math.floor((Y+VH)/18)+1),px=P.x*TW,py=P.z*TD+GP.PAD,oy=Y+GP.PAD,go=P.mv&&!RM&&!phoNo(),br=viv()?.etat.brins.size;cx.fillStyle=tc[TH.snow?1:0];
  for(let j=j0;j<=j1;j++){let f=0,fx=-99;for(let i=i0;i<=i1;i++){const k=j*TC+i,h=tf[k];if(!h)continue;const x=tx[k],y=ty[k];if(i-fx>3){f=RM?0:ventPli(x/TW,j*18/TD,t);fx=i}
-  let b=Math.round(f*1.5+(k%5-2)*.14);if(go){const dx=x-px,dy=y-py;if(dx*dx+dy*dy*2<190)b=dx<0?-2:2}const a=x-X,c=y-oy,m=b>0?b+1>>1:-(1-b>>1);
+  let b=Math.round(f*1.5+(k%5-2)*.14+(br?vivDo('brin',k,t):0));if(go){const dx=x-px,dy=y-py;if(dx*dx+dy*dy*2<190)b=dx<0?-2:2}const a=x-X,c=y-oy,m=b>0?b+1>>1:-(1-b>>1);
   if(h===9){cx.fillRect(a-2+m,c-1,1,1);cx.fillRect(a+b,c-2,1,1);cx.fillRect(a+2+m,c-1,1,1)}else{cx.fillRect(a-1+m,c-1,1,1);cx.fillRect(a+1+m,c-2,1,1);cx.fillRect(a+b,c-h,1,1)}}}}
 /* rares chutes : un peu de neige, une feuille ou un pétale se détache quand une rafale passe, qu'on frôle un arbre ou qu'on le secoue. 24 au plus */
 const CHUTE=[];
@@ -3064,20 +3070,25 @@ const prints=[];
 function trackSoil(x,z){
  if(!GP||x<0||z<0||x>=OW||z>=MH)return -1;
  const g=gnd[ix(Math.floor(x),Math.floor(z))];
- if(g!==GR&&g!==SA)return -1;
+ if(g!==GR&&g!==SA&&g!==PA)return -1;
  const px=Math.floor(x*TW),py=Math.floor(z*TD),i=py*GP.W+px;
  if(px<3||py<3||px+3>=GP.W||py+3>=GP.H)return -1;
  const c=GP.cls;
  if(c[i]!==g||c[i-3]!==g||c[i+3]!==g||c[i-3*GP.W]!==g||c[i+3*GP.W]!==g)return -1;
- return g===SA?SA:TH.snow?GR:-1
+ return g===GR&&!TH.snow?-1:g
 }
+/* le pas du joueur ; les habitants, la mascotte et les oiseaux laissent les leurs par vivant.js (big : 1 = une personne, 0 = une petite patte) */
 function footMark(){
  const f=P.face||0,dx=Math.sin(f),dz=Math.cos(f),side=(P.stp&1)?.105:-.105;
- const x=P.x+dz*side,z=P.z-dx*side,g=trackSoil(x,z);
- if(g<0)return;
- const life=g===SA?(S.wx==='Pluie'?1.5:4):(S.wx==='Neige'?4:7);
- prints.push({x,z,g,life,t:0,u:Math.round(dx*2),v:Math.round(dz*1.5)});
- if(prints.length>70)prints.shift()
+ footPut(1,P.x+dz*side,P.z-dx*side,dx,dz);vivDo('pas',P,P.x,P.z)
+}
+/* la neige garde les pas un moment, moins longtemps s'il neige ; la pluie les efface vite */
+function footPut(big,x,z,dx=0,dz=1){
+ const g=trackSoil(x,z);
+ if(g<0||!big&&g===PA&&!TH.snow)return;
+ const wet=S.wx==='Pluie'||S.wx==='Orage',life=TH.snow?(S.wx==='Neige'?16:30)*(g===PA?.6:1):g===SA?(wet?2:12):wet?2:5;
+ prints.push({x,z,g,big,life,t:0,u:Math.round(dx*2),v:Math.round(dz*1.5)});
+ if(prints.length>220)prints.shift()
 }
 function drawTracks(dt,W2S){
  for(let i=prints.length-1;i>=0;i--){
@@ -3085,11 +3096,12 @@ function drawTracks(dt,W2S){
   if(q.t>=q.life||trackSoil(q.x,q.z)!==q.g){prints.splice(i,1);continue}
   const [x,y]=W2S(q.x,0,q.z);
   if(x<-4||y<-4||x>VW+4||y>VH+4)continue;
-  const sand=q.g===SA,w=Math.abs(q.u)===2?2:3;
-  cx.globalAlpha=.46*(1-q.t/q.life);
-  cx.fillStyle=sand?'#ffebbf':'#ffffff';cx.fillRect(x-1,y+1,3,1);
-  cx.fillStyle=sand?'#8f5c46':'#675989';cx.fillRect(x-1,y-1,w,2);
-  cx.fillRect(x-1+q.u,y-1+q.v,w,2)
+  const earth=q.g===PA&&!TH.snow,[dk,mi,lt]=TH.snow?['#6372b0','#8fa0d6','#ffffff']:earth?['#a4765a','#c0926c','']:['#a8805e','#cdaa80','#fff0cc'];
+  /* un creux : bord d'ombre en haut, fond, liseré de lumière en bas ; nette d'abord, la trace s'efface dans la seconde moitié de sa vie */
+  cx.globalAlpha=Math.min(1,2*(1-q.t/q.life))*(earth?.4+.35*AIR.wet:q.g===PA?.55:.9);
+  if(!q.big){cx.fillStyle=dk;cx.fillRect(x-1,y,1,1);cx.fillRect(x+1,y,1,1);cx.fillRect(x+(q.u<0?-2:q.u>0?2:0),y-1,1,1);continue}
+  if(Math.abs(q.u)>1){cx.fillStyle=dk;cx.fillRect(x-2,y-1,4,1);cx.fillRect(x-2,y,1,1);cx.fillStyle=mi;cx.fillRect(x-1,y,4,1);cx.fillRect(x-1,y+1,3,1);if(lt){cx.fillStyle=lt;cx.fillRect(x-1,y+2,4,1)}}
+  else{cx.fillStyle=dk;cx.fillRect(x-1,y-2,3,1);cx.fillRect(x-1,y-1,1,2);cx.fillStyle=mi;cx.fillRect(x,y-1,2,2);cx.fillRect(x-1,y+1,2,1);if(lt){cx.fillStyle=lt;cx.fillRect(x-1,y+2,3,1)}}
  }
  cx.globalAlpha=1
 }
@@ -9824,9 +9836,10 @@ function brushPlant(e,t){
  let b=bentPlants.get(o);
  if(P.mv&&d<R){
   /* un arbre frémit quand on arrive dessous, puis se calme : il ne s'agite pas tant qu'on tourne autour */
-  if(!b||!tr&&t-b.at>.46||t<b.at){b={dir:x<0?-1:1,at:t,power:0};bentPlants.set(o,b);if(tr&&!treeYoung(o)&&t-(o._ch||-99)>14){o._ch=t;vegDrop(o,TH.snow?3:1)}}
+  if(!b||!tr&&t-b.at>.46||t<b.at){b={dir:x<0?-1:1,at:t,power:0};bentPlants.set(o,b);if(!tr)vivDo('frole',o);if(tr&&!treeYoung(o)&&t-(o._ch||-99)>14){o._ch=t;vegDrop(o,TH.snow?3:1)}}
   if(tr)b.near=t;else b.at=t;b.power=Math.max(b.power,Math.min(1,(R-d)*1.6)*(P.run?1.7:1.15)*(tr?.6:1))
  }
+ /* un habitant qui passe penche aussi les fleurs */if(!b&&!tr){const w=vivDo('passe',e.wx,e.wz);if(w){b={dir:w<0?-1:1,at:t,power:.7};bentPlants.set(o,b)}}
  if(!b)return 0;
  const u=(t-b.at)/T;
  if(u<0||u>=1){if(!(tr&&t-b.near<.6))bentPlants.delete(o);return 0}
@@ -9987,11 +10000,12 @@ let CLD=null;function cloudDraw(X,Y,t){const day=1-LUX.night,a=RM?0:day*(AIR.sol
 let PUD=null;const pudS=()=>PUD||(PUD=[0,1,2,3,4].map(v=>{const W=30,H=14,[c,g]=mk(W,H),im=g.createImageData(W,H),B=[0,1,2].map(k=>[W*(.32+.18*k)+vegR(v,k,91)*3-1.5,H*(.42+.2*vegR(v,k,92)),5+vegR(v,k,93)*5,2.4+vegR(v,k,94)*2.4]),I=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&B.some(b=>Math.hypot((x+.5-b[0])/b[2],(y+.5-b[1])/b[3])<1),P=(x,y,q,a)=>{const e=(y*W+x)*4;[im.data[e],im.data[e+1],im.data[e+2]]=hex(q);im.data[e+3]=a};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(I(x,y))!I(x,y-1)?P(x,y,'#3a2c5c',120):!I(x,y+1)?P(x,y,'#e6effc',150):(y*3+x+v*5)%19<6&&y%3===1&&I(x+2,y+1)?P(x,y,'#e6effc',170):P(x,y,y<H*.45?'#6f86bd':'#8ba6d8',165);g.putImageData(im,0,0);return c}));
 /* X, Y : coin de l'écran dans le monde ; sea = [eau du lieu, décalage x, décalage y, bord] */
+const pudAt=(i,j,c=ix(i,j),g=gnd[c])=>i>0&&j>0&&vegR(i,j,95)<(g===PA?.2:g===GR?.045:g===SA?0:.09)&&!occ[c]&&(g===PA||gnd[c-1]===g&&gnd[c+1]===g&&gnd[c-MW]===g)&&!objs.has(i+','+j);
 function airGround(X,Y,t,sea){const w=AIR.wet,R=AIR.pluie,wv=RM||!TH.snow||AIR.neige<.3?0:snowWave(t),h=LUX.h-24*(LUX.h>24),dew=TH.snow?0:Math.max(clamp(Math.min(h-LUX.a-.2,LUX.a+3.2-h)*1.5,0,1),w>.1&&R<.1?w:0),sun=AIR.soleil*(1-LUX.night)*(TH.snow?.7:dew),drift=TH.snow&&!RM&&AIR.neige>.5;
  if(w<.02&&R<.02&&sun<.05&&!drift)return;const[s,sx,sy,o]=sea,T=RM?4:t,i0=Math.max(0,Math.floor(X/TW)-1),i1=Math.min(MW-1,Math.floor((X+VW)/TW)+1),j0=Math.max(0,Math.floor(Y/TD)-1),j1=Math.min(MH-1,Math.floor((Y+VH)/TD)+1),dry=(x,y)=>!s||seaAt(s,x-sx,y-sy,o)<=0;
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=ix(i,j),g=gnd[c],k=SEA_K[g&31];if(k===1)continue;const U=i*TW,V=j*TD,a=vegR(i,j,95);
   /* flaques : d'abord dans les creux du chemin, chacune apparaît et sèche à son heure */
-  if(w>.03&&a<(g===PA?.2:g===GR?.045:g===SA?0:.09)&&!occ[c]&&i&&j&&(g===PA||gnd[c-1]===g&&gnd[c+1]===g&&gnd[c-MW]===g)&&!objs.has(i+','+j)&&dry(U+16,V+10)){const q=ease01(w*1.7-vegR(i,j,96)*.7),x=U+1+Math.round(vegR(i,j,97)*3)-X,y=V+4+Math.round(vegR(i,j,98)*4)-Y;if(q>.02){cx.globalAlpha=q;cx.drawImage(pudS()[a*977%5|0],x,y);cx.globalAlpha=1;if(R>.1&&!RM){const m=t*(.9+a)+a*50,u=m%1,n=Math.floor(m)&1023;seaRing(x+9+vegR(n,i,99)*12,y+6+vegR(j,n,99)*3,1+u*5,.75*(1-u)*q)}}}
+  if(w>.03&&pudAt(i,j,c,g)&&dry(U+16,V+10)){const q=ease01(w*1.7-vegR(i,j,96)*.7),x=U+1+Math.round(vegR(i,j,97)*3)-X,y=V+4+Math.round(vegR(i,j,98)*4)-Y;if(q>.02){cx.globalAlpha=q;cx.drawImage(pudS()[a*977%5|0],x,y);cx.globalAlpha=1;if(R>.1&&!RM){const m=t*(.9+a)+a*50,u=m%1,n=Math.floor(m)&1023;seaRing(x+9+vegR(n,i,99)*12,y+6+vegR(j,n,99)*3,1+u*5,.75*(1-u)*q)}}}
   /* gouttes qui éclatent au sol */
   if(R>.05){const m=T*(1.5+a*.7)+a*41,n=Math.floor(m)&1023,u=m-Math.floor(m),r=vegR(i+n,j,n+3000);if(r<R*(RM?.35:.62*AIR.q)){const x=U+(r*83%1*TW|0),y=V+(r*211%1*TD|0);if(dry(x,y)){const l=x-X,q=y-Y;if(u<.09)airR(0,l,q-4,1,4);else if(u<.2){airR(0,l-1,q-1,3,1);airR(0,l,q-2,1,1)}else if(u<.34){airR(0,l-2,q-2,1,1);airR(0,l+2,q-2,1,1);airR(1,l-1,q,3,1)}else if(u<.5){airR(1,l-3,q,2,1);airR(1,l+2,q,2,1);airR(1,l-1,q+1,3,1)}}}}
   /* éclats du beau temps : cristaux sur la neige, rosée du matin, gouttes restées après l'averse */
@@ -10048,8 +10062,10 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  mboxEnt(L,t);galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob});vieThing(L,v,t)}
  if(!phoNo()&&!grdRide())L.push(playerEnt(t));
  petDraw(L,t);friDraw(L,t);vrDraw(L,t);cineDraw(L,t);
+ if(!GBk)vivDo('ents',L,t,dt);
  L.sort((a,b)=>a.key-b.key);
- // traces temporaires sur la neige et le sable
+ // traces temporaires sur la neige, le sable et la terre, puis sillages et éclaboussures
+ if(!GBk&&!S.inside)vivDo('sol',W2S,t,dt);
  if(prints.length&&!TT&&!S.inside&&!S.city&&!S.isle)drawTracks(dt,W2S);
  /* la même brume, un peu, sous la pluie et dans les bourrasques de neige ; dorée par vent de sable */if(sky){if(!GBk){const f=Math.max(LUX.mist,AIR.pluie*.34,TH.snow&&!RM?AIR.neige*snowWave(t)*.8:0);if(f>.04)mistDraw(CXr,CYr,t,f);if(AIR.sable>.05)mistDraw(CXr,CYr,t,AIR.sable*.8,'#f4d8a4',16)}
   airGround(CXr,CYr,t,GBk?[GBk.sea,GB.x0*TW,GB.z0*TD,0]:ISO?[GP.isl,OW*TW,IZ0*TD,2]:[GP.sea,0,0,1])}
@@ -10101,6 +10117,7 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
   cx.globalCompositeOperation='source-over'}
  if(TI)TI.ciel(t);
  /* pluie et neige tombent devant la nuit : elles accrochent la lumière */if(sky)airFall(t,dt,1);
+ if(sky&&!GBk&&!ISO)vivDo('nuit',W2S,t);
  /* après la nuit, pour que la pose reste lisible à toute heure */if(edOn())edDraw(W2S,x0,x1,z0,z1);
  if(zoneAt(Math.floor(P.x),Math.floor(P.z))==='clairiere'&&dk>.4){cx.fillStyle='#d8ff6a';for(let i=0;i<14;i++){const p=parts[i];cx.globalAlpha=.5+.5*Math.sin(t*3+i);cx.fillRect(Math.abs(p.x+Math.sin(t+i)*10)%VW|0,Math.abs(p.y*.5+Math.cos(t*.7+i)*8)%VH|0,1,1)}cx.globalAlpha=1}
  if(!TT&&!S.inside)skyRibbon(cx,VW,VH,t,skyNow(),true);if(ISO&&S.isle===2)mystMist(t);if(ISO&&S.isle===3&&ISK)fiAir(W2S,t);showerDraw();if(!phoOn())drawGauge(W2S);if(GBk){cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="8px Tiny5,'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="10px Tiny5,'Pixelify Sans'"}}cx.textAlign='left'}
@@ -12072,7 +12089,7 @@ function vrTxt(){const n=S.tuto,bench=decos.some(d=>d.k==='etabli');
  const can=guideCan();if(!can)return'Il manque du bois : approche-toi d’un arbre.';
  if(sheet==='craft')return craftCat==='deco'?'Choisis ta première décoration et fabrique-la.':'Regarde dans « Décoration » : que veux-tu créer ?';
  return'Fabrique une décoration à ton établi : un tabouret, par exemple.'}
-window.__B={get ACHL(){return ACHL},checkAch,GRAND,grdGo,get grdA(){return grdA},guideGoal,RSRC,TOOL,REC,IC,ico,plantTree,startCraft,occAt:i=>occ[i],get CIN(){return CIN},get VR(){return VR},vrLeave,vrTalk,cinPaint,nearGoals,dayNews,colList,joyTick,rankI,friend,addXP,charm,get SHI(){return SHI},HSI,shPath,shDist,hsEnter,hsGo,hsHome,hsKey,shRoom,shTap,inShop,HAB,NPC,FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,BEASTZ,beastRoll,activeNow,FISH,BUGS,set LEG(v){legQ.push(v)},stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,fiAct,fiBuy,fiTalk,balOpen,balTap,get BAL(){return BAL},fiPh,fiReach,FIS,fiEv,wmPick,get ISK(){return ISK},frNew,isleFruit,plantSpot,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,guideGoal,guideTxt,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,checkLogin,tutoShow,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
+window.__B={get VIV(){return viv()?.etat},get ACHL(){return ACHL},checkAch,GRAND,grdGo,get grdA(){return grdA},guideGoal,RSRC,TOOL,REC,IC,ico,plantTree,startCraft,occAt:i=>occ[i],get CIN(){return CIN},get VR(){return VR},vrLeave,vrTalk,cinPaint,nearGoals,dayNews,colList,joyTick,rankI,friend,addXP,charm,get SHI(){return SHI},HSI,shPath,shDist,hsEnter,hsGo,hsHome,hsKey,shRoom,shTap,inShop,HAB,NPC,FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,BEASTZ,beastRoll,activeNow,FISH,BUGS,set LEG(v){legQ.push(v)},stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,fiAct,fiBuy,fiTalk,balOpen,balTap,get BAL(){return BAL},fiPh,fiReach,FIS,fiEv,wmPick,get ISK(){return ISK},frNew,isleFruit,plantSpot,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,guideGoal,guideTxt,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,checkLogin,tutoShow,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
 }
 </script>
 </body>
