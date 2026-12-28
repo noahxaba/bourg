@@ -3867,7 +3867,7 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
   const b1=document.createElement('button');b1.className='gob';b1.textContent='Valider cette date';b1.onclick=()=>{const t=new Date(`${di.value||ymd(d)}T${ti.value||hmS(d)}:00`);apply(isNaN(t)?0:t.getTime()-Date.now())};
   const b2=document.createElement('button');b2.className='gob alt';b2.textContent='Utiliser l’heure du téléphone';b2.onclick=()=>{di.value=ymd(new Date());ti.value=hmS(new Date());apply(0)};B.append(b1,b2);
   p(`Saison actuelle à Bourg : ${SEASONS[TH.season]}${TH.snow?' (le bourg est enneigé)':''}. ${S.off?'Décalage avec ton téléphone : '+Math.round(S.off/3600000)+' h.':'Synchronisé avec ton téléphone.'}`)}
- if(tab==='opt'){if(S&&mode==='play')codeEd(B,h3);
+ if(tab==='opt'){arrivalStudy?.panel(B,h3,p);if(S&&mode==='play')codeEd(B,h3);
   h3('Son');const audioBtn=prefAction(B,'',null,()=>{au();muted=!muted;setMix();try{localStorage.setItem('bourg-son',muted?'0':'1')}catch{}paintSound()});
   const paintSound=()=>{audioBtn.setAttribute('aria-checked',String(!muted));audioBtn.querySelector('b').textContent=muted?'Son coupé':'Son activé'};
   audioBtn.setAttribute('role','switch');paintSound();soundControls(B);
@@ -9029,7 +9029,55 @@ function anPose(A,o,t){const R=anR(),O=OCC[o.occ],M=MOOD[o.mood];let dir=o.dir||
 /* ================= BOUCLE ================= */
 let ctxT=null,clkT=0;const ctxEl=$('ctx'),ctxImg=ctxEl.firstChild;
 const toCss=(px,py)=>{const r=cv.getBoundingClientRect(),a=app.getBoundingClientRect();return[px/VW*r.width+r.left-a.left,py/VH*r.height+r.top-a.top,a.width]};
-function update(dt,t){if(mode!=='play')return;foldClock(dt);postTick(dt);fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
+/* C6 — observation volontaire dans un onglet de test. Aucune écriture dans S. */
+const arrivalStudy=location.hash==='#accueil-test'?(()=>{
+ const key='bourg-accueil-1',labels=['Arrivée','Cadeau choisi','Sans cadeau','Première déco posée','Trois bois','Établi installé','Première fabrication','Premier voisin','Fin du guide'];
+ let r=null,next=0,local=true;
+ function write(){
+  try{sessionStorage.setItem(key,JSON.stringify(r))}catch{local=false}
+ }
+ function init(){
+  let old;
+  try{old=JSON.parse(sessionStorage.getItem(key))}catch{}
+  const num=x=>Number.isFinite(x)&&x>=0&&x<=3601;
+  if(old&&old.id===S.since&&num(old.t)&&Number.isSafeInteger(old.returns)&&old.returns>=0&&Array.isArray(old.m)&&old.m.length===labels.length&&old.m.every(x=>x===null||num(x)&&x<=old.t)&&typeof old.off==='boolean'){
+   r=old;if(!r.off&&!done())r.returns++
+  }else r={id:S.since,t:0,returns:0,m:labels.map(()=>null),off:false};
+  next=0
+ }
+ const done=()=>r.t>=3600||(r.m[7]!=null&&r.m[8]!=null);
+ function tick(dt){
+  if(!S?.vr?.arrival||document.hidden||stale||!Number.isFinite(dt)||dt<0)return;
+  if(!r||r.id!==S.since)init();
+  if(r.off||done()||sheet==='opt'||sheet==='profil')return;
+  const v=S.vr,n=S.tuto;
+  let changed=false;
+  function mark(i,ok){if(ok&&r.m[i]===null){r.m[i]=r.t;changed=true}}
+  mark(0,true);
+  mark(1,v.gift&&v.gift!=='skip');mark(2,v.gift==='skip');
+  mark(3,S.stats.deco>0);
+  mark(4,n>=3&&n<9);mark(5,n===3&&decos.some(d=>d.k==='etabli'));
+  mark(6,n===4||n===5);mark(7,v.neighbor);mark(8,n>=9);
+  if(!done())r.t=Math.min(3600,r.t+Math.min(dt,.25));
+  if(changed||r.t>=next||done()){write();next=r.t+5}
+ }
+ function panel(B,h3,p){
+  h3('Test de l’accueil');
+  if(!r||r.id!==S?.since||r.off){p(r?.off?'Suivi arrêté.':'En attente d’une nouvelle arrivée.');return}
+  const fmt=t=>Math.floor(t/60)+' min '+String(Math.floor(t%60)).padStart(2,'0')+' s';
+  p(fmt(r.t)+' · '+r.returns+' rechargement(s)'+(done()?' · terminé':''));
+  p('Temps de jeu observé dans cet onglet, hors profil, options et arrière-plan. Les étapes antérieures au test peuvent apparaître à zéro.');
+  const rows=r.m.map((t,i)=>({t,i})).filter(a=>a.t!==null).sort((a,b)=>a.t-b.t);
+  for(const {t,i} of rows)p(fmt(t)+' · '+labels[i]);
+  if(!done()&&rows.length&&r.t-rows[rows.length-1].t>=90)p('Plus de 90 secondes sans nouvelle étape. Le joueur explore-t-il ou cherche-t-il comment continuer ?');
+  if(!local)p('Stockage indisponible. Bilan en mémoire uniquement.');
+  prefAction(B,'Arrêter et effacer le bilan','La partie est conservée.',()=>{
+   r.off=true;r.t=r.returns=0;r.m.fill(null);try{sessionStorage.removeItem(key)}catch{}write();openSheet('opt')
+  })
+ }
+ return {tick,panel}
+})():null;
+function update(dt,t){if(mode!=='play')return;arrivalStudy?.tick(dt);foldClock(dt);postTick(dt);fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
  if(!fading){clkT-=dt;if(clkT<=0){clkT=1;syncClock()}}
  let dx=(keys.r?1:0)-(keys.l?1:0)+joy.dx,dz=(keys.d?1:0)-(keys.u?1:0)+joy.dy;let m=Math.hypot(dx,dz);
  const locked=D.on||sheet||lvOn||fading||cine||(dmode&&(dmode.ed||!joy.moved))||grdRide();let approach=1;
