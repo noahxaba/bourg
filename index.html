@@ -3497,7 +3497,7 @@ let lvQ=null,lvOn=0,lvRaf=0;
 /* seuls les grands niveaux ouvrent une fenêtre (premier niveau, tous les 5, nouvelle recette, décoration ou skin) ; les autres se disent en un message, sans couper le jeu. Une page ouverte n'est jamais fermée. */
 const lvBig=q=>q.from===1||q.un.some(k=>REC[k])||q.ls.some(l=>{const r=LVR[l];return l%5===0||r.d||r.out&&COSI[OLD_OUT[r.out]]||r.hair&&COSI[OLD_HAIR[r.hair]]});
 function lvSmall(q){let c=0,d=0;for(const l of q.ls){c+=LVR[l].c;d+=LVR[l].s}toast(`Niveau ${q.to} ! ${c||d?`Tu gagnes ${rwTxt({c,d})}.`:'Continue comme ça !'}`,IC.coin)}
-function lvTick(dt){if(!lvQ||lvOn||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&performance.now()<joyHold)return;const q=lvQ;lvQ=null;big?lvShow(q):lvSmall(q)}
+function lvTick(dt){if(!lvQ||lvOn||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&(performance.now()<joyHold||S.vr?.arrival&&firstDay()&&(!calm()||loginDue())))return;const q=lvQ;lvQ=null;big?lvShow(q):lvSmall(q)}
 function xpProgress(){
  const need=xpNeed(S.lv),box=del('div','lvProgress'),bar=del('div','bar2'),fill=del('i');
  fill.style.width=clamp(S.xp/need,0,1)*100+'%';bar.append(fill);
@@ -3527,7 +3527,7 @@ function lvShow(q){calmFor(45);const el=$('lvup');el.setAttribute('aria-label','
  sfx.lvl();for(let k=0;k<Math.min(i,4);k++)setTimeout(()=>{if(bt.isConnected&&lvOn)tone(1320+k*90,.07,'square',.018)},120+k*80);
  if(sks.length){const t0=performance.now();const step=()=>{if(!lvOn)return;for(const cv of sks){if(!cv._set)cv._set=shopSet(cv._c);shopDraw(cv,cv._set,RM?0:(performance.now()-t0)/1000,cv._c,false)}if(!RM)lvRaf=requestAnimationFrame(step)};step()}
  setTimeout(()=>{if(lvOn&&bt.isConnected)bt.focus({preventScroll:true})},50);save()}
-function lvClose(){if(!lvOn)return;lvOn=0;cancelAnimationFrame(lvRaf);$('lvup').hidden=true;$('lvup').replaceChildren();sfx.sel();sync()}
+function lvClose(){if(!lvOn)return;if(S?.vr?.arrival&&firstDay())calmFor(45);lvOn=0;cancelAnimationFrame(lvRaf);$('lvup').hidden=true;$('lvup').replaceChildren();sfx.sel();sync()}
 addEventListener('keydown',e=>{if(!lvOn)return;e.stopImmediatePropagation();
  const panel=$('day').hidden?$('lvup'):$('day'),active=document.activeElement;
  if(e.key==='Tab'){const buttons=Array.from(panel.querySelectorAll('button:not(:disabled)'));if(buttons.length){e.preventDefault();const i=buttons.indexOf(active);buttons[i<0?0:(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}return}
@@ -4667,7 +4667,7 @@ function checkLogin(){if(!dayFree()||!calm())return;const l=S.login;if(l?.pendin
 const del=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function rdvOpen(cls,label){const el=$('day');clearTimeout(dayTm);el.replaceChildren();el.className=cls+(RM?' rm':'');el.setAttribute('aria-label',label);el.onclick=null;el.hidden=false;lvOn=1;P.vx=P.vz=0;P.goal=null;return el}
 function dayLoop(){cancelAnimationFrame(dayRaf);const L=$('day').querySelectorAll('canvas.evc'),t0=performance.now();let last=-1e9;const step=now=>{if(!L.length||!L[0].isConnected)return;if(now-last>=32){last=now;/* la première image peut porter une heure d'avant t0 : un temps négatif arrêtait toute l'animation */const t=Math.max(0,now-t0)/1000;for(const c of L)c._draw(c,t+c._off)}dayRaf=requestAnimationFrame(step)};dayRaf=requestAnimationFrame(step)}
-function dayClose(){dayTap=null;lvOn=0;clearTimeout(dayTm);cancelAnimationFrame(dayRaf);const el=$('day');el.hidden=true;el.replaceChildren();el.onclick=null;sync()}
+function dayClose(){if(S?.vr?.arrival&&firstDay())calmFor(45);dayTap=null;lvOn=0;clearTimeout(dayTm);cancelAnimationFrame(dayRaf);const el=$('day');el.hidden=true;el.replaceChildren();el.onclick=null;sync()}
 /* --- le cadeau : un seul appui, n'importe où ; les récompenses sont données et sauvegardées à l'ouverture --- */
 const GIFT_COL={hiver:'#6a86e0',printemps:'#ee86ae',ete:'#3fa8cc',automne:'#e0803a'};
 function giftDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,cx0=W/2,by=H-12,o=cv._t0==null?-1:t-cv._t0,c=cv._c,rib='#ffd36b',R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),w,h)};g.imageSmoothingEnabled=false;g.clearRect(0,0,W,H);
@@ -6529,14 +6529,30 @@ function finishGuide(dt){
  if(S.tuto===4){if(guideTime<3)return;if(S.tutoD===undefined)S.tutoD=S.stats.deco||0;guideTime=0;return tuto(5)}
  /* pas pressé de décorer ? après deux minutes et demie de jeu, le guide se retire tout seul */
  if(!((S.stats.deco||0)>(S.tutoD||0)&&guideTime>.6)&&guideTime<150)return;
+ if(S.vr?.arrival&&!paceReady())return;
  if(S.isl)return void vrLeave();
  S.tuto=9;guideOwner=null;tutoShow();buildHud2();calmFor(45);save();
  say(SYS,['Ton bourg prend vie ! Chaque jour, un cadeau, de nouveaux défis et des fruits frais t’attendront ici.','Pour trouver d’autres meubles, touche Carte et choisis la Galerie de Bourg.'])
 }
 /* le premier jour, une seule fenêtre à la fois : cadeau, mascotte puis annonce laissent le temps de jouer entre elles */
 let calmT=0;const firstDay=()=>!!S&&dayIdx(new Date(S.since+(S.off||0)))===S.day;
-function calmFor(s){calmT=Math.max(calmT,performance.now()+s*1000)}
-const calm=()=>!firstDay()||performance.now()>calmT;
+/* C10 — laisser finir le geste, puis compter uniquement le temps passé en jeu. */
+let paceOwner=null,paceRest=0,paceIdle=0;
+function paceReset(){paceOwner=S;paceRest=paceIdle=0}
+function paceTick(dt){
+ if(!S?.vr?.arrival)return;
+ if(paceOwner!==S)paceReset();
+ if(!dayFree()||document.hidden||phV||fsh||stale||grdRide()){paceIdle=0;return}
+ paceRest=Math.max(0,paceRest-dt);
+ if(P.mv||P.goal||P.actT>0||P.joyT>0||joy.on||keys.u||keys.d||keys.l||keys.r||MEET.m||fly.length||satBusy()||satLv())paceIdle=0;
+ else paceIdle=Math.min(2,paceIdle+dt)
+}
+function calmFor(s){
+ if(S?.vr?.arrival){if(paceOwner!==S)paceReset();paceRest=Math.max(paceRest,s);paceIdle=0}
+ else calmT=Math.max(calmT,performance.now()+s*1000)
+}
+const paceReady=()=>paceOwner===S&&paceIdle>=1.2&&!document.hidden&&!P.mv&&!P.goal&&!joy.on&&!fly.length&&!MEET.m&&!satBusy();
+const calm=()=>!firstDay()||(S.vr?.arrival?paceRest<=0&&paceReady():performance.now()>calmT);
 function tutoDone(){return !S||S.tuto===undefined||S.tuto>=9}
 const UNLOCK={carnet:[2,'le Carnet (au-dessus de l’Inventaire) : tes habitants, et les poissons et insectes à collectionner selon l’heure et la saison'],pet:[2,'']};
 function unl(k){return true}
@@ -6643,7 +6659,7 @@ function arrivalPanel(el){
   row.append('▶ Aperçu');el.append(row,del('div','','Tout commence par une tente.'),del('div','','Choisis ta première déco offerte.'));
   for(const [id,title] of arrivalGifts)add(opts,title,()=>arrivalChoice(id),'tile',decoThumb(id));
  }else{
-  el.append(del('div','',bench?'Trois bois réunis. Où veux-tu installer ton atelier ?':made?'Ta première création est prête !':'Ton cadeau est dans le sac.'));
+  el.append(del('div','',bench?'Trois bois réunis. Où veux-tu installer ton atelier ?':made?'Première création · +100 pièces':'Ton cadeau est dans le sac.'));
   add(opts,bench?'Poser mon établi':'Poser · '+DECO[k][0],()=>arrivalPlace(k),'place')
  }
  el.append(opts);
@@ -6651,6 +6667,7 @@ function arrivalPanel(el){
  return true
 }
 function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||meetFace()||sheet==='horizon'||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
+ if(S.vr?.arrival&&(phV||pmode||S.tuto===3&&fly.some(f=>f.dr))){el.hidden=true;return}
  if(arrivalPanel(el))return;
  el.classList.remove('arrival');arrivalKey='';arrivalOwner=null;
  if(S.vr?.arrival&&(dmode||lvOn||fading||cine||fishing||fsh)){el.hidden=true;return}
@@ -7201,7 +7218,7 @@ function arrivalHello(dt){
  if(helloOwner!==S){helloOwner=S;helloWait=0;helloTried=false}
  const a=S?.vr;
  if(helloTried||!a?.arrival||a.neighbor||S.tuto!==2||!a.gift||!window.RENCONTRE)return;
- if(!arrivalReady()||document.hidden||phV||P.mv||P.goal||P.actT>0||satBusy()||MEET.m||MEET.q||
+ if(!arrivalReady()||document.hidden||phV||P.mv||P.goal||P.actT>0||joy.on||fly.length||satBusy()||satLv()||MEET.m||MEET.q||
    (a.gift!=='skip'&&!a.stowed&&S.dinv[a.gift]>0)||(!(S.stats.deco>0)&&!guideBois())){helloWait=0;return}
  if((helloWait+=dt)<1.2)return;
  helloWait=0;
@@ -9122,7 +9139,7 @@ const arrivalStudy=location.hash==='#accueil-test'?(()=>{
  }
  return {tick,panel}
 })():null;
-function update(dt,t){if(mode!=='play')return;arrivalStudy?.tick(dt);foldClock(dt);postTick(dt);fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
+function update(dt,t){if(mode!=='play')return;arrivalStudy?.tick(dt);paceTick(dt);foldClock(dt);postTick(dt);fcTick(dt);grdTick(t);if(S.tuto<9)finishGuide(dt);
  if(!fading){clkT-=dt;if(clkT<=0){clkT=1;syncClock()}}
  let dx=(keys.r?1:0)-(keys.l?1:0)+joy.dx,dz=(keys.d?1:0)-(keys.u?1:0)+joy.dy;let m=Math.hypot(dx,dz);
  const locked=D.on||sheet||lvOn||fading||cine||(dmode&&(dmode.ed||!joy.moved))||grdRide();let approach=1;
@@ -12428,7 +12445,7 @@ const vrBlock=(x,z)=>!!VR&&!!S.vr.w&&z===S.vr.w[1]&&Math.abs(x-S.vr.w[0])<=1;
 /* la consigne en bas de l'écran, avec sa voix */
 function vrTxt(){const n=S.tuto,bench=decos.some(d=>d.k==='etabli');
  if(S.vr?.arrival&&!sheet&&!S.inside){
-  if(n===2)return 'Bois · '+guideBois()+'/3 · Marche vers un arbre pour en ramasser.';
+  if(n===2){const b=guideBois();return b===3?'Trois bois réunis !':b===2?'Bois · 2/3 · Encore un morceau !':'Bois · '+b+'/3 · Approche-toi d’un arbre.'}
   if(n===3&&bench&&guideCan()>1)return 'Touche ton établi pour créer ta première déco.';
   if(n===4)return 'Première création · +100 pièces';
   if(n===5&&(S.stats.deco||0)>(S.tutoD||0))return 'Ton bourg prend forme !'
