@@ -1,4 +1,4 @@
-const V='bourg-v258';const F=['./','dialogues.js','index.html','Snowfall.mid','Galerie.mid','souvenirs.js','relations.js','quotidien.js','secrets.js','lettres.js','tente.js','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png','polices/tiny5.woff2','polices/tiny5-ext.woff2','polices/pixelify-sans.woff2'];
+const V='bourg-v259';const F=['./','dialogues.js','index.html','Snowfall.mid','Galerie.mid','souvenirs.js','relations.js','quotidien.js','secrets.js','lettres.js','iles.js','tente.js','manifest.webmanifest','logo.png','logo-lettres.png','logo-neige.png','icon.png','icon-192.png','icon-512.png','polices/tiny5.woff2','polices/tiny5-ext.woff2','polices/pixelify-sans.woff2'];
 const files=new Set(F.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(V);
