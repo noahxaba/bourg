@@ -34,7 +34,7 @@ function piece(c,q,f){let A=pcs.get(c);if(!A){A={};pcs.set(c,A)}const b=trim(c),
  if(!(f>0&&f<1))return A[q];const s=A.l||(A.l={c:mk(n,n)[0],w:n,h:n,ax:n>>1,ay:n-2}),g=s.c.getContext('2d');g.clearRect(0,0,n,n);g.drawImage(A[q].c,0,0);gleam(g,A[q].c,0,0,n,n,f,.85);return s}
 
 /* ---- fabrication ---- */
-const F={mat:[.16,.27,.38],join:.56,hit:[.8,1.06,1.34],shine:1.5,out:2.15,end:2.4,w:128,h:88},K={hit:[.02,.15,.3],shine:.42,end:.85,w:68,h:48};
+const F={mat:[.16,.27,.38],join:.56,hit:[.8,1.06,1.34],shine:1.5,out:2.15,end:2.4,w:128,h:88};
 /* l'objet monté du bas vers le haut : la tranche i se pose juste avant le coup i */
 function build(g,c,x,y,t,H){const b=trim(c),n=H.length;let base=b.h;for(let i=0;i<n;i++){const top=Math.round(b.h*(1-(i+1)/n)),h=base-top;const d=t-(H[i]-.1);if(d>=0){const up=Math.round((1-cl(d/.1))**2*9);g.globalAlpha=cl(d/.05);g.drawImage(b.c,b.x,b.y+top,b.w,h,x-(b.w>>1),y-b.h+top-up,b.w,h);g.globalAlpha=1}base=top}}
 /* copeaux : de petites virgules de bois, qui retombent */
@@ -58,8 +58,6 @@ function craft(g,t,o,m,nm){const sh=F.hit.some(h=>t>=h&&t<h+.045)?1:0,X=80,Y=80;
  /* le maillet : il s'arme, frappe, repart */if(t>F.hit[0]-.22&&t<F.hit[2]+.26){let i=F.hit.findIndex(h=>t<h+.12);if(i<0)i=2;const d=t-F.hit[i],side=i===1?-1:1,ty=Y-b.h*(i+1)/3-2;const a=d<-.07?1:d<0?-d/.07:cl(d/.16),q=d>0&&i===2?cl(d/.26):0;g.globalAlpha=i===0?cl((t-F.hit[0]+.22)/.08):1-q;mallet(g,X+side*(b.w*.5+15+a*5),ty+9-a*11-q*6,side*(-1.45+a*1));g.globalAlpha=1}
  /* sa petite plaque de laiton, sur le bord de l'établi */if(done&&nm){const u=cl((t-F.hit[2]-.1)/.14);if(u>0){g.globalAlpha=u;g.font="10px Tiny5,'Pixelify Sans'";g.textAlign='center';const w=Math.round(g.measureText(nm).width)+12,x=Math.round(X-w/2);px(g,'#4a2e3a',x-1,86,w+2,14);px(g,OR,x,87,w,12);px(g,CR,x,87,w,1);px(g,'#e0a040',x,98,w,1);px(g,AM,x+2,92);px(g,AM,x+w-3,92);g.fillStyle='#4a2e3a';g.fillText(nm,X,97);g.textAlign='left';g.globalAlpha=1}}g.restore()}
 const crops=new WeakMap();function crop(b){let c=crops.get(b);if(!c){const[k,g]=mk(b.w,b.h);g.drawImage(b.c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);crops.set(b,c=k)}return c}
-/* version courte, dans la carte du catalogue : même geste, sans l'atelier */
-function card(g,t,o){const b=trim(o),X=(K.w>>1)+b.x+(b.w>>1)-(o.width>>1),Y=(K.h>>1)+b.y+b.h-(o.height>>1);g.clearRect(0,0,K.w,K.h);build(g,o,X,Y,t,K.hit);K.hit.forEach((h,i)=>chips(g,X,Y-b.h*(i+1)/3,t,h,5,i+3,Y));if(t>K.shine)gleam(g,crop(b),X-(b.w>>1),Y-b.h,b.w,b.h,(t-K.shine)/.36)}
 
 /* ---- décoration posée ---- */
 const D={drop:.15,end:.34,drop1:.44,wave:5.2,reach:4.6,end1:2.3};
@@ -102,4 +100,4 @@ function heart(g,x,y,f,dx=0,big=0){const M=big?HG:HE,h=M.length,m=M[0].length>>1
 /* la lueur en chemin, de a vers b, avec sa traîne */
 function mote(g,a,b,u,c){for(let i=6;i>=0;i--){const v=u-i*.045;if(v<=0||v>1)continue;const q=sm(v),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*9;g.globalAlpha=1-i/8;if(i)px(g,i<3?c:OR,x,y,i<4?2:1,i<4?2:1);else{px(g,c,x-2,y-1,5,3);px(g,c,x-1,y-2,3,5);px(g,CR,x-1,y-1,3,3)}}g.globalAlpha=1}
 const LY=60;/* hauteur du laurier au-dessus des pieds du joueur, en pixels */
-return{LY,R,F,K,D,N,A,A2,VERT,DORE,fall,piece,trim,gleam,craft,card,land,pool,bloom,laurel,leaf,crown,ring,glow,heart,mote,cl,sm,out}})();
+return{LY,R,F,D,N,A,A2,VERT,DORE,fall,piece,trim,gleam,craft,land,pool,bloom,laurel,leaf,crown,ring,glow,heart,mote,cl,sm,out}})();
