@@ -1157,6 +1157,7 @@ button:disabled{cursor:default}
 <script async src="quotidien.js"></script>
 <script async src="secrets.js"></script>
 <script async src="lettres.js"></script>
+<script async src="tente.js"></script>
 <script async src="titre.js"></script>
 <script>
 {
@@ -6773,7 +6774,42 @@ function homeFootMax(){const[ax,az]=S.ha||[30,32];return[ax-4,az-3,4,3]}
 function homeFoot(){const[fw,fd]=HOMES[H().lv][3];const[ax,az]=S.ha||[30,32];return[ax-fw,az-fd,fw,fd]}
 function tentOk(x,z){for(let zz=z-1;zz<z+2;zz++)for(let xx=x-2;xx<x+2;xx++){if(!inb(xx,zz)||xx>=OW||zoneAt(xx,zz)!=='village')return'Choisis un endroit dans le village';const g=gnd[ix(xx,zz)];if(g===WA||g===CL||g===BR||g===VO||g===PV)return'Impossible ici';const o=occ[ix(xx,zz)];if(o&&(o.kind==='bld'||o.kind==='log'||o.kind==='brokenbridge'||o.kind==='deco'))return'La place est prise'}if(Math.hypot(x+1-VX,z+1-VZ)>11)return'Un peu trop loin de la place du village';for(const xx of[x,x+1]){const g=gnd[ix(xx,z+2)];if(!inb(xx,z+2)||g===WA||g===CL)return'L’entrée serait bloquée'}return null}
 function startTent(){/* la tente se présente sur la place libre la plus proche : une maison d'habitant peut occuper celle d'à côté */const x0=Math.floor(P.x)-1,z0=Math.floor(P.z)-3;let b=null,bd=1e9;for(let z=z0-9;z<=z0+9;z++)for(let x=x0-9;x<=x0+9;x++){const d=Math.hypot(x-x0,z-z0);if(d<bd&&!tentOk(x,z)){bd=d;b=[x,z]}}dmode={k:'__tent',r:0,x:b?b[0]:x0,z:b?b[1]:z0};$('deco').hidden=false;updDeco();sync()}
-function plantTent(){const err=tentOk(dmode.x,dmode.z);if(err){sfx.no();return toast(err)}S.ha=[dmode.x+2,dmode.z+2];const o=addHome();const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;P.face=0;P.dir=0;stopDeco();sfx.up();save();intro()}
+function plantTent(){const err=tentOk(dmode.x,dmode.z);if(err){sfx.no();return toast(err)}S.ha=[dmode.x+2,dmode.z+2];const o=addHome();const[hx,hz,hw,hd]=homeFoot();P.x=hx+hw/2;P.z=hz+hd+.6;P.face=0;P.dir=0;stopDeco();save();tentShow(intro)}
+/* ===== Installation de la tente =====
+   tentShow(fin) : la tente, déjà posée et déjà enregistrée, se monte sous les yeux du joueur en 2,4 s, puis fin() est appelée une seule fois, quoi qu'il arrive.
+   À appeler après la validation de l'emplacement (addHome) : la scène ne change ni S, ni S.tuto, ni S.vr. Fermer le jeu au milieu ne perd rien.
+   Le dessin et le rythme sont dans tente.js. Pendant la scène, cine={tent} bloque les commandes comme l'agrandissement de la maison. Mouvements réduits : simple fondu. */
+function tentShow(fin){const o=homeObj(),end=()=>{sfx.up();if(fin)fin()};if(!window.TENTE||!o||H().lv||cine||!pathsHere())return end();
+ try{const s=o.s;let bare=s;if(TH.snow){/* la toile sort du sac sans neige */const k=TH;TH={...k,snow:0};try{bare=bakeParts(bldParts('tente'),BAT)}finally{TH=k}}
+  const x=o.x+o.w/2,z=o.z+o.d,c={fin:end,x,z,t:-.12,o,art:TENTE.make(s,bare),ev:0,s:null};
+  /* il se tient à côté de l'entrée, pour ne rien cacher ; à droite si la gauche est prise */
+  const sd=[-1,1].find(a=>[.38,.62,.86].every(b=>free(x+a*.98,z+b)));c.sd=sd||0;
+  if(sd){P.x=x+sd*.98;P.z=z+(RM?.86:.38)}c.z0=P.z;P.vx=P.vz=0;P.goal=null;P.idleT=0;
+  P.dir=RM?0:'up';P.face=RM?0:Math.PI;c.rm=RM;cine={tent:c};o.lift=1;sync()}
+ catch(e){console.error(e);tentEnd(o,end)}}
+function tentEnd(o,fin){for(const q of[o,homeObj()])if(q)q.lift=0;cine=null;P.dir=0;P.face=0;P.mv=false;sync();fin()}
+/* bruits de la scène : toile, bois, corde */
+function tentSnd(k){if(k==='toile'||k==='claque'){if(ac&&ac.state==='running'&&!muted)soundDust(mixer()[2],ac.currentTime,k==='toile'?.42:.2,k==='toile'?1900:900,k==='toile'?.05:.16,k==='toile'?.12:.01)}
+ else if(k==='pouf'){tone(92,.14,'triangle',.08);tone(60,.18,'sine',.06,.02)}else if(k==='bois')tone(210,.09,'triangle',.04);else tone(k,.05,'triangle',.06)}
+function tentTick(c,dt){const T=TENTE.T,w=c.o.w/2,t0=c.t,t=c.t+=Math.min(dt,.05),at=(a,f)=>{if(t0<a&&t>=a)f()},fl=(x,z,dx,d=0)=>dust.push({x:c.x+x,z:c.z+z,t:-d,dx});
+ const o=homeObj();if(!o)return tentEnd(c.o,c.fin);if(o!==c.o){/* le bourg a été repeint entre-temps */c.o=o;o.lift=1}
+ if(c.rm){at(TENTE.SOFT,()=>{o.lift=0;c.ok=1;anReact(P,'fier')});if(t>=TENTE.SOFT+.4)tentEnd(o,c.fin);return}
+ at(0,()=>{P.actT=.42});
+ at(T.land,()=>{tentSnd('pouf');for(let i=0;i<8;i++)fl(-w*.72+(i%2?.3:-.3),-1.75+i*.24,i%2?1.5:-1.5,i*.012)});
+ at(T.roll,()=>tentSnd('toile'));
+ if(t>T.roll&&t<T.flat&&(c.ev-=dt)<=0){c.ev=.05;const u=(t-T.roll)/(T.flat-T.roll);fl(-w*.7+w*1.6*u*u*(3-2*u),-.12,1.1);fl(-w*.7+w*1.6*u*u*(3-2*u),-1.8,.8)}
+ at(T.beam-.04,()=>{P.actT=.42;tentSnd('bois')});
+ T.peg.forEach((a,i)=>at(a,()=>{tentSnd(330+i*38);fl(i%2?.86:-.86,i<2?-.2:-1.5,i%2?.8:-.8)}));
+ /* il recule en tirant sur la corde */
+ if(t>=T.pull&&t<T.up){const u=(t-T.pull)/(T.up-T.pull);P.mv=!!c.sd;P.ph=Math.max(0,8-u*8);if(c.sd)P.z=c.z0+.48*u*(2-u)}
+ at(T.pull,()=>tentSnd('toile'));
+ at(T.snap,()=>{P.mv=false;tentSnd('claque');tentSnd('pouf');/* la poussière sort de sous les bords */for(let i=0;i<7;i++){for(const a of[-1,1])fl(a*(.86+Math.random()*.16),-1.8+i*.27+Math.random()*.2,a*(1.4+Math.random()*2),Math.random()*.09)}for(let i=0;i<5;i++)fl(-.7+i*.35,-.12,(i-2)*.7,.03)});
+ at(T.turn,()=>{const b=c.sd>0?'left':'right';P.dir=c.sd?b:0;P.face=c.sd?-c.sd*Math.PI/2:0});
+ at(T.turn+.1,()=>{P.dir=0;P.face=0;anReact(P,'fier')});
+ at(T.still,()=>{o.lift=0;c.ok=1});
+ if(t>=T.end)tentEnd(o,c.fin)}
+function tentDraw(c,L){if(c.ok)return;const t=c.t;if(c.rm)c.s=c.art.soft(t);else{if(t<0)return;const X=(P.x-c.x)*TW+TENTE.OX,Y=(P.z-c.z+c.o.d/2)*TD+TENTE.OY;c.s=c.art.draw(t,{from:X,rope:c.sd?[X,Y-15]:null})}
+ L.push({key:c.z,s:c.s,wx:c.x,wz:c.z-c.o.d/2})}
 /* ===== 8 maisons : chaque agrandissement a son propre dessin, de plus en plus unique =====
    tente → cabane en rondins → chaumière → maisonnette à pignon → maison à colombages → grande maison à étage → demeure à tourelle → manoir */
 const HZ={snow:'#f4f6fc',stone:'#b4aa9c',dark:'#5a3a2a',wood:'#8a5a3a',gold:'#f0c040',glass:'#5a6a88'};
@@ -6958,7 +6994,7 @@ function cineUpgrade(){const h=H(),nx=HOMES[h.lv+1];if(!nx)return;h.pend=h.lv+1;
   ()=>{})}
 function cineFace(){const[x,z,w,d]=homeFoot();const a=cine.a;a.face=Math.atan2(x+w/2-a.x,z+d/2-a.z)}
 function cineSpark(x,y,z,n,cols){for(let i=0;i<n;i++)cine.fx.push({x,y,z,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,vz:(Math.random()-.5)*1.5,t:0,l:.5+Math.random()*.4,c:cols[i%cols.length]})}
-function cineTick(dt){if(!cine)return;const c=cine,a=c.a;c.t+=dt;c.s+=dt;c.flash=Math.max(0,c.flash-dt*1.6);a.act=Math.max(0,a.act-dt);a.joy=Math.max(0,a.joy-dt);
+function cineTick(dt){if(!cine)return;if(cine.tent){const c=cine.tent;try{tentTick(c,dt)}catch(e){console.error(e);if(cine)tentEnd(c.o,c.fin)}return}const c=cine,a=c.a;c.t+=dt;c.s+=dt;c.flash=Math.max(0,c.flash-dt*1.6);a.act=Math.max(0,a.act-dt);a.joy=Math.max(0,a.joy-dt);
  for(const f of c.fx){f.t+=dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt;f.vy-=9*dt}c.fx=c.fx.filter(f=>f.t<f.l);
  if(c.bub&&(c.bub[1]-=dt)<=0)c.bub=null;
  const st=c.q[c.st];if(!st){cineEnd();return}const next=()=>{c.st++;c.s=0};
@@ -6974,14 +7010,14 @@ function cineTick(dt){if(!cine)return;const c=cine,a=c.a;c.t+=dt;c.s+=dt;c.flash
  if(st[0]==='shine'){if(c.s<=dt){a.joy=.9;P.joyT=.9;cineFace()}c.shine=c.s/st[1];if(Math.random()<dt*8){const[x,z,w,d]=homeFoot();cineSpark(x+Math.random()*w,1.5+Math.random()*2.5,z+d*.7,1,['#fff8dc','#ffffff'])}if(c.s>=st[1]){c.shine=-1;next()}return}}
 function cineEnd(){const lv=cine.lv;cine=null;sync();save();const n=HOMES[lv][0];
  say(ARTI,[`Ta maison est devenue : ${n.toLowerCase()} ! Toute neuve et toute brillante.`,...(HROOMS[lv]>HROOMS[lv-1]?[`Dedans, j’ai monté ${HPLAN[lv].length>HPLAN[lv-1].length?'un étage et ':''}de nouvelles cloisons : ${homeInfo(lv)}.${HPLAN[lv].length>1?' Marche sur l’escalier pour changer d’étage.':''}`]:[]),HOMES[lv+1]?`Prochaine étape : ${HOMES[lv+1][0].toLowerCase()}, quand tu auras ${nFr(homeCost(lv+1))} pièces. À la prochaine !`:'C’est la plus belle maison du bourg. Bravo !'])}
-function cineDraw(L,t){if(!cine)return;const a=cine.a,A=artiS[dirOf(a.face)];const sp=a.joy>0?A.joy[Math.floor((1-a.joy/.9)*8)%4]:a.act>0?A.act[Math.min(3,Math.floor((1-a.act/.42)*4))]:a.mv?A.walk[Math.floor(a.ph)%8]:A[Math.floor(t*3)%8];L.push({key:a.z,s:sp,wx:a.x,wz:a.z,ch:1,bob:a.joy>0?Math.round(Math.sin((1-a.joy/.9)*Math.PI)*5):0})}
+function cineDraw(L,t){if(!cine)return;if(cine.tent){const c=cine.tent;try{tentDraw(c,L)}catch(e){/* jamais bloquer : la vraie tente se montre tout de suite */console.error(e);c.ok=1;c.o.lift=0}return}const a=cine.a,A=artiS[dirOf(a.face)];const sp=a.joy>0?A.joy[Math.floor((1-a.joy/.9)*8)%4]:a.act>0?A.act[Math.min(3,Math.floor((1-a.act/.42)*4))]:a.mv?A.walk[Math.floor(a.ph)%8]:A[Math.floor(t*3)%8];L.push({key:a.z,s:sp,wx:a.x,wz:a.z,ch:1,bob:a.joy>0?Math.round(Math.sin((1-a.joy/.9)*Math.PI)*5):0})}
 /* étincelles, bulle du facteur Cheval, flash blanc et reflet qui balaie la maison neuve */
-function cineFx(W2S,t){if(!cine)return;const c=cine;
+function cineFx(W2S,t){if(!cine||cine.tent)return;const c=cine;
  if(c.shine>=0){const o=homeObj();if(o){const[sx,sy]=W2S(o.x+o.w/2,0,o.z+o.d/2);const X=sx-o.s.ax,Y=sy-o.s.ay;const f=(c.shine*2)%1;sprShine(cx,o.s,X,Y,1,f,.7);for(let i=0;i<7;i++){const a=Math.max(0,Math.sin(t*5+i*1.7));twinkle(cx,Math.round(X+o.s.w*(.15+.7*((i*37%10)/10))),Math.round(Y+o.s.h*(.15+.6*((i*53%10)/10))),2,a)}}}
  for(const f of c.fx){const[sx,sy]=W2S(f.x,f.y,f.z);cx.globalAlpha=1-f.t/f.l;cx.fillStyle=f.c;cx.fillRect(sx-1,sy-1,2,2)}cx.globalAlpha=1;
  if(c.bub){const[sx,sy]=W2S(c.a.x,2.5,c.a.z);cx.font="10px Tiny5,'Pixelify Sans'";const tw=Math.round(cx.measureText(c.bub[0]).width)+12,X=Math.round(sx-tw/2),Y=sy-14;cx.fillStyle='rgba(30,20,30,.5)';cx.fillRect(X+1,Y+1,tw,15);cx.fillStyle='#fff8ec';cx.fillRect(X,Y,tw,15);cx.fillRect(sx-2,Y+15,4,3);cx.fillStyle='#3a2a30';cx.textAlign='center';cx.fillText(c.bub[0],sx,Y+11);cx.textAlign='left'}
  if(c.flash>0&&!RM){cx.fillStyle=`rgba(255,255,255,${c.flash*.8})`;cx.fillRect(0,0,VW,VH)}}
-function camTarget(){if(inShop())return shCam();if(grdRide())return grdCam();if(cine){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){if(cove())return[(ICX+(P.x-ICX)*.88)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.88)*TD-VH*.5];/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
+function camTarget(){if(inShop())return shCam();if(grdRide())return grdCam();if(cine&&!cine.tent){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){if(cove())return[(ICX+(P.x-ICX)*.88)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.88)*TD-VH*.5];/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
  return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD+SEA_S+barPx()-VH)]}
 /* au sud du Bourg, la caméra descend assez pour que la plage et l'eau restent au-dessus de la barre du bas ; la mer continue sous la carte (seaSouth) */
@@ -8596,6 +8632,8 @@ const AN_RX={
   if(p==='bougon'){R.eye=u<.5?'bougon':'';R.mouth=u<.5?'plat':'sourire';R.hy=u<.14?-1:Math.round(anHop(u,.2,.5,2));return}
   R.eye=u<.82?'joie':'';R.mouth=u<.5&&p!=='doux'?'rire':'sourire';if(u<.07||u>.9){R.sq=1;return}R.k=['5_9','6_2'][Math.floor((u-.07)*(p==='vif'?9.6:7.2))%2];R.bob=p==='vif'?anHop(u,.07,.3,3):0}},
  surpris:{d:1.3,em:'!',f(R,u){if(u<.45){R.eye='grand';R.mouth='o';R.bob=anHop(u,0,.22,5);R.ty=R.hy=u<.3?-1:0;R.sq=u>.22&&u<.29?2:0}else if(u<.62){R.eye='ferme';R.mouth='o';R.hy=R.ty=1}else{R.eye='joie';R.mouth='sourire'}}}};
+/* le joueur, devant ce qu'il vient de bâtir : mains sur les hanches, un hochement, rien de plus */
+AN_RX.fier={d:1.7,f(R,u){R.eye=u<.62?'joie':'';R.mouth=u<.1?'':'sourire';if(u>.07&&u<.8)R.k='3_9';R.sq=u<.07||u>.27&&u<.32?1:0;R.bob=RM?0:Math.round(anHop(u,.07,.2,1.6))}};
 function anReact(e,k,hold){if(!e)return;const t=performance.now()/1000,a=anSt(e,t);a.re={k,t,hold:hold||null};a.mi=null;if(AN_RX[k].em)a.em={k:AN_RX[k].em,t,e:t+Math.min(2.6,AN_RX[k].d)}}
 function anEm(a,k,t,d){a.em={k,t,e:t+(d||1.6)}}
 /* petites habitudes au repos. s : -1 ou 1, tiré à chaque fois ; q : secondes écoulées */
