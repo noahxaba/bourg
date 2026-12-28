@@ -1142,6 +1142,7 @@ button:disabled{cursor:default}
 #app[data-welcome="tent"] #lgrid,#app[data-welcome="wood"] #s_pho,
 #app[data-welcome]:not([data-neighbor]) #nook{display:none!important}
 #side #s_all{font:700 12px/1.1 system-ui,sans-serif;min-height:44px;background:#fff7e2;color:#593846}
+.horizon{text-align:center}.horizon canvas{display:block;width:100%;max-width:480px;margin:auto;border-radius:12px;image-rendering:pixelated}.horizon button{min-height:44px;margin:4px}#tuto.arrival button.rise{width:100%;background:#ffeac4;color:#75452d;box-shadow:none}#tuto.arrival button.rise canvas{width:19%;margin:0}
 </style>
 </head>
 <body>
@@ -3846,15 +3847,15 @@ function postTab(B){
  red.append(inn);B.append(red,del('p','mbNote','Le facteur passe de temps en temps, avant ta première visite du jour.'))
 }
 const mbGiftIc=()=>{const c=pick(IC.gift);c.style.cssText='width:32px';return c};
-function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={poste:[['poste','Boîte aux lettres']],profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={horizon:[['horizon','Un bourg possible']],poste:[['poste','Boîte aux lettres']],profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  $('sheet').classList.toggle('prefs',tab==='profil'||tab==='opt');const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='carnet'||tab==='infos';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft'){craftCat=S&&(S.tuto===3||S.tuto===5)?'deco':null;craftRes=null}
   $('tabs').replaceChildren(...groups[tab].map(([k,l])=>{const b=document.createElement(groups[tab].length<2?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(groups[tab].length>1){b.setAttribute('aria-pressed',String(k===tab));b.onclick=()=>openSheet(k)}return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.classList.remove('ciel');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
- if(tab==='poste')postTab(B);
+ if(tab==='poste')postTab(B);if(tab==='horizon')horizonTab(B);
  if(tab==='sac')invTab(B,h3,p);
 
  if(tab==='objectifs'){if(was!==tab){if(!achGo)achPro=0;goalView=goalGo||'day';achCat='tous';achSel=achGo}goalGo=achGo=null;goalsTab(B,h3,p)}
- if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='frimas')friShopTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);h3('Ton anniversaire');postBirthdayUI(B);medTab(B,h3,p);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);
+ if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='frimas')friShopTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){B.append(btn('Voir la transformation du bourg',()=>openSheet('horizon')));h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);h3('Ton anniversaire');postBirthdayUI(B);medTab(B,h3,p);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);
  if(tab==='craft')craftTab(B,h3,p);if(tab==='planter')plantTab(B,h3,p);
  if(tab==='deco'){const ks=Object.keys(S.dinv).filter(k=>S.dinv[k]>0);h3(`Charme du bourg : ${charm()} · ${RANKS[rankI()][0]}`);if(!ks.length)p('Tu n’as aucune décoration. Fabrique-en à ton établi !');
   const gr=document.createElement('div');gr.className='grid';for(const k of ks){const c=document.createElement('div');c.className='cell';c.append(pick(decoThumb(k)));const b=document.createElement('b');b.textContent='×'+S.dinv[k];c.append(b,document.createTextNode(DECO[k][0]));c.onclick=()=>{closeSheet();startDeco(k)};gr.append(c)}B.append(gr);
@@ -6542,6 +6543,72 @@ function arrivalPlace(k){
  sfx.sel();startDeco(k);
  if(edOn())dmode.arrival=k
 }
+/* C5 — carte postale inspirée du plan-du-bourg du teaser, sans charger de partie. */
+function horizonTab(B){
+ const [c,g]=mk(320,238),note=del('p',''),h=H(),wall=h.wall,roof=h.roof;
+ c.setAttribute('role','img');c.setAttribute('aria-label','De la tente au manoir, entre la grande roue et le jardin japonais');
+ const rect=(color,...args)=>{g.fillStyle=color;g.fillRect(...args)};
+ const oval=(color,x,y,a,b)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+ const stamp=(im,x,y,w,height=w)=>{
+  const r=Math.min(w/im.width,height/im.height),a=Math.round(im.width*r),b=Math.round(im.height*r);
+  oval('#35543445',x,y,a*.42,3);g.drawImage(im,x-(a>>1),y-b,a,b)
+ };
+ const art=(k,...args)=>stamp(decoThumb(k),...args);
+ const stages=['Une tente, un bout de prairie.','Un toit et une allée.','La place prend vie.','La fête arrive à l’ouest.','À l’est, les cerisiers fleurissent.','Les premières lumières du soir.'];
+ function draw(n){
+  note.textContent=stages[n];
+  rect('#ffe4aa',0,0,320,238);
+  oval('#fff6d5',211,26,17,17);
+  for(let i=0;i<10;i++)oval('#87b59a',i*40,65,41,20+(i*17%27));
+  rect('#aad171',0,59,320,179);
+  for(let i=0;i<200;i++)rect(i%5?'#90bc62':'#ffe99a',i*73%320,63+i*i*7%167,3,2);
+  if(n){
+   rect('#eacc91',146,123,28,115);rect('#f8dfaa',150,123,20,115);
+   if(n>=2){rect('#f6d79e',0,131,320,13);oval('#ca8e6e',160,162,82,35);oval('#f5d399',160,161,78,32)}
+  }
+  if(n>=3){art('grande_roue',49,102,93);art('ballon',93,102,25);art('carrousel',41,144,61);art('ev_lampions',78,149,43)}
+  if(n>=4){
+   oval('#fce0a2',274,124,48,21);oval('#6bcac5',274,124,44,18);
+   art('j_pagode',280,98,61,89);art('j_grand_sakura',228,102,72);art('j_pont',280,139,52);art('j_portique',232,145,44);art('j_sakura',308,158,51)
+  }
+  stamp(homeImg([0,2,4,5,6,7][n],wall,roof),160,126,n?100:67,100);
+  if(n>=2){
+   art('kiosque',208,161,46);art('fontaine',160,174,49);art('beffroi',93,187,45,73);
+   for(const x of [126,194]){art('bac_fleurs',x,153,22);art('reverbere',x,188,28,39)}
+  }
+  for(let x=0;x<320;x+=4){
+   const y=215+Math.round(5*Math.cos(x*.054));
+   rect('#f6dc9c',x,y-9,4,40);rect('#e3fff1',x,y,4,30);rect('#58b8bc',x,y+3,4,30)
+  }
+  if(n>=2)for(let y=201;y<238;y+=5)rect('#bb825e',140,y,40,4);
+  if(n===5){
+   rect('#41276955',0,0,320,238);
+   for(const x of [126,194,61,94]){
+    const y=x===126||x===194?157:124;
+    for(const a of [23,15,9])oval('#ffcc513b',x,y,a,a);
+    oval('#fff1aa',x,y,3,3)
+   }
+  }
+ }
+ let frame=0;
+ const action=btn('Voir le résultat',()=>{if(frame){cancelAnimationFrame(frame);end()}else play()});
+ function end(){frame=0;draw(5);action.textContent='Revoir la transformation'}
+ function play(){
+  let last=-1,start;
+  action.textContent='Voir le résultat';
+  function tick(t){
+   if(!c.isConnected||sheet!=='horizon')return;
+   start??=t;const n=Math.floor((t-start)/1100);
+   if(n>=5)return end();
+   if(last!==n){last=n;draw(n)}
+   frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ const card=del('div','horizon');
+ card.append(c,note,action,btn('Retour',closeSheet),del('p','','Exemple d’aménagement inspiré du teaser. À toi de choisir ce que deviendra ton bourg.'));
+ B.append(card);if(RM)end();else play()
+}
 function arrivalPanel(el){
  if(!arrivalReady())return false;
  const v=S.vr,n=S.tuto;
@@ -6557,9 +6624,9 @@ function arrivalPanel(el){
   b.onclick=e=>{e.stopPropagation();if(S===owner&&arrivalReady()&&S.tuto===n&&arrivalKey===key)fn()};p.append(b)
  };
  if(first){
-  const row=del('div','rise'),h=H();row.setAttribute('aria-label','Aperçu de la tente au manoir');
+  const row=del('button','rise'),h=H();row.type='button';row.setAttribute('aria-label','Voir la transformation du bourg');row.onclick=e=>{e.stopPropagation();if(S===owner&&arrivalReady())openSheet('horizon')};
   for(const i of [0,3,7]){if(i)row.append('›');row.append(pick(homeImg(i,h.wall,h.roof)))}
-  el.append(row,del('div','','Tout commence par une tente.'),del('div','','Choisis ta première déco offerte.'));
+  row.append('▶ Aperçu');el.append(row,del('div','','Tout commence par une tente.'),del('div','','Choisis ta première déco offerte.'));
   for(const [id,title] of arrivalGifts)add(opts,title,()=>arrivalChoice(id),'tile',decoThumb(id));
  }else{
   el.append(del('div','',bench?'Trois bois réunis. Où veux-tu installer ton atelier ?':made?'Ta première création est prête !':'Ton cadeau est dans le sac.'));
