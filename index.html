@@ -9853,7 +9853,9 @@ function meetSpot(v){const X=Math.floor(P.x),Z=Math.floor(P.z),h=meetHouse(MEET.
  for(let z=Z-2;z<=Z+2;z++)for(let x=X-3;x<=X+3;x++){const a=x+.5,c=z+.5,d=Math.hypot(a-P.x,c-P.z);if(!inb(x,z)||d<1.15||d>2.6||!lifeTile(x,z)||gnd[ix(x,z)]===BR||lifeTaken(v,a,c)||VR&&Math.hypot(VR.x-a,VR.z-c)<1||!lifeSee([P.x,P.z],[a,c]))continue;
   const e=c-P.z;let s=Math.abs(d-1.6)*3+(e>.4?e*3.4:Math.abs(e)*1.3)+Math.hypot(a-v.x,c-v.z)*.12+(meetHid(x,z)?6:0);if(h&&Math.hypot(a-h[0],c-h[1])<1.7)s+=2.5;if(s<b){b=s;at=ix(x,z)}}
  return at}
-function meetRoute(m){const v=m.v,x=Math.floor(v.x),z=Math.floor(v.z),p=meetSpot(v);if(p<0||!lifeTile(x,z))return false;lifeFlood(x,z);if(FD[p]>=1e9)return false;m.px=P.x;m.pz=P.z;lifeGo(v,{p,f:0,q:'voisin'});v.mid=0;return true}
+function meetRoute(m,re){const v=m.v,x=Math.floor(v.x),z=Math.floor(v.z),p=meetSpot(v);if(p<0||!lifeTile(x,z))return false;lifeFlood(x,z);if(FD[p]>=1e9)return false;m.px=P.x;m.pz=P.z;const X=v.x,Z=v.z;if(!re){lifeGo(v,{p,f:0,q:'voisin'});v.mid=0;return true}
+ /* il a buté sur un coin : il se recentre sur sa case avant de repartir */
+ v.x=x+.5;v.z=z+.5;lifeGo(v,{p,f:0,q:'voisin'});v.mid=0;v.x=X;v.z=Z;if(v.nx){v.route.push(v.nx);v.nx=[x+.5,z+.5];lifePop(v)}return true}
 /* il ne surgit jamais : il part d'où il est si on le voit, sort de chez lui si on voit sa porte, sinon il entre dans l'écran par le chemin qu'il aurait pris */
 function meetFrom(m){const v=m.v,p=meetSpot(v);if(p<0)return false;const inside=!v.out||v.gal||v.door;if(!inside&&meetSeen(v.x,v.z)){m.s='voir';return true}
  const[hx,hz]=vilHome(v),sx=inside?hx:v.x,sz=inside?hz:v.z;let q=ix(Math.floor(sx),Math.floor(sz));lifeFlood(p%MW,(p/MW)|0);
@@ -9892,7 +9894,7 @@ function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
  if(m.s==='voir'){v.face=Math.atan2(P.x-v.x,P.z-v.z);if(m.u>T.voir){m.s='vient';m.u=0}return}
  if(m.s==='vient'){if((m.all+=dt)>26)return meetEnd(false);const a=anSt(v,performance.now()/1000);a.wl=a.lt+.3;a.wg=a.lt+9;
   const go=v.tgt||v.nx||v.route&&v.route.length;if(near<1.45&&!P.mv&&lifeSee([v.x,v.z],[P.x,P.z])&&Math.abs(v.x-P.x)>.7||v.st>.6&&near<1.7||!go&&m.px!==undefined&&near<2.8){v.tgt=v.nx=v.route=null;m.s='pose';m.u=0;v.face=Math.atan2(P.x-v.x,P.z-v.z);meetHero(v.x,v.z);return}
-  m.rt=(m.rt||0)-dt;if(!go||Math.hypot(P.x-m.px,P.z-m.pz)>1.2){if(m.rt<=0){m.rt=.5;if(!meetRoute(m)&&!go&&++m.try>8)return meetEnd(false);return}if(!go)return}
+  m.rt=(m.rt||0)-dt;if(!go||Math.hypot(P.x-m.px,P.z-m.pz)>1.2){if(m.rt<=0){m.rt=.5;const ok=meetRoute(m,!go&&m.go);m.go=1;if(!go&&(++m.try>16||!ok&&m.try>8))return meetEnd(false);return}if(!go)return}
   if(!v.tgt){lifePop(v);return}
   /* il part tranquillement, presse un peu le pas s'il est loin, et ralentit en arrivant */
   const s=lifeOf(v).s,d=near-1.5;lifeStep(v,dt*clamp(s*1.35,1.3,2.1)/s*Math.min(1,.4+m.u*1.3)*(d<.9?clamp(.5+d*.6,.5,1):1+Math.min(.7,Math.max(0,d-3)*.12)));return}
