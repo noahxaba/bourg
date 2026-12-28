@@ -134,8 +134,8 @@ function joue(o){
   const cw=Math.ceil(W/PX),ch=Math.ceil(H/PX);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;g.imageSmoothingEnabled=false}else if(m.plein&&(m.cd=(m.cd||0)+dt)<.08)return;/* plein écran : les nuages respirent doucement, 12 fois par seconde */m.cd=0;g.clearRect(0,0,cw,ch);
   const bx=(W-fw)/2,by=(H-fh)/2,r=li(14,Math.max(by>20||bx>20?34:26,fw/NX*.64,fh/NY*.64),u)*Math.min(1,s);
   if(pop){/* la bulle éclate en petits morceaux */for(let i=0;i<16;i++){const a=i/16*6.283+h(i)*.3,d=li(.9,1.45,pop);const x=(X+k/2+Math.cos(a)*k*.62*d)/PX,y=(Y+l/2+Math.sin(a)*l*.66*d)/PX,q=disque((6+h(i+9)*5)*(1-pop)/PX*1.6,i%3?C.clair:C.ombre);g.drawImage(q,Math.round(x)-q.r,Math.round(y)-q.r)}return}
-  /* les petites bulles montent de la tête */
-  if(u<.5&&m.ph!=='pop')[[0,3.5,-6,0],[.16,5.5,-20,7],[.32,8,-37,17]].forEach(([a,q,dy,dx],i)=>{const z=cl((m.all-a)/.14)*(1-u*2);if(z<=0)return;const x=(hx+dx*cl((cx0-hx)/34,-1,1))/PX,y=(hy+dy+(o.rm?0:Math.sin(m.all*2.6+i)*1.2))/PX;for(const[c,e,d]of[[C.bord,1,0],[C.ombre,0,0],[C.clair,-.7,-.5]]){const b=disque(q*z/PX+e,c);g.drawImage(b,Math.round(x+d)-b.r,Math.round(y+d)-b.r)}});
+  /* les petites bulles montent de la tête ; elles s'effacent dès que le nuage grandit et ne se posent jamais sur l'image */
+  if(u<.1)[[0,3.5,-6,0],[.16,5.5,-20,7],[.32,8,-37,17]].forEach(([a,q,dy,dx],i)=>{const z=cl((m.all-a)/.14)*(1-u*10);if(z<=0)return;const x=(hx+dx*cl((cx0-hx)/34,-1,1))/PX,y=(hy+dy+(o.rm?0:Math.sin(m.all*2.6+i)*1.2))/PX;if(s>.05&&x*PX>X-q&&x*PX<X+k+q&&y*PX>Y-q&&y*PX<Y+l+q)return;for(const[c,e,d]of[[C.bord,1,0],[C.ombre,0,0],[C.clair,-.7,-.5]]){const b=disque(q*z/PX+e,c);g.drawImage(b,Math.round(x+d)-b.r,Math.round(y+d)-b.r)}});
   if(s>.05)nuage(g,cw,ch,{x:X/PX,y:Y/PX,w:k/PX,h:l/PX,r:r/PX,dx:r*li(.35,bx>20?.12:1.25,u)/PX,dy:r*li(.35,by>20?.3:1.25,u)/PX,c:coin/PX,u:cl(u*1.3),b:cl((u-.6)/.4)**2*(Math.max(bx,by)+60)/PX},m.all,o.rm)}
  requestAnimationFrame(image)}
 return{mot,prep,amorce,joue,plein:()=>!!on&&on.plein,get on(){return !!on},get etat(){return on}}
