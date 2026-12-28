@@ -41,8 +41,8 @@ Le dépôt est volontairement minimal : pas de framework, pas de build, pas de d
 | `iles.js` | Paysages des quatre îles au choix en début de partie (`window.ILES`, appelé par `iles()`), mode d’emploi en tête du fichier. Que du dessin : le choix lui-même est dans `index.html` (`cinIsle`). |
 | `tente.js` | Dessin et rythme de l'installation de la tente (`window.TENTE`) : aucun texte, aucune règle. La scène est lancée par `tentShow` dans `index.html`. |
 | `titre.js` | Paysage de l'écran titre (horizon, ciel, mer au loin, premier plan, rouge-gorge) et passage au jeu, mode d'emploi en tête du fichier. Que du dessin : sans lui, le jeu garde l'ancienne vue. |
-| `joies.js` | Dessin et rythme des premières satisfactions (`window.JOIES`) : récolte, fabrication, décoration posée, niveau, amitié. Aucun texte, aucune règle. Lancé par les fonctions `sat…` dans `index.html`. |
 | `vivant.js` | Vie sauvage et réactions du sol au Bourg (`window.VIVANT`, chargé par `viv()`) : oiseaux, papillons, abeilles, libellules, canards, chouette, lucioles, brins foulés, éclaboussures, mode d’emploi en tête du fichier. Que du dessin : ni gain, ni collision, ni sauvegarde ; sans lui, le jeu tourne comme avant. |
+| `joies.js` | Dessin et rythme des premières satisfactions (`window.JOIES`) : récolte, fabrication, décoration posée, niveau, amitié. Aucun texte, aucune règle. Lancé par les fonctions `sat…` dans `index.html`. |
 | `polices/` | Tiny5 et Pixelify Sans (licence libre OFL), servies par le jeu : elles marchent hors ligne. Ne plus appeler Google Fonts. |
 | `docs/charte.md` | Charte visuelle (à respecter pour tout graphisme ou écran). |
 | `docs/planche-personnage.png` | Planche de référence du personnage. |
@@ -68,7 +68,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v266`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v267`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
