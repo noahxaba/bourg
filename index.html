@@ -1185,6 +1185,7 @@ button:disabled{cursor:default}
 <script async src="dialogues.js"></script>
 <script async src="relations.js"></script>
 <script async src="rencontre.js"></script>
+<script async src="reve.js"></script>
 <script async src="quotidien.js"></script>
 <script async src="secrets.js"></script>
 <script async src="lettres.js"></script>
@@ -3373,12 +3374,12 @@ const SYS={name:''};
 const D={on:false,who:null,pages:[],i:0,shown:0,last:0,choices:null,sel:0,after:null};
 const dlg=$('dlg'),chEl=$('ch'),por=$('por').getContext('2d');por.imageSmoothingEnabled=false;
 let dlgBye=0;const dlgStay=()=>{clearTimeout(dlgBye);dlgBye=0;dlg.classList.remove('bye')};
-function say(who,pages,after){dlgStay();for(const el of [dlg,chEl])el.classList.remove('confirm','dangerous');$('dlgEnd').hidden=true;D.art=null;D.on=true;D.who=who;D.pages=[].concat(pages);D.i=0;D.shown=0;D.last=0;D.choices=null;D.after=after||null;dlg.hidden=false;dlg.classList.add('np');/* plus de portrait pendant les dialogues (demande de Noah) */D.ready=performance.now()+160;
+function say(who,pages,after,suite){dlgStay();for(const el of [dlg,chEl])el.classList.remove('confirm','dangerous');$('dlgEnd').hidden=true;D.art=null;D.on=true;D.who=who;D.pages=[].concat(pages);D.i=0;D.shown=0;D.last=0;D.choices=null;D.after=after||null;D.suite=!!suite;dlg.hidden=false;dlg.classList.add('np');/* plus de portrait pendant les dialogues (demande de Noah) */D.ready=performance.now()+160;
  $('dn').textContent=who.name;$('dh').replaceChildren();$('dr').textContent='';if(who.gn){const n=who.gn;$('dr').textContent=n.r}else if(who.id){const l=flvl(who);$('dh').append(friendBar(who));$('dr').textContent=`Amitié niv. ${l} · ${TIERS[tier(who)]} · ${who.pers}`}
  chEl.hidden=true;let hue=0;for(const c of who.name||'')hue=(hue*31+c.charCodeAt(0))%5;dlg.dataset.voice=hue;dlgPage();sync()}
 function dlgPage(){
  const cur=D.pages[D.i]||'';D.printed=0;D.pause=0;$('dtLine').textContent='';$('dtTail').textContent=cur;$('dt').scrollTop=0;
- $('dlgEnd').hidden=$('more').hidden=true;dlg.classList.toggle('finPage',!D.choices&&D.i===D.pages.length-1&&!!(D.who.gn||D.who.id))
+ $('dlgEnd').hidden=$('more').hidden=true;dlg.classList.toggle('finPage',!D.choices&&!D.suite&&D.i===D.pages.length-1&&!!(D.who.gn||D.who.id))
 }
 function dlgPrint(cur){
  const n=Math.floor(D.shown);if(n===D.printed)return;
@@ -3878,7 +3879,7 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
  if(tab==='sac')invTab(B,h3,p);
 
  if(tab==='objectifs'){if(was!==tab){if(!achGo)achPro=0;goalView=goalGo||'day';achCat='tous';achSel=achGo}goalGo=achGo=null;goalsTab(B,h3,p)}
- if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='frimas')friShopTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){B.append(btn('Revoir le rêve du bourg',()=>{closeSheet();welcomeDream()}));if(S.isl&&S.intro&&!tutoDone())B.append(btn('Jouer sans guide',()=>{closeSheet();vrLeave()}));h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);h3('Ton anniversaire');postBirthdayUI(B);medTab(B,h3,p);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);
+ if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='frimas')friShopTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){B.append(btn('Revoir le rêve du bourg',()=>{closeSheet();dreamAgain()}));if(S.isl&&S.intro&&!tutoDone())B.append(btn('Jouer sans guide',()=>{closeSheet();vrLeave()}));h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);h3('Ton anniversaire');postBirthdayUI(B);medTab(B,h3,p);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);
  if(tab==='craft')craftTab(B,h3,p);if(tab==='planter')plantTab(B,h3,p);
  if(tab==='deco'){const ks=Object.keys(S.dinv).filter(k=>S.dinv[k]>0);h3(`Charme du bourg : ${charm()} · ${RANKS[rankI()][0]}`);if(!ks.length)p('Tu n’as aucune décoration. Fabrique-en à ton établi !');
   const gr=document.createElement('div');gr.className='grid';for(const k of ks){const c=document.createElement('div');c.className='cell';c.append(pick(decoThumb(k)));const b=document.createElement('b');b.textContent='×'+S.dinv[k];c.append(b,document.createTextNode(DECO[k][0]));c.onclick=()=>{closeSheet();startDeco(k)};gr.append(c)}B.append(gr);
@@ -3981,6 +3982,7 @@ function adviceChat(v,stories){
 function firstVisit(v){
  const a=S.vr;if(!a?.arrival||!v.hab||isNoah(v)||S.city||S.isle)return null;
  if(a.neighbor){
+  if(v.id===a.neighbor&&a.rv===2&&!a.plan&&S.tuto>=9){a.rv=3;a.metDay=S.day;save();return 'Alors, ce bourg ? On en reparle demain, tous les deux. Tu veux qu’on se retrouve où ?'}
   if(v.id!==a.neighbor||a.recalled||!a.plan||S.day<=a.metDay)return null;
   a.recalled=true;save();
   return a.plan==='water'?'J’ai fait un tour au bord de l’eau. La meilleure place est encore libre. Je t’ai gardé le rocher plat.':H().lv?'Je suis passé devant chez toi. La tente a poussé plus vite que mes tomates ! Tu me gardes une chaise devant la porte ?':'J’ai fait le tour de ta tente. Il y a de la place pour deux chaises. Trois, si le troisième apporte la sienne.'
@@ -6525,7 +6527,7 @@ function guideGoal(){const n=S.tuto;if(!S.intro||n<2||n===4||n>=9||S.city||S.isl
  const b=decos.find(d=>d.k==='etabli');if(n!==2&&guideCan())return b?{x:b.x+1,z:b.z+.5,y:1.5}:null;if(n!==2&&!b)return null;
  /* le plus proche en marchant, pas à vol d'oiseau : jamais un arbre de l'autre côté de l'eau */
  const px=Math.floor(P.x),pz=Math.floor(P.z),fl=lifeTile(px,pz);if(fl)lifeFlood(px,pz);let t=null,bd=1e9;for(const o of objs.values())if(o.kind==='tree'&&o.s&&o.x<OW&&!treeYoung(o)&&!(S.cd[o.key]>gt())){let d=Math.hypot(o.x+.5-P.x,o.z+.5-P.z);if(fl){let m=1e9;for(let z=-1;z<=1;z++)for(let x=-1;x<=1;x++)if(inb(o.x+x,o.z+z))m=Math.min(m,FD[ix(o.x+x,o.z+z)]);d=m}if(d<bd){bd=d;t=o}}return t&&{x:t.x+.5,z:t.z+.5,y:3.1}}
-function guideMark(W2S,t){if(!S||S.vr?.arrival&&S.tuto===2&&!S.vr.gift||tutoDone()||D.on||sheet||dmode||pmode||lvOn||fading||cine||fsh||phoNo())return;if(t-guideGt>.8||t<guideGt){guideGt=t;guideG=guideGoal()}const g=guideG;if(!g||ctxT&&g.y===1.5&&ctxT.k==='etabli')return;
+function guideMark(W2S,t){if(!S||dreamHush()||tutoDone()||D.on||sheet||dmode||pmode||lvOn||fading||cine||fsh||phoNo())return;if(t-guideGt>.8||t<guideGt){guideGt=t;guideG=guideGoal()}const g=guideG;if(!g||ctxT&&g.y===1.5&&ctxT.k==='etabli')return;
  const[gx,gy]=W2S(g.x,g.y,g.z),/* jamais sous les boutons de gauche et de droite */y=clamp(gy,150,VH-230),mg=y<345?1:0,x=clamp(gx,mg?100:24,VW-(mg?90:24)),out=Math.hypot(gx-x,gy-y)>10,b=RM?0:Math.round(Math.abs(Math.sin(t*3.4))*5);cx.save();cx.translate(Math.round(x),Math.round(y));if(out)cx.rotate(Math.round(Math.atan2(gy-y,gx-x)/(Math.PI/4))*Math.PI/4-Math.PI/2);cx.translate(0,-b);
  for(const[c,e]of[['#5a3a28',2],['#ffd36b',0]]){cx.fillStyle=c;cx.fillRect(-3-e,-18-e,6+e*2,8+e*2);for(let i=0;i<5;i++)cx.fillRect(-(10-i*2)-e,-10+i*2-e,(10-i*2)*2+e*2,2+e*2)}cx.fillStyle='#fff4d6';cx.fillRect(-3,-18,2,8);cx.fillRect(-10,-10,8,2);cx.restore()}
 // L’étape enregistrée suffit à reprendre la conclusion après une fermeture du jeu.
@@ -6566,142 +6568,73 @@ const calm=()=>!firstDay()||(S.vr?.arrival?paceRest<=0&&paceReady():performance.
 function tutoDone(){return !S||S.tuto===undefined||S.tuto>=9}
 const UNLOCK={carnet:[2,'le Carnet (au-dessus de l’Inventaire) : tes habitants, et les poissons et insectes à collectionner selon l’heure et la saison'],pet:[2,'']};
 function unl(k){return true}
-/* C1/C2 — du premier toit au premier objet. Le choix reste facultatif. */
-const arrivalGifts=[['bac_fleurs','Jardinière'],['lanterne','Lanterne'],['ma_bouee','Bouée']];
+/* C1/C2 — du premier toit au premier objet. Le cadeau de la tente a été retiré (demande de Noah) ; `S.vr.gift` ne sert plus qu'aux parties qui l'ont déjà reçu. */
 let arrivalOwner=null,arrivalKey='';
 function arrivalReady(){
  return !!(S?.isl&&S.vr?.arrival&&S.intro&&S.tuto>=2&&S.tuto<9&&mode==='play'&&!sheet&&!D.on&&!dmode&&!pmode&&!lvOn&&!cine&&!fading&&!fsh&&!fishing&&!S.inside&&!S.isle&&!S.city&&!inShop()&&!stale)
-}
-function arrivalChoice(k){
- if(!arrivalReady()||S.tuto!==2||S.vr.gift||!arrivalGifts.some(a=>a[0]===k))return;
- const prev=S.dinv[k];S.dinv[k]=(prev||0)+1;S.vr.gift=k;
- if(!save()){delete S.vr.gift;if(prev===undefined)delete S.dinv[k];else S.dinv[k]=prev;return}
- arrivalPlace(k)
 }
 function arrivalPlace(k){
  if(!arrivalReady()||!(S.dinv[k]>0))return;
  sfx.sel();startDeco(k);
  if(edOn())dmode.arrival=k
 }
-function dreamFrame(n){
- const [c,g]=mk(320,238),{wall,roof}=H();
- const rect=(color,...args)=>{g.fillStyle=color;g.fillRect(...args)};
- const oval=(color,x,y,a,b)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
- const stamp=(im,x,y,w,height=w)=>{
-  const r=Math.min(w/im.width,height/im.height),a=Math.round(im.width*r),b=Math.round(im.height*r);
-  oval('#35543445',x,y,a*.42,3);g.drawImage(im,x-(a>>1),y-b,a,b)
- };
- const art=(k,...args)=>stamp(decoThumb(k),...args);
-  rect('#ffe4aa',0,0,320,238);
-  oval('#fff6d5',211,26,17,17);
-  for(let i=0;i<10;i++)oval('#87b59a',i*40,65,41,20+(i*17%27));
-  rect('#aad171',0,59,320,179);
-  for(let i=0;i<200;i++)rect(i%5?'#90bc62':'#ffe99a',i*73%320,63+i*i*7%167,3,2);
-  if(n){
-   rect('#eacc91',146,123,28,115);rect('#f8dfaa',150,123,20,115);
-   if(n>=2){rect('#f6d79e',0,131,320,13);oval('#ca8e6e',160,162,82,35);oval('#f5d399',160,161,78,32)}
-  }
-  if(n>=3){art('grande_roue',49,102,93);art('ballon',93,102,25);art('carrousel',41,144,61);art('ev_lampions',78,149,43)}
-  if(n>=4){
-   oval('#fce0a2',274,124,48,21);oval('#6bcac5',274,124,44,18);
-   art('j_pagode',280,98,61,89);art('j_grand_sakura',228,102,72);art('j_pont',280,139,52);art('j_portique',232,145,44);art('j_sakura',308,158,51)
-  }
-  stamp(homeImg([0,2,4,5,6,7][n],wall,roof),160,126,n?100:67,100);
-  if(n>=2){
-   art('kiosque',208,161,46);art('fontaine',160,174,49);art('beffroi',93,187,45,73);
-   for(const x of [126,194]){art('bac_fleurs',x,153,22);art('reverbere',x,188,28,39)}
-  }
-  for(let x=0;x<320;x+=4){
-   const y=215+Math.round(5*Math.cos(x*.054));
-   rect('#f6dc9c',x,y-9,4,40);rect('#e3fff1',x,y,4,30);rect('#58b8bc',x,y+3,4,30)
-  }
-  if(n>=2)for(let y=201;y<238;y+=5)rect('#bb825e',140,y,40,4);
-  if(n===5){
-   rect('#41276955',0,0,320,238);
-   for(const x of [126,194,61,94]){
-    const y=x===126||x===194?157:124;
-    for(const a of [23,15,9])oval('#ffcc513b',x,y,a,a);
-    oval('#fff1aa',x,y,3,3)
-   }
-  }
- return c
+/* ===== Le rêve du bourg =====
+   Demande de Noah : la tente à peine montée, un habitant arrive dans le vrai décor, se présente en trois phrases, ferme les yeux et rêve. Une bulle grandit, on voit le bourg grandir (deux plans du teaser, muets : la musique du jeu continue), puis retour à la réalité : au travail.
+   Image, son et rythme : reve.js. Ici, le moment et les dialogues. `S.vr.rv` : 1 = pas encore rêvé (partie neuve), 2 = rêvé, 3 = il a proposé un rendez-vous (firstVisit). Absent dans les parties d'avant : rien ne change pour elles.
+   Pas de tunnel : le joueur bouge librement tant que l'habitant n'est pas là, le dialogue tient en trois appuis, « Passer » referme le rêve. Si l'habitant n'a pas pu venir, il réessaie à la pause suivante.
+   DREAM.v = celui qui rêve ; cine={dream} bloque les commandes pendant le film, comme la pose de la tente. */
+const DREAM={v:null,try:0};
+const dreamDue=()=>!!S&&S.vr?.rv===1&&S.tuto<9;
+/* tant qu'il arrive, la consigne du bois attend ; elle revient si le joueur s'est déjà mis au travail */
+const dreamHush=()=>dreamDue()&&S.tuto===2&&!guideBois()&&DREAM.try<2;
+function dreamGo(v,fin){
+ const end=()=>{DREAM.v=null;if(cine?.dream)cine=null;setMix();sync();if(fin)fin()};
+ if(!window.REVE||REVE.on||cine)return end();
+ cine={dream:1};DREAM.v=v;P.goal=null;P.vx=P.vz=0;P.mv=false;sync();
+ try{REVE.joue({app,rm:RM,fin:end,
+  tete(){const q=DREAM.v||P,[x,y]=toCss(q.x*TW-cam.x,q.z*TD-2.05*TY-cam.y);return[x,y]},
+  bruit(n){if(n==='bulle'){tone(392,.16,'sine',.05);tone(587,.2,'sine',.035,.05)}else if(n==='grandit'||n==='rentre'){/* rien par-dessus la musique du jeu */}else if(n==='pop'){tone(260,.07,'triangle',.08);tone(720,.05,'square',.02,.01)}else tone([523,622,740][+n.slice(-1)],.09,'sine',.04)}
+ })}catch(e){console.error(e);end()}
 }
-/* Le rêve se joue sur des décors en mémoire. Aucun élément du vrai bourg ne bouge. */
-function dreamPaint(g,w,h,t,o){
- const sec=o.run?(RM?6.6:Math.min(t,6.8)):0,u=clamp(sec/6,0,1),p=u*u*(3-2*u),n=Math.min(5,Math.floor(sec/1.05));
- const z=(w/320)*(2.22-1.22*p),X=Math.round(w/2-160*z),Y=Math.round(h*.48-115*z),W=Math.round(320*z),H=Math.round(238*z);
- const sky=g.createLinearGradient(0,0,0,Math.max(1,Y));
- sky.addColorStop(0,'#83bfd3');sky.addColorStop(1,'#ffe4aa');g.fillStyle=sky;g.fillRect(0,0,w,h);
- g.fillStyle='#58b8bc';g.fillRect(0,Y+H-1,w,h);
- for(let i=0;i<75;i++){
-  const y=Y+H+3+i*37%411,x=i*71%w;
-  g.fillStyle=i%3?'#8fd6ca':'#f9eabc';g.fillRect(x+Math.round(6*Math.sin(i+sec*1.6)),y,5+i%14,2)
- }
- const mix=n===5?clamp((sec-5.25)*2,0,1):0;
- if(mix){g.fillStyle='#412769';g.globalAlpha=mix*.33;g.fillRect(0,0,w,h);g.globalAlpha=1}
- function layer(i){if(!o.frames[i])o.frames[i]=dreamFrame(i);g.drawImage(o.frames[i],X,Y,W,H)}
- const blend=RM?1:Math.min(1,(sec-n*1.05)/.34);
- if(n&&blend<1){layer(n-1);g.globalAlpha=blend}
- layer(n);g.globalAlpha=1;
- const walk=RM&&o.run?1:clamp(sec/1.75,0,1),y=148+50*walk;
- g.save();g.translate(X,Y);g.scale(z,z);
- for(const [v,x,dir] of [[P,145,'right'],[o.v,175,'left']]){
-  if(!v?.S)continue;
-  g.fillStyle='#3a2c5c44';g.beginPath();g.ellipse(x,y,8,2,0,0,7);g.fill();
-  if(!o.run)inChar(g,v.S,{dir,mood:'joie',talk:!RM&&v===o.v&&CIN.n<CIN.txt.length},x,148,t);
-  else if(walk<1&&v.S.down?.length){const s=v.S.down[Math.floor(sec*9)%v.S.down.length];g.drawImage(s.c,x-s.ax,Math.round(y-s.ay))}
-  else inChar(g,v.S,{dir:'up'},x,y,0)
- }
- g.restore();
- if(o.run){
-  for(let i=0;i<36;i++){
-   const x=(i*67+23)%w,y=(i*107+h-Math.floor(sec*(6+i%9)))%h;
-   g.globalAlpha=(.55+.4*Math.sin(i+sec*2))*(i%2?1:mix);g.fillStyle='#fff4d6';g.fillRect(x-2,y,5,1);g.fillRect(x,y-2,1,5)
-  }g.globalAlpha=1
- }
+function dreamMeet(v){
+ const a=S.vr,name=S.name?' '+S.name:'';if(window.REVE)REVE.amorce();
+ stopForChat(v);v.bub=0;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);
+ const done=()=>{if(S.vr!==a)return;a.rv=2;a.neighbor=v.id;a.metDay=S.day;v.met=true;v.wait=1.2;save();tutoShow()};
+ say(v,[`Salut${name} ! Moi, c’est ${v.name}. ${window.REVE?.mot[v.hab]||'Bienvenue à Bourg.'}`,
+  'Ici, on récolte, on pêche, on bâtit, on se fait des voisins. Chacun va à son rythme.',
+  'Et ce bourg, j’en rêve depuis toujours. Je ferme les yeux, et je le vois déjà…'],
+  ()=>dreamGo(v,()=>{if(S.vr!==a||mode!=='play')return;anReact(v,'surpris');
+   say(v,['Oh. C’est encore une tente.','Bon ! Un bourg pareil, ça se construit. Trois morceaux de bois, et on s’y met !'],done,1)}),1)
 }
-async function welcomeDream(){
- if(CIN||mode!=='play'||!P||stale)return;
- const v=vils.find(q=>q.hab&&q.S&&!isNoah(q)&&q.hab!=='verne'&&unlockedFor(q));
- const o={v,frames:[],a:.5};let c;
- try{
-  cinOpen();c=CIN;c.speaker=v?.name||'Le facteur';
-  await cinPart(async()=>{
-   await cinShot('reve',o);
-   await cinSay((S.name?S.name+', ':'')+'cette nuit, j’ai rêvé de ta tente. À chaque fois que je clignais des yeux, le bourg grandissait…');
-   cinQ('.cp').replaceChildren();c.txt='';c.n=0;
-   o.run=true;c.st=c.t;cinPaint();
-   await cinHold(RM?2200:6800)
-  })
- }catch(e){console.error(e)}
- finally{if(c&&CIN===c)cinClose()}
+/* l'habitant qui vient : jamais Noah, un voisin éveillé et proche de préférence */
+function dreamCall(){
+ const L=vils.filter(v=>v.hab&&v.S&&!v.hin&&!v.gal&&!isNoah(v)&&unlockedFor(v)).sort((a,b)=>Number(awakeV(b))-Number(awakeV(a))||meetNear(a)-meetNear(b));
+ if(!L.length||DREAM.try>5)return;
+ DREAM.try++;meetShow(L[(DREAM.try-1)%L.length],()=>{},{vite:1,maison:false,parle:dreamMeet});tutoShow()
 }
+/* depuis le Profil : la bulle sort de la tête du joueur */
+function dreamAgain(){if(!window.REVE||cine||D.on||fading)return;REVE.prep();REVE.amorce();dreamGo(P)}
 function arrivalPanel(el){
  if(!arrivalReady())return false;
  const v=S.vr,n=S.tuto;
- const first=n===2&&!v.gift,bench=n===3&&benchFirst()&&S.dinv.etabli>0;
+ const bench=n===3&&benchFirst()&&S.dinv.etabli>0;
  const made=n>=4&&n<=5&&(S.stats.deco||0)<=(S.tutoD||0)&&v.c&&S.dinv[v.c]>0;
  const gift=n===2&&!v.stowed&&v.gift&&S.dinv[v.gift]>0;
- if(!first&&!bench&&!made&&!gift)return false;
- const k=first?'':bench?'etabli':made?v.c:v.gift,key=n+'_'+k;
+ if(!bench&&!made&&!gift)return false;
+ const k=bench?'etabli':made?v.c:v.gift,key=n+'_'+k;
  if(arrivalOwner===S&&key===arrivalKey&&el.classList.contains('arrival'))return true;
  arrivalOwner=S;arrivalKey=key;el.style.animation='';el.classList.remove('top');el.classList.add('arrival');el.replaceChildren();
  const owner=S,opts=del('div','opts'),add=(p,label,fn,cls,im)=>{
   const b=del('button',cls);b.type='button';if(im)b.append(pick(im));b.append(label);
   b.onclick=e=>{e.stopPropagation();if(S===owner&&arrivalReady()&&S.tuto===n&&arrivalKey===key)fn()};p.append(b)
  };
- if(first){
-  el.append(del('div','','Un cadeau pour ta tente. Lequel choisis-tu ?'));
-  for(const [id,title] of arrivalGifts)add(opts,title,()=>arrivalChoice(id),'tile',decoThumb(id));
- }else{
-  el.append(del('div','',bench?'Trois bois réunis. Où veux-tu installer ton atelier ?':made?'Première création · +100 pièces':'Ton cadeau est dans le sac.'));
-  add(opts,bench?'Poser mon établi':'Poser · '+DECO[k][0],()=>arrivalPlace(k),'place')
- }
+ el.append(del('div','',bench?'Trois bois réunis. Où veux-tu installer ton atelier ?':made?'Première création · +100 pièces':'Ton cadeau est dans le sac.'));
+ add(opts,bench?'Poser mon établi':'Poser · '+DECO[k][0],()=>arrivalPlace(k),'place')
  el.append(opts);
- if(first||gift)add(el,first?'Continuer sans cadeau':'Garder dans le sac',()=>{if(first&&!v.gift)v.gift='skip';v.stowed=1;save();tutoShow()},'quiet');
+ if(gift)add(el,'Garder dans le sac',()=>{v.stowed=1;save();tutoShow()},'quiet');
  return true
 }
-function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||mode==='cin'||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||meetFace()||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
+function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||mode==='cin'||cine?.dream||dreamHush()||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||meetFace()||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
  if(S.vr?.arrival&&(phV||pmode||S.tuto===3&&fly.some(f=>f.dr))){el.hidden=true;return}
  if(arrivalPanel(el))return;
  el.classList.remove('arrival');arrivalKey='';arrivalOwner=null;
@@ -7218,7 +7151,7 @@ function cineUpgrade(){const h=H(),nx=HOMES[h.lv+1];if(!nx)return;h.pend=h.lv+1;
   ()=>{})}
 function cineFace(){const[x,z,w,d]=homeFoot();const a=cine.a;a.face=Math.atan2(x+w/2-a.x,z+d/2-a.z)}
 function cineSpark(x,y,z,n,cols){for(let i=0;i<n;i++)cine.fx.push({x,y,z,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,vz:(Math.random()-.5)*1.5,t:0,l:.5+Math.random()*.4,c:cols[i%cols.length]})}
-function cineTick(dt){if(!cine)return;if(cine.tent){const c=cine.tent;try{tentTick(c,dt)}catch(e){console.error(e);if(cine)tentEnd(c.o,c.fin)}return}const c=cine,a=c.a;c.t+=dt;c.s+=dt;c.flash=Math.max(0,c.flash-dt*1.6);a.act=Math.max(0,a.act-dt);a.joy=Math.max(0,a.joy-dt);
+function cineTick(dt){if(!cine||cine.dream)return;if(cine.tent){const c=cine.tent;try{tentTick(c,dt)}catch(e){console.error(e);if(cine)tentEnd(c.o,c.fin)}return}const c=cine,a=c.a;c.t+=dt;c.s+=dt;c.flash=Math.max(0,c.flash-dt*1.6);a.act=Math.max(0,a.act-dt);a.joy=Math.max(0,a.joy-dt);
  for(const f of c.fx){f.t+=dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt;f.vy-=9*dt}c.fx=c.fx.filter(f=>f.t<f.l);
  if(c.bub&&(c.bub[1]-=dt)<=0)c.bub=null;
  const st=c.q[c.st];if(!st){cineEnd();return}const next=()=>{c.st++;c.s=0};
@@ -7234,9 +7167,9 @@ function cineTick(dt){if(!cine)return;if(cine.tent){const c=cine.tent;try{tentTi
  if(st[0]==='shine'){if(c.s<=dt){a.joy=.9;P.joyT=.9;cineFace()}c.shine=c.s/st[1];if(Math.random()<dt*8){const[x,z,w,d]=homeFoot();cineSpark(x+Math.random()*w,1.5+Math.random()*2.5,z+d*.7,1,['#fff8dc','#ffffff'])}if(c.s>=st[1]){c.shine=-1;next()}return}}
 function cineEnd(){const lv=cine.lv;cine=null;sync();save();const n=HOMES[lv][0];
  say(ARTI,[`Ta maison est devenue : ${n.toLowerCase()} ! Toute neuve et toute brillante.`,...(HROOMS[lv]>HROOMS[lv-1]?[`Dedans, j’ai monté ${HPLAN[lv].length>HPLAN[lv-1].length?'un étage et ':''}de nouvelles cloisons : ${homeInfo(lv)}.${HPLAN[lv].length>1?' Marche sur l’escalier pour changer d’étage.':''}`]:[]),HOMES[lv+1]?`Prochaine étape : ${HOMES[lv+1][0].toLowerCase()}, quand tu auras ${nFr(homeCost(lv+1))} pièces. À la prochaine !`:'C’est la plus belle maison du bourg. Bravo !'])}
-function cineDraw(L,t){if(!cine)return;if(cine.tent){const c=cine.tent;try{tentDraw(c,L)}catch(e){/* jamais bloquer : la vraie tente se montre tout de suite */console.error(e);c.ok=1;c.o.lift=0}return}const a=cine.a,A=artiS[dirOf(a.face)];const sp=a.joy>0?A.joy[Math.floor((1-a.joy/.9)*8)%4]:a.act>0?A.act[Math.min(3,Math.floor((1-a.act/.42)*4))]:a.mv?A.walk[Math.floor(a.ph)%8]:A[Math.floor(t*3)%8];L.push({key:a.z,s:sp,wx:a.x,wz:a.z,ch:1,bob:a.joy>0?Math.round(Math.sin((1-a.joy/.9)*Math.PI)*5):0})}
+function cineDraw(L,t){if(!cine||cine.dream)return;if(cine.tent){const c=cine.tent;try{tentDraw(c,L)}catch(e){/* jamais bloquer : la vraie tente se montre tout de suite */console.error(e);c.ok=1;c.o.lift=0}return}const a=cine.a,A=artiS[dirOf(a.face)];const sp=a.joy>0?A.joy[Math.floor((1-a.joy/.9)*8)%4]:a.act>0?A.act[Math.min(3,Math.floor((1-a.act/.42)*4))]:a.mv?A.walk[Math.floor(a.ph)%8]:A[Math.floor(t*3)%8];L.push({key:a.z,s:sp,wx:a.x,wz:a.z,ch:1,bob:a.joy>0?Math.round(Math.sin((1-a.joy/.9)*Math.PI)*5):0})}
 /* étincelles, bulle du facteur Cheval, flash blanc et reflet qui balaie la maison neuve */
-function cineFx(W2S,t){if(!cine||cine.tent)return;const c=cine;
+function cineFx(W2S,t){if(!cine||cine.tent||cine.dream)return;const c=cine;
  if(c.shine>=0){const o=homeObj();if(o){const[sx,sy]=W2S(o.x+o.w/2,0,o.z+o.d/2);const X=sx-o.s.ax,Y=sy-o.s.ay;const f=(c.shine*2)%1;sprShine(cx,o.s,X,Y,1,f,.7);for(let i=0;i<7;i++){const a=Math.max(0,Math.sin(t*5+i*1.7));twinkle(cx,Math.round(X+o.s.w*(.15+.7*((i*37%10)/10))),Math.round(Y+o.s.h*(.15+.6*((i*53%10)/10))),2,a)}}}
  for(const f of c.fx){const[sx,sy]=W2S(f.x,f.y,f.z);cx.globalAlpha=1-f.t/f.l;cx.fillStyle=f.c;cx.fillRect(sx-1,sy-1,2,2)}cx.globalAlpha=1;
  if(c.bub){const[sx,sy]=W2S(c.a.x,2.5,c.a.z);cx.font="10px Tiny5,'Pixelify Sans'";const tw=Math.round(cx.measureText(c.bub[0]).width)+12,X=Math.round(sx-tw/2),Y=sy-14;cx.fillStyle='rgba(30,20,30,.5)';cx.fillRect(X+1,Y+1,tw,15);cx.fillStyle='#fff8ec';cx.fillRect(X,Y,tw,15);cx.fillRect(sx-2,Y+15,4,3);cx.fillStyle='#3a2a30';cx.textAlign='center';cx.fillText(c.bub[0],sx,Y+11);cx.textAlign='left'}
@@ -7250,11 +7183,16 @@ function tentView(c){
 /* Une seule invitation, à la première pause après la pose ou la récolte. */
 let helloOwner=null,helloWait=0,helloTried=false;
 function arrivalHello(dt){
- if(helloOwner!==S){helloOwner=S;helloWait=0;helloTried=false}
+ if(helloOwner!==S){helloOwner=S;helloWait=0;helloTried=false;DREAM.try=0;if(dreamDue()&&window.REVE)REVE.prep()}
  const a=S?.vr;
- if(helloTried||!a?.arrival||a.neighbor||S.tuto!==2||!a.gift||!window.RENCONTRE)return;
+ if(a?.rv===1){/* partie neuve : il arrive dès que la tente est montée, puis à chaque pause s'il n'a pas pu venir */
+  if(!window.RENCONTRE||!arrivalReady()||document.hidden||phV||MEET.m||MEET.q||P.goal||P.mv&&DREAM.try||P.actT>0||satBusy()||satLv())return;
+  if((helloWait+=dt)<(DREAM.try?4:.35))return;
+  helloWait=0;return dreamCall()
+ }
+ if(helloTried||!a?.arrival||a.neighbor||S.tuto!==2||!window.RENCONTRE)return;
  if(!arrivalReady()||document.hidden||phV||P.mv||P.goal||P.actT>0||joy.on||fly.length||satBusy()||satLv()||MEET.m||MEET.q||
-   (a.gift!=='skip'&&!a.stowed&&S.dinv[a.gift]>0)||(!(S.stats.deco>0)&&!guideBois())){helloWait=0;return}
+   (a.gift&&a.gift!=='skip'&&!a.stowed&&S.dinv[a.gift]>0)||(!(S.stats.deco>0)&&!guideBois())){helloWait=0;return}
  if((helloWait+=dt)<1.2)return;
  helloWait=0;
  const v=vils.filter(v=>v.hab&&!v.met&&!v.hin&&!v.gal&&!isNoah(v)&&unlockedFor(v))
@@ -7271,7 +7209,7 @@ function helloNews(today,tomorrow){
  const later=S.day===a.metDay;
  (later?tomorrow:today).unshift([IC.heart,v.name,(later?'Demain, reparlez ':'Reparlez ')+place+'.'])
 }
-function camTarget(){if(cine?.tent&&!cine.tent.rm&&!RM)return tentView(cine.tent);if(inShop())return shCam();if(grdRide())return grdCam();if(cine&&!cine.tent){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){if(cove())return[(ICX+(P.x-ICX)*.88)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.88)*TD-VH*.5];/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
+function camTarget(){if(cine?.tent&&!cine.tent.rm&&!RM)return tentView(cine.tent);if(inShop())return shCam();if(grdRide())return grdCam();if(cine&&!cine.tent&&!cine.dream){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){if(cove())return[(ICX+(P.x-ICX)*.88)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.88)*TD-VH*.5];/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
  return[clamp((P.x+(P.lx||0)+MEET.cx)*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0)+MEET.cz)*TD-VH*.52,-GC.pad,MH*TD+SEA_S+barPx()-VH)]}
 /* au sud du Bourg, la caméra descend assez pour que la plage et l'eau restent au-dessus de la barre du bas ; la mer continue sous la carte (seaSouth) */
@@ -9128,7 +9066,7 @@ let ctxT=null,clkT=0;const ctxEl=$('ctx'),ctxImg=ctxEl.firstChild;
 const toCss=(px,py)=>{const r=cv.getBoundingClientRect(),a=app.getBoundingClientRect();return[px/VW*r.width+r.left-a.left,py/VH*r.height+r.top-a.top,a.width]};
 /* C6 — observation volontaire dans un onglet de test. Aucune écriture dans S. */
 const arrivalStudy=location.hash==='#accueil-test'?(()=>{
- const key='bourg-accueil-1',labels=['Arrivée','Cadeau choisi','Sans cadeau','Première déco posée','Trois bois','Établi installé','Première fabrication','Premier voisin','Fin du guide'];
+ const key='bourg-accueil-2',labels=['Arrivée','Rêve du bourg','Guide quitté','Première déco posée','Trois bois','Établi installé','Première fabrication','Premier voisin','Fin du guide'];
  let r=null,next=0,local=true;
  function write(){
   try{sessionStorage.setItem(key,JSON.stringify(r))}catch{local=false}
@@ -9151,7 +9089,7 @@ const arrivalStudy=location.hash==='#accueil-test'?(()=>{
   let changed=false;
   function mark(i,ok){if(ok&&r.m[i]===null){r.m[i]=r.t;changed=true}}
   mark(0,true);
-  mark(1,v.gift&&v.gift!=='skip');mark(2,v.gift==='skip');
+  mark(1,v.rv>1);mark(2,n>=9&&!(S.stats.deco>0));
   mark(3,S.stats.deco>0);
   mark(4,n>=3&&n<9);mark(5,n===3&&decos.some(d=>d.k==='etabli'));
   mark(6,n===4||n===5);mark(7,v.neighbor);mark(8,n>=9);
@@ -9621,7 +9559,7 @@ function vieFx(W2S,t){if(RM)return;for(const v of vils){if(!v.out||!!v.gal!==!!S
 function dlgTick(dt){
  if(D.on){const cur=D.pages[D.i];if(D.shown<cur.length){const prev=Math.floor(D.shown);D.pause=Math.max(0,D.pause-dt);if(!D.pause||RM)D.shown=Math.min(cur.length,D.shown+dt*31);const n=Math.floor(D.shown);
    if(!RM&&n>prev&&n<cur.length&&/\s/.test(cur[n]))D.pause=/[.!?…]/.test(cur[n-1]) ? .12 : cur[n-1]===',' ? .055 : 0;if(n-D.last>=2){D.last=n;if(cur[n-1]&&cur[n-1]!==' ')tone((D.who.voice||420)+Math.random()*60,.03,'square',.016)}}
-  if(D.art)portraitTick(performance.now());dlgPrint(cur);const done=D.shown>=cur.length,last=D.choices&&D.i===D.pages.length-1;const fin=done&&!D.choices&&D.i===D.pages.length-1&&!!(D.who.gn||D.who.id);$('dlgEnd').hidden=!fin;$('more').hidden=fin||!done||!!last;if(done&&last&&chEl.hidden)showChoices()}
+  if(D.art)portraitTick(performance.now());dlgPrint(cur);const done=D.shown>=cur.length,last=D.choices&&D.i===D.pages.length-1;const fin=done&&!D.choices&&!D.suite&&D.i===D.pages.length-1&&!!(D.who.gn||D.who.id);$('dlgEnd').hidden=!fin;$('more').hidden=fin||!done||!!last;if(done&&last&&chEl.hidden)showChoices()}
 }
 // Écran titre : le bourg continue de vivre, sans le joueur aux commandes.
 function titleUpdate(dt,t){if(mode!=='title')return;clkT-=dt;if(clkT<=0){clkT=1;const d=nowD();S.min=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;titleInfo()}
@@ -10212,6 +10150,7 @@ function roomLamps(W2S,s,t){
 /* ===== Première rencontre =====
    meetShow(v, fin, o) : l'habitant v vient à la rencontre du joueur, le salue, regarde sa maison, fait un geste bien à lui, puis retourne à ce qu'il faisait. Présentation seule : ni texte, ni condition, ni récompense, rien d'écrit dans S ni dans v.met.
    fin(v, ok) est appelée une seule fois, quoi qu'il arrive : ok = true quand il s'en va après la scène, false si elle n'a pas pu se jouer (joueur trop loin, entré quelque part, chemin coupé).
+   o.vite : il presse le pas et ne fait pas son geste (section « Le rêve du bourg »).
    o.parle(v) : facultatif, appelée après son geste pour ouvrir un dialogue (say, ask) ; il attend la fin du dialogue avant de repartir. o.maison : 'toi' (par défaut, celle du joueur), 'sienne', ou false.
    meetWho() : celui qui ferait le mieux l'affaire (éveillé, au Bourg, pas encore rencontré, le plus proche), ou null.
    Le joueur garde la main du début à la fin : s'il s'éloigne, l'habitant fait un signe et repart ; s'il touche l'habitant, on passe tout de suite au dialogue. Une page ouverte, un dialogue ou la pêche mettent la scène en attente.
@@ -10244,7 +10183,7 @@ function meetFrom(m){const v=m.v,p=meetSpot(v);if(p<0)return false;const inside=
  v.x=q%MW+.5;v.z=((q/MW)|0)+.5;v.door=null;v.gal=false;v.out=true;m.s='vient';return true}
 function meetShow(v,fin,o={}){const no=()=>{if(fin)fin(v,false);return false};if(!v||MEET.m||mode!=='play'||!P||!pathsHere()||v.hin||!vils.includes(v)||!unlockedFor(v)||!window.RENCONTRE)return no();
  if(REL.m&&(REL.m.v===v||REL.m.o===v))relStop();if(VIE.b?.v===v)VIE.b=null;if(VIE.q?.v===v)VIE.q=null;
- const m=MEET.m={v,fin,welcome:o.welcome,startX:P.x,startZ:P.z,parle:o.parle||null,maison:o.maison??'toi',s:'voir',u:0,all:0,try:0,back:v.out&&!v.gal&&v.occ&&v.go&&v.go.q!=='balade'?{sl:v.sl,go:v.go}:null};
+ const m=MEET.m={v,fin,welcome:o.welcome,startX:P.x,startZ:P.z,parle:o.parle||null,vite:!!o.vite,maison:o.maison??'toi',s:'voir',u:0,all:0,try:0,back:v.out&&!v.gal&&v.occ&&v.go&&v.go.q!=='balade'?{sl:v.sl,go:v.go}:null};
  if(!meetFrom(m)){MEET.m=null;return no()}
  if(!v.door)lifeDrop(v);v.sl=null;v.seen=1;v.in=0;v.bub=v.call=v.leave=v.late=v.bye=v.wait=0;v.walkLine=null;return true}
 /* la scène est finie (ok) ou abandonnée : il reprend sa journée, là où il en était quand c'est possible */
@@ -10259,7 +10198,7 @@ function meetSay(m){m.said=m.dit=1;try{m.parle(m.v)}catch(e){console.error(e)}m.
 function meetTalk(v){const m=MEET.m;if(!meetIs(v)||m.dit)return false;if(m.parle&&!m.said){v.tgt=v.nx=v.route=v.door=null;m.s='parle';m.u=0;meetSay(m);return true}meetEnd(true);return D.on}
 /* le joueur, s'il ne fait rien, se tourne lui aussi */
 function meetHero(x,z){if(P.mv||P.goal||joy.moved||P.actT>0||P.joyT>0)return;face(x,z);P.idleT=0}
-function meetNext(m){let i=MEET_ST.indexOf(m.s)+1;const s=()=>MEET_ST[i];if(s()==='maison'&&!meetHouse(m))i++;if(s()==='parle'&&(!m.parle||m.said))i++;m.s=s()||'adieu';m.u=0;
+function meetNext(m){let i=MEET_ST.indexOf(m.s)+1;const s=()=>MEET_ST[i];if(s()==='maison'&&!meetHouse(m))i++;if(m.vite&&s()==='geste')i++;if(s()==='parle'&&(!m.parle||m.said))i++;m.s=s()||'adieu';m.u=0;
  const v=m.v;if(m.s==='salut'){tone(v.voice||420,.04,'square',.01);tone((v.voice||420)*1.12,.04,'square',.01,.07);if(!P.mv&&!P.goal)anReact(P,'salut')}
  if(m.s==='adieu')v.bye=1.3}
 function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
@@ -10267,7 +10206,7 @@ function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
  {const on=m&&!RM&&MEET_ST.includes(m.s)&&!P.mv,a=on?h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?(m.v.x+h[0])/2:m.v.x:P.x,b=on&&h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?h[1]:P.z;MEET.cx+=(clamp((a-P.x)*.45,-1,1)-MEET.cx)*k;MEET.cz+=(clamp((b-P.z)*.4,-1.4,1.4)-MEET.cz)*k}
  if(!m){if(MEET.q)meetDemo(dt);else if(mode==='play')arrivalHello(dt);return}const v=m.v;
  if(!vils.includes(v)||!pathsHere()||m.welcome&&(S.vr?.neighbor&&S.vr.neighbor!==v.id||!m.said&&(S.tuto!==2||dmode||sheet||D.on||fishing||cine||pmode||Math.hypot(P.x-m.startX,P.z-m.startZ)>3)))return meetEnd(false);
- if(m.s==='parle'){m.u+=dt;v.face=Math.atan2(P.x-v.x,P.z-v.z);if(!m.said){m.u=0;meetSay(m)}else if(!D.on&&m.u>.2)meetNext(m);return}
+ if(m.s==='parle'){m.u+=dt;v.face=Math.atan2(P.x-v.x,P.z-v.z);if(!m.said){m.u=0;meetSay(m)}else if(!D.on&&DREAM.v!==v&&m.u>.2)meetNext(m);return}
  if(relWait()||fishing||P.nt){v.tgt=null;return}
  m.u+=dt;if(m.s==='adieu'){if(!(v.bye>0)||m.u>2)meetEnd(true);return}
  const near=meetNear(v),T=RENCONTRE.T;
@@ -10278,7 +10217,7 @@ function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
   m.rt=(m.rt||0)-dt;if(!go||Math.hypot(P.x-m.px,P.z-m.pz)>1.2){if(m.rt<=0){m.rt=.5;const ok=meetRoute(m,!go&&m.go);m.go=1;if(!go&&(++m.try>16||!ok&&m.try>8))return meetEnd(false);return}if(!go)return}
   if(!v.tgt){lifePop(v);return}
   /* il part tranquillement, presse un peu le pas s'il est loin, et ralentit en arrivant */
-  const s=lifeOf(v).s,d=near-1.5;lifeStep(v,dt*clamp(s*1.35,1.3,2.1)/s*Math.min(1,.4+m.u*1.3)*(d<.9?clamp(.5+d*.6,.5,1):1+Math.min(.7,Math.max(0,d-3)*.12)));return}
+  const s=lifeOf(v).s,d=near-1.5;lifeStep(v,dt*(m.vite?1.55:1)*clamp(s*1.35,1.3,2.1)/s*Math.min(1,.4+m.u*1.3)*(d<.9?clamp(.5+d*.6,.5,1):1+Math.min(.7,Math.max(0,d-3)*.12)));return}
  if(near>3.4)return meetEnd(m.s!=='pose'&&m.s!=='salut'&&!m.parle);
  const g=meetGest(v),d=m.s==='geste'?g[0]:T[m.s];
  if(m.s==='maison'&&h){if(!m.ph&&m.u>.45){m.ph=1;meetHero(...h)}else if(m.ph===1&&m.u>(dirOf(Math.atan2(h[0]-P.x,h[1]-P.z))==='up'?1.35:d-.55)){m.ph=2;meetHero(v.x,v.z)}}
@@ -10286,6 +10225,7 @@ function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
 const meetGest=v=>RENCONTRE.geste[vieId(v)]||[1.2,(R,q)=>{R.mouth='sourire';R.eye=q>.2&&q<.9?'joie':'';R.hy=q>.3&&q<.6?1:0}];
 /* le corps pendant la scène ; appelée par anim(), rend la direction */
 function meetPose(R,e,E,pk){const m=MEET.m,q=m.u,T=RENCONTRE.T,toP=dirOf(Math.atan2(P.x-e.x,(P.z-e.z)*.6));R.at=[P.x,P.z];
+ if(DREAM.v===e){/* il rêve, les yeux fermés, tourné vers nous */R.at=null;R.eye='ferme';R.mouth='sourire';R.hy=RM?0:Math.floor(q/1.1)%2;return'down'}
  if(m.s==='voir'){R.eye=q<.4?'grand':pk==='bougon'?'':'joie';R.mouth=q<.4?'o':'sourire';R.hy=q>.5&&q<.7?1:0;return toP==='up'?'down':toP}
  if(m.s==='salut'){AN_RX.salut.f(R,q/T.salut,E,pk);return R.k?'down':toP}
  if(m.s==='maison'){const h=meetHouse(m);if(!h||q>T.maison-.6){R.mouth='sourire';RENCONTRE.maison[pk](R,q);return toP}const d=dirOf(Math.atan2(h[0]-e.x,h[1]-e.z));/* maison derrière : un coup d'œil suffit, puis on voit son visage */if(d!=='up'||q<1.15)R.at=h;RENCONTRE.maison[pk](R,q);return q<.35||d==='up'?toP:d}
@@ -10664,7 +10604,7 @@ function titleShow(){resize();if(titre()){TIT.neuf();try{titleCast()}catch(e){co
  $('topt').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;au();sfx.sel();openSheet('opt')}}
 resize();mkIcons();
 let lt=performance.now(),saveT=0;
-let dwT=0;function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;testFill();const t=now/1000;try{update(dt,t);titleUpdate(dt,t);dwT+=dt;/* derrière une boutique ouverte, le monde se repeint 8 fois par seconde */if(!phV&&mode!=='cin'&&mode!=='bal'&&!(mode==='play'&&dwT<.12&&SHOPX.includes(sheet))){draw(t,Math.min(.05,dwT));dwT=0}}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
+let dwT=0;function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;testFill();const t=now/1000;try{update(dt,t);titleUpdate(dt,t);dwT+=dt;/* derrière une boutique ouverte, le monde se repeint 8 fois par seconde */if(!phV&&!(cine?.dream&&REVE.plein())&&mode!=='cin'&&mode!=='bal'&&!(mode==='play'&&dwT<.12&&SHOPX.includes(sheet))){draw(t,Math.min(.05,dwT));dwT=0}}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
 /* ===== cartes, habitants, Noël, neige, jauge ===== */
 const RAR=[null,['Commun','#b8c0cc',60],['Rare','#5aa8f0',28],['Épique','#b07af0',10],['Légendaire','#f6c040',2]];
 const PK={vente:'Ventes +{v} %',fruit:'Fruits vendus +{v} %',bois:'{v} % de chance de bois en double',xp:'Expérience +{v} %',defi:'Récompenses des défis +{v} %',rente:'+{v} pièces chaque matin',invit:'Invitations trouvées +{v} %',neige:'Boules de neige +{v} %'};
@@ -11221,7 +11161,7 @@ function welcomeHud(){
  if(!v?.arrival||v.fullHud||S.tuto>=9||mode!=='play'){
   app.removeAttribute('data-welcome');app.removeAttribute('data-neighbor');return
  }
- const stage=S.tuto>=3?'craft':v.gift?'wood':'tent';
+ const stage=S.tuto>=3?'craft':dreamHush()?'tent':'wood';
  if(app.dataset.welcome!==stage)app.dataset.welcome=stage;
  app.toggleAttribute('data-neighbor',!!v.neighbor)
 }
@@ -12299,7 +12239,6 @@ const lestIc=k=>(LEST[k].c=LEST[k].c||spr(LEST[k][2],{k:'#3a2450',a:'#7a86a8',l:
 /* les quatre îles au choix, en paysages : tout est dans iles.js, qui reçoit ici ses outils. Rien (null) si le fichier manque */
 let ilesK=null;const iles=()=>ilesK||(ilesK=window.ILES?window.ILES({get S(){return S},get TH(){return TH},get RM(){return RM},mk,hex,mix,hash3,noise,spr,inBay,inGrad,inSun,inCloud,IN,ISLS,WA,BR,GR,PA,wmDist,wmMini,wmBlob,wmWalk,vegR,treeS,homeSpr}):null);
 const CSH={
- reve:{k:1,f:dreamPaint},
  /* la table à cartes */
  bureau:{k:4,f(g,W,H,t,o){const u=RM?1:o.u?Math.min(1,(t-.6)/2.6):1,X=9,Y=40,pl=u<1;g.drawImage(inK('bureau',W,H,g=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=(x/19)|0,v=(Math.sin(y*.12+p*3+Math.sin(x*.7+p)*1.2)+inD(x,y)*1.6)>.62;g.fillStyle=x%19===0?'#3e2038':v?'#7a4844':'#8e5a4c';g.fillRect(x,y,1,1)}
   /* carte roulée aux bords */const w=80,h=106;g.fillStyle='rgba(40,20,56,.5)';g.fillRect(X+3,Y+4,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-1-x,h-1-y)+Math.sin(x*.6)*.8+Math.sin(y*.5)*.8;if(e<-.6)continue;const n=inD(x,y)*4,m=y<5||y>h-6;g.fillStyle=e+n<1?'#a87850':m?((y%5)<2?'#fff0c8':'#d8b078'):e+n*2<6?'#e4c48e':((x*7+y*13)%97<2)?'#dcbc88':'#f8e8c0';g.fillRect(X+x,Y+y,1,1)}
@@ -12399,6 +12338,7 @@ const cinLest=t=>cinP(ok=>{const c=CIN,b=cinBox(t),w=del('div','cx cg');let n=0;
 function cinLand(k){const o=S,n=freshState(o.ck);for(const q of['seed','off','name','since'])n[q]=o[q];n.isl=k;n.vr={s:0};S=n;P=null;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));syncClock();buildWorld();pickWx();ensureDaily();compose();save()}
 /* Le prénom et le choix de l’île précèdent le montage de la tente. */
 async function quickArrival(){
+ if(window.REVE)REVE.prep();
  cinOpen();const c=CIN;c.quick=true;$('cin').classList.add('quick');let k;
  try{
   cinMaps();c.k='longuevue';c.o={k:'lac',a:.8};cinPaint();c.f.className='cf';
@@ -12417,8 +12357,7 @@ function vrLeave(){
 const benchFirst=()=>S.tuto<2||!!S.isl&&S.tuto===3&&!decos.some(d=>d.k==='etabli');
 /* Les anciennes coordonnées de la nacelle ne sont plus utilisées. */
 function vrIntro(){
- const fresh=!S.intro;S.intro=true;S.vr=S.vr||{};S.vr.arrival=1;S.vr.s=1;tuto(2);
- if(fresh&&S.tuto===2&&!S.vr.gift)welcomeDream();
+ const fresh=!S.intro;S.intro=true;S.vr=S.vr||{};S.vr.arrival=1;S.vr.s=1;if(fresh)S.vr.rv=1;tuto(2);
  tutoShow()
 }
 function vrTxt(){const n=S.tuto,bench=decos.some(d=>d.k==='etabli');
