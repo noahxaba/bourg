@@ -1041,7 +1041,7 @@ button:disabled{cursor:default}
 #lvup .level.tenth{--silk:#563970;--lining:#ffdf89}
 /* le nouveau niveau : un laurier pousse autour du nombre (joies.js), doré tous les 5 niveaux */
 #lvup .lvc.level{animation:lvRise .28s ease-out both}#lvup .level .lvn{width:172px;height:124px;margin:0 auto 6px;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}#lvup .level .lvn::after{display:none}
-#lvup .level .lvn canvas{grid-area:1/1;width:172px;height:124px;image-rendering:pixelated}#lvup .level .lvn small{display:none}#lvup .level .lvn b{font-size:50px;margin-top:0}
+#lvup .level .lvn canvas{grid-area:1/1;width:172px;height:124px;image-rendering:pixelated}#lvup .level .lvn small{display:none}#lvup .level .lvn b{font-size:50px;margin-top:0}#lvup .level .lvn.c3 b{font-size:38px}
 #lvup .level .lvn .o{animation:lvOld .2s ease-in .3s both}#lvup .level .lvn .n{animation:lvNew .3s ease-out .48s both}#lvup .level .lvi{animation:lvRise .24s ease-out both;animation-delay:calc(.3s + var(--i)*.07s)}
 @keyframes lvRise{from{opacity:0;transform:translateY(12px)}}@keyframes lvOld{to{opacity:0;transform:translateY(-12px)}}@keyframes lvNew{from{opacity:0;transform:translateY(12px)}}
 #lvup .level .lvProgress{margin:0 auto 10px;width:100%;font-size:15px;line-height:1.15;color:var(--silk)}
@@ -1051,7 +1051,7 @@ button:disabled{cursor:default}
 #lvup .level .lvi.plan small{color:#285447}
 #lvup .level .lvi>div{min-width:0}
 #lvup .level .lvl .lvs{margin:4px 0 0;text-align:center}
-@media(max-height:650px){#lvup .level .lvn,#lvup .level .lvn canvas{width:129px;height:93px}#lvup .level .lvn b{font-size:38px}}
+@media(max-height:650px){#lvup .level .lvn,#lvup .level .lvn canvas{width:129px;height:93px}#lvup .level .lvn b{font-size:38px}#lvup .level .lvn.c3 b{font-size:29px}}
 @media(prefers-reduced-motion:reduce){#hud #lvl,.fbar i{transition:none}}
 /* B19 — Carnet de terrain */
 .dexFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
@@ -3497,15 +3497,17 @@ function achievementValues(){const st=S.stats;return {bois:st.bois||0,fleur:st.f
 let ultQ=null;
 function checkAch(){if(!ACH)achInit();achMig();achRaise();const val=achievementValues(),got=[];for(const l of ACHL)for(const a of l.T){if(S.ach[a[0]])continue;if(!(val[a[4]]>=a[3]))break;S.ach[a[0]]=2;got.push(a)}if(!got.length||!tutoDone())return;/* pendant le guide, la pastille de Défis suffit */const a=got.reduce((x,y)=>y[5]>x[5]?y:x);if(a[5]===4&&!TEST)ultQ=a;
  goalNews(got.length>1?`${got.length} paliers de succès franchis ! Récompenses à réclamer dans Défis.`:`Succès ${COS_RAR[a[5]][0].toLowerCase()} : ${a[1]} ! Récompense à réclamer dans Défis.`,achEmb(got[0][8]));sfx.up()}
-function addXP(n){const lv0=S.lv;{const m=n*(1+perk('xp')/100);n=Math.floor(m)+(Math.random()<m%1?1:0)}S.xp+=n;let up=false;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;up=true}if(up){if(!satGo('niveau',{n:S.lv})&&P)P.joyT=.9;pulseHud('lvl');const un=[];for(let l=lv0+1;l<=S.lv;l++)for(const k of LVL_UNLOCK[l]||[])if(REC[k])un.push(k);if(S.lv>=6&&lv0<6)S.slots=3;const ls=[];for(let l=(S.lvrc||1)+1;l<=S.lv;l++)if(LVR[l]){grantLvr(l);ls.push(l)}
+function addXP(n){const lv0=S.lv;{const m=n*(1+perk('xp')/100);n=Math.floor(m)+(Math.random()<m%1?1:0)}S.xp+=n;let up=false;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;up=true}if(up){if(!window.JOIES&&P)P.joyT=.9;pulseHud('lvl');const un=[];for(let l=lv0+1;l<=S.lv;l++)for(const k of LVL_UNLOCK[l]||[])if(REC[k])un.push(k);if(S.lv>=6&&lv0<6)S.slots=3;const ls=[];for(let l=(S.lvrc||1)+1;l<=S.lv;l++)if(LVR[l]){grantLvr(l);ls.push(l)}
  const ex=[];
- if(lvQ){lvQ.to=S.lv;lvQ.ls.push(...ls);lvQ.un.push(...un);lvQ.ex.push(...ex)}else lvQ={from:lv0,to:S.lv,ls,un,ex};lvQ.w=.8}}
+ if(lvQ){lvQ.to=S.lv;lvQ.ls.push(...ls);lvQ.un.push(...un);lvQ.ex.push(...ex)}else lvQ={from:lv0,to:S.lv,ls,un,ex};if(!lvQ.s)lvQ.w=.8;else{const a=SAT.L.find(s=>s.k==='niveau'&&s.t<JOIES.N.full);if(a)a.n=S.lv}}}
 /* montée de niveau : ce qui est ouvert se ferme, puis une fenêtre montre le nouveau niveau et ce qu'on vient de gagner */
 let lvQ=null,lvOn=0,lvRaf=0;
 /* seuls les grands niveaux ouvrent une fenêtre (premier niveau, tous les 5, nouvelle recette, décoration ou skin) ; les autres se disent en un message, sans couper le jeu. Une page ouverte n'est jamais fermée. */
 const lvBig=q=>q.from===1||q.un.some(k=>REC[k])||q.ls.some(l=>{const r=LVR[l];return l%5===0||r.d||r.out&&COSI[OLD_OUT[r.out]]||r.hair&&COSI[OLD_HAIR[r.hair]]});
 function lvSmall(q){let c=0,d=0;for(const l of q.ls){c+=LVR[l].c;d+=LVR[l].s}toast(`Niveau ${q.to} ! ${c||d?`Tu gagnes ${rwTxt({c,d})}.`:'Continue comme ça !'}`,IC.coin)}
-function lvTick(dt){if(!lvQ||lvOn||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&(performance.now()<joyHold||S.vr?.arrival&&firstDay()&&(!calm()||loginDue())))return;const q=lvQ;lvQ=null;big?lvShow(q):lvSmall(q)}
+function lvTick(dt){if(!lvQ||lvOn||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&!lvQ.s&&(performance.now()<joyHold||S.vr?.arrival&&firstDay()&&(!calm()||loginDue())))return;
+ /* le laurier d'abord, seulement quand le détail peut s'ouvrir juste après lui */if(!lvQ.s){lvQ.s=1;if(!inShop()&&satGo('niveau',{n:lvQ.to}))return}
+ const q=lvQ;lvQ=null;big?lvShow(q):lvSmall(q)}
 function xpProgress(){
  const need=xpNeed(S.lv),box=del('div','lvProgress'),bar=del('div','bar2'),fill=del('i');
  fill.style.width=clamp(S.xp/need,0,1)*100+'%';bar.append(fill);
@@ -4668,7 +4670,7 @@ function loginGive(st){S.login={day:S.day,streak:st,rd:dayIdx(new Date())};const
 const loginTxt=([k,n])=>k==='coin'?`+${nFr(n)} pièces`:k==='star'?`+${n} diamant${n>1?'s':''}`:COSI[k]?COSI[k].n:DECO[k]?DECO[k][0]:`+${n} ${rn(k).toLowerCase()}${k==='pierre'?'s':''}`;
 /* dayTap = ce que fait une touche du clavier pendant le rendez-vous ; lvOn bloque le jeu derrière, comme pour un niveau gagné */
 let dayTap=null,dayRaf=0,dayTm=0;
-const dayFree=()=>!!(S&&P&&S.intro)&&mode==='play'&&!(D.on||sheet||fading||dmode||pmode||fishing||cine||lvOn);
+const dayFree=()=>!!(S&&P&&S.intro)&&mode==='play'&&!(D.on||sheet||fading||dmode||pmode||fishing||cine||lvOn||lvQ?.s);
 /* le premier jour, on laisse finir le petit guide avant de proposer quoi que ce soit */
 const dayGuide=()=>!tutoDone()&&firstDay();
 function checkLogin(){if(!dayFree()||!calm())return;const l=S.login;if(l?.pending){grantVisitItems(l.pending);delete l.pending;save()}
@@ -9993,7 +9995,7 @@ function feteDraw(W2S,t,dt){dt=Math.min(dt||0,.05);if(feteQ.length&&!sheet&&!fad
  for(const f of feteP){if(f.t<0)continue;const k=f.t/f.l;if(f.ring){const[sx,sy]=W2S(f.x,0,f.z),r=6+k*36;cx.globalAlpha=.8*(1-k);cx.strokeStyle=f.c;cx.lineWidth=3;cx.beginPath();cx.ellipse(sx,sy,r,r*.45,0,0,7);cx.stroke();cx.lineWidth=1;continue}const[sx,sy]=W2S(f.x,f.y,f.z);if(f.st)twinkle(cx,Math.round(sx),Math.round(sy),f.st,1-k*k,f.c);else{cx.globalAlpha=1-k;cx.fillStyle=f.c;cx.fillRect(Math.round(sx)-1,Math.round(sy)-1,2,2)}}cx.globalAlpha=1}
 /* ===== Premières satisfactions =====
    Récolte, fabrication, décoration posée, niveau, amitié : cinq animations courtes, chacune la sienne. Le dessin et les durées sont dans joies.js ; ici, quand et où.
-   Points d'appel : satDrop (par pop, toute récolte sauf poissons et insectes), satCraft (par craftRedraw), satPose (par edCommit), satGo('niveau', …) (par addXP), satGo('amitie', …) (par friend).
+   Points d'appel : satDrop (par pop, toute récolte sauf poissons et insectes), satCraft (par craftRedraw), satPose (par edCommit), satGo('niveau', …) (par lvTick, juste avant le détail du niveau), satGo('amitie', …) (par friend).
    « La première fois » se lit dans S.stats et S.lv, sans rien ajouter à la sauvegarde. Rien ne bloque le jeu, aucune récompense ne dépend d'une animation. Mouvements réduits : laurier et cœur immobiles, en fondu. */
 const SAT={q:[],L:[],P:[],d:new Map(),w:null,now:0};let satSrc=null;
 const satPct=(l,fp)=>l>=FLV.length?1:clamp((fp-FLV[l-1])/(FLV[l]-FLV[l-1]),0,1);
@@ -10039,7 +10041,7 @@ function satTick(dt){dt=Math.min(dt,.05);const J=window.JOIES;if(!J)return;if(fa
  for(const[d,a]of SAT.d){const l=a.f?J.D.drop1:J.D.drop,t0=a.t;a.t+=dt;if(!decos.includes(d)||d.lift){SAT.d.delete(d);continue}if(t0<l&&a.t>=l)satLand(d,a.f);if(a.t>(a.f?1.5:J.D.end))SAT.d.delete(d)}
  const w=SAT.w;if(w){w.t+=dt;w.r+=J.D.wave*dt*(1-Math.min(.6,w.t*.35));/* le souffle atteint chaque plante à son tour */while(w.L.length&&w.L[0][0]<w.r){const[q,o]=w.L.shift();bentPlants.set(o,{dir:o.x+.5<w.x?-1:1,at:SAT.now,power:1.5*(1-q/(J.D.reach*1.25))*(o.kind==='tree'?.55:1)})}/* herbe, neige ou sable, soulevés sur son passage */if(w.r<J.D.reach&&!S.inside&&(w.n=(w.n||0)+dt*(26+w.r*16))>=1)for(;w.n>=1;w.n--){const a=Math.random()*Math.PI*2,X=w.x+Math.cos(a)*w.r,Z=w.z+Math.sin(a)*w.r*.9,q=inb(Math.floor(X),Math.floor(Z))?gnd[ix(Math.floor(X),Math.floor(Z))]:WA;if(q===GR||q===SA||q===PA)satBit({x:X,z:Z,y:1,vx:Math.cos(a)*.9,vz:Math.sin(a)*.5,vy:34+Math.random()*22,c:satSoil(X,Z)[Math.random()*2|0],s:Math.random()<.5?2:1,l:.45})}for(const b of w.B)if(!b.f&&w.t>1.75+b.a*.5){b.f=1;const sn=TH.snow;for(let j=0;j<3;j++)satBit({x:b.x+(j-1)*.05,z:b.z,y:7,vx:VENT.d*.35+(j-1)*.3,vy:12+j*4,g:26,l:.8,w:j*2+b.i,c:sn?'#ffffff':['#f08aa8','#ffd36b','#b89af0','#ffffff'][b.i%4],s:sn?1:2})}if(w.t>J.D.end1)SAT.w=null}
  for(let i=SAT.L.length-1;i>=0;i--){const s=SAT.L[i],t0=s.t,at=a=>t0<a&&s.t>=a;s.t+=dt;
-  if(s.k==='niveau'){const N=J.N;if(at(N.full-.12)&&!RM&&!P.mv)P.joyT=.9;if(at(N.fall))for(let j=0;j<7;j++)satBit({x:P.x+(j-3)*.12,z:P.z,y:J.LY+6+(j*5%9),vx:(j-3)*.16,vy:6,g:26,l:1+j%3*.15,w:j*1.7+1,c:(s.n%5?J.VERT:J.DORE)[1+j%2],s:2});if(s.t>=N.end){SAT.L.splice(i,1);if(lvQ&&tutoDone())lvQ.w=Math.min(lvQ.w,.1)}}
+  if(s.k==='niveau'){const N=J.N;if(at(N.full-.12)&&!RM&&!P.mv)P.joyT=.9;if(at(N.fall))for(let j=0;j<7;j++)satBit({x:P.x+(j-3)*.12,z:P.z,y:J.LY+6+(j*5%9),vx:(j-3)*.16,vy:6,g:26,l:1+j%3*.15,w:j*1.7+1,c:(s.n%5?J.VERT:J.DORE)[1+j%2],s:2});if(s.t>=N.end){SAT.L.splice(i,1);if(lvQ)lvQ.w=.12}}
   else{const A=s.T,v=s.v;if(s.up&&at(A.fill))for(let j=0;j<9;j++){const m=satMid(s);satBit({x:m[0],z:m[2],y:m[1]*TY,vx:(j-4)*.26,vy:16+(j*7%5)*3,g:30,l:1+j%3*.2,w:j*2.1+1,c:['#f0708c','#ffc4cc','#ffe4dc'][j%3],s:2})}if(at(A.join)&&(s.first||s.up)&&!D.on&&!v.mv&&!anSt(v,SAT.now).re)anReact(v,'aime');if(s.t>=A.end)SAT.L.splice(i,1)}}
  for(let i=SAT.P.length-1;i>=0;i--){const p=SAT.P[i];p.t+=dt;if(p.t>=p.l){SAT.P.splice(i,1);continue}if(p.w){/* feuille ou pétale : il plane */p.vy=Math.max(p.vy-p.g*dt,-15);p.x+=(p.vx+Math.sin(p.t*6+p.w)*.5)*dt;p.vx*=1-dt}else{p.vy-=p.g*dt;p.x+=p.vx*dt}p.z+=p.vz*dt;p.y+=p.vy*dt;if(p.y<0){p.y=0;p.vx=p.vz=0}}}
 /* le cœur se forme entre les deux, un peu au-dessus des têtes ; trop loin l'un de l'autre, il reste près de l'habitant */
@@ -10053,20 +10055,24 @@ function satEnt(L,t){SAT.now=t;const J=window.JOIES;if(!J||phoNo())return;
  const n=!RM&&SAT.L.find(s=>s.k==='niveau');if(n&&n.t<J.N.rise){const y=Math.round(J.sm(n.t/J.N.rise)*46),p=L.find(e=>e.pl);L.push({key:P.z-.02,s:J.ring(0,n.t),wx:P.x,wz:P.z,bob:y},{key:P.z+.02,s:J.ring(1,n.t),wx:P.x,wz:P.z,bob:y});if(p&&p.s.c)L.push({key:P.z+.01,s:J.glow(p.s,y-(p.bob||0)),wx:P.x,wz:P.z,bob:p.bob||0})}}
 /* au sol, sous les personnages : la lumière et le souffle de la première décoration */
 function satFloor(W2S){const w=SAT.w,J=window.JOIES;if(!w||!J||phoNo())return;const[x,y]=W2S(w.x,0,w.z),k=Math.round(4*Math.sin(Math.PI*clamp(w.t/2.1,0,1)));if(k>0){const c=J.pool(Math.round(w.w*.5+26),Math.round(w.e*.5+17),k);cx.globalAlpha=.75;cx.drawImage(c,x-c.rx,y-c.ry);cx.globalAlpha=1}}
-function satTxt(s,x,y,px,a=1){cx.save();cx.font=`${px}px Tiny5,'Pixelify Sans'`;cx.textAlign='center';cx.globalAlpha=a;cx.fillStyle='#493452';for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])cx.fillText(s,x+i,y+j);cx.fillStyle='#fff4d6';cx.fillText(s,x,y);cx.restore()}
+/* un nombre exactement au milieu de (x, y) : on centre ses pixels, pas sa ligne de texte */
+function satNum(s,x,y,px,a){cx.save();cx.font=`${px}px Tiny5,'Pixelify Sans'`;const m=cx.measureText(s);cx.restore();satTxt(s,Math.round(x+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2),Math.round(y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2),px,a,'left')}
+function satTxt(s,x,y,px,a=1,al='center'){cx.save();cx.font=`${px}px Tiny5,'Pixelify Sans'`;cx.textAlign=al;cx.globalAlpha=a;cx.fillStyle='#493452';for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])cx.fillText(s,x+i,y+j);cx.fillStyle='#fff4d6';cx.fillText(s,x,y);cx.restore()}
 function satDraw(W2S){const J=window.JOIES;if(!J||phoNo())return;
  for(const p of SAT.P){const[x,y]=W2S(p.x,0,p.z);cx.globalAlpha=clamp((p.l-p.t)*5,0,1);cx.fillStyle=p.c;const f=p.w&&Math.sin(p.t*7+p.w)>0;cx.fillRect(x,y-Math.round(p.y),f?1:p.s,p.w&&!f?1:p.s)}cx.globalAlpha=1;
  if(SAT.w){const w=SAT.w,f=(w.t-.12)/.5;if(f>0&&f<1&&decos.includes(w.d)&&!w.d.lift){const s=decoNow(w.d,SAT.now),[x,y]=W2S(w.x,0,w.z);if(s?.c)J.gleam(cx,s.c,x-s.ax,y-s.ay,s.w,s.h,f,.6)}}}
 /* laurier et cœur : après la nuit et les pastilles, lisibles à toute heure */
 function satTop(W2S){const J=window.JOIES;if(!J||!SAT.L.length||phoNo())return;
  for(const s of SAT.L){const t=s.t;
-  if(s.k==='niveau'){const N=J.N,[x,y]=W2S(P.x,0,P.z),Y=y-J.LY,g=s.n%5===0,p=RM?1:(t-N.crown)/(N.full-N.crown),a=RM?Math.min(1,t*5,(N.end-t)*4):clamp((N.end-.1-t)*4,0,1);if(p<=0)continue;const c=J.crown(p,g);cx.globalAlpha=a;cx.drawImage(c,x-23,Y-19);cx.globalAlpha=1;satTxt(s.n,x,Y+7,s.n<100?20:10,RM?a:Math.min(a,clamp((p-.5)*3,0,1)));continue}
+  if(s.k==='niveau'){const N=J.N,[x,y]=W2S(P.x,0,P.z),Y=y-J.LY,g=s.n%5===0,p=RM?1:(t-N.crown)/(N.full-N.crown),a=RM?Math.min(1,t*5,(N.end-t)*4):clamp((N.end-.1-t)*4,0,1);if(p<=0)continue;const c=J.crown(p,g);cx.globalAlpha=a;cx.drawImage(c,x-c.cx,Y-c.cy);cx.globalAlpha=1;satNum(s.n,x+.5,Y+2.5,s.n<100?20:10,RM?a:Math.min(a,clamp((p-.5)*3,0,1)));continue}
   const A=s.T,m=satMid(s),[x,y0]=W2S(...m),full=A===J.A,f=s.a+(s.b-s.a)*(RM?1:J.sm((t-A.join-.08)/(A.fill-A.join-.08))),a=RM?Math.min(1,t*5,(A.end-t)*4):clamp((A.end-t)/(A.end-A.out),0,1);
   if(full&&!RM&&t<A.meet+.3){const v=s.v;J.mote(cx,W2S(P.x,1,P.z),[x,y0],t/A.meet,'#ffb070');J.mote(cx,W2S(v.x,1,v.z),[x,y0],t/A.meet,'#f0708c')}
   if(!RM&&full&&t<A.meet)continue;const j=RM||!full?0:Math.round(5*(1-J.out((t-A.meet)/(A.join-A.meet)))),y=y0-6-Math.round(RM?0:full?Math.max(0,t-A.out)*10:t*6);const big=s.up&&(RM||t>A.fill);cx.globalAlpha=RM?a:Math.min(a,full?1:t*9);J.heart(cx,x,big?y-2:y,f,j,big);cx.globalAlpha=1;
   if(big)satTxt(s.up,x,y+8,10,a);else if(RM||t>A.join)satTxt('+'+s.n,x+15,y+9,10,a)}}
 /* le laurier de la fenêtre de niveau : il pousse feuille à feuille autour du nombre ; doré tous les 5 niveaux, avec ses baies tous les 10 */
-function satLaurel(n,step){const J=window.JOIES;if(!J)return;const[c,g]=mk(86,62);n.prepend(c);const t0=performance.now(),f=()=>{const p=RM?1:J.sm((performance.now()-t0-180)/900);g.clearRect(0,0,86,62);J.laurel(g,43,30,25,p,step?J.DORE:J.VERT,step===10?1:0);if(p<1&&(c.isConnected||p<.01))requestAnimationFrame(f)};f()}
+function satLaurel(n,step){const J=window.JOIES;if(!J)return;const[c,g]=mk(86,62);n.prepend(c);
+ /* le nombre au milieu des branches, quel que soit son dessin */for(const b of n.querySelectorAll('b')){g.font="100px Tiny5,'Pixelify Sans'";const m=g.measureText(b.textContent);b.style.translate=`${((m.width-m.actualBoundingBoxRight+m.actualBoundingBoxLeft)/200).toFixed(3)}em ${((m.actualBoundingBoxAscent-m.actualBoundingBoxDescent-m.fontBoundingBoxAscent+m.fontBoundingBoxDescent)/200+.12).toFixed(3)}em`;if(b.textContent.length>2)n.classList.add('c3')}
+ const t0=performance.now(),f=()=>{const p=RM?1:J.sm((performance.now()-t0-180)/900);g.clearRect(0,0,86,62);J.laurel(g,43,30,25,p,step?J.DORE:J.VERT,step===10?1:0);if(p<1&&(c.isConnected||p<.01))requestAnimationFrame(f)};f()}
 /* Réaction locale des tiges. Aucun état de mouvement dans la sauvegarde. */
 const bentPlants=new WeakMap();/* branches et tiges frôlées */
 function brushPlant(e,t){
