@@ -26,6 +26,7 @@ Les photos de l'album sont rangées à part (IndexedDB, base `bourg-album`) : el
 ## Mode test (caché)
 Ouvrir le jeu avec `?test` à la fin de l'adresse (ex. `https://…/?test`) : niveau 999, un exemplaire de chaque grand objet (légendaire ou épique) dans le Sac, pièces et diamants infinis, et un bloc « Mode test » dans Options (remplir le sac, tous les objets de déco, +5 niveaux, finir les fabrications). La partie test a sa propre sauvegarde (`bourg2d-test`) et ne touche pas à la vraie. Le mode reste actif sur cet appareil jusqu'à « Quitter le mode test » ou `?normal`. Aucun bouton ne le montre aux autres joueurs.
 Dans l'app installée (où `?test` ne passe pas) : Options, puis toucher 7 fois de suite la ligne « Écran d'accueil ». Le même geste permet d'en sortir.
+Pour revoir la première rencontre avec les habitants : `?test&rencontre` (ceux qui sont installés, l'un après l'autre), ou `?test&rencontre=vinci,chaplin` pour en choisir.
 
 ## Écran d'installation
 - **iPhone et iPad** : le jeu ne se lance que depuis l'app installée. Dans un navigateur, un écran bloquant explique comment ajouter Bourg à l'écran d'accueil, avec les étapes de la version de Safari détectée. Trois petits dessins de la barre de Safari (trois traits, trois points, Partager) permettent de choisir celle qu'on a sous les yeux. Dans un navigateur intégré (Instagram, Messenger…), il propose de copier le lien pour l'ouvrir dans Safari.

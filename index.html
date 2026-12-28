@@ -1174,6 +1174,7 @@ button:disabled{cursor:default}
 <script async src="souvenirs.js"></script>
 <script async src="dialogues.js"></script>
 <script async src="relations.js"></script>
+<script async src="rencontre.js"></script>
 <script async src="quotidien.js"></script>
 <script async src="secrets.js"></script>
 <script async src="lettres.js"></script>
@@ -1181,6 +1182,7 @@ button:disabled{cursor:default}
 <script async src="tente.js"></script>
 <script async src="titre.js"></script>
 <script async src="joies.js"></script>
+<script async src="vivant.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2492,10 +2494,15 @@ function vegYoung(g,st,alt,f){if(g>=2)return st==='palm'?vegPalm(bake('_yp',()=>
  else{/* tuteur et son lien */R(5,-21,2,21,'#a8744e');R(5,-21,1,21,'#d09a6c');R(5,-22,2,1,'#e6c096');const t=[.2,.55,.9].map(m=>T(m));for(let y=0;y<27;y++)R(-1,-y-1,2,1,y%5===3?'#7a5444':y<14?'#94694f':'#7f9a56',y<9?0:t[y<15?0:y<21?1:2]);for(let y=0;y<27;y++)if(y%5!==3)R(-1,-y-1,1,1,y<14?'#b98a68':'#a4ba70',y<9?0:t[y<15?0:y<21?1:2]);R(-2,-15,8,1,'#f0dcb4',t[0]);R(-2,-14,3,1,'#c8a878',t[0]);
   for(const[x,y,d]of[[-2,-12,-1],[1,-16,1],[-2,-19,-1],[1,-22,1],[-2,-25,-1],[1,-27,1]])leaf(x,y,d,T(.5-y*.03,d));const k=T(1.4);R(-1,-30,2,3,L[2],k);R(-1,-31,1,2,L[3],k);if(sn)for(const[x,y]of[[-6,-22],[3,-25],[-6,-28],[-1,-32]])R(x,y,3,1,'#ffffff',T(1.2))}
  return vegSpr(px,w,h,ax,ay,id,am,th,sd,{sh:vegShade(g?[[0,0,0,.6,.06,.4],[0,.3,0,.4,.7,.3]]:[[0,0,0,.6,.1,.4],[0,.1,0,.3,.3,.2]])})}
+/* oiseaux, insectes, canards, lucioles et ce que l'on dérange en passant : vivant.js (mode d'emploi en tête du fichier). VIV : null = pas encore chargé, false = en panne, le jeu continue sans */
+let VIV=null;function viv(){if(VIV===null&&window.VIVANT)try{VIV=VIVANT({cx,mk,spr,clamp,vegR,TW,TD,OW,MW,MH,SOL:{herbe:GR,sable:SA,eau:WA,terre:PA},ventF,VENT,AIR,LUX,seaAt,seaRing,seaDrops,halo,nz,walkTile,cam,now:gt,trace:footPut,flaque:(x,z)=>inb(x,z)&&pudAt(x,z)&&ease01(AIR.wet*1.7-vegR(x,z,96)*.7)>.3,
+ jeu:()=>mode==='play'&&!!P&&!phoNo(),peche:()=>!!fsh,get mer(){return GP&&GP.sea},get S(){return S},get P(){return P},get TH(){return TH},get GP(){return GP},get RM(){return RM},get VW(){return VW},get VH(){return VH},get gnd(){return gnd},get occ(){return occ},get objs(){return objs},get vils(){return vils},get pet(){return pet}})}catch(e){console.error(e);VIV=false}return VIV||null}
+/* un souci dans ce décor ne doit jamais arrêter le jeu */
+function vivDo(k,...a){const v=viv();if(v)try{return v[k](...a)}catch(e){console.error(e);VIV=false}return 0}
 /* deux brins d'herbe sur cinq sont vivants (les autres restent peints au sol, pour la fluidité) : leurs pointes bougent d'un ou deux pixels et s'écartent sous les pas */
-function grassDraw(X,Y,t){if(!GP)return;const{TC,tf,tx,ty,tc}=GP,R=tf.length/TC,i0=Math.max(0,Math.floor(X/24)-1),i1=Math.min(TC-1,Math.floor((X+VW)/24)),j0=Math.max(0,Math.floor(Y/18)-1),j1=Math.min(R-1,Math.floor((Y+VH)/18)+1),px=P.x*TW,py=P.z*TD+GP.PAD,oy=Y+GP.PAD,go=P.mv&&!RM&&!phoNo();cx.fillStyle=tc[TH.snow?1:0];
+function grassDraw(X,Y,t){if(!GP)return;const{TC,tf,tx,ty,tc}=GP,R=tf.length/TC,i0=Math.max(0,Math.floor(X/24)-1),i1=Math.min(TC-1,Math.floor((X+VW)/24)),j0=Math.max(0,Math.floor(Y/18)-1),j1=Math.min(R-1,Math.floor((Y+VH)/18)+1),px=P.x*TW,py=P.z*TD+GP.PAD,oy=Y+GP.PAD,go=P.mv&&!RM&&!phoNo(),br=viv()?.etat.brins.size;cx.fillStyle=tc[TH.snow?1:0];
  for(let j=j0;j<=j1;j++){let f=0,fx=-99;for(let i=i0;i<=i1;i++){const k=j*TC+i,h=tf[k];if(!h)continue;const x=tx[k],y=ty[k];if(i-fx>3){f=RM?0:ventPli(x/TW,j*18/TD,t);fx=i}
-  let b=Math.round(f*1.5+(k%5-2)*.14);if(go){const dx=x-px,dy=y-py;if(dx*dx+dy*dy*2<190)b=dx<0?-2:2}const a=x-X,c=y-oy,m=b>0?b+1>>1:-(1-b>>1);
+  let b=Math.round(f*1.5+(k%5-2)*.14+(br?vivDo('brin',k,t):0));if(go){const dx=x-px,dy=y-py;if(dx*dx+dy*dy*2<190)b=dx<0?-2:2}const a=x-X,c=y-oy,m=b>0?b+1>>1:-(1-b>>1);
   if(h===9){cx.fillRect(a-2+m,c-1,1,1);cx.fillRect(a+b,c-2,1,1);cx.fillRect(a+2+m,c-1,1,1)}else{cx.fillRect(a-1+m,c-1,1,1);cx.fillRect(a+1+m,c-2,1,1);cx.fillRect(a+b,c-h,1,1)}}}}
 /* rares chutes : un peu de neige, une feuille ou un pétale se détache quand une rafale passe, qu'on frôle un arbre ou qu'on le secoue. 24 au plus */
 const CHUTE=[];
@@ -3070,20 +3077,25 @@ const prints=[];
 function trackSoil(x,z){
  if(!GP||x<0||z<0||x>=OW||z>=MH)return -1;
  const g=gnd[ix(Math.floor(x),Math.floor(z))];
- if(g!==GR&&g!==SA)return -1;
+ if(g!==GR&&g!==SA&&g!==PA)return -1;
  const px=Math.floor(x*TW),py=Math.floor(z*TD),i=py*GP.W+px;
  if(px<3||py<3||px+3>=GP.W||py+3>=GP.H)return -1;
  const c=GP.cls;
  if(c[i]!==g||c[i-3]!==g||c[i+3]!==g||c[i-3*GP.W]!==g||c[i+3*GP.W]!==g)return -1;
- return g===SA?SA:TH.snow?GR:-1
+ return g===GR&&!TH.snow?-1:g
 }
+/* le pas du joueur ; les habitants, la mascotte et les oiseaux laissent les leurs par vivant.js (big : 1 = une personne, 0 = une petite patte) */
 function footMark(){
  const f=P.face||0,dx=Math.sin(f),dz=Math.cos(f),side=(P.stp&1)?.105:-.105;
- const x=P.x+dz*side,z=P.z-dx*side,g=trackSoil(x,z);
- if(g<0)return;
- const life=g===SA?(S.wx==='Pluie'?1.5:4):(S.wx==='Neige'?4:7);
- prints.push({x,z,g,life,t:0,u:Math.round(dx*2),v:Math.round(dz*1.5)});
- if(prints.length>70)prints.shift()
+ footPut(1,P.x+dz*side,P.z-dx*side,dx,dz);vivDo('pas',P,P.x,P.z)
+}
+/* la neige garde les pas un moment, moins longtemps s'il neige ; la pluie les efface vite */
+function footPut(big,x,z,dx=0,dz=1){
+ const g=trackSoil(x,z);
+ if(g<0||!big&&g===PA&&!TH.snow)return;
+ const wet=S.wx==='Pluie'||S.wx==='Orage',life=TH.snow?(S.wx==='Neige'?16:30)*(g===PA?.6:1):g===SA?(wet?2:12):wet?2:5;
+ prints.push({x,z,g,big,life,t:0,u:Math.round(dx*2),v:Math.round(dz*1.5)});
+ if(prints.length>220)prints.shift()
 }
 function drawTracks(dt,W2S){
  for(let i=prints.length-1;i>=0;i--){
@@ -3091,11 +3103,12 @@ function drawTracks(dt,W2S){
   if(q.t>=q.life||trackSoil(q.x,q.z)!==q.g){prints.splice(i,1);continue}
   const [x,y]=W2S(q.x,0,q.z);
   if(x<-4||y<-4||x>VW+4||y>VH+4)continue;
-  const sand=q.g===SA,w=Math.abs(q.u)===2?2:3;
-  cx.globalAlpha=.46*(1-q.t/q.life);
-  cx.fillStyle=sand?'#ffebbf':'#ffffff';cx.fillRect(x-1,y+1,3,1);
-  cx.fillStyle=sand?'#8f5c46':'#675989';cx.fillRect(x-1,y-1,w,2);
-  cx.fillRect(x-1+q.u,y-1+q.v,w,2)
+  const earth=q.g===PA&&!TH.snow,[dk,mi,lt]=TH.snow?['#6372b0','#8fa0d6','#ffffff']:earth?['#a4765a','#c0926c','']:['#a8805e','#cdaa80','#fff0cc'];
+  /* un creux : bord d'ombre en haut, fond, liseré de lumière en bas ; nette d'abord, la trace s'efface dans la seconde moitié de sa vie */
+  cx.globalAlpha=Math.min(1,2*(1-q.t/q.life))*(earth?.4+.35*AIR.wet:q.g===PA?.55:.9);
+  if(!q.big){cx.fillStyle=dk;cx.fillRect(x-1,y,1,1);cx.fillRect(x+1,y,1,1);cx.fillRect(x+(q.u<0?-2:q.u>0?2:0),y-1,1,1);continue}
+  if(Math.abs(q.u)>1){cx.fillStyle=dk;cx.fillRect(x-2,y-1,4,1);cx.fillRect(x-2,y,1,1);cx.fillStyle=mi;cx.fillRect(x-1,y,4,1);cx.fillRect(x-1,y+1,3,1);if(lt){cx.fillStyle=lt;cx.fillRect(x-1,y+2,4,1)}}
+  else{cx.fillStyle=dk;cx.fillRect(x-1,y-2,3,1);cx.fillRect(x-1,y-1,1,2);cx.fillStyle=mi;cx.fillRect(x,y-1,2,2);cx.fillRect(x-1,y+1,2,1);if(lt){cx.fillStyle=lt;cx.fillRect(x-1,y+2,3,1)}}
  }
  cx.globalAlpha=1
 }
@@ -3958,9 +3971,9 @@ function adviceChat(v,stories){
 function firstVisit(v){
  const a=S.vr;if(!a?.arrival||!v.hab||isNoah(v)||S.city||S.isle)return null;
  if(a.neighbor){
-  if(v.id!==a.neighbor||a.recalled||!a.plan||a.metDay===S.day)return null;
+  if(v.id!==a.neighbor||a.recalled||!a.plan||S.day<=a.metDay)return null;
   a.recalled=true;save();
-  return a.plan==='water'?'J’ai fait un tour au bord de l’eau. La meilleure place est encore libre. Je t’ai gardé le rocher plat.':'J’ai fait le tour de ta tente. Il y a de la place pour deux chaises. Trois, si le troisième apporte la sienne.'
+  return a.plan==='water'?'J’ai fait un tour au bord de l’eau. La meilleure place est encore libre. Je t’ai gardé le rocher plat.':H().lv?'Je suis passé devant chez toi. La tente a poussé plus vite que mes tomates ! Tu me gardes une chaise devant la porte ?':'J’ai fait le tour de ta tente. Il y a de la place pour deux chaises. Trois, si le troisième apporte la sienne.'
  }
  if(v.met)return null;
  a.neighbor=v.id;a.metDay=S.day;v.met=true;save();welcomeHud();
@@ -3969,12 +3982,12 @@ function firstVisit(v){
  const hello=seen&&({bac_fleurs:'J’ai reconnu ta tente aux fleurs. J’allais les arroser… et j’ai oublié l’arrosoir.',lanterne:'J’ai vu ta lanterne. De loin, on dirait que tu as déjà une fenêtre.',ma_bouee:'Une bouée devant une tente ! Tu sais quelque chose sur la marée que j’ignore ?'})[a.gift]||remark||'Je me demandais à qui était cette tente. Moi, c’est '+v.name+'.';
  return (S.name?'Salut '+S.name+' ! ':'')+hello+' Tu veux qu’on se retrouve où ?'
 }
-function talk(v){stopForChat(v);v.bub=0;const welcome=firstVisit(v);v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);
+function talk(v){if(meetTalk(v))return;stopForChat(v);v.bub=0;const welcome=firstVisit(v);v.met=true;v.tgt=null;v.face=Math.atan2(P.x-v.x,P.z-v.z);
  if(welcome){
   clearStroll(v);v.wait=1.6;
   if(S.vr.recalled)return say(v,welcome);
   const pickPlace=(place,line)=>{if(S.vr.plan)return;S.vr.plan=place;save();say(v,line,()=>finishChat(v))};
-  return ask(v,welcome,[{l:'Au bord de l’eau',fn:()=>pickPlace('water','Marché conclu. Si tu arrives avant moi, garde-moi le rocher plat.')},{l:'Devant ma tente',fn:()=>pickPlace('tent','Je note l’adresse. « La tente ». Pour le moment, ça devrait suffire.')},{l:'Une autre fois',fn:()=>save()}])
+  return ask(v,welcome,[{l:'Au bord de l’eau',fn:()=>pickPlace('water','Demain, demande-moi si j’ai trouvé mon rocher préféré. Il est plat, juste au ras de l’eau.')},{l:'Devant ma tente',fn:()=>pickPlace('tent','Je note l’adresse. « La tente ». Demain, je te dirai combien de chaises on peut mettre devant.')},{l:'Une autre fois',fn:()=>save()}])
  }
  {const e=secTalk(v);if(e){clearStroll(v);v.wait=1.6;return secGo(v,e)}}const ch=[{l:'Discuter',fn:()=>chat(v)}],rl=relTold(v);if(rl)ch.unshift({l:'À propos : '+rl.o.name,fn:()=>relTell(v,rl)});
  if(v.req)ch.push({l:`Demande : ${needTxt(v.req.need)}`,fn:()=>giveReq(v)});if(flvl(v)>=3&&!v.qd)ch.push({l:'Demande personnelle',fn:()=>quest(v)});ch.push({l:'Offrir un cadeau',fn:()=>giftMenu(v)});
@@ -6637,7 +6650,7 @@ function arrivalPanel(el){
  if(first||gift)add(el,first?'Explorer sans cadeau':'Garder dans le sac',()=>{if(first&&!v.gift)v.gift='skip';v.stowed=1;save();tutoShow()},'quiet');
  return true
 }
-function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
+function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||meetFace()||sheet==='horizon'||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
  if(arrivalPanel(el))return;
  el.classList.remove('arrival');arrivalKey='';arrivalOwner=null;
  if(S.vr?.arrival&&(dmode||lvOn||fading||cine||fishing||fsh)){el.hidden=true;return}
@@ -7176,9 +7189,39 @@ function cineFx(W2S,t){if(!cine||cine.tent)return;const c=cine;
  for(const f of c.fx){const[sx,sy]=W2S(f.x,f.y,f.z);cx.globalAlpha=1-f.t/f.l;cx.fillStyle=f.c;cx.fillRect(sx-1,sy-1,2,2)}cx.globalAlpha=1;
  if(c.bub){const[sx,sy]=W2S(c.a.x,2.5,c.a.z);cx.font="10px Tiny5,'Pixelify Sans'";const tw=Math.round(cx.measureText(c.bub[0]).width)+12,X=Math.round(sx-tw/2),Y=sy-14;cx.fillStyle='rgba(30,20,30,.5)';cx.fillRect(X+1,Y+1,tw,15);cx.fillStyle='#fff8ec';cx.fillRect(X,Y,tw,15);cx.fillRect(sx-2,Y+15,4,3);cx.fillStyle='#3a2a30';cx.textAlign='center';cx.fillText(c.bub[0],sx,Y+11);cx.textAlign='left'}
  if(c.flash>0&&!RM){cx.fillStyle=`rgba(255,255,255,${c.flash*.8})`;cx.fillRect(0,0,VW,VH)}}
-function camTarget(){if(inShop())return shCam();if(grdRide())return grdCam();if(cine&&!cine.tent){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){if(cove())return[(ICX+(P.x-ICX)*.88)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.88)*TD-VH*.5];/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
+/* C7 — cadrage pendant le montage, rendu au joueur avant la reprise. */
+function tentView(c){
+ const u=clamp((c.t+.12)/(TENTE.T.end+.12),0,1),k=Math.sin(Math.PI*u)**2;
+ return [clamp((P.x+(c.x-P.x)*k)*TW-VW/2,0,OW*TW-VW),
+  clamp((P.z+(c.z-c.o.d*.48-P.z)*k)*TD-VH*.52,-GC.pad,MH*TD+SEA_S+barPx()-VH)]
+}
+/* Une seule invitation, à la première pause après la pose ou la récolte. */
+let helloOwner=null,helloWait=0,helloTried=false;
+function arrivalHello(dt){
+ if(helloOwner!==S){helloOwner=S;helloWait=0;helloTried=false}
+ const a=S?.vr;
+ if(helloTried||!a?.arrival||a.neighbor||S.tuto!==2||!a.gift||!window.RENCONTRE)return;
+ if(!arrivalReady()||document.hidden||phV||P.mv||P.goal||P.actT>0||satBusy()||MEET.m||MEET.q||
+   (a.gift!=='skip'&&!a.stowed&&S.dinv[a.gift]>0)||(!(S.stats.deco>0)&&!guideBois())){helloWait=0;return}
+ if((helloWait+=dt)<1.2)return;
+ helloWait=0;
+ const v=vils.filter(v=>v.hab&&!v.met&&!v.hin&&!v.gal&&!isNoah(v)&&unlockedFor(v))
+  .sort((a,b)=>Number(awakeV(b))-Number(awakeV(a))||meetNear(a)-meetNear(b))[0];
+ if(!v)return;
+ helloTried=true;
+ meetShow(v,null,{welcome:true,parle:q=>{if(S.vr===a&&!a.neighbor&&!q.met&&arrivalReady()&&!P.mv&&!P.goal)talk(q)}})
+}
+/* C9 — le choix du joueur se retrouve dans l’agenda jusqu’à la conversation. */
+function helloNews(today,tomorrow){
+ const a=S.vr;if(!a?.arrival||!a.plan||a.recalled||S.day<a.metDay)return;
+ const v=vils.find(v=>v.id===a.neighbor);if(!v)return;
+ const place=a.plan==='water'?'du rocher au bord de l’eau':H().lv?'du coin devant chez toi':'du coin devant ta tente';
+ const later=S.day===a.metDay;
+ (later?tomorrow:today).unshift([IC.heart,v.name,(later?'Demain, reparlez ':'Reparlez ')+place+'.'])
+}
+function camTarget(){if(cine?.tent&&!cine.tent.rm&&!RM)return tentView(cine.tent);if(inShop())return shCam();if(grdRide())return grdCam();if(cine&&!cine.tent){const[x,z,w,d]=homeFoot();return[clamp((x+w/2+.6)*TW-VW/2,0,OW*TW-VW),clamp((z+d*.7)*TD-VH*.5,-GC.pad,MH*TD-VH+20)]}if(P.x>=OW&&P.z>=IZ0-1){if(cove())return[(ICX+(P.x-ICX)*.88)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.88)*TD-VH*.5];/* l'île reste au centre de l'écran, entourée d'eau : la caméra suit le joueur à moitié */return[(ICX+(P.x-ICX)*.5)*TW-VW/2,(ICZ+.6+(P.z-ICZ)*.5)*TD-VH*.5]}if(P.x>=OW&&P.z>=GZ0-2){const x0=(GX0-5)*TW,x1=(GX1+6)*TW,y0=(GB.z0+1)*TD,y1=(GB.z1-1)*TD;return[x1-x0<VW?(x0+x1)/2-VW/2:clamp((P.x+(P.lx||0))*TW-VW/2,x0,x1-VW),(y1-y0<VH?(y0+y1)/2-VH/2:clamp((P.z+(P.lz||0))*TD-VH*.5,y0,y1-VH))]}if(P.x>=OW){const[w,d]=roomWD();const x0=(RX-1)*TW,x1=(RX+w+1)*TW,y0=(RZ-3)*TD,y1=(RZ+d+1.5)*TD;
   const tx=x1-x0<VW?(x0+x1)/2-VW/2:clamp(P.x*TW-VW/2,x0,x1-VW),ty=y1-y0<VH?(y0+y1)/2-VH*.52:clamp(P.z*TD-VH*.52,y0,y1-VH);return[tx,ty]}
- return[clamp((P.x+(P.lx||0))*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0))*TD-VH*.52,-GC.pad,MH*TD+SEA_S+barPx()-VH)]}
+ return[clamp((P.x+(P.lx||0)+MEET.cx)*TW-VW/2,0,OW*TW-VW),clamp((P.z+(P.lz||0)+MEET.cz)*TD-VH*.52,-GC.pad,MH*TD+SEA_S+barPx()-VH)]}
 /* au sud du Bourg, la caméra descend assez pour que la plage et l'eau restent au-dessus de la barre du bas ; la mer continue sous la carte (seaSouth) */
 const SEA_S=3*TD;let barH=[0,0];
 function barPx(){if(barH[0]!==VH){const h=$('bar').offsetHeight;if(!h)return barH[1]||64;barH=[VH,h]}return barH[1]}
@@ -8898,6 +8941,7 @@ function anim(e,A,t,o){
   const z=t-a.gt;if(a.ge&&z<a.ge[1]&&dir==='down'){const g=a.ge[0];if(z<.07||z>a.ge[1]-.07)R.sq=1;else R.k=g==='salut'?(Math.floor(z*4.4)%2?'6_2':'5_9'):g}}
  else if(e.bye>0){/* au revoir : un signe de tête, puis la main */
   dir=toP();const u=1-e.bye/1.3;R.mouth='sourire';a.fw=t+5.5;a.fd=0;if(u<.3){R.hy=u>.08&&u<.22?1:0;R.eye='doux'}else AN_RX.salut.f(R,(u-.3)/.7,T.e,pk);if(R.k&&dir!=='down')R.k=null}
+ else if(!me&&meetIs(e))dir=meetPose(R,e,T.e,pk);
  else if(o.chat){if(!a.ch){a.ch=t}if(isNum(e.rsp))relPose(R,e,t-a.ch);else{R.turnOf=a.sd*10&1;anChat(R,t-a.ch)}}
  else{
   a.ch=0;const oc=o.occ&&OCC[o.occ]?o.occ:null;
@@ -9094,7 +9138,7 @@ function update(dt,t){if(mode!=='play')return;arrivalStudy?.tick(dt);foldClock(d
  vilsTick(dt);galTick(dt);shTick(dt,t);
  for(const o of objs.values())if(o.sh>0)o.sh-=dt;
  for(let i=fly.length-1;i>=0;i--)if((fly[i].t+=dt)>=1)fly.splice(i,1);if(!fly.length)bagTarget=null;
- ctxT=null;if(inShop())ctxT=D.on||sheet||fading||dmode?null:shNear();else if(!D.on&&!sheet&&!dmode&&!pmode&&!fishing&&!grdA){let bd=1.7;for(const v of vils)if(v.out){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<bd){bd=d;ctxT={npc:v,x:v.x,z:v.z}}}if(FRI&&friOn()){const d=Math.hypot(FRI.x-P.x,FRI.z-P.z);if(d<bd){bd=d;ctxT={fri:1,x:FRI.x-.5,z:FRI.z-.5}}}
+ ctxT=null;if(inShop())ctxT=D.on||sheet||fading||dmode?null:shNear();else if(!D.on&&!sheet&&!dmode&&!pmode&&!fishing&&!grdA&&!meetFace()){let bd=1.7;for(const v of vils)if(v.out&&!meetIs(v)){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<bd){bd=d;ctxT={npc:v,x:v.x,z:v.z}}}if(FRI&&friOn()){const d=Math.hypot(FRI.x-P.x,FRI.z-P.z);if(d<bd){bd=d;ctxT={fri:1,x:FRI.x-.5,z:FRI.z-.5}}}
   if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc','boite_lettres'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;if(!ctxT&&mboxNear())ctxT=MB;
    /* pelle en main et un fruit dans le sac : à l'arrêt devant un coin libre, on peut planter */
    if(!ctxT&&VR&&Math.hypot(VR.x-P.x,VR.z-P.z)<1.7)ctxT={vr:1,x:VR.x-.5,z:VR.z-.5};
@@ -9215,7 +9259,7 @@ function vilApproach(o){const v=o.npc,g=!!v.gal,s=[Math.floor(P.x),Math.floor(P.
  const way=lifePath(e,P.x,P.z,g).reverse();way.pop();if(!way.length)return;way.push([v.x,v.z]);const[x,z]=way.shift();P.goal={x,z,o,t:0,way}}
 
 /* ---- choisir où aller ---- */
-const vilBusy=v=>D.on&&D.who===v||P.goal?.o?.npc===v;
+const vilBusy=v=>D.on&&D.who===v||P.goal?.o?.npc===v||meetIs(v);
 const lifeTaken=(v,x,z)=>vils.some(o=>o!==v&&o.out&&!!o.gal===!!v.gal&&Math.hypot((o.dest?o.dest[0]:o.x)-x,((o.dest?o.dest[1]:o.z)-z)*1.2)<1.15);
 /* pas devant une porte qui n'est pas la sienne, ni sur le pont */
 function lifeStop(v,p,x,z){if(gnd[p]===BR||gnd[p]===ICE||isQB(x,z))return false;for(const[a,b]of N4){const o=inb(x+a,z+b)&&occ[ix(x+a,z+b)];if(o&&o.kind==='bld'&&b===-1&&o.hid!==(v.hab||0)&&o.nid!==v.id)return false}return true}
@@ -9257,7 +9301,7 @@ function lifeGo(v,go){const g=!!v.gal,path=lifePath(go.p,v.x,v.z,g,g?0:(lifeH(v,
  if(!path.length)return lifeArrive(v);v.dest=path[0];v.route=path;v.mid=path.length>7&&Math.random()<.6?2+(Math.random()*(path.length-5)|0):0;lifePop(v)}
 function lifePop(v){if(v.hl){v.hl=0;v.occ=null}v.nx=v.tgt=v.nx||(v.route&&v.route.length?v.route.pop():null);if(!v.tgt)return;const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z;if(Math.hypot(dx,dz)>.05)v.dirF=v.face=Math.atan2(dx,dz*(Math.abs(Math.abs(dx)-Math.abs(dz))<.2?.8:1))}
 /* se croiser sans se bloquer : on contourne, sinon on attend un peu puis on cherche une autre route */
-function lifeHit(v,x,z){const c=(o,r)=>{const d=Math.hypot(o.x-x,(o.z-z)*1.4);return d<r&&d<Math.hypot(o.x-v.x,(o.z-v.z)*1.4)};if(!v.gal===!S.city&&!S.inside&&!inShop()&&c(P,.5))return true;for(const o of vils)if(o!==v&&o.out&&!!o.gal===!!v.gal&&c(o,.46))return true;if(v.gal&&S.city)for(const n of galN)if(n.out&&c(n,.5))return true;return false}
+function lifeHit(v,x,z){const c=(o,r)=>{const d=Math.hypot(o.x-x,(o.z-z)*1.4);return d<r&&d<Math.hypot(o.x-v.x,(o.z-v.z)*1.4)};if(!v.gal===!S.city&&!S.inside&&!inShop()&&c(P,.5))return true;if(!(v.st>.6&&meetIs(v)))/* il finit par se faufiler */for(const o of vils)if(o!==v&&o.out&&!!o.gal===!!v.gal&&c(o,.46))return true;if(v.gal&&S.city)for(const n of galN)if(n.out&&c(n,.5))return true;return false}
 function lifeStep(v,dt){const dx=v.tgt[0]-v.x,dz=v.tgt[1]-v.z,d=Math.hypot(dx,dz);
  if(d<.05){v.nx=null;if(v.route&&v.route.length){if(v.mid&&v.route.length===v.mid){v.mid=0;v.tgt=null;v.wait=1.5+Math.random()*2;vieHalt(v);return}return lifePop(v)}v.tgt=v.route=null;return lifeArrive(v)}
  const sp=Math.min(d,lifeOf(v).s*(v.call>0?2.1:lifeWet()&&!v.gal?1.35:1)*dt),ux=dx/d,uz=dz/d,g=!!v.gal;let nx=v.x+ux*sp,nz=v.z+uz*sp;v.face=v.dirF??Math.atan2(dx,dz);
@@ -9304,8 +9348,9 @@ function lifeGal(v){if(v.sl.p==='stand'){const st=GAL_SELL.find(d=>'h_'+d.h===v.
  const g=any(L);lifeGo(v,{p:ix(Math.floor(g[0]),Math.floor(g[1])),f:g[2],q:'galerie'})}
 /* le joueur passe : l'habitant fait un petit pas de côté */
 function lifeYield(v,dt){if(!P.mv||!v.gal!==!S.city||S.inside||inShop())return;const dx=v.x-P.x,dz=(v.z-P.z)*1.4,d=Math.hypot(dx,dz);if(d>.46)return;const s=P.vx*dz-P.vz*dx<0?-1:1,m=Math.hypot(P.vx,P.vz)||1,q=dt*2.4,nx=v.x-P.vz/m*s*q,nz=v.z+P.vx/m*s*q;for(const k of[1,-1]){const a=v.x+(nx-v.x)*k,b=v.z+(nz-v.z)*k;if(lifeTile(Math.floor(a+(a-v.x)*4),Math.floor(b+(b-v.z)*4),!!v.gal)){v.x=a;v.z=b;return}}}
-function vilsTick(dt){relTick(dt);vieTick(dt);secTick(dt);
+function vilsTick(dt){relTick(dt);vieTick(dt);secTick(dt);meetTick(dt);
  for(const v of vils){
+  if(meetIs(v))continue;/* première rencontre : meetTick le mène */
   const talking=D.on&&D.who===v,approach=P.goal?.o?.npc===v,busy=talking||approach,aw=(awakeV(v)||v.call>0)&&unlockedFor(v);
   if(v.call>0&&!busy)v.call-=dt;
   if(v.hin){if(!v.req&&gt()>=v.reqAt&&v.met)newReq(v);hsTick(v,dt);continue}
@@ -10044,9 +10089,10 @@ function brushPlant(e,t){
  let b=bentPlants.get(o);
  if(P.mv&&d<R){
   /* un arbre frémit quand on arrive dessous, puis se calme : il ne s'agite pas tant qu'on tourne autour */
-  if(!b||!tr&&t-b.at>.46||t<b.at){b={dir:x<0?-1:1,at:t,power:0};bentPlants.set(o,b);if(tr&&!treeYoung(o)&&t-(o._ch||-99)>14){o._ch=t;vegDrop(o,TH.snow?3:1)}}
+  if(!b||!tr&&t-b.at>.46||t<b.at){b={dir:x<0?-1:1,at:t,power:0};bentPlants.set(o,b);if(!tr)vivDo('frole',o);if(tr&&!treeYoung(o)&&t-(o._ch||-99)>14){o._ch=t;vegDrop(o,TH.snow?3:1)}}
   if(tr)b.near=t;else b.at=t;b.power=Math.max(b.power,Math.min(1,(R-d)*1.6)*(P.run?1.7:1.15)*(tr?.6:1))
  }
+ /* un habitant qui passe penche aussi les fleurs */if(!b&&!tr){const w=vivDo('passe',e.wx,e.wz);if(w){b={dir:w<0?-1:1,at:t,power:.7};bentPlants.set(o,b)}}
  if(!b)return 0;
  const u=(t-b.at)/T;
  if(u<0||u>=1){if(!(tr&&t-b.near<.6))bentPlants.delete(o);return 0}
@@ -10111,6 +10157,97 @@ function roomLamps(W2S,s,t){
  }
  cx.restore()
 }
+/* ===== Première rencontre =====
+   meetShow(v, fin, o) : l'habitant v vient à la rencontre du joueur, le salue, regarde sa maison, fait un geste bien à lui, puis retourne à ce qu'il faisait. Présentation seule : ni texte, ni condition, ni récompense, rien d'écrit dans S ni dans v.met.
+   fin(v, ok) est appelée une seule fois, quoi qu'il arrive : ok = true quand il s'en va après la scène, false si elle n'a pas pu se jouer (joueur trop loin, entré quelque part, chemin coupé).
+   o.parle(v) : facultatif, appelée après son geste pour ouvrir un dialogue (say, ask) ; il attend la fin du dialogue avant de repartir. o.maison : 'toi' (par défaut, celle du joueur), 'sienne', ou false.
+   meetWho() : celui qui ferait le mieux l'affaire (éveillé, au Bourg, pas encore rencontré, le plus proche), ou null.
+   Le joueur garde la main du début à la fin : s'il s'éloigne, l'habitant fait un signe et repart ; s'il touche l'habitant, on passe tout de suite au dialogue. Une page ouverte, un dialogue ou la pêche mettent la scène en attente.
+   Gestes et durées : rencontre.js. MEET.m (jamais sauvegardé) : v, s = étape (porte, voir, vient, pose, salut, maison, geste, parle, adieu), u = secondes dans l'étape, back = ce qu'il faisait. MEET.cx, cz = léger décalage de la caméra. */
+const MEET={m:null,cx:0,cz:0,q:null};
+const MEET_ST=['pose','salut','maison','geste','parle'];
+/* ils sont face à face : aucun bouton d'action ne vient se poser sur eux */
+const meetFace=()=>!!MEET.m&&(MEET_ST.includes(MEET.m.s)||MEET.m.s==='adieu')&&!P.mv;
+const meetIs=v=>!!MEET.m&&MEET.m.v===v,meetNear=v=>Math.hypot(v.x-P.x,v.z-P.z);
+/* cette case se voit-elle à l'écran ? */
+const meetSeen=(x,z)=>{const X=x*TW-cam.x,Y=z*TD-cam.y;return X>-26&&X<VW+26&&Y>-8&&Y<VH+52};
+/* un bâtiment ou un arbre, plus bas sur l'écran, le cacherait */
+const meetHid=(x,z)=>{for(let i=1;i<5;i++)for(const a of[-.35,.35]){const u=Math.floor(x+.5+a),o=inb(u,z+i)&&occ[ix(u,z+i)];if(o&&(o.kind==='bld'||i<3&&o.kind==='tree'))return true}return false};
+function meetWho(){return vils.filter(v=>unlockedFor(v)&&!v.hin).map(v=>[(awakeV(v)?0:400)+(v.gal?200:0)+(v.met?100:0)+(v.out?Math.min(90,meetNear(v)):60),v]).sort((a,b)=>a[0]-b[0])[0]?.[1]||null}
+function meetHouse(m){if(m.maison===false)return null;if(m.maison==='sienne')return vilHouse(m.v)?[m.v.home[0],m.v.home[1]-1.6]:null;if(!S.ha)return null;const[x,z,w,d]=homeFoot();return[x+w/2,z+d/2]}
+/* où se tenir : à côté du joueur, visage visible, sans cacher la maison ni rester derrière un arbre */
+function meetSpot(v){const X=Math.floor(P.x),Z=Math.floor(P.z),h=meetHouse(MEET.m);let b=1e9,at=-1;
+ for(let z=Z-2;z<=Z+2;z++)for(let x=X-3;x<=X+3;x++){const a=x+.5,c=z+.5,d=Math.hypot(a-P.x,c-P.z);if(!inb(x,z)||d<1.15||d>2.6||!lifeTile(x,z)||gnd[ix(x,z)]===BR||lifeTaken(v,a,c)||VR&&Math.hypot(VR.x-a,VR.z-c)<1||!lifeSee([P.x,P.z],[a,c]))continue;
+  const e=c-P.z;let s=Math.abs(d-1.6)*3+(e>.4?e*3.4:Math.abs(e)*1.3)+Math.hypot(a-v.x,c-v.z)*.12+(meetHid(x,z)?6:0);if(h&&Math.hypot(a-h[0],c-h[1])<1.7)s+=2.5;if(s<b){b=s;at=ix(x,z)}}
+ return at}
+function meetRoute(m,re){const v=m.v,x=Math.floor(v.x),z=Math.floor(v.z),p=meetSpot(v);if(p<0||!lifeTile(x,z))return false;lifeFlood(x,z);if(FD[p]>=1e9)return false;m.px=P.x;m.pz=P.z;const X=v.x,Z=v.z;if(!re){lifeGo(v,{p,f:0,q:'voisin'});v.mid=0;return true}
+ /* il a buté sur un coin : il se recentre sur sa case avant de repartir */
+ v.x=x+.5;v.z=z+.5;lifeGo(v,{p,f:0,q:'voisin'});v.mid=0;v.x=X;v.z=Z;if(v.nx){v.route.push(v.nx);v.nx=[x+.5,z+.5];lifePop(v)}return true}
+/* il ne surgit jamais : il part d'où il est si on le voit, sort de chez lui si on voit sa porte, sinon il entre dans l'écran par le chemin qu'il aurait pris */
+function meetFrom(m){const v=m.v,p=meetSpot(v);if(p<0)return false;const inside=!v.out||v.gal||v.door;if(!inside&&meetSeen(v.x,v.z)){m.s='voir';return true}
+ const[hx,hz]=vilHome(v),sx=inside?hx:v.x,sz=inside?hz:v.z;let q=ix(Math.floor(sx),Math.floor(sz));lifeFlood(p%MW,(p/MW)|0);
+ if(FD[q]>=1e9){let b=1e9;q=-1;for(let i=0;i<MW*MH;i++)if(FD[i]<b&&gnd[i]!==BR&&!meetSeen(i%MW+.5,((i/MW)|0)+.5)){b=FD[i];q=i}if(q<0)return false}
+ else if(inside&&meetSeen(hx,hz)&&vilHouse(v)&&!v.gal){lifeDrop(v);v.out=true;v.door={d:1,t:0};v.x=hx;v.z=hz-.95;m.s='porte';sfx.door();return true}
+ else while(FP[q]>=0&&!meetSeen(FP[q]%MW+.5,((FP[q]/MW)|0)+.5))q=FP[q];
+ v.x=q%MW+.5;v.z=((q/MW)|0)+.5;v.door=null;v.gal=false;v.out=true;m.s='vient';return true}
+function meetShow(v,fin,o={}){const no=()=>{if(fin)fin(v,false);return false};if(!v||MEET.m||mode!=='play'||!P||!pathsHere()||v.hin||!vils.includes(v)||!unlockedFor(v)||!window.RENCONTRE)return no();
+ if(REL.m&&(REL.m.v===v||REL.m.o===v))relStop();if(VIE.b?.v===v)VIE.b=null;if(VIE.q?.v===v)VIE.q=null;
+ const m=MEET.m={v,fin,welcome:o.welcome,startX:P.x,startZ:P.z,parle:o.parle||null,maison:o.maison??'toi',s:'voir',u:0,all:0,try:0,back:v.out&&!v.gal&&v.occ&&v.go&&v.go.q!=='balade'?{sl:v.sl,go:v.go}:null};
+ if(!meetFrom(m)){MEET.m=null;return no()}
+ if(!v.door)lifeDrop(v);v.sl=null;v.seen=1;v.in=0;v.bub=v.call=v.leave=v.late=v.bye=v.wait=0;v.walkLine=null;return true}
+/* la scène est finie (ok) ou abandonnée : il reprend sa journée, là où il en était quand c'est possible */
+function meetEnd(ok){const m=MEET.m;if(!m)return;MEET.m=null;const v=m.v;if(vils.includes(v)){const a=anSt(v,performance.now()/1000);a.hc=a.lt+50;a.sc=a.lt+20;a.far=0;lifeDrop(v);v.sl=null;v.held=0;v.wait=.2;
+  if(v.door){v.door=null;v.z=v.home[1]}
+  if(!ok&&meetNear(v)<9&&pathsHere()){v.face=Math.atan2(P.x-v.x,P.z-v.z);anReact(v,'salut');v.wait=1.5}
+  else if(m.back&&!v.gal&&awakeV(v)&&lifeSlot(v).k===m.back.sl?.k){const x=Math.floor(v.x),z=Math.floor(v.z),p=m.back.go.p;if(lifeTile(x,z)){lifeFlood(x,z);if(FD[p]<1e9&&!lifeTaken(v,p%MW+.5,((p/MW)|0)+.5)){v.sl=m.back.sl;lifeGo(v,m.back.go);v.mid=0}}}}
+ REL.cd=Math.max(REL.cd,25);VIE.cd=Math.max(VIE.cd,8);if(m.fin)try{m.fin(v,!!ok)}catch(e){console.error(e)}}
+/* ouvre le dialogue prévu ; `m.dit` laisse passer talk(), qu'on peut donner tel quel : meetShow(v,fin,{parle:talk}) */
+function meetSay(m){m.said=m.dit=1;try{m.parle(m.v)}catch(e){console.error(e)}m.dit=0}
+/* le joueur lui parle pendant la scène : on n'attend pas la fin. Rend true si le dialogue prévu a pris la place du menu habituel */
+function meetTalk(v){const m=MEET.m;if(!meetIs(v)||m.dit)return false;if(m.parle&&!m.said){v.tgt=v.nx=v.route=v.door=null;m.s='parle';m.u=0;meetSay(m);return true}meetEnd(true);return D.on}
+/* le joueur, s'il ne fait rien, se tourne lui aussi */
+function meetHero(x,z){if(P.mv||P.goal||joy.moved||P.actT>0||P.joyT>0)return;face(x,z);P.idleT=0}
+function meetNext(m){let i=MEET_ST.indexOf(m.s)+1;const s=()=>MEET_ST[i];if(s()==='maison'&&!meetHouse(m))i++;if(s()==='parle'&&(!m.parle||m.said))i++;m.s=s()||'adieu';m.u=0;
+ const v=m.v;if(m.s==='salut'){tone(v.voice||420,.04,'square',.01);tone((v.voice||420)*1.12,.04,'square',.01,.07);if(!P.mv&&!P.goal)anReact(P,'salut')}
+ if(m.s==='adieu')v.bye=1.3}
+function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
+ /* la caméra glisse un peu vers eux et la maison, sans jamais quitter le joueur */
+ {const on=m&&!RM&&MEET_ST.includes(m.s)&&!P.mv,a=on?h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?(m.v.x+h[0])/2:m.v.x:P.x,b=on&&h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?h[1]:P.z;MEET.cx+=(clamp((a-P.x)*.45,-1,1)-MEET.cx)*k;MEET.cz+=(clamp((b-P.z)*.4,-1.4,1.4)-MEET.cz)*k}
+ if(!m){if(MEET.q)meetDemo(dt);else if(mode==='play')arrivalHello(dt);return}const v=m.v;
+ if(!vils.includes(v)||!pathsHere()||m.welcome&&(S.vr?.neighbor&&S.vr.neighbor!==v.id||!m.said&&(S.tuto!==2||dmode||sheet||D.on||fishing||cine||pmode||Math.hypot(P.x-m.startX,P.z-m.startZ)>3)))return meetEnd(false);
+ if(m.s==='parle'){m.u+=dt;v.face=Math.atan2(P.x-v.x,P.z-v.z);if(!m.said){m.u=0;meetSay(m)}else if(!D.on&&m.u>.2)meetNext(m);return}
+ if(relWait()||fishing||P.nt){v.tgt=null;return}
+ m.u+=dt;if(m.s==='adieu'){if(!(v.bye>0)||m.u>2)meetEnd(true);return}
+ const near=meetNear(v),T=RENCONTRE.T;
+ if(m.s==='porte'){lifeDoor(v,dt);if(!v.door){m.s='vient';m.u=0}return}
+ if(m.s==='voir'){v.face=Math.atan2(P.x-v.x,P.z-v.z);if(m.u>T.voir){m.s='vient';m.u=0}return}
+ if(m.s==='vient'){if((m.all+=dt)>26)return meetEnd(false);const a=anSt(v,performance.now()/1000);a.wl=a.lt+.3;a.wg=a.lt+9;
+  const go=v.tgt||v.nx||v.route&&v.route.length;if(near<1.45&&!P.mv&&lifeSee([v.x,v.z],[P.x,P.z])&&Math.abs(v.x-P.x)>.7||v.st>.6&&near<1.7||!go&&m.px!==undefined&&near<2.8){v.tgt=v.nx=v.route=null;m.s='pose';m.u=0;v.face=Math.atan2(P.x-v.x,P.z-v.z);meetHero(v.x,v.z);return}
+  m.rt=(m.rt||0)-dt;if(!go||Math.hypot(P.x-m.px,P.z-m.pz)>1.2){if(m.rt<=0){m.rt=.5;const ok=meetRoute(m,!go&&m.go);m.go=1;if(!go&&(++m.try>16||!ok&&m.try>8))return meetEnd(false);return}if(!go)return}
+  if(!v.tgt){lifePop(v);return}
+  /* il part tranquillement, presse un peu le pas s'il est loin, et ralentit en arrivant */
+  const s=lifeOf(v).s,d=near-1.5;lifeStep(v,dt*clamp(s*1.35,1.3,2.1)/s*Math.min(1,.4+m.u*1.3)*(d<.9?clamp(.5+d*.6,.5,1):1+Math.min(.7,Math.max(0,d-3)*.12)));return}
+ if(near>3.4)return meetEnd(m.s!=='pose'&&m.s!=='salut'&&!m.parle);
+ const g=meetGest(v),d=m.s==='geste'?g[0]:T[m.s];
+ if(m.s==='maison'&&h){if(!m.ph&&m.u>.45){m.ph=1;meetHero(...h)}else if(m.ph===1&&m.u>(dirOf(Math.atan2(h[0]-P.x,h[1]-P.z))==='up'?1.35:d-.55)){m.ph=2;meetHero(v.x,v.z)}}
+ if(m.u>=d)meetNext(m)}
+const meetGest=v=>RENCONTRE.geste[vieId(v)]||[1.2,(R,q)=>{R.mouth='sourire';R.eye=q>.2&&q<.9?'joie':'';R.hy=q>.3&&q<.6?1:0}];
+/* le corps pendant la scène ; appelée par anim(), rend la direction */
+function meetPose(R,e,E,pk){const m=MEET.m,q=m.u,T=RENCONTRE.T,toP=dirOf(Math.atan2(P.x-e.x,(P.z-e.z)*.6));R.at=[P.x,P.z];
+ if(m.s==='voir'){R.eye=q<.4?'grand':pk==='bougon'?'':'joie';R.mouth=q<.4?'o':'sourire';R.hy=q>.5&&q<.7?1:0;return toP==='up'?'down':toP}
+ if(m.s==='salut'){AN_RX.salut.f(R,q/T.salut,E,pk);return R.k?'down':toP}
+ if(m.s==='maison'){const h=meetHouse(m);if(!h||q>T.maison-.6){R.mouth='sourire';RENCONTRE.maison[pk](R,q);return toP}const d=dirOf(Math.atan2(h[0]-e.x,h[1]-e.z));/* maison derrière : un coup d'œil suffit, puis on voit son visage */if(d!=='up'||q<1.15)R.at=h;RENCONTRE.maison[pk](R,q);return q<.35||d==='up'?toP:d}
+ if(m.s==='geste'){const g=meetGest(e);g[1](R,q,q/g[0]);const f=toP==='up'||R.k||R.pr;
+  /* un petit élan avant de changer de pose */if((R.k||0)!==(m.kp||0)){m.kp=R.k;m.kt=q}if(q-(m.kt??-9)<.07){R.k=null;R.sq=2;R.bob=0}return f?'down':toP}
+ R.mouth='sourire';return toP}
+/* ce qui vole autour de lui pendant son geste : les mêmes effets que dans sa vie de tous les jours */
+function meetFx(W2S,t){const m=MEET.m;if(!m||RM||m.s!=='geste')return;const v=m.v,g=meetGest(v),f=VIE_FX[vieId(v)],c=g[2]?g[2](m.u):null;if(!f||c===null)return;const[X,Y]=W2S(v.x,0,v.z);f(X,Y,c,t,v,0,-999,Y-vieTop(v))}
+/* mode test seulement, « ?test&rencontre » (tous les habitants installés, l'un après l'autre) ou « ?test&rencontre=einstein,baker » (ceux-là, même absents) */
+{const q=TEST&&(()=>{try{return new URLSearchParams(location.search).get('rencontre')}catch(e){return null}})();if(q!==null&&q!==false)MEET.q={ids:q.split(',').filter(Boolean),i:0,w:2.5}}
+function meetDemo(dt){const q=MEET.q;if(mode!=='play'||!pathsHere()||relWait()||fishing||!S.intro||(q.w-=dt)>0)return;q.w=3.5;const id=q.ids.length?q.ids[q.i++%q.ids.length]:null;let v=id?vils.find(v=>vieId(v)===id):vils[q.i++%Math.max(1,vils.length)],tmp=0;
+ if(!v&&id&&HAB.some(h=>h.id===id&&!h.soon)){/* prêté le temps de la scène */const H=HS(),{on,plot}=H;H.on=[id];H.plot={[id]:[Math.floor(P.x)+12,Math.floor(P.z)]};const d=habDefs()[0];H.on=on;H.plot=plot;if(d){v=mkVil(d);vils.push(v);tmp=1}}
+ if(v)meetShow(v,()=>{if(tmp)setTimeout(()=>{const i=vils.indexOf(v);if(i>=0&&!MEET.m)vils.splice(i,1)},2600)})}
+
 /* ===== Lumière de la journée =====
    Une seule table, SKY_K : une ligne par moment, du cœur de la nuit au cœur de la nuit, placée d'après le lever (a), le milieu (m) et le coucher (b) du pays. On passe de l'une à l'autre sans à-coup, et la météo grise le tout en douceur.
    `bourgSky(t)` rend l'instant présent (gardé dans LUX) : top / base = teintes posées en multiplication, du coin de la lumière au coin opposé ; alpha, sx, sy = force et longueur des ombres ; rim = liseré de soleil ou de lune sur les bâtiments (moon : lequel) ; gold = éclat du soleil bas dans les vitres ; mist = brume de l'aube ; night = nuit (0 à 1).
@@ -10207,11 +10344,12 @@ let CLD=null;function cloudDraw(X,Y,t){const day=1-LUX.night,a=RM?0:day*(AIR.sol
 let PUD=null;const pudS=()=>PUD||(PUD=[0,1,2,3,4].map(v=>{const W=30,H=14,[c,g]=mk(W,H),im=g.createImageData(W,H),B=[0,1,2].map(k=>[W*(.32+.18*k)+vegR(v,k,91)*3-1.5,H*(.42+.2*vegR(v,k,92)),5+vegR(v,k,93)*5,2.4+vegR(v,k,94)*2.4]),I=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&B.some(b=>Math.hypot((x+.5-b[0])/b[2],(y+.5-b[1])/b[3])<1),P=(x,y,q,a)=>{const e=(y*W+x)*4;[im.data[e],im.data[e+1],im.data[e+2]]=hex(q);im.data[e+3]=a};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(I(x,y))!I(x,y-1)?P(x,y,'#3a2c5c',120):!I(x,y+1)?P(x,y,'#e6effc',150):(y*3+x+v*5)%19<6&&y%3===1&&I(x+2,y+1)?P(x,y,'#e6effc',170):P(x,y,y<H*.45?'#6f86bd':'#8ba6d8',165);g.putImageData(im,0,0);return c}));
 /* X, Y : coin de l'écran dans le monde ; sea = [eau du lieu, décalage x, décalage y, bord] */
+const pudAt=(i,j,c=ix(i,j),g=gnd[c])=>i>0&&j>0&&vegR(i,j,95)<(g===PA?.2:g===GR?.045:g===SA?0:.09)&&!occ[c]&&(g===PA||gnd[c-1]===g&&gnd[c+1]===g&&gnd[c-MW]===g)&&!objs.has(i+','+j);
 function airGround(X,Y,t,sea){const w=AIR.wet,R=AIR.pluie,wv=RM||!TH.snow||AIR.neige<.3?0:snowWave(t),h=LUX.h-24*(LUX.h>24),dew=TH.snow?0:Math.max(clamp(Math.min(h-LUX.a-.2,LUX.a+3.2-h)*1.5,0,1),w>.1&&R<.1?w:0),sun=AIR.soleil*(1-LUX.night)*(TH.snow?.7:dew),drift=TH.snow&&!RM&&AIR.neige>.5;
  if(w<.02&&R<.02&&sun<.05&&!drift)return;const[s,sx,sy,o]=sea,T=RM?4:t,i0=Math.max(0,Math.floor(X/TW)-1),i1=Math.min(MW-1,Math.floor((X+VW)/TW)+1),j0=Math.max(0,Math.floor(Y/TD)-1),j1=Math.min(MH-1,Math.floor((Y+VH)/TD)+1),dry=(x,y)=>!s||seaAt(s,x-sx,y-sy,o)<=0;
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=ix(i,j),g=gnd[c],k=SEA_K[g&31];if(k===1)continue;const U=i*TW,V=j*TD,a=vegR(i,j,95);
   /* flaques : d'abord dans les creux du chemin, chacune apparaît et sèche à son heure */
-  if(w>.03&&a<(g===PA?.2:g===GR?.045:g===SA?0:.09)&&!occ[c]&&i&&j&&(g===PA||gnd[c-1]===g&&gnd[c+1]===g&&gnd[c-MW]===g)&&!objs.has(i+','+j)&&dry(U+16,V+10)){const q=ease01(w*1.7-vegR(i,j,96)*.7),x=U+1+Math.round(vegR(i,j,97)*3)-X,y=V+4+Math.round(vegR(i,j,98)*4)-Y;if(q>.02){cx.globalAlpha=q;cx.drawImage(pudS()[a*977%5|0],x,y);cx.globalAlpha=1;if(R>.1&&!RM){const m=t*(.9+a)+a*50,u=m%1,n=Math.floor(m)&1023;seaRing(x+9+vegR(n,i,99)*12,y+6+vegR(j,n,99)*3,1+u*5,.75*(1-u)*q)}}}
+  if(w>.03&&pudAt(i,j,c,g)&&dry(U+16,V+10)){const q=ease01(w*1.7-vegR(i,j,96)*.7),x=U+1+Math.round(vegR(i,j,97)*3)-X,y=V+4+Math.round(vegR(i,j,98)*4)-Y;if(q>.02){cx.globalAlpha=q;cx.drawImage(pudS()[a*977%5|0],x,y);cx.globalAlpha=1;if(R>.1&&!RM){const m=t*(.9+a)+a*50,u=m%1,n=Math.floor(m)&1023;seaRing(x+9+vegR(n,i,99)*12,y+6+vegR(j,n,99)*3,1+u*5,.75*(1-u)*q)}}}
   /* gouttes qui éclatent au sol */
   if(R>.05){const m=T*(1.5+a*.7)+a*41,n=Math.floor(m)&1023,u=m-Math.floor(m),r=vegR(i+n,j,n+3000);if(r<R*(RM?.35:.62*AIR.q)){const x=U+(r*83%1*TW|0),y=V+(r*211%1*TD|0);if(dry(x,y)){const l=x-X,q=y-Y;if(u<.09)airR(0,l,q-4,1,4);else if(u<.2){airR(0,l-1,q-1,3,1);airR(0,l,q-2,1,1)}else if(u<.34){airR(0,l-2,q-2,1,1);airR(0,l+2,q-2,1,1);airR(1,l-1,q,3,1)}else if(u<.5){airR(1,l-3,q,2,1);airR(1,l+2,q,2,1);airR(1,l-1,q+1,3,1)}}}}
   /* éclats du beau temps : cristaux sur la neige, rosée du matin, gouttes restées après l'averse */
@@ -10268,8 +10406,10 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  mboxEnt(L,t);galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob});vieThing(L,v,t)}
  if(!phoNo()&&!grdRide())L.push(playerEnt(t));
  petDraw(L,t);friDraw(L,t);vrDraw(L,t);cineDraw(L,t);satEnt(L,t);
+ if(!GBk)vivDo('ents',L,t,dt);
  L.sort((a,b)=>a.key-b.key);
- // traces temporaires sur la neige et le sable
+ // traces temporaires sur la neige, le sable et la terre, puis sillages et éclaboussures
+ if(!GBk&&!S.inside)vivDo('sol',W2S,t,dt);
  if(prints.length&&!TT&&!S.inside&&!S.city&&!S.isle)drawTracks(dt,W2S);
  /* la même brume, un peu, sous la pluie et dans les bourrasques de neige ; dorée par vent de sable */if(sky){if(!GBk){const f=Math.max(LUX.mist,AIR.pluie*.34,TH.snow&&!RM?AIR.neige*snowWave(t)*.8:0);if(f>.04)mistDraw(CXr,CYr,t,f);if(AIR.sable>.05)mistDraw(CXr,CYr,t,AIR.sable*.8,'#f4d8a4',16)}
   airGround(CXr,CYr,t,GBk?[GBk.sea,GB.x0*TW,GB.z0*TD,0]:ISO?[GP.isl,OW*TW,IZ0*TD,2]:[GP.sea,0,0,1])}
@@ -10287,7 +10427,7 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  // fantôme de décoration
  if(dmode&&dmode.k){const[w,d]=decoFootOf(dmode.k,dmode.r);const[sx,sy]=W2S(dmode.x,0,dmode.z);cx.fillStyle=dmode.err?'rgba(255,60,80,.35)':'rgba(120,255,150,.35)';cx.fillRect(sx,sy,w*TW,d*TD);cx.strokeStyle='#fff';cx.strokeRect(sx+.5,sy+.5,w*TW-1,d*TD-1);const s=dmode.k==='__tent'?bake('hghost',()=>bldParts('tente'),BAT):habHouseS(dmode.id);const[gx,gy]=W2S(dmode.x+w/2,0,dmode.z+d/2);cx.globalAlpha=.7;cx.drawImage(s.c,gx-s.ax,gy-s.ay);cx.globalAlpha=1}
  // objets ramassés qui s'envolent
- if(!S.inside){roofTick(roofs,dt);chuteDraw(W2S,t)}drawSmoke(smokes,t);vieFx(W2S,t);feteDraw(W2S,t,dt);satDraw(W2S,t);secDraw(W2S,t,dt);drawGains(W2S);
+ if(!S.inside){roofTick(roofs,dt);chuteDraw(W2S,t)}drawSmoke(smokes,t);vieFx(W2S,t);meetFx(W2S,t);feteDraw(W2S,t,dt);satDraw(W2S,t);secDraw(W2S,t,dt);drawGains(W2S);
  // météo
  if(TI)TI.avant(t);if(sky)airVeil(t);
  // crépuscule et nuit : teinte douce (multiplication) et halos chauds
@@ -10321,6 +10461,7 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
   cx.globalCompositeOperation='source-over'}
  if(TI)TI.ciel(t);
  /* pluie et neige tombent devant la nuit : elles accrochent la lumière */if(sky)airFall(t,dt,1);
+ if(sky&&!GBk&&!ISO)vivDo('nuit',W2S,t);
  /* après la nuit, pour que la pose reste lisible à toute heure */if(edOn())edDraw(W2S,x0,x1,z0,z1);
  if(zoneAt(Math.floor(P.x),Math.floor(P.z))==='clairiere'&&dk>.4){cx.fillStyle='#d8ff6a';for(let i=0;i<14;i++){const p=parts[i];cx.globalAlpha=.5+.5*Math.sin(t*3+i);cx.fillRect(Math.abs(p.x+Math.sin(t+i)*10)%VW|0,Math.abs(p.y*.5+Math.cos(t*.7+i)*8)%VH|0,1,1)}cx.globalAlpha=1}
  if(!TT&&!S.inside)skyRibbon(cx,VW,VH,t,skyNow(),true);if(ISO&&S.isle===2)mystMist(t);if(ISO&&S.isle===3&&ISK)fiAir(W2S,t);showerDraw();if(!phoOn())drawGauge(W2S);if(GBk){cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="8px Tiny5,'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="10px Tiny5,'Pixelify Sans'"}}cx.textAlign='left'}
@@ -11541,7 +11682,7 @@ function dayNews(){const d=nowD(),wd=d.getDay(),e=curEvent(),T=[],M=[],d1=new Da
  if(e)T.push([evIcon(e),e.n,`jusqu’au ${evEndTxt(e)}`]);if(wd===6&&hour()<18)T.push([ico('poisson'),'Tournoi de pêche','de 9 h à 18 h']);if(merchDay()&&hour()<20)T.push([ico('coin'),'Marco Polo à la Galerie','de 8 h à 20 h']);if(showerNight())T.push([ico('eclat'),'Pluie d’étoiles','cette nuit']);
  tree(plantDue(S.day),T,'premiers fruits à cueillir');{const v=vils.find(v=>v.met&&v.req);if(v)T.push([IC.heart,v.name,'aimerait un coup de main'])}{const k=bricDay().feat[0];if(k)T.push([decoThumb(k),DECO[k][0],'vedette du Bric-à-Bourg'])}
  tree(plantDue(S.day+1),M,'premiers fruits demain');if(e1)M.push([evIcon(e1),e1.n,'commence demain']);if(merchDay(S.day+1))M.push([ico('coin'),'Marco Polo','demain, à la Galerie']);if(wd===5)M.push([ico('poisson'),'Tournoi de pêche','demain, dès 9 h']);
- M.push(wd===0?[IC.trophy,'Grands défis','nouvelle semaine demain']:[IC.trophy,'Nouveaux défis','et un coffre, demain']);if(M.length<4&&wd<5)M.push([ico('poisson'),'Tournoi de pêche','samedi']);return[T,M]}
+ M.push(wd===0?[IC.trophy,'Grands défis','nouvelle semaine demain']:[IC.trophy,'Nouveaux défis','et un coffre, demain']);if(M.length<4&&wd<5)M.push([ico('poisson'),'Tournoi de pêche','samedi']);helloNews(T,M);return[T,M]}
 
 /* --- souvenirs : le bourg d'avant et d'aujourd'hui, puis le chemin parcouru en quelques chiffres --- */
 const phoHome=r=>r.k==='b'&&r.v===S.seed;
@@ -12303,7 +12444,7 @@ function vrTxt(){const n=S.tuto,bench=decos.some(d=>d.k==='etabli');
  const can=guideCan();if(!can)return'Il manque du bois : approche-toi d’un arbre.';
  if(sheet==='craft')return craftCat==='deco'?'Choisis ta première décoration et fabrique-la.':'Regarde dans « Décoration » : que veux-tu créer ?';
  return'Fabrique une décoration à ton établi : un tabouret, par exemple.'}
-window.__B={get ACHL(){return ACHL},checkAch,GRAND,grdGo,get grdA(){return grdA},guideGoal,RSRC,TOOL,REC,IC,ico,plantTree,startCraft,occAt:i=>occ[i],get CIN(){return CIN},get VR(){return VR},vrLeave,vrTalk,cinPaint,nearGoals,dayNews,colList,joyTick,rankI,friend,addXP,charm,get SHI(){return SHI},HSI,shPath,shDist,hsEnter,hsGo,hsHome,hsKey,shRoom,shTap,inShop,HAB,NPC,FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,BEASTZ,beastRoll,activeNow,FISH,BUGS,set LEG(v){legQ.push(v)},stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,fiAct,fiBuy,fiTalk,balOpen,balTap,get BAL(){return BAL},fiPh,fiReach,FIS,fiEv,wmPick,get ISK(){return ISK},frNew,isleFruit,plantSpot,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,guideGoal,guideTxt,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,checkLogin,tutoShow,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
+window.__B={get VIV(){return viv()?.etat},get ACHL(){return ACHL},checkAch,GRAND,grdGo,get grdA(){return grdA},guideGoal,RSRC,TOOL,REC,IC,ico,plantTree,startCraft,occAt:i=>occ[i],get CIN(){return CIN},get VR(){return VR},vrLeave,vrTalk,cinPaint,nearGoals,dayNews,colList,joyTick,rankI,friend,addXP,charm,get SHI(){return SHI},HSI,shPath,shDist,hsEnter,hsGo,hsHome,hsKey,shRoom,shTap,inShop,HAB,NPC,FC,phoStart,phoShot,phoOn,phoList,phoArt,phoP,edUndo,get FRI(){return FRI},friTalk,friGo,noelTab,curEvent2:()=>curEvent(),evEnd,get pet(){return pet},PS,petAdopt,petIntro,petTap,petSet,petEquip,petDef,mystRoll,rebuildPlayer,get S(){return S},get P(){return P},get vils(){return vils},lifeSlot,lifeWhere,vilKnock,vilCall,LIFE,vilsTick,act,tap,press,keys,newDay,get objs(){return objs},get galN(){return galN},openSheet,startDeco,collect,get ctx(){return ctxT},catchFish,tryBug,BEASTZ,beastRoll,activeNow,FISH,BUGS,set LEG(v){legQ.push(v)},stat,dexN,syncClock,wkOf,get D(){return D},homeEnter,homeExit,buildWorld,agence,H,startDeco,decoTap,get dmode(){return dmode},get decos(){return decos},save,wish,evStand,curEvent,tourOn,tourPayout,shoot,merchant,merchDay,openCookie,noteBourg,get merchObj(){return merchObj},galEnter,galExit,benchNear,closeSheet,get sheet(){return sheet},get gnd(){return gnd},get occ(){return occ},tentOk,plantTent,startTent,travel,mystGo,fiAct,fiBuy,fiTalk,balOpen,balTap,get BAL(){return BAL},fiPh,fiReach,FIS,fiEv,wmPick,get ISK(){return ISK},frNew,isleFruit,plantSpot,chopTree,get visObj(){return visObj},useInvit,habTab,advOpen,noelOn,perk,get hv(){return hv},snowI,refreshVils,addInv,homeFoot,fruitOk,startPaths,stopPaths,pathTap,plantTree,startFish,fishTap,guideGoal,guideTxt,get fsh(){return fsh},get pmode(){return pmode},habPlaceStart,checkLogin,tutoShow,dbg:()=>({GC,TW,TD,TY,MW,MH,OW,decos,vils,habHouseS,HAB,fruitSpr,FRT})};
 }
 </script>
 </body>
