@@ -3333,7 +3333,7 @@ function ambTick(t,on){const E=!on||!P||CIN||!mixLevels[1];if(E){for(const k in 
  const F=AMB.feu;ambSet('feu',F?m*.13*F.v:0,3600,F?F.p:0)}
 function musicTick(){
  if(!ac||ac.state!=='running')return;
- const t=ac.currentTime,active=(mode==='play'||mode==='bal'||!!CIN&&!!CIN.mus)&&S&&!document.hidden&&!muted&&!(cine?.dream&&REVE.etat?.u>.2);
+ const t=ac.currentTime,active=(mode==='play'||mode==='bal'||!!CIN&&!!CIN.mus)&&S&&!document.hidden&&!muted;
  if(musicDuck!==!!D.on){musicDuck=!!D.on;setMix()}
  ambTick(t,active);
  const key=active&&mixLevels[0]?(S.city?'Galerie':noelOn()?'Snowfall':'Bourg'):'';
@@ -6579,7 +6579,7 @@ function arrivalPlace(k){
  if(edOn())dmode.arrival=k
 }
 /* ===== Le rêve du bourg =====
-   Demande de Noah : la tente à peine montée, un habitant arrive dans le vrai décor, se présente en trois phrases, ferme les yeux et rêve. Une bulle grandit, on voit le film (le teaser), puis retour à la réalité : au travail.
+   Demande de Noah : la tente à peine montée, un habitant arrive dans le vrai décor, se présente en trois phrases, ferme les yeux et rêve. Une bulle grandit, on voit le bourg grandir (deux plans du teaser, muets : la musique du jeu continue), puis retour à la réalité : au travail.
    Image, son et rythme : reve.js. Ici, le moment et les dialogues. `S.vr.rv` : 1 = pas encore rêvé (partie neuve), 2 = rêvé, 3 = il a proposé un rendez-vous (firstVisit). Absent dans les parties d'avant : rien ne change pour elles.
    Pas de tunnel : le joueur bouge librement tant que l'habitant n'est pas là, le dialogue tient en trois appuis, « Passer » referme le rêve. Si l'habitant n'a pas pu venir, il réessaie à la pause suivante.
    DREAM.v = celui qui rêve ; cine={dream} bloque les commandes pendant le film, comme la pose de la tente. */
@@ -6593,8 +6593,7 @@ function dreamGo(v,fin){
  cine={dream:1};DREAM.v=v;P.goal=null;P.vx=P.vz=0;P.mv=false;sync();
  try{REVE.joue({app,rm:RM,fin:end,
   tete(){const q=DREAM.v||P,[x,y]=toCss(q.x*TW-cam.x,q.z*TD-2.05*TY-cam.y);return[x,y]},
-  son(){return ac&&!muted&&mixLevels[0]>0?{ctx:ac,vol:Math.min(.8,mixLevels[0]*3.2)}:null},
-  bruit(n){if(n==='bulle'){tone(392,.16,'sine',.05);tone(587,.2,'sine',.035,.05)}else if(n==='grandit')[523,659,784,988,1319].forEach((f,i)=>tone(f,.5,'sine',.022,i*.13));else if(n==='rentre')[988,784,587,440].forEach((f,i)=>tone(f,.22,'sine',.026,i*.11));else if(n==='pop'){tone(260,.07,'triangle',.08);tone(720,.05,'square',.02,.01)}else tone([523,622,740][+n.slice(-1)],.09,'sine',.04)}
+  bruit(n){if(n==='bulle'){tone(392,.16,'sine',.05);tone(587,.2,'sine',.035,.05)}else if(n==='grandit'||n==='rentre'){/* rien par-dessus la musique du jeu */}else if(n==='pop'){tone(260,.07,'triangle',.08);tone(720,.05,'square',.02,.01)}else tone([523,622,740][+n.slice(-1)],.09,'sine',.04)}
  })}catch(e){console.error(e);end()}
 }
 function dreamMeet(v){

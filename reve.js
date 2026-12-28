@@ -1,14 +1,14 @@
 /* ===== Le rêve du premier habitant =====
    Que de l'image, du son et du rythme ici, plus une phrase par habitant (mot). Le moment et les dialogues sont dans index.html, section « Le rêve du bourg ».
-   REVE.prep()  : va chercher le film sans bloquer le jeu. Il pèse 6 Mo : il n'est donc pas dans la liste F de sw.js, il a son propre cache, rempli une seule fois.
+   REVE.prep()  : va chercher le film sans bloquer le jeu. Il pèse plusieurs Mo : il n'est donc pas dans la liste F de sw.js, il a son propre cache, rempli une seule fois.
    REVE.amorce(): à appeler pendant un dialogue. Au prochain appui, le film reçoit l'autorisation de démarrer (iPhone en mode économie d'énergie).
    REVE.joue(o) : une bulle naît au-dessus d'une tête, grandit jusqu'à remplir l'écran, montre le film, puis se referme. o.fin() est appelée une seule fois, quoi qu'il arrive.
-     o = {app, tete() : [x, y] à l'écran, rm : mouvements réduits, son() : {ctx, vol} ou null, bruit(nom), fin}
+     o = {app, tete() : [x, y] à l'écran, rm : mouvements réduits, bruit(nom), fin}
    REVE.plein() : la bulle cache tout l'écran (le jeu arrête de se peindre derrière).
-   Le film est le teaser « Tout commence par une tente » (tools/trailers/). Pour le changer : remplacer reve/film.mp4 (H.264), film.m4a (sa musique, à part, pour suivre le volume du jeu) et film.jpg (vue du bourg entier), puis augmenter CACHE.
+   Le film reprend les deux plans du teaser où le bourg grandit (tools/trailers/reve.js). Il est muet : la musique de Bourg continue sans coupure pendant le rêve (demande de Noah). Pour le changer : remplacer reve/film.mp4 (H.264) et film.jpg (vue du bourg entier), puis ajuster DUREE, LARGE et PLANS, et augmenter CACHE.
    Sans le film (hors ligne, format refusé), la caméra recule sur film.jpg, qui est toujours installée avec le jeu. */
 window.REVE=(()=>{
-const CACHE='bourg-film-1',DUREE=15.85,LARGE=11/* le recul de la caméra commence là dans la musique */;
+const CACHE='bourg-film-2',DUREE=9.35,LARGE=4.8/* le recul de la caméra commence là */;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,io=u=>u*u*(3-2*u),li=(a,b,u)=>a+(b-a)*u;
 const mot={
 pepin:'J’ai vu pousser cette tente en une minute. Mes poiriers sont jaloux.',
@@ -37,15 +37,15 @@ noisette:'Je venais avec un gratin. J’ai eu faim en route.',
 lilas:'Je cherchais du rose pour mon tableau. Ta tente est arrivée.',
 galet:'J’ai vu ta tente depuis la mer. Excellent repère.'};
 
-/* ---- le film et sa musique, rangés sur l'appareil ---- */
-let film=null,zic=null,job=null;
+/* ---- le film, rangé sur l'appareil ---- */
+let film=null,job=null;
 async function prend(n){
  const u=new URL('reve/'+n,document.baseURI).href;let c=null,r=null;
  try{c=await caches.open(CACHE);r=await c.match(u)}catch{c=null}
  if(!r){r=await fetch(u);if(r.status!==200)throw new Error(n+' : '+r.status);if(c)try{await c.put(u,r.clone())}catch{/* plus de place : on le montre sans le garder */}}
  return r.blob()}
 function prep(){
- return job||(job=(async()=>{try{const[f,z]=await Promise.all([prend('film.mp4'),prend('film.m4a').catch(()=>null)]);film=f;zic=z&&await z.arrayBuffer()}catch(e){job=null/* on réessaiera */}})())}
+ return job||(job=(async()=>{try{film=await prend('film.mp4')}catch(e){job=null/* on réessaiera */}})())}
 let vid=null,url='',rate=false,pris=false;
 function video(){
  if(vid||rate||!film)return vid;
@@ -54,7 +54,7 @@ function video(){
 function amorce(){
  prep();if(pris)return;pris=true;const T=['touchend','pointerup','click','keydown'],go=()=>{const v=video();if(!v||on)return;for(const t of T)removeEventListener(t,go,true);v.play().then(()=>{if(!on||on.ph!=='film'){v.pause();v.currentTime=0}}).catch(()=>{})};
  for(const t of T)addEventListener(t,go,true)}
-function range(){if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.remove()}if(url)URL.revokeObjectURL(url);vid=null;url='';rate=pris=false;film=zic=null;job=null}
+function range(){if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.remove()}if(url)URL.revokeObjectURL(url);vid=null;url='';rate=pris=false;film=job=null}
 
 /* ---- la bulle : une couronne de nuages en gros pixels autour de l'image ---- */
 const PX=2,C={bord:'#5a3a28',ombre:'#d5c6ec',clair:'#fff6e2'},disques={};
@@ -84,36 +84,32 @@ let on=null;
 function joue(o){
  if(on){o.fin&&o.fin();return}
  const app=o.app,el=document.createElement('div'),st=(e,c)=>{e.style.cssText=c;return e};
- st(el,'position:absolute;inset:0;z-index:48;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent');el.id='reve';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Le rêve du bourg : une tente devient une maison, puis un bourg entier au soleil couchant');
+ st(el,'position:absolute;inset:0;z-index:48;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent');el.id='reve';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Le rêve du bourg : les chemins, la place et les jardins apparaissent, puis le bourg entier au soleil couchant');
  const nuit=st(document.createElement('div'),'position:absolute;inset:0;background:#3a2c5c;opacity:0'),box=st(document.createElement('div'),'position:absolute;left:0;top:0;overflow:hidden;background:#8fc27a;visibility:hidden'),im=st(new Image(),'position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated;max-width:none');
  im.alt='';im.src='reve/film.jpg';const cv=st(document.createElement('canvas'),'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none'),g=cv.getContext('2d');
  const bt=st(document.createElement('button'),"position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);min-height:44px;padding:0 14px;font:400 16px Tiny5,'Pixelify Sans',sans-serif;color:#4a2e3a;background:#fff6e2;border:3px solid #5a3a28;border-radius:12px;box-shadow:2px 2px 0 #3a2c5c;opacity:0;transition:opacity .2s");bt.type='button';bt.textContent='Passer';
  box.append(im);el.append(nuit,box,cv,bt);app.append(el);
- const m=on={ph:'nait',t:0,all:0,u:0,l:performance.now(),t0:performance.now(),snd:null,sec:false,plein:false,vu:0,stop:false};
+ const m=on={ph:'nait',t:0,all:0,u:0,l:performance.now(),t0:performance.now(),sec:false,plein:false,vu:0,stop:false};
  const ecran=()=>{const v=video();if(v&&v.parentNode!==box)box.append(st(v,'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%'))};ecran();
  const va=p=>{m.ph=p;m.t=0},bruit=n=>{try{o.bruit&&o.bruit(n)}catch{}};
- /* musique du film, au volume du jeu */
- let tampon=null,lu=false;const partition=()=>{if(lu||!zic||o.rm)return;const s=o.son&&o.son();lu=true;if(s)try{s.ctx.decodeAudioData(zic.slice(0),b=>{tampon=b},()=>{})}catch{}};partition();
- const tais=(d=.25)=>{const s=m.snd;m.snd=null;if(s)try{const t=s.ctx.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(s.v,t);s.g.gain.linearRampToValueAtTime(0,t+d);s.src.stop(t+d+.05)}catch{}};
- const chante=at=>{tais(.03);const s=o.son&&o.son();if(!s||!tampon||at>=tampon.duration-.1||s.ctx.state!=='running')return;const src=s.ctx.createBufferSource(),G=s.ctx.createGain(),t=s.ctx.currentTime;src.buffer=tampon;G.gain.setValueAtTime(0,t);G.gain.linearRampToValueAtTime(s.vol,t+.06);src.connect(G).connect(s.ctx.destination);src.start(t,at);m.snd={src,g:G,ctx:s.ctx,v:s.vol}};
  const pret=()=>!!vid&&!rate&&vid.readyState>=2;
  /* sans film : la même fin, sur l'image du bourg entier */
- const secours=()=>{if(m.sec)return;m.sec=true;m.st=m.all;if(vid)vid.style.visibility='hidden';if(m.ph==='film'){m.t=0;m.zt=0;chante(LARGE)}};
+ const secours=()=>{if(m.sec)return;m.sec=true;m.st=m.all;if(vid)vid.style.visibility='hidden';if(m.ph==='film'){m.t=0;m.zt=0}};
  const vue=()=>{const w=box.clientWidth,H=box.clientHeight,k=o.rm?1:io(cl((m.zt||0)/3.6)),e=Math.exp(Math.log(5)*(1-k)),z=Math.max(w/1080,H/1920)*e,cy=li(596,960,o.rm?1:1-(e-1)/4);im.style.width='1080px';im.style.transform=`translate(${w/2-540*z}px,${H/2-cy*z}px) scale(${z})`};
- const lance=()=>{if(m.sec){m.zt=0;chante(LARGE);return}vid.currentTime=0;if(o.rm){m.plan=-1;return}vid.play().then(()=>{if(on===m&&m.ph!=='rentre'&&!m.snd)chante(vid.currentTime)}).catch(()=>secours())};
- const fini=()=>{if(m.stop)return;m.stop=true;tais();document.removeEventListener('visibilitychange',cache);removeEventListener('keydown',touche,true);el.remove();on=null;range();try{o.fin&&o.fin()}catch(e){console.error(e)}};
- const sort=()=>{if(m.ph==='rentre'||m.ph==='pop')return;bt.style.opacity=0;bt.disabled=true;tais(.4);if(vid)vid.pause();m.u0=m.u;if(m.u<.02){va('pop');bruit('pop')}else{va('rentre');bruit('rentre')}};
- const cache=()=>{if(m.ph!=='film'||m.sec||o.rm){if(document.hidden)tais(.05);return}if(document.hidden){tais(.05);vid.pause()}else vid.play().then(()=>{if(on===m&&m.ph==='film')chante(vid.currentTime)}).catch(()=>secours())};
+ const lance=()=>{if(m.sec){m.zt=0;return}vid.currentTime=0;if(o.rm){m.plan=-1;return}vid.play().catch(()=>secours())};
+ const fini=()=>{if(m.stop)return;m.stop=true;document.removeEventListener('visibilitychange',cache);removeEventListener('keydown',touche,true);el.remove();on=null;range();try{o.fin&&o.fin()}catch(e){console.error(e)}};
+ const sort=()=>{if(m.ph==='rentre'||m.ph==='pop')return;bt.style.opacity=0;bt.disabled=true;if(vid)vid.pause();m.u0=m.u;if(m.u<.02){va('pop');bruit('pop')}else{va('rentre');bruit('rentre')}};
+ const cache=()=>{if(m.ph!=='film'||m.sec||o.rm)return;if(document.hidden)vid.pause();else vid.play().catch(()=>secours())};
  const touche=e=>{e.stopPropagation();if(e.key==='Escape'||(e.key==='Enter'||e.key===' ')&&document.activeElement===bt){e.preventDefault();sort()}};
  document.addEventListener('visibilitychange',cache);addEventListener('keydown',touche,true);
  for(const n of['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','click'])el.addEventListener(n,e=>e.stopPropagation(),{passive:true});
  bt.addEventListener('click',sort);
- const PLANS=[1.2,4.9,7.6,13.6];
+ const PLANS=[.3,2.2,4,9.1];
  const image=now=>{if(on!==m)return;requestAnimationFrame(image);const dt=Math.min(.05,Math.max(0,(now-m.l)/1000));m.l=now;if(document.hidden)return;m.t+=dt;m.all+=dt;
   try{pas(dt)}catch(e){console.error(e);fini()}};
  function pas(dt){
   const W=app.clientWidth,H=app.clientHeight;let s=1,pop=0;
-  if(rate)secours();if(!m.sec&&m.ph==='nait'){/* le film vient peut-être d'arriver */ecran();partition()}
+  if(rate)secours();if(!m.sec&&m.ph==='nait'){/* le film vient peut-être d'arriver */ecran()}
   if(m.ph==='nait'){
    if(!m.p1){m.p1=1;bruit('point0')}if(m.t>.16&&m.p1<2){m.p1=2;bruit('point1')}if(m.t>.32&&m.p1<3){m.p1=3;bruit('point2')}if(m.t>N.points&&m.p1<4){m.p1=4;bruit('bulle')}
    const q=cl((m.t-N.points)/(N.nait-N.points));s=o.rm?1:q<=0?0:1+(q<.7?q/.7*1.12-1:.12*(1-(q-.7)/.3));if(m.t>=N.flotte&&(pret()||m.sec||m.t>N.attend)){if(!pret())secours();va('grandit');bruit('grandit');bt.style.opacity=1}
@@ -121,7 +117,7 @@ function joue(o){
   else if(m.ph==='film'){
    if(m.sec){if(m.zt>(o.rm?3.5:5))sort()}
    else if(o.rm){const n=Math.floor(m.t/1.7);if(n>=PLANS.length)sort();else if(n!==m.plan){m.plan=n;vid.currentTime=PLANS[n]}const w=m.t%1.7;box.style.opacity=Math.min(1,w/.3,(1.7-w)/.2)}
-   else{const c=vid.currentTime;if(vid.ended||c>=DUREE)sort();else if(c>m.vu+.01){m.vu=c;m.fige=0;if(!m.snd&&tampon&&c<DUREE-1&&!m.rs){m.rs=1;chante(c)}}else if((m.fige=(m.fige||0)+dt)>1.4){if(c>LARGE)sort();else secours()}}
+   else{const c=vid.currentTime;if(vid.ended||c>=DUREE)sort();else if(c>m.vu+.01){m.vu=c;m.fige=0}else if((m.fige=(m.fige||0)+dt)>1.4){if(c>LARGE)sort();else secours()}}
   }else if(m.ph==='rentre'){m.u=o.rm?0:m.u0*(1-io(cl(m.t/N.rentre)));if(m.t>=(o.rm?.05:N.rentre)){m.u=0;va('pop');bruit('pop')}}
   else if(m.ph==='pop'){pop=cl(m.t/N.pop);s=1+pop*.18;if(m.t>=N.pop)return fini()}
   if(m.sec){if(m.ph==='grandit'||m.ph==='film')m.zt=(m.zt||0)+dt;}
