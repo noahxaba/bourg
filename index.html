@@ -9792,9 +9792,7 @@ function satLand(d,f){const[w,e]=decoFootOf(d.k,d.r||0,d.x),x=d.x+w/2,z=d.z+e/2;
  const R=JOIES.D.reach,L=[];if(!S.inside)for(const o of objs.values())if(o.s&&o.s.am){const q=Math.hypot(o.x+.5-x,(o.z+.5-z)*1.1);if(q<R)L.push([q,o])}L.sort((a,b)=>a[0]-b[0]);
  /* des fleurs, ou des cristaux sur la neige, sortent de terre tout autour, le temps d'un regard */const B=[];if(!S.inside)for(let i=0;i<34&&B.length<11;i++){const a=i*2.4,q=.3+(i%5)*.17,X=x+Math.cos(a)*(w*.5+q),Z=z+Math.sin(a)*(e*.5+q*.9),X0=Math.floor(X),Z0=Math.floor(Z);if(inb(X0,Z0)&&[GR,SA,PA].includes(gnd[ix(X0,Z0)])&&!occ[ix(X0,Z0)]&&!B.some(b=>Math.hypot(b.x-X,b.z-Z)<.3))B.push({x:X,z:Z,i,a:.06+q*.42+(i*7%5)*.03})}
  SAT.w={x,z,r:w*.5,w:w*TW,e:e*TD,t:0,L,B,d};
- if(Math.hypot(P.x-x,P.z-z)<9&&!P.mv){face(x,z);setTimeout(()=>{if(P&&!P.mv&&!fading){P.dir=0;P.face=0;anReact(P,satFier())}},650)}}
-/* mains sur les hanches, content de lui : pose de la planche d'origine */
-const satFier=()=>{AN_RX.fier=AN_RX.fier||{d:1.7,f(R,u){R.eye=u<.62?'joie':'';R.mouth=u<.1?'':'sourire';if(u>.07&&u<.8)R.k='3_9';R.sq=u<.07||u>.27&&u<.32?1:0}};return'fier'};
+ if(Math.hypot(P.x-x,P.z-z)<9&&!P.mv){face(x,z);setTimeout(()=>{if(P&&!P.mv&&!fading){P.dir=0;P.face=0;anReact(P,'fier')}},650)}}
 /* ---- le temps qui passe ---- */
 function satTick(dt){dt=Math.min(dt,.05);const J=window.JOIES;if(!J)return;if(fading){SAT.L.length=SAT.P.length=0;SAT.d.clear();SAT.w=null;return}
  if(SAT.q.length&&!sheet&&!lvOn&&!cine&&!phoOn())for(let i=0;i<SAT.q.length;i++){const s=SAT.q[i],a=s.k==='amitie';if(!a&&(D.on||dmode||inShop()||fsh)||a&&SAT.L.some(o=>o.k==='amitie'))continue;SAT.q.splice(i--,1);if(a&&!(s.v.out||s.v.hin))continue;SAT.L.push(s);
