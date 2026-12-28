@@ -81,7 +81,7 @@ function laurel(g,x,y,r,p,C=VERT,b=0){const n=Math.max(4,Math.round(r/3.6)),L=r*
  for(let i=0;i<n;i++){const q=(i+.6)/n,k=cl((p-q)*n*.8);if(k<=0)continue;const a=A(q),X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r,d=a-s*Math.PI/2;leaf(g,X,Y,d-.75,L*k,L*.52*k+.3,C);leaf(g,X,Y,d+.75,L*k*.9,L*.48*k+.3,C);if(b&&i%2&&k>=1){px(g,'#8a2f3c',X-1,Y-1,3,3);px(g,'#e8604c',X-1,Y-1,2,2);px(g,'#ffd0b0',X-1,Y-1)}}}
  /* le petit nœud qui les tient */if(p>.12){const z=r>20?2:1;for(const s of[-1,1])px(g,'#8a2f3c',x+(s<0?-1-2*z:2),y+r-z,1+z,z+1),px(g,'#e8604c',x+(s<0?-2*z:2),y+r-z,z,z);px(g,'#c8403c',x-1,y+r-z,2+(z>1),1+z)}}
 const lau={};
-function crown(p,gold){const k=Math.round(cl(p)*14),n=k+(gold?'d':'');if(lau[n])return lau[n];const[c,g]=mk(46,42);laurel(g,23,19,15,k/14,gold?DORE:VERT);/* un liseré crème : il se lit aussi devant un arbre */const[f,e]=mk(46,42);for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1]])e.drawImage(c,i,j);e.globalCompositeOperation='source-in';e.fillStyle=CR;e.fillRect(0,0,46,42);e.globalCompositeOperation='source-over';e.drawImage(c,0,0);return lau[n]=f}
+function crown(p,gold){const k=Math.round(cl(p)*14),n=k+(gold?'d':'');if(lau[n])return lau[n];const[c,g]=mk(56,50);laurel(g,28,23,18,k/14,gold?DORE:VERT);/* un liseré crème : il se lit aussi devant un arbre */const[f,e]=mk(56,50);for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1]])e.drawImage(c,i,j);e.globalCompositeOperation='source-in';e.fillStyle=CR;e.fillRect(0,0,56,50);e.globalCompositeOperation='source-over';e.drawImage(c,0,0);f.cx=28;f.cy=23;return lau[n]=f}
 /* anneau de lumière : moitié arrière puis moitié avant, pour passer vraiment autour du joueur */
 function ring(front,t){const[c,g]=ring[front]||(ring[front]=mk(44,30)),u=cl(t/N.rise);g.clearRect(0,0,44,30);const rx=15-u*2,a=u<.12?u/.12:u>.86?(1-u)/.14:1;for(let i=0;i<72;i++){const w=i/72*Math.PI*2,s=Math.sin(w);if(front?s<0:s>=0)continue;const X=Math.round(22+Math.cos(w)*rx),Y=Math.round(8+s*4.5);g.globalAlpha=a;px(g,OR,X,Y,1,2);px(g,CR,X,Y);/* la lumière coule derrière lui */const l=2+((i*7)%9)*(1-u*.4);if(i%3===0)for(let j=2;j<l+2;j++){g.globalAlpha=a*(1-j/(l+3))*.55;px(g,OR,X,Y+j)}}g.globalAlpha=1;return{c,w:44,h:30,ax:22,ay:8}}
 /* la bande de lumière qui passe sur le joueur, à la hauteur de l'anneau */
@@ -99,5 +99,5 @@ function heart(g,x,y,f,dx=0,big=0){const M=big?HG:HE,h=M.length,m=M[0].length>>1
  if(big)for(let j=0;j<h;j++){px(g,OR,x-m-1+M[j].indexOf('o'),y+j);px(g,OR,x-m+1+M[j].lastIndexOf('o'),y+j)}}
 /* la lueur en chemin, de a vers b, avec sa traîne */
 function mote(g,a,b,u,c){for(let i=6;i>=0;i--){const v=u-i*.045;if(v<=0||v>1)continue;const q=sm(v),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*9;g.globalAlpha=1-i/8;if(i)px(g,i<3?c:OR,x,y,i<4?2:1,i<4?2:1);else{px(g,c,x-2,y-1,5,3);px(g,c,x-1,y-2,3,5);px(g,CR,x-1,y-1,3,3)}}g.globalAlpha=1}
-const LY=60;/* hauteur du laurier au-dessus des pieds du joueur, en pixels */
+const LY=63;/* hauteur du laurier au-dessus des pieds du joueur, en pixels */
 return{LY,R,F,D,N,A,A2,VERT,DORE,fall,piece,trim,gleam,craft,land,pool,bloom,laurel,leaf,crown,ring,glow,heart,mote,cl,sm,out}})();
