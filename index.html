@@ -458,11 +458,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .cprod .need .rtip{flex:none;padding:1px 6px 5px;font-size:15px;line-height:1.25;color:#4a2e3a}
 .cprod .cbtn{display:flex;gap:5px;margin-top:auto}.cprod .cbtn button{flex:1;min-height:40px;padding:2px 6px;font-size:15px}.cprod .cbtn button+button{flex:0 0 auto}
 .cprod.no .cph canvas{opacity:.5}
-/* l'objet se monte dans sa carte (joies.js) ; la toute première fois, l'établi se voit de près (#satc) */
-.cph .jc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none;object-fit:fill;image-rendering:pixelated;pointer-events:none}.cprod.sat .cph>canvas:not(.jc){visibility:hidden}
-.cfly{position:absolute;right:9px;top:5px;font-size:21px;font-weight:700;color:#c0761a;text-shadow:2px 2px 0 #fff4d6;pointer-events:none;animation:cfly 1.5s .3s ease-out both}
+/* à chaque fabrication, l'établi se voit de près (#satc, dessin dans joies.js) */
 .cstamp{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap;padding:1px 8px;border:3px solid #3f8a3a;border-radius:8px;color:#3f8a3a;background:#f2fbe8;font-size:15px;font-weight:700;pointer-events:none}
-@keyframes cfly{0%{opacity:0;transform:translateY(6px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 #satc{position:absolute;z-index:6;left:50%;top:50%;width:min(326px,calc(100% - 20px));margin:0;transform:translate(-50%,-50%);border:3px solid #5a3a28;border-radius:14px;overflow:hidden;box-shadow:0 3px #3a2c5c,0 0 0 100vmax #2a1e4459;animation:satIn .2s ease-out}
 #satc canvas{display:block;width:100%;height:auto;image-rendering:pixelated}#satc.bye{opacity:0;transform:translate(-50%,calc(-50% + 14px));transition:opacity .22s ease-in,transform .22s ease-in}
 @keyframes satIn{from{opacity:0;transform:translate(-50%,calc(-50% + 10px))}}
@@ -3927,7 +3924,7 @@ swipeDown($('sheet'),()=>{if(sheet)closeSheet()},()=>!!sheet);swipeDown($('pho')
 const known=()=>{const L=[];for(let l=1;l<=S.lv;l++)(LVL_UNLOCK[l]||[]).forEach(k=>{if(REC[k])L.push(k)});return L.concat(S.recipes,TH.snow?['ev_bonhomme','lanterne_glace','igloo']:[])};
 const craftMax=k=>TOOL[k]&&!TOOL[k].u&&S.inv[k]>0?0:Math.min(TOOL[k]&&!TOOL[k].u?1:99,...Object.entries(REC[k].need).map(([x,n])=>Math.floor(haveK(x)/n)));
 function craftGive(k,n){const r=REC[k];if(r.out){if(TOOLS.includes(r.out[0]))S.inv[r.out[0]]=(S.inv[r.out[0]]||0)+r.out[1]*n;else addInv(r.out[0],r.out[1]*n,true)}else S.dinv[k]=(S.dinv[k]||0)+(r.deco||1)*n}
-function startCraft(k,n=1){const r=REC[k];if(!benchNear()){sfx.no();return}n=Math.min(n,craftMax(k));if(n<1){sfx.no();return toast('Il te manque des ressources')}for(let i=0;i<n;i++)pay(r.need);craftGive(k,n);if(!S.isl)tuto(4);else if(S.tuto===3&&!r.out){S.vr.c=k;tuto(4)}addXP(5*n);const fst=!(S.stats.craft>0);stat('craft',n);const q=(r.out?r.out[1]:(r.deco||1))*n;toast(`${r.out?r.n:DECO[k][0]} ×${q} : dans ton sac !`,ico(r.out?r.out[0]:k));craftRedraw(k,q,fst);save()}
+function startCraft(k,n=1){const r=REC[k];if(!benchNear()){sfx.no();return}n=Math.min(n,craftMax(k));if(n<1){sfx.no();return toast('Il te manque des ressources')}for(let i=0;i<n;i++)pay(r.need);craftGive(k,n);if(!S.isl)tuto(4);else if(S.tuto===3&&!r.out){S.vr.c=k;tuto(4)}addXP(5*n);stat('craft',n);const q=(r.out?r.out[1]:(r.deco||1))*n;toast(`${r.out?r.n:DECO[k][0]} ×${q} : dans ton sac !`,ico(r.out?r.out[0]:k));craftRedraw(k,q);save()}
 function collect(j){const r=REC[j.k];S.craft.splice(S.craft.indexOf(j),1);craftGive(j.k,1);
  addXP(5);stat('craft');sfx.coin();toast(`${r.n} récupéré !`,ico(r.out?r.out[0]:j.k));if(sheet==='craft')craftRedraw();badge();save()}
 
@@ -4171,7 +4168,7 @@ let hudC=null,hudS=null;function pulseHud(id){
 const fly=[];
 function pop(k,n){if(!P||RM||sheet||D.on||fading)return;if((RES[k]?.[1]||0)>=100&&!(P.joyT>0)){P.joyT=.9;celebrate(P,['#ffd36b','#fff4d6'],0)}
  // Décaler les récoltes simultanées sans retarder l'ajout au sac.
- /* tout premier exemplaire : il tombe et se pose avant de partir dans le sac */const o=satSrc;if(o&&window.JOIES&&S.stats[k]===n)return satDrop(k,n,o);
+ /* toute récolte tombe et se pose avant de partir dans le sac (demande de Noah), sauf poissons et insectes */const o=satSrc;if(o&&window.JOIES&&k!=='luciole'&&!k.startsWith('z_'))return satDrop(k,n,o);
  let delay=0;for(let i=fly.length-1;i>=0;i--)if(!fly[i].dr){delay=clamp(.17-fly[i].t,0,.51);break}
  fly.push({ic:ico(k),x:o?o.x+.5:P.x,z:o?o.z+.5:P.z,t:-delay,n});if(!delay&&!o)puff(P.x,P.z,3,'#fff4d6')}
 let bagTarget=null;
@@ -6471,7 +6468,7 @@ const resName=k=>k==='fruit'?'Fruits':rn(k);
 function resTip(b,k){const o=b.nextSibling,on=o&&o.className==='rtip';sfx.sel();for(const e of $('sbody').querySelectorAll('.rtip')){e.previousSibling.setAttribute('aria-expanded','false');e.remove()}if(on)return;const e=document.createElement('span');e.className='rtip';e.setAttribute('role','status');e.textContent=RSRC[k];b.setAttribute('aria-expanded','true');b.after(e)}
 const recR=k=>TOOL[k]?TOOL[k].r:DECO[k]?decoR(k):0;
 const craftKs=f=>known().filter((k,i,a)=>REC[k]&&a.indexOf(k)===i&&f(k));
-function craftRedraw(k,q,fst){const B=$('sbody'),y=B.scrollTop;openSheet('craft');B.scrollTop=y;if(!k)return;const c=B.querySelector(`.cprod[data-k="${k}"]`);if(c&&!RM){const r=c.getBoundingClientRect(),br=B.getBoundingClientRect();if(r.top<br.top||r.bottom>br.bottom)c.scrollIntoView({block:'nearest'})}satCraft(k,q,fst,c)}
+function craftRedraw(k,q){const B=$('sbody'),y=B.scrollTop;openSheet('craft');B.scrollTop=y;if(!k)return;const c=B.querySelector(`.cprod[data-k="${k}"]`);if(c&&!RM){const r=c.getBoundingClientRect(),br=B.getBoundingClientRect();if(r.top<br.top||r.bottom>br.bottom)c.scrollIntoView({block:'nearest'})}satCraft(k,q,c)}
 function craftTab(B,h3,p){const nb=benchNear(),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const warn=()=>{if(!nb)B.append(el('div','cwarn',decos.some(d=>d.k==='etabli')?'Approche-toi de ton établi pour fabriquer.':'Pose ton établi (Inventaire > Sac) là où tu veux pour pouvoir fabriquer.'))};
  if(S.craft.length){const L=S.craft.slice().filter(j=>REC[j.k]||(S.craft.splice(S.craft.indexOf(j),1),0));if(L.length){h3('À récupérer');for(const j of L){const r=REC[j.k];row(B,ico(r.out?r.out[0]:j.k),r.n,'Prêt !',btn('Récupérer',()=>collect(j),!nb))}}}
@@ -6635,7 +6632,7 @@ function arrivalPanel(el){
  return true
 }
 function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||mode==='cin'||cine?.dream||dreamHush()||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||meetFace()||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
- if(S.vr?.arrival&&(phV||pmode||S.tuto===3&&fly.some(f=>f.dr))){el.hidden=true;return}
+ if(S.vr?.arrival&&(phV||pmode||S.tuto===3&&fly.some(f=>f.dr?.un))){el.hidden=true;return}
  if(arrivalPanel(el))return;
  el.classList.remove('arrival');arrivalKey='';arrivalOwner=null;
  if(S.vr?.arrival&&(dmode||lvOn||fading||cine||fishing||fsh)){el.hidden=true;return}
@@ -9996,7 +9993,7 @@ function feteDraw(W2S,t,dt){dt=Math.min(dt||0,.05);if(feteQ.length&&!sheet&&!fad
  for(const f of feteP){if(f.t<0)continue;const k=f.t/f.l;if(f.ring){const[sx,sy]=W2S(f.x,0,f.z),r=6+k*36;cx.globalAlpha=.8*(1-k);cx.strokeStyle=f.c;cx.lineWidth=3;cx.beginPath();cx.ellipse(sx,sy,r,r*.45,0,0,7);cx.stroke();cx.lineWidth=1;continue}const[sx,sy]=W2S(f.x,f.y,f.z);if(f.st)twinkle(cx,Math.round(sx),Math.round(sy),f.st,1-k*k,f.c);else{cx.globalAlpha=1-k;cx.fillStyle=f.c;cx.fillRect(Math.round(sx)-1,Math.round(sy)-1,2,2)}}cx.globalAlpha=1}
 /* ===== Premières satisfactions =====
    Récolte, fabrication, décoration posée, niveau, amitié : cinq animations courtes, chacune la sienne. Le dessin et les durées sont dans joies.js ; ici, quand et où.
-   Points d'appel : satDrop (par pop, premier exemplaire d'une ressource), satCraft (par craftRedraw), satPose (par edCommit), satGo('niveau', …) (par addXP), satGo('amitie', …) (par friend).
+   Points d'appel : satDrop (par pop, toute récolte sauf poissons et insectes), satCraft (par craftRedraw), satPose (par edCommit), satGo('niveau', …) (par addXP), satGo('amitie', …) (par friend).
    « La première fois » se lit dans S.stats et S.lv, sans rien ajouter à la sauvegarde. Rien ne bloque le jeu, aucune récompense ne dépend d'une animation. Mouvements réduits : laurier et cœur immobiles, en fondu. */
 const SAT={q:[],L:[],P:[],d:new Map(),w:null,now:0};let satSrc=null;
 const satPct=(l,fp)=>l>=FLV.length?1:clamp((fp-FLV[l-1])/(FLV[l]-FLV[l-1]),0,1);
@@ -10010,18 +10007,17 @@ function satSoil(x,z){const X=Math.floor(x),Z=Math.floor(z),g=!S.inside&&inb(X,Z
 function satBit(o){if(!RM&&SAT.P.length<90)SAT.P.push({t:0,l:.55,g:150,vx:0,vy:0,vz:0,...o})}
 function satThump(x,z,n,w,k=1){const C=satSoil(x,z);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.5,v=.7+Math.random()*.9;satBit({x:x+Math.cos(a)*w,z:z+Math.sin(a)*w*.45,y:1,vx:Math.cos(a)*v*k,vz:Math.sin(a)*v*.5*k,vy:26+Math.random()*30*k,c:C[i%3],s:i%3?2:1,l:.4+Math.random()*.2})}}
 /* ---- récolte : elle quitte l'arbre ou le rocher et se pose à côté du joueur, jamais derrière lui ---- */
-function satDrop(k,n,o){const x=o.x+.5,z=o.z+.5,sd=x<P.x?-1:1,T=JOIES.R;let e=[P.x,P.z+.6];
- for(const[a,b]of[[sd*.8,.3],[-sd*.8,.3],[sd*.45,.75],[-sd*.45,.75]]){const X=P.x+a,Z=P.z+b,q=occ[ix(Math.floor(X),Math.floor(Z))];if(free(X,Z)&&!(q&&q.s)&&!fly.some(f=>f.dr&&f.t<0&&Math.hypot(f.x-X,f.z-Z)<.5)){e=[X,Z];break}}
- fly.push({ic:ico(k),x:e[0],z:e[1],t:-T.go,n,dr:{x,z,h:{tree:42,rock:16,bush:18}[o.kind]||5}});if(o.kind==='tree')vegDrop(o,TH.snow?4:3)}
+function satDrop(k,n,o,ic=ico(k)){const x=o.x+.5,z=o.z+.5,sd=x<P.x?-1:1,T=JOIES.R;let e=[P.x,P.z+.6];
+ for(const[a,b]of[[sd*.8,.3],[-sd*.8,.3],[sd*.45,.75],[-sd*.45,.75],[sd*1.35,.55],[-sd*1.35,.55],[0,1.15],[sd*.9,1.2],[-sd*.9,1.2]]){const X=P.x+a,Z=P.z+b,q=occ[ix(Math.floor(X),Math.floor(Z))];if(free(X,Z)&&!(q&&q.s)&&!fly.some(f=>f.dr&&f.t<.1&&Math.hypot(f.x-X,f.z-Z)<.5)){e=[X,Z];break}}
+ /* deux récoltes au même instant tombent l'une après l'autre */let w=0;for(const f of fly)if(f.dr)w=Math.max(w,.14-(f.t+T.go));
+ fly.push({ic,x:e[0],z:e[1],t:-T.go-w,n,dr:{x,z,un:S.stats[k]===n,h:{tree:42,rock:16,bush:18}[o.kind]||5}});if(o.kind==='tree')vegDrop(o,TH.snow?4:3)}
 /* ---- fabrication ---- */
-function satCraft(k,q,fst,c){const r=REC[k],J=window.JOIES,o=ico(r.out?r.out[0]:k);
+function satCraft(k,q,c){const r=REC[k],J=window.JOIES,o=ico(r.out?r.out[0]:k);
  if(RM||!J||!c){sfx.craft();if(!c)return;const st=del('span','cstamp','Fabriqué !');c.append(st);return void setTimeout(()=>st.remove(),1700)}
  const run=(cv,end,fn)=>{const t0=performance.now();let p=-1;const f=()=>{const t=(performance.now()-t0)/1000;if(!cv.isConnected||t>=end)return fn(1);if(t-p>.028){p=t;fn(0,t)}requestAnimationFrame(f)};f()};
- if(!fst){sfx.craft();const[cv,g]=mk(J.K.w,J.K.h),z=52/Math.max(o.width,o.height);cv.className='jc';cv.style.width=J.K.w*z+'px';cv.style.height=J.K.h*z+'px';c.querySelector('.cph').append(cv);c.classList.add('sat');const f=del('span','cfly','+'+q);c.append(f);setTimeout(()=>f.remove(),1800);
-  return run(cv,J.K.end,(end,t)=>{if(end){cv.remove();c.classList.remove('sat')}else J.card(g,t,o)})}
  $('satc')?.remove();const w=del('div');w.id='satc';w.setAttribute('aria-hidden','true');const[cv,g]=mk(J.F.w,J.F.h);w.append(cv);w.onclick=()=>w.remove();$('sheet').append(w);
- const m=Object.keys(r.need).map(ico);let ev=0;const nm=r.out?r.n:DECO[k][0];
- run(cv,J.F.end,(end,t)=>{if(end)return w.remove();J.craft(g,t,o,m,nm);const E=[...J.F.mat.slice(0,m.length).map(a=>[a+.12,0]),...J.F.hit.map((a,i)=>[a,i+1])];
+ const m=Object.keys(r.need).map(ico);let ev=0;const nm=(r.out?r.n:DECO[k][0])+(q>1?' ×'+q:'');
+ run(cv,J.F.end,(end,t)=>{if(end||sheet!=='craft')return w.remove();J.craft(g,t,o,m,nm);const E=[...J.F.mat.slice(0,m.length).map(a=>[a+.12,0]),...J.F.hit.map((a,i)=>[a,i+1])];
   while(ev<E.length&&t>=E[ev][0]){const i=E[ev++][1];if(!i)tone(250,.05,'triangle',.05);else{tone(170+i*22,.07,'triangle',.09);tone(120,.04,'square',.018,.01);if(i===3)[784,988,1319].forEach((f,j)=>tone(f,.22,'triangle',.035,.1+j*.08))}}
   if(t>J.F.out)w.classList.add('bye')})}
 /* ---- décoration ---- */
@@ -10917,7 +10913,7 @@ function plantTab(B,h3,p){const L=plantable(),n=toolOf('pelle');
  if(n)p(`${TOOL[n].n} : ${toolTxt(n)}.`)}
 const canChop=o=>o.kind==='tree'&&!!toolOf('hache')&&!S.city&&o.fr!==2&&!treeYoung(o)&&o.x<OW;
 function ctxAct(o){if(o.plant)return openSheet('planter');if(canChop(o))return chopTree(o);act(o)}
-function chopTree(o){const ax=toolOf('hache');if(!ax)return;objs.delete(o.key);occ[ix(o.x,o.z)]=null;if(o.pd!==undefined)S.plant=(S.plant||[]).filter(p=>p.x!==o.x||p.z!==o.z);else{S.cut=S.cut||[];S.cut.push(o.key)}sfx.hit();shake(.22);puff(o.x+.5,o.z+.5,8,'#b07a4a');addInv('bois',TOOL[ax].w);addXP(2);stat('abattre');if(toolUse(ax)){sfx.no();toast('Crac… ta hache s’est cassée !',ico(ax))}else toast(`Arbre abattu ! ${TOOL[ax].n} : ${toolTxt(ax)}`,ico(ax));save()}
+function chopTree(o){const ax=toolOf('hache');if(!ax)return;objs.delete(o.key);occ[ix(o.x,o.z)]=null;if(o.pd!==undefined)S.plant=(S.plant||[]).filter(p=>p.x!==o.x||p.z!==o.z);else{S.cut=S.cut||[];S.cut.push(o.key)}sfx.hit();shake(.22);puff(o.x+.5,o.z+.5,8,'#b07a4a');satSrc=o;try{addInv('bois',TOOL[ax].w)}finally{satSrc=null}addXP(2);stat('abattre');if(toolUse(ax)){sfx.no();toast('Crac… ta hache s’est cassée !',ico(ax))}else toast(`Arbre abattu ! ${TOOL[ax].n} : ${toolTxt(ax)}`,ico(ax));save()}
 function thumb(cols){const[c,g]=mk(27,27);g.fillStyle=cols[0];g.fillRect(0,0,27,27);g.fillStyle=cols[1];g.fillRect(4,10,19,13);g.fillStyle=cols[2];g.fillRect(9,4,9,8);g.fillStyle=cols[3]||'#fff';g.fillRect(12,14,3,4);return c}
 /* ===== Carte illustrée : quatre îles animées (Bourg, Galerie, Île mystère, Île du mois) ===== */
 let wmSel=null,wmRun=0;
@@ -12023,7 +12019,7 @@ function fiDid(){const e=fiEv(),f=FIS();if(!e||f.act.length)return 0;const n=fiM
 function fiAct(o){const e=fiEv();if(!e)return;if(o.fi==='deco')return toast({fi_mat:'Le mât du carnaval. Ses rubans tournent avec le vent.',fi_loup:'Un loup géant, comme l’île elle-même.',fi_char:'Le grand char du carnaval. Il peut défiler chez toi !'}[o.type]||'Un lampadaire de fête.');
  face(o.x+.5,o.z+.5);const f=FIS();
  if(o.fi==='hote')return fiTalk();if(o.fi==='inv'){P.goal=null;return say({name:'Invité masqué',voice:560+o.i*70},BAL_OUT[(o.i+S.day)%BAL_OUT.length])}
- if(o.fi==='conf'){if(f.got.includes(o.i))return;P.actT=.42;f.got.push(o.i);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;sfx.pick();for(const c of['#f07aa8','#ffd36b','#9a7ae0','#8fd8e8'])puff(o.x+.5,o.z+.5,2,c);fiGain(1);stat('fipile');save();
+ if(o.fi==='conf'){if(f.got.includes(o.i))return;P.actT=.42;f.got.push(o.i);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;sfx.pick();for(const c of['#f07aa8','#ffd36b','#9a7ae0','#8fd8e8'])puff(o.x+.5,o.z+.5,2,c);if(!RM&&window.JOIES&&!sheet&&!D.on&&!fading)satDrop('',1,o,evIcon(e));fiGain(1);stat('fipile');save();
   toast(f.got.length>=FI_PILES?`Tous les confettis du jour sont ramassés ! (${evState().tok})`:`+1 confetti (${evState().tok}) · ${f.got.length} / ${FI_PILES} aujourd’hui`,evIcon(e))}}
 function fiTalk(){const M=fiM(),f=FIS(),n=evState().tok;P.goal=null;if(!f.met){f.met=1;save();return say(M.host,M.hi,fiTalk)}
  ask(M.host,`${M.lines[Math.floor(Math.random()*M.lines.length)]} (${fiCf(n)} pour échanger)`,[{l:f.act.length?`${M.game}, pour le plaisir`:`${M.game} (+${fiCf(M.gain)})`,fn:M.open},{l:'Échanger mes confettis',fn:()=>openSheet('noel')},{l:'Au revoir',fn:null}])}
