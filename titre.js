@@ -105,7 +105,7 @@ function avant(t){if(!posed)poser();const H=170;if(k>.02&&VH>560){if(!FC||FC.wid
 
 /* ---- un rouge-gorge se pose sur le logo, regarde autour de lui et repart ; jamais la nuit ni sous la pluie ---- */
 const OBP={o:'#4a2e3a',b:'#8f6c55',l:'#b08a6a',r:'#ea7448',w:'#fff0d8',k:'#2a1a2a',y:'#d8a050'},OB=[['...ooo......','..obbbo.....','.yrkbbbo....','..rrrbbboo..','..rrrlbbbbo.','..orrwlbbbbo','...owwwllooo','....oowwo...','.....y.y....'],['...ooo......','..obbbo.....','.yrkbbbo....','..rrrbbbo...','..rrrwbbbo..','...rrwwbbboo','....owwoobbo','.....oo..oo.'],['.....obbo...','....olbbo...','.oooolbbo...','obbbolbo....','yrkbbbbboo..','.rrrwbbbbboo','..orwwwooo..','....ooo.....']];
-const OBS=[[121,28,36],[19,8,16],[84,28,36]];let ob={t:0,n:0,f:''};/* où il se pose : [x, haut de la lettre avec la neige, sans la neige] */
+const OBS=[[121,41,46],[20,28,34],[84,41,46]];let ob={t:0,n:0,f:''};/* où il se pose : [x, haut de la lettre avec la neige, sans la neige] */
 function oiseau(g,dt,nv){const put=(i,x,y,m)=>{const q=[i,x|0,y|0,m].join();if(ob.f===q)return;ob.f=q;g.clearRect(0,0,177,99);if(i<0)return;const O=OB[i];O.forEach((w,j)=>[...w].forEach((c,a)=>{if(OBP[c])R(g,OBP[c],Math.round(x)+(m?6-a:a-6),Math.round(y)-O.length+j)}))};
  if(pal().n>.35||!calme())return put(-1);ob.t+=dt;const[px,a,b]=OBS[ob.n%3],py=nv?a:b;if(J.RM)return put(0,px,py,0);const t=ob.t-3.5;if(t<0)return put(-1);const vol=(u,x,y)=>put(Math.floor(ob.t*9)%2+1,x,y,u);
  if(t<1.5){const u=1-t/1.5;return vol(0,px+u*u*(190-px)+u*8,py-Math.sin(u*2.4)*24*u-u*6)}
