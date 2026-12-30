@@ -44,6 +44,8 @@ Le dépôt est volontairement minimal : pas de framework, pas de build, pas de d
 | `titre.js` | Paysage de l'écran titre (horizon, ciel, mer au loin, premier plan, rouge-gorge) et passage au jeu, mode d'emploi en tête du fichier. Que du dessin : sans lui, le jeu garde l'ancienne vue. |
 | `vivant.js` | Vie sauvage et réactions du sol au Bourg (`window.VIVANT`, chargé par `viv()`) : oiseaux, papillons, abeilles, libellules, canards, chouette, lucioles, brins foulés, éclaboussures, mode d’emploi en tête du fichier. Que du dessin : ni gain, ni collision, ni sauvegarde ; sans lui, le jeu tourne comme avant. |
 | `joies.js` | Dessin et rythme des premières satisfactions (`window.JOIES`) : récolte, fabrication, décoration posée, niveau, amitié. Aucun texte, aucune règle. Lancé par les fonctions `sat…` dans `index.html`. |
+| `habillage.css` | Matière des pages : cadres de boutons, planche de bois, enseignes, champs, réglettes, cartes à coins entaillés. Chargé après les styles de `index.html`, qui gardent la mise en page. Mode d’emploi en tête du fichier ; sans lui, le jeu garde l’ancien habit. |
+| `tools/habillage.py` | Dessine les pièces de `habillage.css` et la police `polices/signes.woff2` : `python3 tools/habillage.py` (`PLANCHE=/tmp/pieces.png` pour les voir). |
 | `polices/` | Tiny5 et Pixelify Sans (licence libre OFL), servies par le jeu : elles marchent hors ligne. Ne plus appeler Google Fonts. |
 | `docs/charte.md` | Charte visuelle (à respecter pour tout graphisme ou écran). |
 | `docs/planche-personnage.png` | Planche de référence du personnage. |
@@ -69,7 +71,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v280`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v284`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -98,6 +100,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 - Il n'y a quasiment pas d'images : sprites, décors, icônes et maisons sont **générés en JavaScript** (pixels sur canvas, volumes « cuits » par `bake()`), puis mis en cache.
 - Respecte `docs/charte.md` : vue trois-quarts plongeante, lumière en haut à gauche, **ombres teintées violet froid** (`#3a2c5c`) et reflets crème (`#fff4d6`), jamais de noir pur ni de gris, contours plus sombres que la couleur voisine, teintes pastel, 4 nuances max par matière.
 - Interface : panneaux crème (fond `#fff6e2`, texte prune `#4a2e3a`, titres ambre `#c0761a`, contour `#5a3a28`), coins arrondis, contour 3 px, ombre plate 3 px. **Une seule chose qui clignote à la fois.**
+- **Habillage des pages** (`habillage.css`, demande de Noah : rien qui ressemble à une page web) : un bouton, un onglet, une fiche ou une saisie prend une pièce dessinée, jamais un nouveau fond, bord ou arrondi à la main. Ajouter l'élément à la liste « pièces », puis `--f` : `miel` (l'action principale, une seule par groupe), `papier` (les autres), `onglet` / `prune` / `miel-bas` (onglets et filtres), `brique` (efface pour de bon), `eteint` (indisponible), `feuille`, `champ`, `panneau`, `refus`. Pas de vert pour un bouton. Un appui descend de 3 px. Une carte à bord de couleur rejoint la liste des coins entaillés. Chaque page a sa planche de bois et son enseigne (`data-page`, `ENSEIGNES`) ; la Boutique premium garde son velours bleu. Fond d'image : `rarBg(g, W, H, [clair, foncé])`, tramé, jamais un dégradé lisse. Un signe absent de Tiny5 (✕ ★ ✓ → …) se dessine dans `SIGNES`, sinon chaque téléphone met le sien, parfois un emoji ; « ❄ » devient une boule de neige (`nevTxt`). Un message affiché juste après `sfx.no()` prend l'habit du refus. Le mode Modification et le mode Photo gardent leurs propres panneaux.
 - Police : **Tiny5** pour tout le texte et tous les chiffres (dans l'interface comme sur les canvas : `Tiny5,'Pixelify Sans'`), **Pixelify Sans** seulement pour le logo. Jamais sous 13 px dans une page, 12 px sur les petits boutons de l'écran de jeu.
 - **Règles communes des pages** (bloc CSS « V0.32 ») : zones à toucher de 44 px au moins, un titre simple quand la page n'a qu'une vue et des onglets sinon, noms en entier (jamais de « … »), transitions de 140 à 220 ms, tout s'arrête avec la réduction des animations.
 - **Achats et ventes** : passer par `coinBtn` ou `tx(clé, fn)` (un double appui ne paie qu'une fois) et afficher `lack(…)` quand il manque de l'argent. `openSheet` garde la place dans chaque liste (`viewKey`) ; une fiche s'ouvre toujours en haut. Un bouton de retour porte la classe `sback` : Échap revient à la liste, la croix ferme tout.
