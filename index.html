@@ -1202,6 +1202,7 @@ button:disabled{cursor:default}
 <script async src="tente.js"></script>
 <script async src="titre.js"></script>
 <script async src="joies.js"></script>
+<script defer src="gestes.js"></script>
 <script async src="vivant.js"></script>
 <script>
 {
@@ -3383,7 +3384,7 @@ function ctxPlace(x,y,width){
  ctxEl.style.top='max(calc(env(safe-area-inset-top) + 100px),'+y+'px)';
  ctxEl.style.setProperty('--shift',(clamp(px,84,width-84)-px)+'px')
 }
-let tt=0,noAt=-1e9;/* un message juste après le son du refus se présente comme un refus */function toast(txt,icon){const el=$('toast');el.classList.toggle('refus',performance.now()-noAt<60);el.replaceChildren();if(icon){const c=pick(icon);if(c.width>26)c.classList.add('bst');el.append(c)}const s=document.createElement('span');s.textContent=txt;el.append(s);el.hidden=false;el.style.opacity=1;app.classList.add('notice');tt=clamp(1.3+txt.length*.035,1.9,4.5)}
+let tt=0,noAt=-1e9;/* un message juste après le son du refus se présente comme un refus */function toast(txt,icon){const el=$('toast'),non=performance.now()-noAt<60,deja=tt>0;el.classList.toggle('refus',non);el.replaceChildren();if(icon){const c=pick(icon);if(c.width>26)c.classList.add('bst');el.append(c)}const s=document.createElement('span');s.textContent=txt;el.append(s);el.hidden=false;el.style.opacity=1;app.classList.add('notice');tt=clamp(1.3+txt.length*.035,1.9,4.5);if(!RM)window.GESTES?.message(el,non,deja)}
 let zt=0,lastZone='';function zoneBanner(z){if(S){S.zones=S.zones||{};S.zones[z]=1}const el=$('zone');el.textContent=z==='village'&&S&&S.town?S.town:z==='ile'&&S&&S.isle===3&&fiM()?fiM().n:ZN[z];el.style.opacity=1;zt=2.2}
 const SYS={name:''};
 const D={on:false,who:null,pages:[],i:0,shown:0,last:0,choices:null,sel:0,after:null};
@@ -3555,7 +3556,7 @@ function lvShow(q){calmFor(45);const el=$('lvup');el.setAttribute('aria-label','
  sfx.lvl();for(let k=0;k<Math.min(i,4);k++)setTimeout(()=>{if(bt.isConnected&&lvOn)tone(1320+k*90,.07,'square',.018)},120+k*80);
  if(sks.length){const t0=performance.now();const step=()=>{if(!lvOn)return;for(const cv of sks){if(!cv._set)cv._set=shopSet(cv._c);shopDraw(cv,cv._set,RM?0:(performance.now()-t0)/1000,cv._c,false)}if(!RM)lvRaf=requestAnimationFrame(step)};step()}
  setTimeout(()=>{if(lvOn&&bt.isConnected)bt.focus({preventScroll:true})},50);save()}
-function lvClose(){if(!lvOn)return;if(S?.vr?.arrival&&firstDay())calmFor(45);lvOn=0;cancelAnimationFrame(lvRaf);$('lvup').hidden=true;$('lvup').replaceChildren();sfx.sel();sync()}
+function lvClose(){if(!lvOn)return;if(S?.vr?.arrival&&firstDay())calmFor(45);lvOn=0;cancelAnimationFrame(lvRaf);if(!RM&&!$('lvup').style.transform)window.GESTES?.efface($('lvup'));$('lvup').hidden=true;$('lvup').replaceChildren();sfx.sel();sync()}
 addEventListener('keydown',e=>{if(!lvOn)return;e.stopImmediatePropagation();
  const panel=$('day').hidden?$('lvup'):$('day'),active=document.activeElement;
  if(e.key==='Tab'){const buttons=Array.from(panel.querySelectorAll('button:not(:disabled)'));if(buttons.length){e.preventDefault();const i=buttons.indexOf(active);buttons[i<0?0:(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}return}
@@ -3894,7 +3895,7 @@ const mbGiftIc=()=>{const c=pick(IC.gift);c.style.cssText='width:32px';return c}
 const ensMap=()=>{const[c,g]=mk(26,20);g.drawImage(barMap(),-16,0);g.clearRect(24,0,2,12);g.clearRect(0,0,1,4);return c};
 const ENS={sac:()=>[barBag(),3],carte:()=>[ensMap(),2],hab:()=>[nookBook(),5/3],carnet:()=>[nookBook(),5/3],objectifs:()=>[pick(IC.trophy),4],noel:()=>noelOn()?[evNoelIcon(0),2]:[pick(fiEv()?evIcon(fiEv()):IC.star),4],craft:()=>[pick(decoThumb('etabli')),4/3],poste:()=>[pick(IC.mail),4]};
 function ensLogo(tab){const f=ENS[tab];if(!f)return[];const[c,k]=f();c.classList.add('ens');c.classList.toggle('scene',tab==='noel'&&noelOn());c.setAttribute('aria-hidden','true');if(k)c.style.cssText=`width:${c.width*k}px;height:${c.height*k}px`;return[c]}
-function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={poste:[['poste','Boîte aux lettres']],profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
+function openSheet(tab){stopCards();const was=sheet,ga=!RM&&window.GESTES?.avant(was);if(was)vuePos[vueKey]=$('sbody').scrollTop;else vuePos={};if(shBye){clearTimeout(shBye);shBye=0;$('sheet').classList.remove('bye')}if(tab==='frimas'&&was!=='frimas')friFrom=was==='noel';if(!was&&mode==='play')sfx.open();sheet=tab;$('sheet').hidden=false;$('sheet').classList.toggle('shopx',['etoile','bric','maison'].includes(tab));if(tab!=='etoile')shopSel=null;if(tab!=='bric')bricSel=pathSel=null;if(tab==='bric'&&was!=='bric')bricView='acheter';if(tab!=='maison')toitSel=null;if(tab==='sac'&&was!=='sac'&&S&&benchFirst())sacSec='sac';if(tab==='look'){sacSec='casier';lockCat='skin';tab='sac';sheet=tab}if(tab==='deco'||tab==='casier'){sacSec=tab==='casier'?'casier':'sac';tab='sac';sheet=tab}const PO=[['profil','Profil'],['opt','Options']];const groups={poste:[['poste','Boîte aux lettres']],profil:PO,maison:[['maison',SHOP_T]],infos:[['infos','Ciel et bourg']],objectifs:[['objectifs','Défis']],carnet:[['carnet','Carnet']],opt:S&&mode==='play'?PO:[['opt','Options']],menu:PO,bric:[['bric',SHOP_B]],etoile:[['etoile',SHOP_E]],sac:[['sac','Inventaire']],amis:[['hab','Carnet']],hab:[['hab','Carnet']],carte:[['carte','Carte']],noel:[['noel','Évènement']],frimas:[['frimas','Monsieur Frimas']],craft:[['craft','Établi']],planter:[['planter','Planter un fruit']],date:[['date',S&&!S.intro?'Bienvenue à Bourg':'Date et heure']]};if(tab==='menu'){tab='profil';sheet=tab}if(tab==='amis'){tab='hab';sheet=tab}
  $('sheet').dataset.page=tab;$('sheet').classList.toggle('prefs',tab==='profil'||tab==='opt');const pocket=tab==='sac'||tab==='hab'||tab==='objectifs'||tab==='carnet'||tab==='infos';$('sheet').classList.toggle('pocket',pocket);$('sheet').classList.toggle('prem',tab==='etoile');$('sheet').classList.toggle('catal',tab==='craft');if(tab==='craft'&&was!=='craft'){craftCat=S&&(S.tuto===3||S.tuto===5)?'deco':null;craftRes=null}
   $('tabs').replaceChildren(...ensLogo(tab),...groups[tab].map(([k,l])=>{const b=document.createElement(groups[tab].length<2?'h2':'button');b.textContent=l;if(k===tab)b.className='on';if(groups[tab].length>1){b.setAttribute('aria-pressed',String(k===tab));b.onclick=()=>openSheet(k)}return b}));const tb=$('tabs');tb.classList.toggle('many',groups[tab].length>4);tb.append(Object.assign(document.createElement('button'),{textContent:'✕',onclick:closeSheet,className:'x',ariaLabel:'Fermer'}));{const on=tb.querySelector('.on');if(on&&tb.classList.contains('many'))requestAnimationFrame(()=>on.scrollIntoView({inline:'center',block:'nearest'}))}
  const B=$('sbody');B.classList.remove('ciel');B.replaceChildren();B.scrollTop=0;const h3=t=>{const h=document.createElement('h3');h.textContent=t;nevTxt(h);B.append(h)};const p=t=>{const e=document.createElement('p');e.textContent=t;B.append(e)};
@@ -3931,12 +3932,14 @@ function openSheet(tab){stopCards();const was=sheet;if(was)vuePos[vueKey]=$('sbo
    z.append(t,q,btn('Effacer et recommencer',()=>{closeSheet();confirmChoice('Nouvelle partie',TEST?'Ta partie de test sera effacée. Ta partie principale restera intacte.':'Si tu recommences, ta partie et toute ta progression seront définitivement effacées.','Tout effacer',wipeGame,'Garder ma partie',null,true)}));B.append(z)}
   {const v=document.createElement('p');v.className='vers';v.textContent=`Bourg, version ${VERSION}`;B.append(v)}}
  const k=viewKey();if(!was||k!==vueKey)uiMark(was?220:300);
- if(was&&k!==vueKey&&!RM&&B.animate){
-  viewAnim?.cancel();
-  const dx=k.endsWith('!')?14:vueKey.endsWith('!')?-14:0;
+ const vk=vueKey;vueKey=k;B.scrollTop=was&&!k.endsWith('!')&&vuePos[k]||0;
+ /* le mouvement qui dit d'où l'on vient (gestes.js), sinon un fondu simple */
+ viewAnim?.cancel();
+ if(!(ga&&GESTES.apres(ga))&&was&&k!==vk&&!RM&&B.animate){
+  const dx=k.endsWith('!')?14:vk.endsWith('!')?-14:0;
   viewAnim=B.animate([{opacity:.55,transform:'translate('+dx+'px,'+(dx?0:5)+'px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})
  }
- vueKey=k;B.scrollTop=was&&!k.endsWith('!')&&vuePos[k]||0;sync()}
+ sync()}
 function closeSheet(){viewAnim?.cancel();viewAnim=null;stopCards();const el=$('sheet');if(sheet){sfx.close();uiMark(300)}sheet=null;wmSel=null;shopSel=bricSel=toitSel=null;const end=()=>{shBye=0;el.hidden=true;el.classList.remove('bye');el.style.cssText=''};if(!el.hidden){clearTimeout(shBye);if(RM||el.style.transform)end();else{el.classList.add('bye');shBye=setTimeout(end,150)}}sync();if(S&&!S.intro&&mode==='play'&&!dmode){if(!S.ha)startTent();else intro()}}
 /* fermer une page en la glissant vers le bas. Le geste ne démarre que si tout ce qui défile sous le doigt est déjà en haut, et jamais sur une zone qui a son propre glissement (réglages, saisie, comparaison de photos).
    end(el) ferme pour de bon ; can() dit si la page peut se fermer maintenant. */
@@ -4736,7 +4739,7 @@ function checkLogin(){if(!dayFree()||!calm())return;const l=S.login;if(l?.pendin
 const del=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function rdvOpen(cls,label){const el=$('day');clearTimeout(dayTm);el.replaceChildren();el.className=cls+(RM?' rm':'');el.setAttribute('aria-label',label);el.onclick=null;el.hidden=false;lvOn=1;P.vx=P.vz=0;P.goal=null;return el}
 function dayLoop(){cancelAnimationFrame(dayRaf);const L=$('day').querySelectorAll('canvas.evc'),t0=performance.now();let last=-1e9;const step=now=>{if(!L.length||!L[0].isConnected)return;if(now-last>=32){last=now;/* la première image peut porter une heure d'avant t0 : un temps négatif arrêtait toute l'animation */const t=Math.max(0,now-t0)/1000;for(const c of L)c._draw(c,t+c._off)}dayRaf=requestAnimationFrame(step)};dayRaf=requestAnimationFrame(step)}
-function dayClose(){if(S?.vr?.arrival&&firstDay())calmFor(45);dayTap=null;lvOn=0;clearTimeout(dayTm);cancelAnimationFrame(dayRaf);const el=$('day');el.hidden=true;el.replaceChildren();el.onclick=null;sync()}
+function dayClose(){if(S?.vr?.arrival&&firstDay())calmFor(45);dayTap=null;lvOn=0;clearTimeout(dayTm);cancelAnimationFrame(dayRaf);const el=$('day');if(!RM&&!el.style.transform)window.GESTES?.efface(el);el.hidden=true;el.replaceChildren();el.onclick=null;sync()}
 /* --- le cadeau : un seul appui, n'importe où ; les récompenses sont données et sauvegardées à l'ouverture --- */
 const GIFT_COL={hiver:'#6a86e0',printemps:'#ee86ae',ete:'#3fa8cc',automne:'#e0803a'};
 function giftDraw(cv,t){const g=cv.getContext('2d'),W=cv.width,H=cv.height,cx0=W/2,by=H-12,o=cv._t0==null?-1:t-cv._t0,c=cv._c,rib='#ffd36b',R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),w,h)};g.imageSmoothingEnabled=false;g.clearRect(0,0,W,H);
@@ -4851,7 +4854,8 @@ const achTodo=()=>ACH?ACH.filter(a=>S.ach[a[0]]===2):[];
 function goalTodo(){const day=toClaim(S.daily.list).length+chestReady(S.daily),ev=toClaim(friQList()).length+toClaim(fiQList()).length,sem=S.sem?toClaim(S.sem.list).length+chestReady(S.sem):0,ach=achTodo().length;return{day,ev,sem,ach,all:day+ev+sem+ach}}
 /* la page se redessine sans bouger de place */
 function goalRe(){const y=$('sbody').scrollTop;openSheet(sheet);$('sbody').scrollTop=y}
-function rwFly(el,r,batch){if(RM||!el)return;const b=el.getBoundingClientRect(),I=[r.c&&IC.coin,r.d&&IC.star,r.b&&ico('neige'),r.k&&evIcon(EVENTS.find(e=>e.isle))].filter(Boolean);if(!I.length)return;const burst=[];for(let i=0;i<(batch?8:4);i++){const c=pick(I[i%I.length]);burst.push(c);c.className='rwf';c.style.cssText=`left:${b.left+b.width*(.2+.6*Math.random())}px;top:${b.top+b.height/2}px;--dx:${Math.round((Math.random()-.5)*130)}px;--dy:${-Math.round(60+Math.random()*90)}px;animation-delay:${i*35}ms`;c.addEventListener('animationend',()=>c.remove());c.addEventListener('animationcancel',()=>c.remove());$('app').append(c)}setTimeout(()=>{for(const c of burst)if(c.isConnected)c.remove()},1250)}
+const rwIcons=r=>[r.c&&IC.coin,r.d&&IC.star,r.b&&ico('neige'),r.k&&evIcon(EVENTS.find(e=>e.isle))].filter(Boolean);
+function rwFly(el,r,batch){if(RM||!el)return;const b=el.getBoundingClientRect(),I=rwIcons(r);if(!I.length)return;const burst=[];for(let i=0;i<(batch?8:4);i++){const c=pick(I[i%I.length]);burst.push(c);c.className='rwf';c.style.cssText=`left:${b.left+b.width*(.2+.6*Math.random())}px;top:${b.top+b.height/2}px;--dx:${Math.round((Math.random()-.5)*130)}px;--dy:${-Math.round(60+Math.random()*90)}px;animation-delay:${i*35}ms`;c.addEventListener('animationend',()=>c.remove());c.addEventListener('animationcancel',()=>c.remove());$('app').append(c)}setTimeout(()=>{for(const c of burst)if(c.isConnected)c.remove()},1250)}
 /* Les totaux restent sur le reçu visible, jamais dans la partie. */
 function countReceipt(box,from){
  const start=performance.now(),rows=[...box.querySelectorAll('.rwNum')].map((num,i)=>{
@@ -4881,7 +4885,7 @@ function rewardReceipt(r,n){
  box.append(del('b','',title),chips);el.replaceChildren(box);if(!RM)countReceipt(box,from||{})
 }
 /* verser une ou plusieurs récompenses réclamées */
-function claimDo(el,rs){if(!rs.length)return;clearTimeout(nwT);nwQ=[];const r=rwAdd(rs);rwFly(el,r,rs.length>1);rwGive(r);sfx.coin();setTimeout(()=>sfx.up(),160);if(r.c)pulseHud('cur');if(r.d)pulseHud('cst');save();rewardReceipt(r,rs.length);side2();goalRe()}
+function claimDo(el,rs){if(!rs.length)return;clearTimeout(nwT);nwQ=[];const r=rwAdd(rs),g=!RM&&window.GESTES?.prise(el);if(!g)rwFly(el,r,rs.length>1);rwGive(r);sfx.coin();setTimeout(()=>sfx.up(),160);if(r.c)pulseHud('cur');if(r.d)pulseHud('cst');save();rewardReceipt(r,rs.length);side2();goalRe();if(g)GESTES.gain(g,rwIcons(r).map(pick),$('toast').firstElementChild)}
 const questTake=(o,rw)=>{if(!o.done||o.got)return[];o.got=1;o.paid=rw.c||0;return[rw]};
 const achTake=a=>{if(S.ach[a[0]]!==2)return[];S.ach[a[0]]=1;return[achRw(a)]};
 function claimBtn(txt,take){const b=document.createElement('button');b.className='clm';b.textContent=txt;b.onclick=e=>{e.stopPropagation();claimDo(b,take())};return b}
