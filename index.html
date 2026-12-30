@@ -3505,7 +3505,7 @@ let lvQ=null,lvOn=0,lvRaf=0;
 /* seuls les grands niveaux ouvrent une fenêtre (premier niveau, tous les 5, nouvelle recette, décoration ou skin) ; les autres se disent en un message, sans couper le jeu. Une page ouverte n'est jamais fermée. */
 const lvBig=q=>q.from===1||q.un.some(k=>REC[k])||q.ls.some(l=>{const r=LVR[l];return l%5===0||r.d||r.out&&COSI[OLD_OUT[r.out]]||r.hair&&COSI[OLD_HAIR[r.hair]]});
 function lvSmall(q){let c=0,d=0;for(const l of q.ls){c+=LVR[l].c;d+=LVR[l].s}toast(`Niveau ${q.to} ! ${c||d?`Tu gagnes ${rwTxt({c,d})}.`:'Continue comme ça !'}`,IC.coin)}
-function lvTick(dt){if(!lvQ||lvOn||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&!lvQ.s&&(performance.now()<joyHold||S.vr?.arrival&&firstDay()&&(!calm()||loginDue())))return;
+function lvTick(dt){if(!lvQ||lvOn||!lvQ.s&&returnQuiet()||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&!lvQ.s&&(performance.now()<joyHold||S.vr?.arrival&&firstDay()&&(!calm()||loginDue())))return;
  /* le laurier d'abord, seulement quand le détail peut s'ouvrir juste après lui */if(!lvQ.s){lvQ.s=1;if(!inShop()&&satGo('niveau',{n:lvQ.to}))return}
  const q=lvQ;lvQ=null;big?lvShow(q):lvSmall(q)}
 function xpProgress(){
@@ -3981,7 +3981,7 @@ function adviceChat(v,stories){
 function firstVisit(v){
  const a=S.vr;if(!a?.arrival||!v.hab||isNoah(v)||S.city||S.isle)return null;
  if(a.neighbor){
-  if(v.id===a.neighbor&&a.rv===2&&!a.plan&&S.tuto>=9){a.rv=3;a.metDay=S.day;save();return 'Alors, ce bourg ? On en reparle demain, tous les deux. Tu veux qu’on se retrouve où ?'}
+  if(v.id===a.neighbor&&a.rv===2&&!a.plan&&S.tuto>=9){const mot=returnTopic(a)==='dream'?returnWords(a):'Alors, ce bourg ?';a.rv=3;a.metDay=S.day;save();return mot+' On se retrouve où demain ?'}
   if(v.id!==a.neighbor||a.recalled||!a.plan||S.day<=a.metDay)return null;
   a.recalled=true;save();
   return a.plan==='water'?'J’ai fait un tour au bord de l’eau. La meilleure place est encore libre. Je t’ai gardé le rocher plat.':H().lv?'Je suis passé devant chez toi. La tente a poussé plus vite que mes tomates ! Tu me gardes une chaise devant la porte ?':'J’ai fait le tour de ta tente. Il y a de la place pour deux chaises. Trois, si le troisième apporte la sienne.'
@@ -4725,7 +4725,7 @@ function giftList(got){
 function giftShow(){const W=welOn(),wi=S.wel||0,wk=W&&wi<7,st=W?(wk?wi+1:wi-6):(S.login?.streak||0)%7+1,nb=W&&!wk?30:7,title=W?wk?'Semaine de bienvenue':'Mois de bienvenue':'Cadeau du jour',el=rdvOpen('gift'+(W?' wel':''),title),w=del('div','dgw'),cv=evCanvas(130,124,giftDraw,'dgc'),rw=del('div','dgr'),go=del('button','dgo','Ouvrir !'),bar=W?welGrid(wi):del('div','dgk'),hero=W?welHero(wi):null;cv._c=noelOn()?'#d8404e':GIFT_COL[TH.season]||GIFT_COL.hiver;let opened=0;const t0=performance.now();
  if(!W)LOGIN.forEach((L,i)=>{const d=del('div','dgd'+(i<st-1?' done':i===st-1?' now':'')),k=L[L.length-1][0];d.append(del('small',null,i<st-1?'✓':'J'+(i+1)),pick(k==='?'?IC.chest:ico(k)),del('span',null,k==='?'?'500 +':L.map(a=>a[1]).join('+')));bar.append(d)});
  rw.append(go);w.append(del('h2',null,title),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}${W?'Cadeau':'Jour'} ${st} sur ${nb}`),...(renteN?[del('p','dgs',`Tes habitants t’ont aussi offert ${renteN} pièces.`)]:[]),...(W?[hero,bar,cv,rw]:[cv,rw,bar]));renteN=0;el.append(del('i','lvr0'),w);sfx.open();dayLoop();
- const next=()=>{if(!w.isConnected||!opened)return;dayClose();calmFor(60);for(const id of new Set(cv._got.map(([k])=>k==='coin'?'cur':k==='star'?'cst':'b_sac')))pulseHud(id);if(adDue())adShow();else morning()};
+ const next=()=>{if(!w.isConnected||!opened)return;dayClose();calmFor(60);if(returnTopic(S.vr)){returnStart();REUNION.rest=25}for(const id of new Set(cv._got.map(([k])=>k==='coin'?'cur':k==='star'?'cst':'b_sac')))pulseHud(id);if(adDue())adShow();else morning()};
  dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=(W?WEL[wi]:LOGIN[st-1])[0][0]==='coin'?1:2;au();cv._got=W?welGive():loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>{if(w.isConnected)sfx.up()},RM?0:320);el.classList.add('open');w.scrollTop=0;
    const sk=cv._got.map(a=>COSI[a[0]]).find(Boolean),b=giftList(cv._got),end=W?wi===6?'Semaine complète ! Le mois de bienvenue commence à ta prochaine visite.':wi===WEL.length-1?'Mois complet, merci d’être là ! Les cadeaux du jour continuent.':'Le prochain cadeau t’attend à ta prochaine visite.':st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.';
    rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,end));cv._o=now;
@@ -6555,6 +6555,7 @@ function paceTick(dt){
  if(paceOwner!==S)paceReset();
  if(!dayFree()||document.hidden||phV||fsh||stale||grdRide()){paceIdle=0;return}
  paceRest=Math.max(0,paceRest-dt);
+ if(REUNION.rest>0)REUNION.rest=Math.max(0,REUNION.rest-dt);
  if(P.mv||P.goal||P.actT>0||P.joyT>0||joy.on||keys.u||keys.d||keys.l||keys.r||MEET.m||fly.length||satBusy()||satLv())paceIdle=0;
  else paceIdle=Math.min(2,paceIdle+dt)
 }
@@ -6563,7 +6564,7 @@ function calmFor(s){
  else calmT=Math.max(calmT,performance.now()+s*1000)
 }
 const paceReady=()=>paceOwner===S&&paceIdle>=1.2&&!document.hidden&&!P.mv&&!P.goal&&!joy.on&&!fly.length&&!MEET.m&&!satBusy();
-const calm=()=>!firstDay()||(S.vr?.arrival?paceRest<=0&&paceReady():performance.now()>calmT);
+const calm=()=>!returnQuiet()&&(!firstDay()||(S.vr?.arrival?paceRest<=0&&paceReady():performance.now()>calmT));
 function tutoDone(){return !S||S.tuto===undefined||S.tuto>=9}
 const UNLOCK={carnet:[2,'le Carnet (au-dessus de l’Inventaire) : tes habitants, et les poissons et insectes à collectionner selon l’heure et la saison'],pet:[2,'']};
 function unl(k){return true}
@@ -7181,9 +7182,55 @@ function tentView(c){
 }
 /* Une seule invitation, à la première pause après la pose ou la récolte. */
 let helloOwner=null,helloWait=0,helloTried=false;
+/* C11 — Le voisin du rêve revient saluer le joueur, sans prendre les commandes. */
+const REUNION={owner:null,day:null,rest:0,delay:0,tries:0};
+function returnTopic(a){
+ if(!a?.arrival||!a.neighbor||a.recalled||!(S.day>a.metDay)||!tutoDone())return '';
+ if(a.plan==='water'||a.plan==='tent')return a.plan;
+ return a.rv===2&&!a.plan?'dream':''
+}
+function returnObject(a){
+ const k=a.c;
+ return k&&DECO[k]&&decos.some(d=>d.k===k&&!d.lift&&d.x<OW)?DECO[k][0]:''
+}
+function returnWords(a){
+ const name=S.name?S.name+', ':'',item=returnObject(a);
+ if(item&&a.c==='tabouret')return name+'ton tabouret a un défaut. On s’assoit dessus pour deux minutes et on y passe l’après-midi.';
+ if(item&&a.c==='cloture')return name+'j’ai longé ta clôture. Pour la première fois, j’ai eu l’impression de traverser une rue.';
+ if(item)return name+'tu te souviens de notre grande roue ? Dans mon rêve, j’avais oublié le plus important. Ta création « '+item+' », elle, est bien là.';
+ if(H().lv)return name+'je cherchais ta tente. J’ai failli passer devant ta maison sans la reconnaître !';
+ return name+'j’ai encore rêvé du bourg. Cette fois, on s’était perdus dans les rues. On demandait le chemin de ta tente !'
+}
+function returnStart(){
+ REUNION.owner=S;REUNION.day=S.day;REUNION.delay=0;REUNION.tries=0;REUNION.rest=0
+}
+function returnQuiet(){
+ return REUNION.owner===S&&REUNION.day===S.day&&(REUNION.rest>0||MEET.m?.returning)
+}
+function returnTick(dt,a,topic){
+ const r=REUNION;
+ if(r.owner!==S||r.day!==S.day)returnStart();
+ if(a.greeted===topic||r.tries>=2||!window.RENCONTRE)return;
+ if(!pathsHere()||!dayFree()||!paceReady()||phV||stale||P.nt||fsh||grdRide()||REL.m||VIE.b||VIE.q||satLv()){r.delay=0;return}
+ if((r.delay+=dt)<(r.tries?10:2))return;
+ r.delay=0;if(loginDue())return;
+ const v=vils.find(q=>q.id===a.neighbor&&q.hab&&!isNoah(q)&&!q.hin&&!q.gal&&unlockedFor(q)&&awakeV(q));
+ if(!v||vilBusy(v)||v.bub>0)return;
+ r.tries++;
+ if(meetShow(v,null,{maison:false,vite:1})){r.tries=2;MEET.m.returning=topic}
+}
+function returnWave(m){
+ const v=m.v,a=S.vr,topic=m.returning;
+ meetEnd(true);
+ if(!a||returnTopic(a)!==topic||v.id!==a.neighbor||!v.out||meetNear(v)>3.4||VIE.b||REL.m||relWait())return;
+ const line=topic==='water'?'J’ai trouvé le rocher !':topic==='tent'?(H().lv?'Elle a grandi, ta tente !':'J’ai compté les chaises !'):returnObject(a)?'J’ai vu ce que tu as fabriqué !':'Devine de quoi j’ai rêvé…';
+ v.face=Math.atan2(P.x-v.x,P.z-v.z);v.wait=4;
+ vieSay(v,line);a.greeted=topic;REUNION.rest=Math.max(REUNION.rest,8);save()
+}
 function arrivalHello(dt){
  if(helloOwner!==S){helloOwner=S;helloWait=0;helloTried=false;DREAM.try=0;if(dreamDue()&&window.REVE)REVE.prep()}
- const a=S?.vr;
+ const a=S?.vr,topic=returnTopic(a);
+ if(topic)return returnTick(dt,a,topic);
  if(a?.rv===1){/* partie neuve : il arrive dès que la tente est montée, puis à chaque pause s'il n'a pas pu venir */
   if(!window.RENCONTRE||!arrivalReady()||document.hidden||phV||MEET.m||MEET.q||P.goal||P.mv&&DREAM.try||P.actT>0||satBusy()||satLv())return;
   if((helloWait+=dt)<(DREAM.try?4:.35))return;
@@ -7202,7 +7249,8 @@ function arrivalHello(dt){
 }
 /* C9 — le choix du joueur se retrouve dans l’agenda jusqu’à la conversation. */
 function helloNews(today,tomorrow){
- const a=S.vr;if(!a?.arrival||!a.plan||a.recalled||S.day<a.metDay)return;
+ const a=S.vr;if(returnTopic(a)==='dream'){const v=vils.find(v=>v.id===a.neighbor);if(v)today.unshift([IC.heart,v.name,'Reparlez du bourg de vos rêves.']);return}
+ if(!a?.arrival||!a.plan||a.recalled||S.day<a.metDay)return;
  const v=vils.find(v=>v.id===a.neighbor);if(!v)return;
  const place=a.plan==='water'?'du rocher au bord de l’eau':H().lv?'du coin devant chez toi':'du coin devant ta tente';
  const later=S.day===a.metDay;
@@ -10205,8 +10253,9 @@ function meetNext(m){let i=MEET_ST.indexOf(m.s)+1;const s=()=>MEET_ST[i];if(s()=
  if(m.s==='adieu')v.bye=1.3}
 function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
  /* la caméra glisse un peu vers eux et la maison, sans jamais quitter le joueur */
- {const on=m&&!RM&&MEET_ST.includes(m.s)&&!P.mv,a=on?h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?(m.v.x+h[0])/2:m.v.x:P.x,b=on&&h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?h[1]:P.z;MEET.cx+=(clamp((a-P.x)*.45,-1,1)-MEET.cx)*k;MEET.cz+=(clamp((b-P.z)*.4,-1.4,1.4)-MEET.cz)*k}
+ {const on=m&&!m.returning&&!RM&&MEET_ST.includes(m.s)&&!P.mv,a=on?h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?(m.v.x+h[0])/2:m.v.x:P.x,b=on&&h&&Math.hypot(h[0]-P.x,h[1]-P.z)<7?h[1]:P.z;MEET.cx+=(clamp((a-P.x)*.45,-1,1)-MEET.cx)*k;MEET.cz+=(clamp((b-P.z)*.4,-1.4,1.4)-MEET.cz)*k}
  if(!m){if(MEET.q)meetDemo(dt);else if(mode==='play')arrivalHello(dt);return}const v=m.v;
+ if(m.returning&&(returnTopic(S.vr)!==m.returning||relWait()||fishing||P.nt||phV||grdRide()||Math.hypot(P.x-m.startX,P.z-m.startZ)>3))return meetEnd(false);
  if(!vils.includes(v)||!pathsHere()||m.welcome&&(S.vr?.neighbor&&S.vr.neighbor!==v.id||!m.said&&(S.tuto!==2||dmode||sheet||D.on||fishing||cine||pmode||Math.hypot(P.x-m.startX,P.z-m.startZ)>3)))return meetEnd(false);
  if(m.s==='parle'){m.u+=dt;v.face=Math.atan2(P.x-v.x,P.z-v.z);if(!m.said){m.u=0;meetSay(m)}else if(!D.on&&DREAM.v!==v&&m.u>.2)meetNext(m);return}
  if(relWait()||fishing||P.nt){v.tgt=null;return}
@@ -10223,7 +10272,7 @@ function meetTick(dt){const m=MEET.m,h=m&&meetHouse(m),k=1-Math.exp(-dt*2.2);
  if(near>3.4)return meetEnd(m.s!=='pose'&&m.s!=='salut'&&!m.parle);
  const g=meetGest(v),d=m.s==='geste'?g[0]:T[m.s];
  if(m.s==='maison'&&h){if(!m.ph&&m.u>.45){m.ph=1;meetHero(...h)}else if(m.ph===1&&m.u>(dirOf(Math.atan2(h[0]-P.x,h[1]-P.z))==='up'?1.35:d-.55)){m.ph=2;meetHero(v.x,v.z)}}
- if(m.u>=d)meetNext(m)}
+ if(m.u>=d){if(m.returning&&m.s==='salut')return returnWave(m);meetNext(m)}}
 const meetGest=v=>RENCONTRE.geste[vieId(v)]||[1.2,(R,q)=>{R.mouth='sourire';R.eye=q>.2&&q<.9?'joie':'';R.hy=q>.3&&q<.6?1:0}];
 /* le corps pendant la scène ; appelée par anim(), rend la direction */
 function meetPose(R,e,E,pk){const m=MEET.m,q=m.u,T=RENCONTRE.T,toP=dirOf(Math.atan2(P.x-e.x,(P.z-e.z)*.6));R.at=[P.x,P.z];
@@ -10563,8 +10612,8 @@ function start(st,title){$('load').hidden=false;$('title').hidden=true;setTimeou
  buildWorld();if(!S.wx||S.wx==='Neige'&&!TH.snow)pickWx();ensureDaily();compose();buildBar();buildHud2();if(title){mode='title';app.classList.add('tmode');ctxT=null;$('load').hidden=true;sync();STD.ready(titleShow);return}enter()}catch(e){bootFail(e,title)}},30)}
 /* entrer dans le jeu : si une autre fenêtre vient d'enregistrer, on repart de sa version */
 function takeOver(){try{if(!TFRESH&&localStorage.getItem(KEY)!==lastRaw||TFRESH&&localStorage.getItem(KEY)!==null){const v=loadSave();if(v)return start(v)}enter()}catch(e){bootFail(e,true)}}
-function enter(){mode='play';try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;sync();fond('#f0cf94');hudSoft();if(S.intro)checkAch();badge();clkT=0;invWarm();
- if(!S.intro){if(S.ha)intro();else if(S.isl)startTent();else return quickArrival()}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else toast(`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}save()}
+function enter(){mode='play';returnStart();try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;sync();fond('#f0cf94');hudSoft();if(S.intro)checkAch();badge();clkT=0;invWarm();
+ if(!S.intro){if(S.ha)intro();else if(S.isl)startTent();else return quickArrival()}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else{const a=S.vr,v=a?.arrival&&a.rv===2&&tutoDone()&&vils.find(q=>q.id===a.neighbor);toast(v&&S.day===a.metDay?v.name+' aimerait reparler du bourg de vos rêves.':`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
 let TFRESH=false;
 /* Neige du logo (logo-neige.png, dessinée par tools/neige-logo.py) : elle s'accumule colonne par colonne sous les flocons, puis quelques flocons et un peu de poudreuse qui glisse. Réduction des animations : neige posée, immobile. */
