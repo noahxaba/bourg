@@ -71,7 +71,7 @@ def cadre(encre, fond, clair=None, socle=None, ombre=None, creux=None, r=2, n=11
 
 
 def planche():
-    """Haut de page : deux planches de bois clouées, le papier dessous. Tranches : haut 26, côtés 8, bas 2."""
+    """Haut de page : une large planche de bois, le papier dessous. Aucun joint au milieu : il barrait le nom de la page. Tranches : haut 26, côtés 8, bas 2."""
     W, HB, H = 8 + 96 + 8, 24, 32
     rnd = random.Random(7)
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -84,18 +84,16 @@ def planche():
         c = '#fff6e2'
         if y < HB - 1:
             c = BOIS
-            if y in (1, 13):
+            if y == 1:
                 c = CLAIR
-            elif y in (11, HB - 2):
+            elif y == HB - 2:
                 c = FONCE
-            elif y == 12:
-                c = ENCRE
         elif y == HB - 1:
             c = ENCRE
         elif y == HB:
             c = '#e2cdb8'  # ombre de la planche sur le papier
         p[x, y] = hx(c)
-    for y0, y1 in ((3, 10), (15, 21)):  # veines du bois, courtes et irrégulières
+    for y0, y1 in ((3, 21),):  # veines du bois, courtes et irrégulières
         for y in range(y0, y1, 2):
             x = rnd.randrange(4, 16)
             while x < W - 6:
@@ -162,31 +160,17 @@ PIECES = {
     'fleche-bas': dessin(['kkkkkkk', '.kkkkk.', '..kkk..', '...k...'], {'k': '#8a5a3a'}),
 }
 
-# enseignes des pages, posées sur la planche (14 × 14)
+# enseignes des pages qui n'ont pas de bouton à elles (14 × 14) ; les autres reprennent le logo de leur bouton (ensLogo, index.html)
 EP = {'k': '#3f2a2c', 'w': '#fffdf6', 'c': '#f3dfb8', 'C': '#d9b98a', 'r': '#d8504a', 'R': '#a8343c', 'b': '#8fc0ea', 'B': '#5a8ad0',
       'g': '#7cb86a', 'G': '#4a8a55', 'y': '#ffd36b', 'Y': '#fff0b0', 'o': '#e39c3c', 'O': '#c0761a', 'm': '#a8744e', 'M': '#7c4c32',
       's': '#ffd8b8', 'p': '#5e3c54', 'v': '#c8d0e0', 'V': '#8a92b0'}
 ENSEIGNES = {
-    'sac': ['.....kkkk.....', '....kO..Ok....', '....kk..kk....', '..kkkkkkkkkk..', '.kyoooooooomk.', '.koooooooooOk.', '.koooooooooOk.',
-            'kkkkkkYYkkkkkk', 'kmmmmkyokmmmMk', 'kmmmmkkkkmmmMk', 'kmmmmmmmmmmmMk', 'kmmmmmmmmmmmMk', 'kMMMMMMMMMMMMk', '.kkkkkkkkkkkk.'],
-    'carnet': ['..kkkkkkkkkk..', '.kRrrrrrrrrrk.', '.kRrrrrrrrrrk.', '.kRrryyyyyrrk.', '.kRrrywwwyrrk.', '.kRrrywgwyrrk.', '.kRrrywwwyrrk.',
-               '.kRrryyyyyrrk.', '.kRrrrrrrrrrk.', '.kRrrrrrrrrrk.', '.kkkkkkkkkkkk.', '.kRwwwwwwwwwk.', '.kRRRRRRRRRRk.', '..kkkkkkkkkk..'],
-    'carte': ['..............', 'kkkkkkkkkkkkkk', 'kbbbbbbbkkkbbk', 'kbbccccckrwrkk', 'kbccgggckrrrkk', 'kbcgggggckrkck', 'kbcggGgggckgck', 'kbbcgGGggggcbk', 'kbbccgggGgccbk', 'kbccbccggccbbk',
-              'kbccbbbccbbbbk', 'kbbbbbbbbbbbbk', 'kkkkkkkkkkkkkk', '..............'],
     'bric': ['.kkkkkkkkkkkk.', 'krrwwrrwwrrwwk', 'krrwwrrwwrrwwk', 'krrwwrrwwrrwwk', 'kRRccRRccRRcck', '.kkkkkkkkkkkk.', '.kccccccccccC.'.replace('C.', 'k.'),
              '.kckkkkckkkck.', '.kckbbkckOkck.', '.kckbbkckOkck.', '.kckkkkckykck.', '.kcccccckOkck.', '.kkkkkkkkkkkk.', '..............'],
     'maison': ['......kk......', '.....krrk.kk..', '....krrrrkmk..', '...krrrrrrkk..', '..krrrrrrrrk..', '.krrrrrrrrrrk.', 'krRRRRRRRRRRrk',
                '.kwwwwwwwwwck.', '.kwkkkwwkkkck.', '.kwkbkwwkmkck.', '.kwkkkwwkmkck.', '.kwwwwwwkykck.', '.kkkkkkkkkkkk.', '..............'],
-    'craft': ['..kkkkkkk.....', '.kwvvvvvVk....', '.kvvvvvvVkk...', '.kvvvvvvVkmk..', '..kkkkkkkkmk..', '.....kmmk.....', '.....kmMk.....',
-              '.....kmMk.....', '.....kmMk.....', '..kkkkmMkkkk..', '.kooookkooook.', '.kOOOOOOOOOOk.', '.kkkkkkkkkkkk.', '..............'],
-    'objectifs': ['..kkkkkkkkkk..', 'kkkYyyyyyyokkk', 'kykYyyyyyyokyk', 'kykYyyyyyyokyk', 'kykYyyyyyyokyk', '.kkkYyyyyokkk.', '...kYyyyyok...',
-                  '....kyyyok....', '.....kkkk.....', '.....kyok.....', '....kyyook....', '...kkkkkkkk...', '...kmmmmMMk...', '...kkkkkkkk...'],
-    'noel': ['...kk....kk...', '..krrk..krrk..', '..krrrkkrrrk..', '...kkrrrrkk...', '.kkkkkyykkkkk.', '.kggggyyggggk.', '.kGGGGyyGGGGk.',
-             '.kkkkkyykkkkk.', '..kgggyygggk..', '..kgggyygggk..', '..kgggyygggk..', '..kGGGyyGGGk..', '..kkkkkkkkkk..', '..............'],
     'infos': ['.....y........', '..y..y..y.....', '...kkkkk......', '..kYyyyyk.....', '.kYyyyyyokkk..', 'yykyyyykkwwwk.', '..kyyykwwwwwwk',
               '..kyyokwwwwwwk', '...kkkwwwwwwwk', '..y.kwwwwwwwvk', '....kvvvvvvvvk', '.....kkkkkkkk.', '..............', '..............'],
-    'poste': ['..............', '..............', '.kkkkkkkkkkkk.', 'kwkwwwwwwwwkwk', 'kwwkwwwwwwkwwk', 'kwwwkwwwwkwwwk', 'kwwwwkrrkwwwck',
-              'kwwwkrrrrkwwck', 'kwwkcrrRRckwck', 'kwkccCRRCcckck', 'kkccccccccccck', '.kkkkkkkkkkkk.', '..............', '..............'],
     'planter': ['..............', '..kkk...kkk...', '.kgggk.kgggk..', '.kggGgkgGggk..', '..kgGgkgGgk...', '...kkGkGkk....', '.....kGk......',
                 '.....kGk......', '..kkkkGkkkkk..', '.kmmmmmmmmmMk.', 'kmMmmmMmmmMMMk', 'kMMmMMMMmMMMMk', '.kkkkkkkkkkkk.', '..............'],
     'date': ['...kk....kk...', '.kkvkkkkkvkkk.', '.krrrrrrrrrrk.', '.kRRRRRRRRRRk.', '.kwwwwwwwwwck.', '.kwCCwCCwCCck.', '.kwwwwwwwwwck.',
