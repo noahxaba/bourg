@@ -3156,6 +3156,12 @@ const STEP_G={[SA]:'sable',[PA]:'terre',[BR]:'pont',[WA]:'pont',[ICE]:'glace',[G
 function stepSoil(){if(inShop())return SHI.h&&STEP_H[(HSI[SHI.k.slice(2)]?.fl||[])[0]]||'bois';if(S.inside)return'bois';const x=Math.floor(P.x),z=Math.floor(P.z);if(!inb(x,z))return'terre';if(isQB(x,z))return'pont';return STEP_G[gnd[ix(x,z)]]||(TH.snow?'neige':'herbe')}
 function stepSnd(){if(!S||!P)return;const out=!S.inside&&!inShop();if(out&&!S.city&&!S.isle)footMark();const k=stepSoil(),go=(L,v)=>{const p=(P.stp&1?.94:1.03)+Math.random()*.1-.05,w=v*(P.run?1.2:1)*(.8+Math.random()*.3);for(const[f,d,a,q,at=0,soft=0]of L)nz(f*p*(.95+Math.random()*.1),d,a*w,q,at,soft)};
  go(STEP[k],1);if(out&&AIR.wet>.25&&k!=='pont'&&k!=='bois'&&k!=='sable')go(STEP.flaque,AIR.wet*(k==='terre'?1:.7))}
+/* Récoltes : petites matières sur le canal des bruitages. */
+sfx.cueillette=()=>{nz(1900,.075,.025,1.3,0,1);tone(485,.055,'sine',.018)};
+sfx.douxSol=()=>nz(690,.09,.034,1.2,0,1);
+sfx.boisSol=()=>{tone(157,.085,'triangle',.043);nz(460,.05,.024,2)};
+sfx.pierreSol=()=>{tone(112,.095,'triangle',.047);nz(1280,.055,.028,2)};
+sfx.orSol=()=>{tone(1480,.19,'sine',.021);nz(1800,.065,.018,2)};
 sfx.open=()=>{tone(520,.05,'sine',.025);tone(780,.08,'sine',.02,.045)};sfx.close=()=>{tone(620,.05,'sine',.02);tone(440,.08,'sine',.016,.045)};sfxOnce();
 const SCALES={france:[0,2,4,5,7,9,11],japon:[0,1,5,7,8],islande:[0,2,3,5,7,8,10],maroc:[0,1,4,5,7,8,10],bresil:[0,2,4,7,9]};
 /* Thème du bourg : huit mesures en degrés de la gamme locale. */
@@ -4204,17 +4210,21 @@ let bagTarget=null;
 function bagPoint(){const b=$('b_sac');if(!b||sheet||D.on||fading)return null;const a=b.getBoundingClientRect(),c=cv.getBoundingClientRect();return a.width&&c.width&&c.height?[(a.left+a.width/2-c.left)*VW/c.width,(a.top+a.height*.32-c.top)*VH/c.height]:null}
 function drawGains(W2S){
  if(!fly.length)return;
- if(sheet||D.on||fading){for(const f of fly)f.t=1;bagTarget=null}
+ if(sheet||D.on||fading||RM||lvOn){for(const f of fly)f.t=1;bagTarget=null}
  else if(!bagTarget&&fly.some(f=>f.t<1))bagTarget=bagPoint();
  const bag=bagTarget;
  for(const f of fly){
   if(f.t<0||f.t>=1||!f.ic)continue;
-  const [x,y]=W2S(f.x,f.dr?.42:1.55,f.z),u=clamp((f.t-.29)/.68,0,1),q=u*u*(3-2*u),to=bag;
-  const X=to?x+(bag[0]-x)*q:x,Y=to?y+(bag[1]-y)*q-24*Math.sin(Math.PI*u)-10*(1-q)*Math.min(1,f.t*5):y-f.t*28;
-  const k=(f.dr?1:Math.min(1,11/Math.max(f.ic.width,f.ic.height)*(f.ic.width>24?1.6:1))*(1+.85*Math.min(1,f.t*6)+.28*Math.sin(Math.PI*Math.min(1,f.t*5))))*(to?1-.62*q:1),w=Math.round(f.ic.width*k),h=Math.round(f.ic.height*k);
-  cx.globalAlpha=clamp((1-f.t)*(to?12:4),0,1);cx.drawImage(f.ic,Math.round(X-w/2),Math.round(Y-h/2),w,h);
+  /* Reprendre exactement le dernier sprite au sol, ancre comprise. */
+  const piece=f.dr&&window.JOIES?JOIES.piece(f.ic,0,0):null,ic=piece?piece.c:f.ic;
+  const [sx,sy]=W2S(f.x,piece?0:1.55,f.z),x=piece?sx-piece.ax+piece.w/2:sx,y=piece?sy-piece.ay+piece.h/2:sy;
+  const u=clamp(piece?(f.t-.1)/.70:(f.t-.29)/.68,0,1),q=u*u*(3-2*u),to=bag;
+  const lift=piece?Math.min(1,f.t*10)**2:Math.min(1,f.t*5);
+  const X=to?x+(bag[0]-x)*q:x,Y=to?y+(bag[1]-y)*q-24*Math.sin(Math.PI*u)-10*(1-q)*lift:y-f.t*28;
+  const k=(f.dr?1:Math.min(1,11/Math.max(f.ic.width,f.ic.height)*(f.ic.width>24?1.6:1))*(1+.85*Math.min(1,f.t*6)+.28*Math.sin(Math.PI*Math.min(1,f.t*5))))*(to?1-.62*q:1),w=Math.max(1,Math.round(ic.width*k)),h=Math.max(1,Math.round(ic.height*k));
+  cx.globalAlpha=clamp(piece&&to?(1-u)*10:(1-f.t)*(to?12:4),0,1);cx.drawImage(ic,Math.round(X-w/2),Math.round(Y-h/2),w,h);
   if(f.n>1){cx.save();cx.font="12px Tiny5,'Pixelify Sans'";cx.textAlign='left';const label='×'+f.n;cx.globalAlpha*=1-q;const lx=Math.round(X+w/2)+1,ly=Math.round(Y)+4;cx.fillStyle='#493452';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])cx.fillText(label,lx+a,ly+b);cx.fillStyle='#fff4d6';cx.fillText(label,lx,ly);cx.restore()}
-  cx.globalAlpha=1;if(to&&u>.93&&!f.landed){f.landed=true;pulseHud('b_sac')}
+  cx.globalAlpha=1;if(to&&u>.93&&!f.landed){f.landed=true;pulseHud('b_sac')}if(piece&&to&&u===1)f.t=1
  }
 }
 let fishing=0,fishO=null;
@@ -4235,16 +4245,16 @@ function cropAct(o,ready){
  satSrc=o;try{switch(o.kind){
  case'tree':{if(treeYoung(o)){P.actT=0;const n=o.pd+(o.pg||1)-S.day;return toast(`Ce jeune ${FRN[o.ft]?FRN[o.ft][2].toLowerCase():'arbre'} pousse encore. ${n>1?`Dans ${n} jours`:'Demain'}, il portera ses premiers fruits !`)}
 const fk=fruitOk(o);if(!ready&&!fk)return toast(o.fr?'Plus de fruits aujourd’hui. Ils repoussent demain !':'Cet arbre se repose. Repasse plus tard.');
-  if(fk){const gold=o.fr===2,k=gold?'fruitor':'f_'+(FR_ROWS[o.ft]?o.ft:'pomme'),n=gold?1:3,f=o.ft,nm=FRN[f]||FRN.pomme;const taken=n;S.fr=S.fr||{};S.fr[o.key]=1;P.actT=.42;o.sh=.35;sfx.pick();gather(k,taken,fruitSpr(f,gold),gold?nm[0]+' dorée':nm[1]);if(!gold)stat('fruit',taken);if(!RM&&!sheet&&!D.on&&!fading){const lf=fly[fly.length-1];if(lf){lf.ic=fruitSpr(f,gold);if(!lf.dr){lf.x=o.x+.5;lf.z=o.z+.5}}}
+  if(fk){const gold=o.fr===2,k=gold?'fruitor':'f_'+(FR_ROWS[o.ft]?o.ft:'pomme'),n=gold?1:3,f=o.ft,nm=FRN[f]||FRN.pomme;const taken=n;S.fr=S.fr||{};S.fr[o.key]=1;P.actT=.42;o.sh=.35;if(!ready&&!gold)sfx.cueillette();gather(k,taken,fruitSpr(f,gold),gold?nm[0]+' dorée':nm[1]);if(!gold)stat('fruit',taken);if(!RM&&!sheet&&!D.on&&!fading){const lf=fly[fly.length-1];if(lf){lf.ic=fruitSpr(f,gold);if(!lf.dr){lf.x=o.x+.5;lf.z=o.z+.5}}}
 
    if(gold)sfx.coin();else fruitFound(f);addXP(1);refreshObj(o);if(!ready)return save()}
   if(!ready)return;evDrop(.22);tryBug('t');o.sh=.35;sfx.hit();shake(.1);puff(o.x+.5,o.z+.5,4,'#b07a4a');gather('bois',(1+(Math.random()<.4))*(Math.random()<perk('bois')/100?2:1));addXP(1);S.cd[o.key]=gt()+regrow(2);setTimeout(()=>refreshObj(o),250);return}
  case'rock':if(!ready)return toast('Ce rocher est épuisé pour l’instant.');evDrop(.22);tryBug('r');o.sh=.35;sfx.hit();shake(.12);puff(o.x+.5,o.z+.5,5,'#9a90b0');if(o.gold&&cove()&&!cove().used[o.key]){cove().used[o.key]=1;gather('pepite',1,IC.pepite,'pépite d’or');sfx.coin()}else if(o.ore&&Math.random()<.5)gather('fer');else gather('pierre',1+(Math.random()<.4));addXP(1);S.cd[o.key]=o.gold?Number.MAX_SAFE_INTEGER:gt()+regrow(3);setTimeout(()=>refreshObj(o),250);return;
- case'bush':if(!ready)return toast('Les fruits repoussent…');evDrop(.22);sfx.pick();gather('fruit',2);addXP(1);S.cd[o.key]=gt()+regrow(4);refreshObj(o);return;
- case'flower':if(!ready)return;evDrop(.22);tryBug('f');sfx.pick();gather('fleur');addXP(1);S.cd[o.key]=gt()+regrow(5);refreshObj(o);return;
- case'champi':if(!ready)return;sfx.pick();gather('champi');addXP(1);S.cd[o.key]=gt()+regrow(8);refreshObj(o);return;
- case'shell':if(!ready)return;sfx.pick();gather('coquille');addXP(1);S.cd[o.key]=gt()+regrow(6);refreshObj(o);return;
- case'boule':{const n=Math.max(1,Math.round((o.big?3:1)*(1+snowWave(performance.now()/1000))*(1+perk('neige')/100)));sfx.pick();gather('neige',n);evDrop(.15);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;return}
+ case'bush':if(!ready)return toast('Les fruits repoussent…');evDrop(.22);sfx.cueillette();gather('fruit',2);addXP(1);S.cd[o.key]=gt()+regrow(4);refreshObj(o);return;
+ case'flower':if(!ready)return;evDrop(.22);tryBug('f');sfx.cueillette();gather('fleur');addXP(1);S.cd[o.key]=gt()+regrow(5);refreshObj(o);return;
+ case'champi':if(!ready)return;sfx.cueillette();gather('champi');addXP(1);S.cd[o.key]=gt()+regrow(8);refreshObj(o);return;
+ case'shell':if(!ready)return;sfx.cueillette();gather('coquille');addXP(1);S.cd[o.key]=gt()+regrow(6);refreshObj(o);return;
+ case'boule':{const n=Math.max(1,Math.round((o.big?3:1)*(1+snowWave(performance.now()/1000))*(1+perk('neige')/100)));sfx.cueillette();gather('neige',n);evDrop(.15);objs.delete(o.key);if(occ[ix(o.x,o.z)]===o)occ[ix(o.x,o.z)]=null;return}
  case'fly':if(dark()<.3)return toast('Les lucioles ne sortent que la nuit.');if(!ready)return toast('Elles se sont envolées. Reviens plus tard.');sfx.pick();gather('luciole');dexAdd('b',BUGS.find(b=>b[0]==='luciole'));addXP(2);S.cd[o.key]=gt()+regrow(10);refreshObj(o);return;
  }}finally{satSrc=null;
   if(items.length&&!D.on&&!sheet&&$('toast').firstChild===prior){
@@ -9612,7 +9622,11 @@ function update(dt,t){if(mode!=='play')return;arrivalStudy?.tick(dt);paceTick(dt
  if(S.city&&!fading&&(P.vz||0)>.5&&P.z>GZ1-.45&&Math.abs(P.x-(GDX+1))<1.3)galExit();stairTick();if(S.inside&&!fading&&!H().fl&&(P.vz||0)>.5){const[rw,rd]=roomWD();if(P.z>RZ+rd-.4&&Math.abs(P.x-(RX+(rw>>1)+.5))<.8)homeExit()}const zn=inShop()?lastZone:zoneAt(Math.floor(P.x),Math.floor(P.z));if(zn!==lastZone){lastZone=zn;zoneBanner(zn)}if(zt>0&&tt<=0){zt-=dt;if(zt<=0)$('zone').style.opacity=0}
  vilsTick(dt);galTick(dt);shTick(dt,t);
  for(const o of objs.values())if(o.sh>0)o.sh-=dt;
- for(let i=fly.length-1;i>=0;i--)if((fly[i].t+=dt)>=1)fly.splice(i,1);if(!fly.length)bagTarget=null;
+ for(let i=fly.length-1;i>=0;i--){
+  const f=fly[i];f.t+=dt;
+  if(f.t>=1){fly.splice(i,1);continue}
+  if(f.dr&&!f.dr.ok&&window.JOIES&&f.t+JOIES.R.go>=JOIES.R.fall)satContact(f)
+ }if(!fly.length)bagTarget=null;
  ctxT=null;if(inShop())ctxT=D.on||sheet||fading||dmode?null:shNear();else if(!D.on&&!sheet&&!dmode&&!pmode&&!fishing&&!grdA&&!meetFace()){let bd=1.7;for(const v of vils)if(v.out&&!meetIs(v)){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<bd){bd=d;ctxT={npc:v,x:v.x,z:v.z}}}if(FRI&&friOn()){const d=Math.hypot(FRI.x-P.x,FRI.z-P.z);if(d<bd){bd=d;ctxT={fri:1,x:FRI.x-.5,z:FRI.z-.5}}}
   if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc','boite_lettres'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;if(!ctxT&&mboxNear())ctxT=MB;
    /* pelle en main et un fruit dans le sac : à l'arrêt devant un coin libre, on peut planter */
@@ -10578,10 +10592,28 @@ function satSoil(x,z){const X=Math.floor(x),Z=Math.floor(z),g=!S.inside&&inb(X,Z
 function satBit(o){if(!RM&&SAT.P.length<90)SAT.P.push({t:0,l:.55,g:150,vx:0,vy:0,vz:0,...o})}
 function satThump(x,z,n,w,k=1){const C=satSoil(x,z);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.5,v=.7+Math.random()*.9;satBit({x:x+Math.cos(a)*w,z:z+Math.sin(a)*w*.45,y:1,vx:Math.cos(a)*v*k,vz:Math.sin(a)*v*.5*k,vy:26+Math.random()*30*k,c:C[i%3],s:i%3?2:1,l:.4+Math.random()*.2})}}
 /* ---- récolte : elle quitte l'arbre ou le rocher et se pose à côté du joueur, jamais derrière lui ---- */
+/* C15.4 — un seul contact sonore par impact, même après une image lente. */
+function satContact(f){
+ const d=f.dr;d.ok=1;
+ if(RM||sheet||D.on||lvOn||fading||phoNo()||!f.ic)return;
+ const t=performance.now(),close=t-(SAT.contact??-1e4)<110;
+ const hard=d.k==='pierre'||d.k==='fer'||d.k==='pepite',wood=d.k==='bois';
+ satThump(f.x,f.z,close?2:hard?6:wood?5:3,.18,hard?1:.72);
+ if(close)return;SAT.contact=t;
+ if(d.gold)sfx.orSol();else if(hard)sfx.pierreSol();else if(wood)sfx.boisSol();else sfx.douxSol()
+}
+/* Un reflet ponctuel suit l'objet pendant la pause au sol. */
+function satReflet(f,J,W2S){
+ const u=(f.t+J.R.go-J.R.hop)/(J.R.go-J.R.hop);if(u<=0||u>=1)return;
+ const [x,y]=W2S(f.x,0,f.z),s=J.piece(f.ic,0,0),a=x+Math.round(s.w*.46),b=y-s.ay;
+ const r=Math.round((f.dr.gold?5:3)*Math.sin(Math.PI*u));if(!r)return;
+ cx.fillStyle=f.dr.gold?'#ffbf43':'#fff4d6';cx.fillRect(a-r,b,r*2+1,1);cx.fillRect(a,b-r,1,2*r+1);
+ cx.fillStyle='#fff4d6';cx.fillRect(a-1,b-1,3,3)
+}
 function satDrop(k,n,o,ic=ico(k)){const x=o.x+.5,z=o.z+.5,sd=x<P.x?-1:1,T=JOIES.R;let e=[P.x,P.z+.6];
  for(const[a,b]of[[sd*.8,.3],[-sd*.8,.3],[sd*.45,.75],[-sd*.45,.75],[sd*1.35,.55],[-sd*1.35,.55],[0,1.15],[sd*.9,1.2],[-sd*.9,1.2]]){const X=P.x+a,Z=P.z+b,q=occ[ix(Math.floor(X),Math.floor(Z))];if(free(X,Z)&&!(q&&q.s)&&!fly.some(f=>f.dr&&f.t<.1&&Math.hypot(f.x-X,f.z-Z)<.5)){e=[X,Z];break}}
- /* deux récoltes au même instant tombent l'une après l'autre */let w=0;for(const f of fly)if(f.dr)w=Math.max(w,.14-(f.t+T.go));
- fly.push({ic,x:e[0],z:e[1],t:-T.go-w,n,dr:{x,z,un:S.stats[k]===n,h:{tree:42,rock:16,bush:18}[o.kind]||5}});if(o.kind==='tree')vegDrop(o,TH.snow?4:3)}
+ /* deux récoltes au même instant tombent l'une après l'autre */let w=0,shaken=false;for(const f of fly)if(f.dr){const age=f.t+T.go;w=Math.max(w,.14-age);if(f.dr.x===x&&f.dr.z===z&&age<.2)shaken=true}
+ fly.push({ic,x:e[0],z:e[1],t:-T.go-w,n,dr:{x,z,k,gold:k==='pepite'||k==='fruitor',un:!!k&&S.stats[k]===n,h:{tree:42,rock:16,bush:18}[o.kind]||5}});if(o.kind==='tree'&&!shaken)vegDrop(o,TH.snow?4:3)}
 /* ---- fabrication ---- */
 function satCraft(k,q,c){const r=REC[k],J=window.JOIES,o=ico(r.out?r.out[0]:k);
  if(RM||!J||!c){sfx.craft();if(!c)return;const st=del('span','cstamp','Fabriqué !');c.append(st);return void setTimeout(()=>st.remove(),1700)}
@@ -10610,7 +10642,7 @@ function satLand(d,f,group){const[w,e]=decoFootOf(d.k,d.r||0,d.x),x=d.x+w/2,z=d.
 function satTick(dt){dt=Math.min(dt,.05);const J=window.JOIES;if(!J)return;if(fading){SAT.L.length=SAT.P.length=0;SAT.d.clear();SAT.w=null;return}
  if(SAT.q.length&&!sheet&&!lvOn&&!cine&&!phoOn())for(let i=0;i<SAT.q.length;i++){const s=SAT.q[i],a=s.k==='amitie';if(!a&&(D.on||dmode||inShop()||fsh)||a&&SAT.L.some(o=>o.k==='amitie'))continue;SAT.q.splice(i--,1);if(a&&!(s.v.out||s.v.hin))continue;SAT.L.push(s);
    if(a){s.T=s.first||s.up?J.A:J.A2;if(s.T===J.A){tone(587,.16,'sine',.025);tone(440,.16,'sine',.025,.08);tone(880,.35,'triangle',.035,J.A.join);tone(1175,.35,'sine',.02,J.A.join+.06)}else tone(784,.14,'sine',.025,.1)}else[523,659,784].forEach((f,j)=>tone(f,.3,'sine',.035,j*.2)),tone(1047,.6,'triangle',.035,.78),tone(1568,.5,'sine',.014,.86)}
- for(const f of fly)if(f.dr&&!f.dr.ok&&f.t+J.R.go>=J.R.fall){f.dr.ok=1;satThump(f.x,f.z,7,.2);tone(150,.08,'triangle',.07);tone(96,.08,'sine',.04,.01)}
+
  for(const[d,a]of SAT.d){const l=a.f?J.D.drop1:J.D.drop,t0=a.t;a.t+=dt;if(!decos.includes(d)||d.lift){SAT.d.delete(d);continue}if(t0<l&&a.t>=l)satLand(d,a.f,a.group);if(a.t>(a.f?1.5:J.D.end))SAT.d.delete(d)}
  const w=SAT.w;if(w){w.t+=dt;w.r+=J.D.wave*dt*(1-Math.min(.6,w.t*.35));/* le souffle atteint chaque plante à son tour */while(w.L.length&&w.L[0][0]<w.r){const[q,o]=w.L.shift();bentPlants.set(o,{dir:o.x+.5<w.x?-1:1,at:SAT.now,power:1.5*(1-q/(J.D.reach*1.25))*(o.kind==='tree'?.55:1)})}/* herbe, neige ou sable, soulevés sur son passage */if(w.r<J.D.reach&&!S.inside&&(w.n=(w.n||0)+dt*(26+w.r*16))>=1)for(;w.n>=1;w.n--){const a=Math.random()*Math.PI*2,X=w.x+Math.cos(a)*w.r,Z=w.z+Math.sin(a)*w.r*.9,q=inb(Math.floor(X),Math.floor(Z))?gnd[ix(Math.floor(X),Math.floor(Z))]:WA;if(q===GR||q===SA||q===PA)satBit({x:X,z:Z,y:1,vx:Math.cos(a)*.9,vz:Math.sin(a)*.5,vy:34+Math.random()*22,c:satSoil(X,Z)[Math.random()*2|0],s:Math.random()<.5?2:1,l:.45})}for(const b of w.B)if(!b.f&&w.t>1.75+b.a*.5){b.f=1;const sn=TH.snow;for(let j=0;j<3;j++)satBit({x:b.x+(j-1)*.05,z:b.z,y:7,vx:VENT.d*.35+(j-1)*.3,vy:12+j*4,g:26,l:.8,w:j*2+b.i,c:sn?'#ffffff':['#f08aa8','#ffd36b','#b89af0','#ffffff'][b.i%4],s:sn?1:2})}if(w.t>J.D.end1)SAT.w=null}
  for(let i=SAT.L.length-1;i>=0;i--){const s=SAT.L[i],t0=s.t,at=a=>t0<a&&s.t>=a;s.t+=dt;
@@ -10624,7 +10656,7 @@ function satMid(s){const v=s.v,far=Math.hypot(v.x-P.x,v.z-P.z)>3.2;return[far?v.
 function satEnt(L,t){SAT.now=t;const J=window.JOIES;if(!J||phoNo())return;
  if(SAT.d.size)for(const e of L){const a=e.o&&SAT.d.get(e.o);if(!a)continue;const q=J.land(a.t,a.f);e.bob=(e.bob||0)+q.y;e.sq=q.sq}
  if(SAT.w)for(const b of SAT.w.B){const k=b.f?1-(SAT.w.t-1.75-b.a*.5)*4:J.out((SAT.w.t-b.a)/.42);if(k>0)L.push({key:b.z,s:J.bloom(b.i,k,TH.snow),wx:b.x+(RM?0:Math.sin(SAT.w.t*3+b.i)*.015),wz:b.z})}
- for(const f of fly)if(f.dr&&f.t<0&&f.t>=-J.R.go){const q=J.fall(f.t+J.R.go,f.dr.h),x=f.dr.x+(f.x-f.dr.x)*q.u,z=f.dr.z+(f.z-f.dr.z)*q.u;L.push({key:Math.max(z,f.dr.z+.7),s:J.piece(f.ic,q.q,q.f),wx:x,wz:z,ch:1,bob:Math.round(q.y),sat:1})}
+ for(const f of fly)if(f.ic&&f.dr&&f.t<0&&f.t>=-J.R.go){const q=J.fall(f.t+J.R.go,f.dr.h),x=f.dr.x+(f.x-f.dr.x)*q.u,z=f.dr.z+(f.z-f.dr.z)*q.u;L.push({key:Math.max(z,f.dr.z+.7),s:J.piece(f.ic,q.q,q.f),wx:x,wz:z,ch:1,bob:Math.round(q.y),sat:1})}
  const n=!RM&&SAT.L.find(s=>s.k==='niveau');if(n&&n.t<J.N.rise){const y=Math.round(J.sm(n.t/J.N.rise)*46),p=L.find(e=>e.pl);L.push({key:P.z-.02,s:J.ring(0,n.t),wx:P.x,wz:P.z,bob:y},{key:P.z+.02,s:J.ring(1,n.t),wx:P.x,wz:P.z,bob:y});if(p&&p.s.c)L.push({key:P.z+.01,s:J.glow(p.s,y-(p.bob||0)),wx:P.x,wz:P.z,bob:p.bob||0})}}
 /* au sol, sous les personnages : la lumière et le souffle de la première décoration */
 function satFloor(W2S){const w=SAT.w,J=window.JOIES;if(!w||!J||phoNo())return;const[x,y]=W2S(w.x,0,w.z),k=Math.round(4*Math.sin(Math.PI*clamp(w.t/2.1,0,1)));if(k>0){const c=J.pool(Math.round(w.w*.5+26),Math.round(w.e*.5+17),k);cx.globalAlpha=.75;cx.drawImage(c,x-c.rx,y-c.ry);cx.globalAlpha=1}}
@@ -10632,6 +10664,7 @@ function satFloor(W2S){const w=SAT.w,J=window.JOIES;if(!w||!J||phoNo())return;co
 function satNum(s,x,y,px,a){cx.save();cx.font=`${px}px Tiny5,'Pixelify Sans'`;const m=cx.measureText(s);cx.restore();satTxt(s,Math.round(x+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2),Math.round(y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2),px,a,'left')}
 function satTxt(s,x,y,px,a=1,al='center'){cx.save();cx.font=`${px}px Tiny5,'Pixelify Sans'`;cx.textAlign=al;cx.globalAlpha=a;cx.fillStyle='#493452';for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]])cx.fillText(s,x+i,y+j);cx.fillStyle='#fff4d6';cx.fillText(s,x,y);cx.restore()}
 function satDraw(W2S){const J=window.JOIES;if(!J||phoNo())return;
+ if(!RM&&!sheet&&!D.on&&!fading&&!lvOn)for(const f of fly)if(f.ic&&f.dr&&(f.dr.gold||f.dr.un)&&f.t<0)satReflet(f,J,W2S);
  for(const p of SAT.P){const[x,y]=W2S(p.x,0,p.z);cx.globalAlpha=clamp((p.l-p.t)*5,0,1);cx.fillStyle=p.c;const f=p.w&&Math.sin(p.t*7+p.w)>0;cx.fillRect(x,y-Math.round(p.y),f?1:p.s,p.w&&!f?1:p.s)}cx.globalAlpha=1;
  if(SAT.w){const w=SAT.w,f=(w.t-.12)/.5;if(f>0&&f<1&&decos.includes(w.d)&&!w.d.lift){const s=decoNow(w.d,SAT.now),[x,y]=W2S(w.x,0,w.z);if(s?.c)J.gleam(cx,s.c,x-s.ax,y-s.ay,s.w,s.h,f,.6)}}}
 /* laurier et cœur : après la nuit et les pastilles, lisibles à toute heure */
