@@ -6853,7 +6853,7 @@ const ctxTalk=()=>!!ctxT&&!!(ctxT.fi||ctxT.npc||ctxT.gn||ctxT.fri||ctxT.vr||ctxT
 /* cette humeur peut-elle se montrer ? Pendant un dialogue, seulement celle de l'habitant qui parle */
 function bulMood(em,talk,near,t){if(D.on)return talk;if(ctxTalk()||bulWho()||mode==='play'&&near>9)return false;if(BUL.em!==em&&BUL.em&&t<BUL.em.e)return false;BUL.em=em;return true}
 const bulBox=(v,x,y,w,h)=>{BUL.box={v,x,y,w,h,t:performance.now()}};
-function bulTap(px,py){const b=BUL.box;if(!b||performance.now()-b.t>200||!bulWho()||px<b.x||py<b.y||px>b.x+b.w||py>b.y+b.h)return false;const v=b.v;if(inShop())kpGo();else if(relNear(v)<=1.7)act({npc:v,x:v.x,z:v.z});else vilApproach({npc:v,x:v.x,z:v.z});return true}
+function bulTap(px,py){const b=BUL.box;if(!b||performance.now()-b.t>200||!bulWho()||px<b.x||py<b.y||px>b.x+b.w||py>b.y+b.h)return false;const v=b.v;P.goal=null;if(inShop())kpGo();else if(relNear(v)<=1.7)act({npc:v,x:v.x,z:v.z});else vilApproach({npc:v,x:v.x,z:v.z});return true}
 /* le bouton d'action : son image, ou la bulle « parler » (même dessin que les phrases, trois points qui ondulent) */
 function ctxFace(ik){const say=ik==='talk';if(say&&!ctxFace.k){ctxFace.k=1;const[c,g]=mk(152,16),p=(q,x,y,w,h)=>{g.fillStyle=q;g.fillRect(x,y,w,h)};
   for(let f=0;f<8;f++){const X=f*19;p('#5a3a28',X+2,0,15,13);p('#5a3a28',X+1,1,17,11);p('#5a3a28',X,2,19,9);p('#5a3a28',X+7,13,5,1);p('#5a3a28',X+8,14,3,1);p('#5a3a28',X+9,15,1,1);
@@ -8398,7 +8398,7 @@ const jend=e=>{
  if(!joy.on||e.pointerId!==joy.id)return;
  const click=e.type==='pointerup'&&!joy.moved&&Math.hypot(e.clientX-joy.x0,e.clientY-joy.y0)<=10;
  joyReset();if(!click)return;
- if(performance.now()-joy.t0<350)tap(e.clientX,e.clientY);else if(!dmode)longTap(e.clientX,e.clientY)
+ if(performance.now()-joy.t0<350)tap(e.clientX,e.clientY,e.pointerType==='touch');else if(!dmode)longTap(e.clientX,e.clientY)
 };
 cv.addEventListener('lostpointercapture',e=>{if(joy.on&&e.pointerId===joy.id)joyReset()});
 cv.addEventListener('pointerup',jend);cv.addEventListener('pointercancel',jend);
@@ -8409,13 +8409,70 @@ dlg.addEventListener('click',e=>{if(e.target!==$('dlgEnd'))dlgTap()});
 const hudTap=fn=>()=>{if(mode!=='play'||D.on)return;sheet?closeSheet():fn()};$('lvl').onclick=hudTap(()=>openSheet('profil'));$('qp').onclick=hudTap(()=>openSheet('objectifs'));$('cst').onclick=hudTap(()=>openSheet('etoile'));$('clkw').onclick=hudTap(()=>{cielVue='ciel';openSheet('infos')});$('cur').onclick=hudTap(()=>openSheet('sac'));
 const cam={x:0,y:0};let hits=[];
 function toCanvas(cxp,cyp){const r=cv.getBoundingClientRect();return[(cxp-r.left)/r.width*VW,(cyp-r.top)/r.height*VH]}
-function tap(cxp,cyp){if(cine||D.on||performance.now()-D.closed<240)return;const[px,py]=toCanvas(cxp,cyp);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const tx=Math.floor(wx),tz=Math.floor(wz);
+/* C15.2 — un pixel visible passe avant la tolérance autour des petites cibles. */
+function tapHit(px,py,tx,tz,touch){
+ if(mboxHit(px,py))return MB;
+ let near=null,best=50;
+ for(let i=hits.length-1;i>=0;i--){
+  const {s,x,y,t}=hits[i],u=Math.floor(px-x),v=Math.floor(py-y);
+  if(u>=0&&v>=0&&u<s.w&&v<s.h&&s.mask[v*s.w+u])return t;
+  if(!touch||u< -7||v< -7||u>=s.w+7||v>=s.h+7)continue;
+  const r=t.npc||t.gn||t.fri?7:t.kind==='flower'||t.kind==='shell'||t.kind==='champi'||t.kind==='fish'||t.kind==='fly'?5:0;
+  if(!r)continue;
+  for(let b=Math.max(0,v-r);b<=Math.min(s.h-1,v+r);b++)for(let a=Math.max(0,u-r);a<=Math.min(s.w-1,u+r);a++){
+   const d=(a-u)**2+(b-v)**2;if(d<best&&d<=r*r&&s.mask[b*s.w+a]){best=d;near=t}
+  }
+ }
+ const o=inb(tx,tz)&&(occ[ix(tx,tz)]||objs.get(tx+','+tz));
+ return o&&o.kind?o:near
+}
+let tapMark=null;
+function tapSignal(x,z,target){tapMark={x,z,target,t:performance.now()}}
+function tapFeedback(W2S){
+ const q=tapMark,u=(performance.now()-q.t)/200;
+ if(u>=1||D.on||sheet||cine||fading||dmode||pmode||fsh){tapMark=null;return}
+ const [x,y]=W2S(q.x,0,q.z),r=RM?8:Math.round(7+5*u);
+ cx.save();cx.globalAlpha=RM?1:1-u*u;
+ for(const a of [-1,1])for(const b of [-1,1]){
+  const X=x+a*r,Y=y+b*r;
+  cx.fillStyle='#4a2e3a';cx.fillRect(X-(a>0?5:1),Y-1,8,4);cx.fillRect(X-1,Y-(b>0?5:1),4,8);
+  cx.fillStyle=q.target?'#ffd36b':'#fff4d6';cx.fillRect(X-(a>0?4:0),Y,6,2);cx.fillRect(X,Y-(b>0?4:0),2,6)
+ }
+ cx.restore()
+}
+/* Garder le trajet direct quand il est libre. En cas d'obstacle, rejoindre
+   une case accessible à portée, sans viser le coeur d'un meuble solide. */
+function tapRoute(x,z,o){
+ const goal=P.goal={x,z,o,t:0};
+ if(!pathsHere()||!walkTile(Math.floor(P.x),Math.floor(P.z)))return;
+ const r=o?reach(o)-.15:0,dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);
+ if(d<=r||lifeSee([P.x,P.z],[x-dx*r/d,z-dz*r/d],false))return;
+ lifeFlood(Math.floor(P.x),Math.floor(P.z),false);
+ let end=-1,cost=Infinity;
+ for(let j=Math.floor(z-r);j<=Math.floor(z+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){
+  if(!walkTile(i,j))continue;
+  const k=ix(i,j);if(FD[k]>=1e9)continue;
+  /* Préférer une case dont le centre suffit. Accepter le bord si nécessaire. */
+  const edge=o&&Math.hypot(i+.5-x,j+.5-z)>r;
+  if(edge&&Math.hypot(clamp(x,i+.21,i+.79)-x,clamp(z,j+.16,j+.84)-z)>r)continue;
+  const score=FD[k]+(edge?12:0);if(score<cost){end=k;cost=score}
+ }
+ if(end<0){P.goal=null;tapMark=null;toast('Je n’arrive pas à passer par là.');return}
+ const way=lifePath(end,P.x,P.z,false).reverse();
+ if(!o&&!free(x,z,P)){goal.x=end%MW+.5;goal.z=Math.floor(end/MW)+.5}
+ if(!way.length)return;
+ if(!o&&way.length>1&&lifeSee(way[way.length-2],[goal.x,goal.z],false))way.pop();
+ if(!o&&way.length&&Math.hypot(way[way.length-1][0]-goal.x,way[way.length-1][1]-goal.z)<.15)way.pop();
+ if(!way.length)return;
+ way.push([goal.x,goal.z]);[goal.x,goal.z]=way.shift();goal.way=way
+}
+function tap(cxp,cyp,touch=false){if(mode!=='play'||fading||sheet||lvOn||cine||D.on||performance.now()-D.closed<240)return;const[px,py]=toCanvas(cxp,cyp);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const tx=Math.floor(wx),tz=Math.floor(wz);
  if(grdRide())return grdEnd();if(foldTap(px,py)||!dmode&&!pmode&&!fsh&&bulTap(px,py))return;if(inShop())return shTap(px,py);if(dmode)return decoTap(tx,tz);if(fsh)return fishTap();if(pmode)return pathTap(tx,tz);
- let tgt=mboxHit(px,py)?MB:null;for(let i=tgt?-1:hits.length-1;i>=0;i--){const h=hits[i];const u=Math.floor(px-h.x),v=Math.floor(py-h.y);if(u<0||v<0||u>=h.s.w||v>=h.s.h)continue;if(h.s.mask[v*h.s.w+u]){tgt=h.t;break}}
- if(tgt&&tgt.pet)return petTap();if(tgt&&tgt.fri)return friGo();
- if(!tgt){const o=inb(tx,tz)&&(occ[ix(tx,tz)]||objs.get(tx+','+tz));if(o&&o.kind)tgt=o}
- if(!tgt&&inb(tx,tz)&&!solidAt(tx,tz)){P.goal={x:wx,z:wz,o:null,t:0};return}
- if(!tgt)return;if((tgt.type==='tente'||tgt.hid||tgt.nid)&&pathsHere()&&hsGo(tgt))return;const c=tcenter(tgt);if(Math.hypot(c[0]-P.x,c[1]-P.z)<=reach(tgt))act(tgt);else if(tgt.gn)galApproach(tgt);else if(tgt.npc)vilApproach(tgt);else if(tgt.kind2)shGo(tgt.kind2);else P.goal={x:c[0],z:c[1],o:tgt,t:0}}
+ const tgt=tapHit(px,py,tx,tz,touch);
+ if(!tgt){if(inb(tx,tz)&&!solidAt(tx,tz)){tapSignal(wx,wz,false);tapRoute(wx,wz,null)}return}
+ P.goal=null;tapSignal(wx,wz,true);
+ if(tgt.pet)return petTap();if(tgt.fri)return friGo();
+ if((tgt.type==='tente'||tgt.hid||tgt.nid)&&pathsHere()&&hsGo(tgt))return;const c=tcenter(tgt);if(Math.hypot(c[0]-P.x,c[1]-P.z)<=reach(tgt))act(tgt);else if(tgt.gn)galApproach(tgt);else if(tgt.npc)vilApproach(tgt);else if(tgt.kind2)shGo(tgt.kind2);else tapRoute(c[0],c[1],tgt)}
 /* ===== Caméra libre : déplacement à un doigt, zoom à deux doigts. Partagée par les modes qui la demandent (décoration, puis photo) =====
    Le mode fournit un « crochet » : tap(x,y), start(x0,y0) et hold(x,y) (renvoient true pour prendre le doigt), move(x,y), end(x,y,annulé), tick(dt), box() ; coordonnées écran. */
 const FC={on:false,x:0,y:0,z:1,zt:0,vx:0,vy:0,hook:null,pts:new Map(),g:null,z0:1};
@@ -10913,7 +10970,7 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  if(TI)TI.ciel(t);
  /* pluie et neige tombent devant la nuit : elles accrochent la lumière */if(sky)airFall(t,dt,1);
  if(sky&&!GBk&&!ISO)vivDo('nuit',W2S,t);
- /* après la nuit, pour que la pose reste lisible à toute heure */if(edOn())edDraw(W2S,x0,x1,z0,z1);
+ /* après la nuit, pour que la pose reste lisible à toute heure */if(edOn())edDraw(W2S,x0,x1,z0,z1);if(!TT&&tapMark)tapFeedback(W2S);
  if(zoneAt(Math.floor(P.x),Math.floor(P.z))==='clairiere'&&dk>.4){cx.fillStyle='#d8ff6a';for(let i=0;i<14;i++){const p=parts[i];cx.globalAlpha=.5+.5*Math.sin(t*3+i);cx.fillRect(Math.abs(p.x+Math.sin(t+i)*10)%VW|0,Math.abs(p.y*.5+Math.cos(t*.7+i)*8)%VH|0,1,1)}cx.globalAlpha=1}
  if(!TT&&!S.inside)skyRibbon(cx,VW,VH,t,skyNow(),true);if(ISO&&S.isle===2)mystMist(t);if(ISO&&S.isle===3&&ISK)fiAir(W2S,t);showerDraw();if(!phoOn())drawGauge(W2S);if(GBk){cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="8px Tiny5,'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="10px Tiny5,'Pixelify Sans'"}}cx.textAlign='left'}
  if(phoOn())phoMask(W2S);
@@ -11378,7 +11435,7 @@ function plantTab(B,h3,p){const L=plantable(),n=toolOf('pelle');
  for(const f of L)row(B,fruitSpr(f),`${rn('f_'+f)} ×${S.inv['f_'+f]}`,`Fait pousser un ${FRN[f][2].toLowerCase()}`,btn('Planter',()=>{closeSheet();plantTree(f,1)},!n));
  if(n)p(`${TOOL[n].n} : ${toolTxt(n)}.`)}
 const canChop=o=>o.kind==='tree'&&!!toolOf('hache')&&!S.city&&o.fr!==2&&!treeYoung(o)&&o.x<OW;
-function ctxAct(o){if(o.plant)return openSheet('planter');if(canChop(o))return chopTree(o);act(o)}
+function ctxAct(o){if(D.on||sheet||cine||fading||lvOn||dmode||mode!=='play'||performance.now()-D.closed<240)return;P.goal=null;if(o.plant)return openSheet('planter');if(canChop(o))return chopTree(o);act(o)}
 function chopTree(o){const ax=toolOf('hache');if(!ax)return;objs.delete(o.key);occ[ix(o.x,o.z)]=null;if(o.pd!==undefined)S.plant=(S.plant||[]).filter(p=>p.x!==o.x||p.z!==o.z);else{S.cut=S.cut||[];S.cut.push(o.key)}sfx.hit();shake(.22);puff(o.x+.5,o.z+.5,8,'#b07a4a');satSrc=o;try{addInv('bois',TOOL[ax].w)}finally{satSrc=null}addXP(2);stat('abattre');if(toolUse(ax)){sfx.no();toast('Crac… ta hache s’est cassée !',ico(ax))}else toast(`Arbre abattu ! ${TOOL[ax].n} : ${toolTxt(ax)}`,ico(ax));save()}
 function thumb(cols){const[c,g]=mk(27,27);g.fillStyle=cols[0];g.fillRect(0,0,27,27);g.fillStyle=cols[1];g.fillRect(4,10,19,13);g.fillStyle=cols[2];g.fillRect(9,4,9,8);g.fillStyle=cols[3]||'#fff';g.fillRect(12,14,3,4);return c}
 /* ===== Carte illustrée : quatre îles animées (Bourg, Galerie, Île mystère, Île du mois) ===== */
