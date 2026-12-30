@@ -151,9 +151,14 @@ button:active{filter:brightness(1.3)}button:focus-visible{outline:3px solid var(
 #dpan.drop{opacity:.72}#dpan.drop>*{visibility:hidden}#dpan.drop.nouveau::after{content:'Lâche ici pour annuler'}#dpan.drop::after{content:'Lâche ici pour ranger';position:absolute;inset:0;display:grid;place-items:center;background:#fff6e2;border-radius:6px;font-size:16px;color:#5a3418}#dpan.over{opacity:1}#dpan.over::after{background:#ffd36b}
 #dpan .da{display:flex;gap:6px}#dpan .da button{flex:1 1 0;min-width:0;min-height:52px;padding:5px 1px 4px;font-size:13.5px;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:12px}#dpan .da canvas{width:20px;height:20px;object-fit:contain}#dpan .da .ok{flex-grow:1.5;background:#cdebc8;border-color:#2f7a48;font-size:15px}
 #dpan .dn{display:flex;gap:6px}#dpan .dn button{min-height:42px;height:42px;padding:0 8px;border-radius:12px;display:grid;place-items:center}#dpan .dn .tb{flex:1;font-size:16px}#dpan .dn canvas{width:22px;height:22px;object-fit:contain}
-#dpan .dc{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#dpan .dc::-webkit-scrollbar,#dpan .dl::-webkit-scrollbar{display:none}#dpan .dc button{flex:none;min-height:34px;min-width:0;padding:0 11px;font-size:15px;border-width:2px;border-radius:17px;white-space:nowrap}
-#dpan .dl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;min-height:86px;overscroll-behavior:contain}#dpan .dl.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));align-content:start;overflow:hidden auto;height:38vh;touch-action:pan-y}#dpan .dl .dm2{flex:1;grid-column:1/-1;align-self:center}
-#dpan .dcard{position:relative;flex:0 0 76px;min-width:0;height:84px;padding:4px 2px;display:grid;grid-template-rows:46px 1fr;justify-items:center;align-items:center;border-radius:12px;border-width:2px;background:color-mix(in srgb,var(--rc) 30%,#fffaf0);touch-action:inherit}#dpan .dcard canvas{max-width:52px;height:46px;object-fit:contain}#dpan .dcard b{position:absolute;top:2px;right:5px;font-size:14.5px}#dpan .dcard span{font-size:13px;line-height:1.05;max-height:24px;overflow:hidden;text-align:center}#dpan .dcard .hv{position:absolute;top:4px;left:4px;width:14px;height:12px}
+#dpan .dc{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#dpan .dc::-webkit-scrollbar,#dpan .dl::-webkit-scrollbar{display:none}#dpan .dc button{flex:none;min-height:44px;min-width:0;padding:0 11px;font-size:15px;border-width:2px;border-radius:17px;white-space:nowrap}
+#dpan .dl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;scroll-snap-type:x proximity;padding-bottom:4px;min-height:108px;overscroll-behavior:contain}#dpan .dl.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));scroll-snap-type:none;align-content:start;overflow:hidden auto;height:38vh;touch-action:pan-y}#dpan .dl .dm2{flex:1;grid-column:1/-1;align-self:center}
+#dpan .dcard{position:relative;flex:0 0 100px;min-width:0;min-height:106px;scroll-snap-align:start;padding:4px 4px 6px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:62px auto;justify-items:center;align-content:start;align-items:center;border-radius:12px;border-width:2px;background:color-mix(in srgb,var(--rc) 18%,#fffaf0);color:#4a2e3a;touch-action:inherit}
+#dpan .dcard canvas{width:76px;height:56px;object-fit:contain;image-rendering:pixelated}
+#dpan .dcard b{position:absolute;top:2px;right:2px;padding:1px 4px;border:1px solid #975218;border-radius:8px;font-size:14px;line-height:1;background:#fff6e2;color:#4a2e3a}
+#dpan .dcard span{font-size:14px;line-height:1.08;overflow-wrap:anywhere;white-space:normal;text-align:center;max-width:100%}
+#dpan .dcard .hv{position:absolute;top:4px;left:4px;width:14px;height:12px}
+@media(max-height:700px){#dpan .dcard{min-height:92px;grid-template-rows:48px auto}#dpan .dcard canvas:not(.hv){height:44px}}
 #dpan .dsw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#dpan .psw{min-width:0;padding:4px 0 2px;font-size:13px;display:grid;justify-items:center;gap:2px}#dpan .psw canvas{width:28px;height:21px;image-rendering:pixelated;border:2px solid #5a3a28;border-radius:4px}#dpan .psw.lk{opacity:.55}#dpan .psw.lk canvas{filter:saturate(.3)}#dpan .wk{min-height:40px;font-size:15px}
 #dq{width:100%;box-sizing:border-box;height:42px;font:inherit;font-size:16px;padding:0 12px;border:3px solid #5a3a28;border-radius:12px;background:#fffdf6;color:#4a2e3a;-webkit-user-select:text;user-select:text}#dpan.kb{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)}
 #app.edm :is(#hud,#clkw,#qp,#zone,#ctx,#wish){display:none!important}#app.edc :is(#dtop,#dpan,#tuto){visibility:hidden}#app.edm #toast{top:calc(env(safe-area-inset-top) + 66px)}
@@ -702,7 +707,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .pocket .lkcard span,.pocket .cell{overflow-wrap:break-word}.pocket .cell{hyphens:auto}.scard:not(.big) .stag+.stag.own{top:29px}.lkcats button,.booknav button,.cnav button,.seg button{min-width:0;padding-inline:2px}
 #zone{left:92px;right:74px;width:fit-content;margin:auto;padding:4px 14px 5px;border-radius:18px;background:#392337df;color:#fff6e2;text-shadow:none;font-size:19px;line-height:1.15;text-wrap:balance}#ttown{text-shadow:0 2px 0 #3a2840,2px 0 0 #3a2840,-2px 0 0 #3a2840,0 -2px 0 #3a2840,0 0 8px #3a2840}
 .bar2.big span{color:#4a2e3a;text-shadow:none}
-#lgrid button,#side button,#side button.ev,#sheet .accat button{font-size:12px}#dpan .dcard{height:90px}#dpan .dl{min-height:92px}#dpan .dn .tb{padding:0 2px;font-size:15px}.acsum .rband{font-size:clamp(11px,3.1vw,13px)}
+#lgrid button,#side button,#side button.ev,#sheet .accat button{font-size:12px}#dpan .dl{min-height:92px}#dpan .dn .tb{padding:0 2px;font-size:15px}.acsum .rband{font-size:clamp(11px,3.1vw,13px)}
 /* un bouton d'achat bloqué dit pourquoi */
 .miss1{flex-basis:100%;margin:0!important;text-align:center;font-size:15px!important;color:#a8443a!important}#sheet.prem .miss1{color:#ffc8bc!important}.sbuy{flex-wrap:wrap}
 button:disabled{cursor:default}
@@ -8448,7 +8453,7 @@ function edCommit(){const h=dmode.hand;if(!h||!edCheck())return false;const ops=
  if(h.neu){for(const o of h.it){if(!(S.dinv[o.k]>0))continue;const d=edPut(o.k,h.x+o.x,h.z+o.z,o.r);S.dinv[o.k]--;decos.push(d);edOcc(d,1);placeDeco(d);L.push(d);ops.push({t:'add',d});
    /* reposer ce qu'on vient de ranger ne rapporte rien de plus */if(dmode.back>0)dmode.back--;else{stat('deco');addXP(2)}}satPose(L,fst)}
  else{for(const o of h.it){const d=o.d,a=[d.x,d.z,d.r||0],b=[h.x+o.x,h.z+o.z,o.r];d.lift=0;d.x=b[0];d.z=b[1];d.r=b[2];edOcc(d,1);placeDeco(d);L.push(d);if(a.join()!==b.join())ops.push({t:'mv',d,a,b})}if(ops.length)satPose(ops.map(o=>o.d))}
- dmode.hand=null;edPush(ops);edVils(L);edRank();save();return L}
+ dmode.hand=null;edRecentAdd(ops.map(o=>o.d));edPush(ops);edVils(L);edRank();save();return L}
 function edOk(){const h=dmode.hand;if(!h)return;if(h.err){sfx.no();return toast(h.err)}
  const L=edCommit();if(!L)return;if(!h.neu){edUi();return}
  if(dmode.arrival&&dmode.arrival!=='etabli'&&L.some(d=>d.k===dmode.arrival))return stopDeco()
@@ -8460,7 +8465,7 @@ function edOk(){const h=dmode.hand;if(!h)return;if(h.err){sfx.no();return toast(
 function edNew(k,p){if(!(S.dinv[k]>0)){sfx.no();return}edBack();dmode.sel.clear();const h=dmode.hand={neu:1,it:[{k,r:edRot,x:0,z:0}]};const[w,d]=decoFootOf(k,edRot);
  if(p){h.x=Math.floor(p[0]-w/2+.5);h.z=Math.floor(p[1]-d/2+.5);edCheck()}else{const r=fcR(),[x,z]=benchFirst()?[P.x+3,P.z+.6]:edW(r.left+r.width/2,r.top+r.height*.4);if(!edFind(h,Math.floor(x-w/2+.5),Math.floor(z),14))edCheck()}edMap()}
 function edStore(L){L=L.filter(d=>{if(!decos.includes(d))return false;if(d.k==='cabane'&&vils.some(v=>v.res&&v.res.id===d.id)){toast('Quelqu’un habite dans cette cabane : déplace-la plutôt.');return false}return true});edBack();if(!L.length){sfx.no();return edUi()}
- for(const d of L){removeDeco(d);S.dinv[d.k]=(S.dinv[d.k]||0)+1}dmode.back+=L.length;edPush(L.map(d=>({t:'rm',d})));dmode.sel.clear();sfx.sel();toast(`${edName(L)} : rangé${L.length>1?'s':''} dans ton sac`);S.lastRank=Math.min(S.lastRank||0,rankI());save();edUi()}
+ for(const d of L){removeDeco(d);S.dinv[d.k]=(S.dinv[d.k]||0)+1}edRecentAdd(L);dmode.back+=L.length;edPush(L.map(d=>({t:'rm',d})));dmode.sel.clear();sfx.sel();toast(`${edName(L)} : rangé${L.length>1?'s':''} dans ton sac`);S.lastRank=Math.min(S.lastRank||0,rankI());save();edUi()}
 /* combien de copies de la sélection le sac permet-il ? */
 function edDupN(L){const c={};for(const d of L)c[d.k]=(c[d.k]||0)+1;return Math.min(...Object.entries(c).map(([k,n])=>Math.floor((S.dinv[k]||0)/n)))}
 function edDup(){const L=edSel();if(!L.length)return;if(edDupN(L)<1){sfx.no();return toast(L.length>1?'Il te manque des exemplaires dans ton sac pour copier ce groupe.':`Tu n’as pas d’autre exemplaire dans ton sac : ${DECO[L[0].k][0]}.`)}
@@ -8630,9 +8635,9 @@ const edEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=
 function edBtn(ic,l,fn,o={}){const b=edEl('button',o.c||'');if(ic)b.append(pick(IC[ic]));if(l&&!o.ico)b.append(edEl('span','',l));b.setAttribute('aria-label',l);if(o.on!==undefined)b.setAttribute('aria-pressed',String(!!o.on));if(o.on)b.classList.add('on');if(o.off)b.classList.add('off');b.onclick=e=>{e.stopPropagation();au();fn()};return b}
 function edTop(){if(!edOn())return;if(!dmode.drag&&$('dtop').hasAttribute('data-pose'))edGhost(false);const g=edP().g;$('dtop').replaceChildren(edBtn(null,'Terminer',()=>{sfx.sel();stopDeco()},{c:'end'}),edBtn('undo','Annuler la dernière action',()=>edUndo(false),{ico:1,off:!dmode.un.length&&!dmode.hand}),edBtn('redo','Rétablir',()=>edUndo(true),{ico:1,off:!dmode.re.length||!!dmode.hand}),edBtn('grid','Grille',()=>{edP().g=g?0:1;sfx.sel();save();edTop()},{ico:1,on:!!g}),edBtn('eye','Voir sans l’interface',()=>edClean(true),{ico:1}))}
 function edMsg(){const m=$('dpan').querySelector('.dm');if(!m)return;const h=dmode.hand;let t,bad=false;
- if(h){const n=h.it.length>1?`${h.it.length} objets`:DECO[h.it[0].k][0]+(h.neu?` (×${S.dinv[h.it[0].k]||0})`:'');bad=!!h.err;t=`${n} · ${h.err||(h.neu?'glisse pour placer, puis « Poser ».':'la place est libre.')}`}
+ if(h){const n=h.it.length>1?`${h.it.length} objets`:DECO[h.it[0].k][0]+(h.neu?` (×${S.dinv[h.it[0].k]||0})`:'');const dim=h.it.length===1&&h.neu&&!h.err?decoFootOf(h.it[0].k,h.it[0].r):null,size=dim?' · '+(dim[0]*dim[1]===1?'1 case':dim.join(' × ')+' cases'):'';bad=!!h.err;t=`${n}${size} · ${h.err||(h.neu?'glisse pour placer, puis « Poser ».':'la place est libre.')}`}
  else t=edName(edSel())+(dmode.layers>1&&!dmode.grp?' · touche encore pour changer.':' · glisse pour déplacer.');m.textContent=t;m.classList.toggle('bad',bad);const ok=$('dpan').querySelector('.ok');if(ok)ok.classList.toggle('off',bad)}
-function edUi(){if(!edOn())return;edTop();const B=$('dpan'),h=dmode.hand,y=B.querySelector('.dl'),sx=y?y.scrollLeft:0,sy=y?y.scrollTop:0;B.className='ov box'+(S.vr?.arrival&&!tutoDone()?' guide':'');B.replaceChildren();
+function edUi(){if(!edOn())return;edTop();const B=$('dpan'),h=dmode.hand;edRemember(B);B.className='ov box'+(S.vr?.arrival&&!tutoDone()?' guide':'');B.replaceChildren();
  if(dmode.tab==='obj'&&(h||dmode.sel.size)){const L=h?h.it:edSel(),one=L.length===1,k=L[0].k,A=edEl('div','da');B.append(edEl('p','dm'));
   const rot=!one||!edRotC[k]||edRotC[k].length>1;A.append(edBtn('turn','Tourner',edTurn,{off:!rot}));
   if(h){A.append(edBtn('ok','Poser',edOk,{c:'ok'}));if(!h.neu)A.append(edBtn('bag','Ranger',()=>edStore(h.it.map(o=>o.d))))}
@@ -8644,21 +8649,45 @@ function edUi(){if(!edOn())return;edTop();const B=$('dpan'),h=dmode.hand,y=B.que
   B.append(edBtn(null,'Tracer en marchant',()=>{const i=dmode.ps;stopDeco();startPaths(i)},{c:'wk'}));return}
  N.append(edBtn('find','Chercher',()=>{dmode.find=!dmode.find;if(!dmode.find)dmode.q='';sfx.sel();edUi();if(dmode.find)$('dq').focus()},{ico:1,on:dmode.find}),edBtn('grp','Groupe',()=>{dmode.grp=!dmode.grp;sfx.sel();if(dmode.grp)toast('Touche plusieurs objets, ou entoure-les du doigt.');edUi()},{ico:1,on:dmode.grp}),edBtn(dmode.big?'down':'upv',dmode.big?'Réduire':'Agrandir',()=>{dmode.big=!dmode.big;sfx.sel();edUi()},{ico:1}));B.append(N);
  if(dmode.find){const i=edEl('input');i.id='dq';i.type='search';i.placeholder='Nom ou série…';i.value=dmode.q;i.autocomplete='off';i.setAttribute('enterkeyhint','search');i.oninput=()=>{dmode.q=i.value;edList()};i.onfocus=()=>B.classList.add('kb');i.onblur=()=>{B.classList.remove('kb');setTimeout(()=>{scrollTo(0,0);resize()},60)};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};B.append(i)}
- B.append(edEl('div','dc'),edEl('div','dl'+(dmode.big?' big':'')));edList();const l=B.querySelector('.dl');l.scrollLeft=sx;l.scrollTop=sy;edDragOut(l)}
+ B.append(edEl('div','dc'),edEl('div','dl'+(dmode.big?' big':'')));edList();edDragOut(B.querySelector('.dl'))}
 const edNorm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/’/g,"'");
-const edFil={all:['Tout',()=>true],fav:['Favoris',k=>edP().fav.includes(k)],cla:['Classiques',k=>!SER_OF[k]&&!/^(ev_|igloo|lanterne_glace|trophee)/.test(k)],fet:['Fêtes',k=>/^(ev_|igloo|lanterne_glace|trophee)/.test(k)]};
+/* Les raccourcis restent propres à la partie en cours. */
+const edRecentByGame=new WeakMap(),edRecent=()=>edRecentByGame.get(S)||[];
+function edRecentAdd(L){if(L.length)edRecentByGame.set(S,[...new Set([...L.map(d=>d.k),...edRecent()])].slice(0,12))}
+const edFil={all:['Tout',()=>true],recent:['Récents',k=>edRecent().includes(k)],fav:['Favoris',k=>edP().fav.includes(k)],cla:['Classiques',k=>!SER_OF[k]&&!/^(ev_|igloo|lanterne_glace|trophee)/.test(k)],fet:['Fêtes',k=>/^(ev_|igloo|lanterne_glace|trophee)/.test(k)]};
 COS_RAR.slice(0,4).forEach(([n],i)=>edFil['r'+i]=[n,k=>decoR(k)===i]);SER.forEach(([id,n])=>edFil['s_'+id]=[n,k=>SER_OF[k]===id]);
+/* Conserver le premier meuble visible, même en passant de la rangée à la grille. */
+function edRemember(B){
+ const l=B.querySelector('.dl');if(!l||!l.dataset.view)return;
+ const big=l.classList.contains('big'),v=big?l.scrollTop:l.scrollLeft,first=l.firstElementChild;
+ let k;
+ if(first)for(const b of l.children){const p=big?b.offsetTop-first.offsetTop+b.offsetHeight:b.offsetLeft-first.offsetLeft+b.offsetWidth;if(p>v+3){k=b.dataset.k;break}}
+ dmode.listPos={view:l.dataset.view,big,v,k,filters:B.querySelector('.dc').scrollLeft}
+}
+function edRestore(C,L){
+ const p=dmode.listPos,big=dmode.big;L.dataset.view=JSON.stringify([dmode.f,dmode.q]);
+ C.scrollLeft=p?.filters||0;
+ const tab=C.querySelector('.on');if(tab){const x=tab.offsetLeft-C.firstElementChild.offsetLeft;C.scrollLeft=Math.max(x+tab.offsetWidth-C.clientWidth,Math.min(x,C.scrollLeft))}
+ let v=0;
+ if(p?.view===L.dataset.view){const b=[...L.children].find(el=>el.dataset.k===p.k),a=L.firstElementChild;
+  v=p.big===big?p.v:b?(big?b.offsetTop-a.offsetTop:b.offsetLeft-a.offsetLeft):0}
+ if(big)L.scrollTop=v;else L.scrollLeft=v
+}
 let edLazy=0;
-function edList(){const B=$('dpan'),C=B.querySelector('.dc'),L=B.querySelector('.dl');if(!L)return;const own=Object.keys(S.dinv).filter(k=>DECO[k]&&S.dinv[k]>0),fv=edP().fav;
+function edList(){const B=$('dpan'),C=B.querySelector('.dc'),L=B.querySelector('.dl');if(!L)return;edRemember(B);const own=Object.keys(S.dinv).filter(k=>DECO[k]&&S.dinv[k]>0),fv=edP().fav;
  if(dmode.f!=='all'&&dmode.f!=='fav'&&!own.some(edFil[dmode.f][1]))dmode.f='all';
- C.replaceChildren(...Object.keys(edFil).filter(f=>f==='all'||f==='fav'||own.some(edFil[f][1])).map(f=>edBtn(null,edFil[f][0],()=>{dmode.f=f;sfx.sel();const x=C.scrollLeft;edList();C.scrollLeft=x;L.scrollLeft=L.scrollTop=0},{on:dmode.f===f})));
- const q=edNorm(dmode.q.trim()),ks=own.filter(k=>edFil[dmode.f][1](k)&&(!q||edNorm(DECO[k][0]+' '+(SER_OF[k]?serName(k):'')).includes(q))).sort((a,b)=>fv.includes(b)-fv.includes(a)||decoPrice(b)-decoPrice(a)||DECO[a][0].localeCompare(DECO[b][0],'fr')),lazy=[];
+ C.replaceChildren(...Object.keys(edFil).filter(f=>f==='all'||f==='fav'||own.some(edFil[f][1])).map(f=>edBtn(null,edFil[f][0],()=>{dmode.f=f;sfx.sel();edList()},{on:dmode.f===f})));
+ const q=edNorm(dmode.q.trim()),ks=own.filter(k=>edFil[dmode.f][1](k)&&(!q||edNorm(DECO[k][0]+' '+(SER_OF[k]?serName(k):'')).includes(q))).sort((a,b)=>dmode.f==='recent'?edRecent().indexOf(a)-edRecent().indexOf(b):fv.includes(b)-fv.includes(a)||decoPrice(b)-decoPrice(a)||DECO[a][0].localeCompare(DECO[b][0],'fr')),lazy=[];
  L.replaceChildren(...ks.map(k=>{const b=edEl('button','dcard');b.dataset.k=k;b.style.setProperty('--rc',COS_RAR[decoR(k)][1]);const t=thumbC[k]?pick(thumbC[k]):mk(34,34)[0];if(!thumbC[k])lazy.push([t,k]);b.append(t,edEl('b','','×'+S.dinv[k]),edEl('span','',DECO[k][0]));if(fv.includes(k)){const h=pick(IC.heart);h.classList.add('hv');b.append(h)}b.setAttribute('aria-label',`Poser ${DECO[k][0]}, ${S.dinv[k]} dans le sac`);b.onclick=()=>{if(dmode.tdrag)return;au();sfx.sel();edNew(k);edUi()};return b}));
  if(!ks.length)L.append(edEl('p','dm2',q?'Aucun objet à ce nom dans ton sac.':dmode.f==='fav'?'Touche un objet posé ou à poser, puis le cœur, pour le retrouver ici.':'Ton sac n’a plus rien à poser. Touche un objet du décor pour le déplacer.'));
- const id=++edLazy,fill=()=>{if(id!==edLazy||!edOn())return;const t=performance.now();while(lazy.length&&performance.now()-t<8){const[c,k]=lazy.shift();if(c.isConnected)c.replaceWith(pick(decoThumb(k)))}if(lazy.length)setTimeout(fill,30)};setTimeout(fill,40)}
+ edRestore(C,L);
+ const id=++edLazy,fill=()=>{if(id!==edLazy||!edOn()||!L.isConnected)return;const t=performance.now();while(lazy.length&&performance.now()-t<5){const[c,k]=lazy.shift();if(c.isConnected)c.replaceWith(pick(decoThumb(k)))}if(lazy.length)setTimeout(fill,24)};
+ if(lazy.length){const a=L.firstElementChild,offset=dmode.big?L.scrollTop:L.scrollLeft;
+  if(offset>0){const i=lazy.findIndex(([c])=>{const b=c.parentElement;return (dmode.big?b.offsetTop-a.offsetTop+b.offsetHeight:b.offsetLeft-a.offsetLeft+b.offsetWidth)>offset});if(i>0)lazy.push(...lazy.splice(0,i))}
+  setTimeout(fill,16)}}
 /* tirer une carte vers le haut la sort du sac, directement sous le doigt */
 function edDragOut(L){let s=null;L.addEventListener('pointerdown',e=>{const c=e.target.closest('.dcard');dmode.tdrag=false;s=c&&!dmode.big?{k:c.dataset.k,x:e.clientX,y:e.clientY,id:e.pointerId}:null});
- L.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;if(!s.on){const dx=e.clientX-s.x,dy=e.clientY-s.y;if(dy>-14||Math.abs(dx)>-dy)return;if(!dmode||dmode.drag||!(S.dinv[s.k]>0)){s=null;return}s.on=1;dmode.tdrag=true;try{L.setPointerCapture(e.pointerId)}catch(_){}edNew(s.k,edW(e.clientX,e.clientY));const h=dmode.hand,[w,d]=decoFootOf(s.k,h.it[0].r);FC.vx=FC.vy=FC.zt=0;dmode.drag={ox:w/2,oz:d/2+.6,focusX:w/2,focusZ:d/2,x:e.clientX,y:e.clientY,catalog:true,moved:true,touch:e.pointerType==='touch'};edGhost(true);sfx.sel()}edHook.move(e.clientX,e.clientY)});
+ L.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;if(!s.on){const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)){s=null;return}if(dy>-14||Math.abs(dx)>-dy)return;if(!dmode||dmode.drag||!(S.dinv[s.k]>0)){s=null;return}s.on=1;dmode.tdrag=true;try{L.setPointerCapture(e.pointerId)}catch(_){}edNew(s.k,edW(e.clientX,e.clientY));const h=dmode.hand,[w,d]=decoFootOf(s.k,h.it[0].r);FC.vx=FC.vy=FC.zt=0;dmode.drag={ox:w/2,oz:d/2+.6,focusX:w/2,focusZ:d/2,x:e.clientX,y:e.clientY,catalog:true,moved:true,touch:e.pointerType==='touch'};edGhost(true);sfx.sel()}edHook.move(e.clientX,e.clientY)});
  const up=e=>{if(!s||e.pointerId!==s.id)return;const on=s.on;s=null;if(on){edHook.end(e.clientX,e.clientY,e.type==='pointercancel');setTimeout(()=>{if(dmode)dmode.tdrag=false},50)}};L.addEventListener('pointerup',up);L.addEventListener('pointercancel',up)}
 const tcenter=o=>o.shi?[o.x+.5,o.z+.5]:o.kind2?shDoor(o.kind2):o.gn?[o.gn.x,o.gn.z]:o.npc?[o.npc.x,o.npc.z]:o.kind==='bld'?[o.x+o.w/2,o.z+o.d]:o.kind==='deco'?[o.x+decoFootOf(o.k,o.r||0,o.x)[0]/2,grdOf(o)?o.z+GRAND[o.k].f[1]-.3:o.z+.5]:[o.x+.5,o.z+.5];
 const reach=o=>o.kind2?.4:o.kind==='bld'?Math.max(o.w,o.d)/2+.9:o.kind==='log'?1.9:o.kind==='brokenbridge'?1.6:o.kind==='deco'?grdOf(o)?GRAND[o.k].f[0]/2+1:dsz(o.k)[0]>1?1.6:1.35:1.35;
