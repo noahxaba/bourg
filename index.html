@@ -2699,6 +2699,10 @@ function gpPix(X0,Y0,X1,Y1){const{W,H,PAD,nT,nD,cls}=GP,t=TH;
    if((y>0&&cls[i-W]===GR)||(x>0&&cls[i-1]===GR))c=rut;
    else if(near(i,x,y,3,GR)&&v<.57)c=grit;
    else if(near(i,x,y,5,GR)&&v>.65)c=dust
+  }else if(g>=G_BRI){
+   // Joint ombré et brins de rive uniquement au contact de la pelouse.
+   if((y>0&&cls[i-W]===GR)||(x>0&&cls[i-1]===GR))c=v<.34?bank:rut;
+   else if(near(i,x,y,2,GR)&&v>.68)c=rim
   }
   const hg=high(g);
   if(hg>0){for(let k=1;k<=3;k++){const yy=y+k;if(yy>=H)break;const g2=cls[yy*W+x];if(high(g2)<hg){if((g===SA||g===PA)&&(g2===WA||g2===BR))break;c=g===ICE?lipI:k<=2?(g===GR?lipG:g>=G_BRI?hex(shade(pathBase(g),-.35)):lipS):c;break}}}
@@ -2780,8 +2784,8 @@ function gpDetails(X0,Y0,X1,Y1){
  }
 }
 /* repeint le sol autour d'une case (chemins tracés) */
-function repaintTile(x,z){if(!GP||!GC)return;const{W,H}=GP;const X0=Math.max(0,(x-1)*TW),X1=Math.min(W,(x+2)*TW),Y0=Math.max(0,(z-1)*TD),Y1=Math.min(H,(z+2)*TD);
- gpCls(X0,Y0,X1,Y1);const Yp=Math.max(0,Y0-4);gpPix(X0,Yp,X1,Y1);gpDetails(X0,Yp,X1,Y1);if(GP.g)GP.g[ix(x,z)]=gnd[ix(x,z)]}
+function repaintTile(x,z,x2=x,z2=z){if(!GP||!GC)return;const{W,H}=GP;const X0=Math.max(0,(x-1)*TW),X1=Math.min(W,(x2+2)*TW),Y0=Math.max(0,(z-1)*TD),Y1=Math.min(H,(z2+2)*TD);
+ gpCls(X0,Y0,X1,Y1);const Yp=Math.max(0,Y0-4);gpPix(X0,Yp,X1,Y1);gpDetails(X0,Yp,X1,Y1);if(GP.g)for(let j=z;j<=z2;j++)for(let i=x;i<=x2;i++)GP.g[ix(i,j)]=gnd[ix(i,j)]}
 /* ===== Eau, rives et plages =====
    Peint une fois avec le sol : `seaMake` range pour chaque pixel sa distance au rivage (D, en tiers de pixel) et la rive la plus proche (Q : 2 glace, 3 sable, 4 terre ; 8 de plus = ce pixel est lui-même à terre).
    `seaTone` en tire la couleur (fond clair près du sable, talus de terre, large plus profond). Trois eaux : GP.sea (Bourg), GP.isl (Île mystère et Île du mois), GBG.sea (Galerie).
@@ -2913,15 +2917,15 @@ function pathsHere(){return !S.city&&!S.isle&&!S.inside&&!inShop()}
 function startPaths(i=0){if(!pathsHere()){sfx.no();return toast('Les chemins se tracent sur ton île, au Bourg.')}closeSheet();if(dmode)stopDeco();pmode={s:pathOwn(i)?i:0,walk:true,last:null};$('pth').hidden=false;updPaths();sync()}
 function stopPaths(){pmode=null;$('pth').hidden=true;save();sync()}
 function pathCan(x,z){if(!inb(x,z)||x>=OW)return'Hors de ton île';const i=ix(x,z);if(!isLandG(gnd0[i]))return'Impossible sur l’eau';const o=occ[i];if(o&&(o.kind==='bld'||o.kind==='deco'||o.kind==='log'||o.kind==='brokenbridge'))return'Il y a déjà quelque chose ici';if(o&&(o.kind==='tree'||o.kind==='rock'||o.kind==='bush'))return o.kind==='tree'?'Un arbre est planté ici':o.kind==='rock'?'Un rocher est dans le passage':'Un buisson est dans le passage';return null}
-function pathSet(x,z,code,quiet){const err=pathCan(x,z);if(err){if(!quiet){sfx.no();toast(err)}return false}const i=ix(x,z),k=x+','+z,base=gnd0[i];S.paths=S.paths||{};
+function pathSet(x,z,code,quiet,batch=false){const err=pathCan(x,z);if(err){if(!quiet){sfx.no();toast(err)}return false}const i=ix(x,z),k=x+','+z,base=gnd0[i];S.paths=S.paths||{};
  if(code===null||code===base){if(base===PA&&code===null)S.paths[k]=0;else delete S.paths[k]}else S.paths[k]=code;const ng=S.paths[k]===undefined?base:(S.paths[k]||GR);if(ng===gnd[i])return false;gnd[i]=ng;
- const o=occ[i]||objs.get(k);if(o&&(o.kind==='flower'||o.kind==='champi'||o.kind==='shell')){objs.delete(o.key);if(occ[i]===o)occ[i]=null}repaintTile(x,z);if(!quiet)sfx.pick();else tone(300+Math.random()*80,.03,'triangle',.02);return true}
+ const o=occ[i]||objs.get(k);if(o&&(o.kind==='flower'||o.kind==='champi'||o.kind==='shell')){objs.delete(o.key);if(occ[i]===o)occ[i]=null}if(batch)return true;repaintTile(x,z);if(!quiet)sfx.pick();else tone(300+Math.random()*80,.03,'triangle',.02);return true}
 function pathTap(x,z){const i=inb(x,z)?ix(x,z):-1;if(i<0)return;const code=pmode.s<0?null:PSTY[pmode.s][0];const cur=gnd[i];
  /* toucher une case déjà tracée avec le même style l'efface, comme dans un vrai carnet de croquis */
  if(code!==null&&cur===code&&S.paths&&S.paths[x+','+z]!==undefined)return pathSet(x,z,null);pathSet(x,z,code)}
 function pathWalk(){if(!pmode||!pmode.walk)return;const x=Math.floor(P.x),z=Math.floor(P.z+.1),k=x+','+z;if(pmode.last===k)return;pmode.last=k;if(pathCan(x,z))return;pathSet(x,z,pmode.s<0?null:PSTY[pmode.s][0],true)}
 /* échantillons de chemins, partagés par le mode Modification et le tracé en marchant */
-function pathSws(cur,on){return[...PSTY.map((p,i)=>[i,p[1],p[0]]),[-1,'Gomme',null]].map(([i,n,g])=>{const b=document.createElement('button');b.className='psw'+(cur===i?' on':'');const c=document.createElement('canvas');c.width=24;c.height=18;
+function pathSws(cur,on){return[...PSTY.map((p,i)=>[i,p[1],p[0]]),[-1,'Gomme',null]].map(([i,n,g])=>{const b=document.createElement('button');b.className='psw'+(cur===i?' on':'');b.setAttribute('aria-pressed',String(cur===i));const c=document.createElement('canvas');c.width=24;c.height=18;
   pathSw(c,g);if(!pathOwn(i))b.classList.add('lk');
   b.append(c,document.createTextNode(n));b.onclick=()=>{if(!pathOwn(i)){sfx.no();return toast(`${n} : à acheter au Bric-à-Bourg, dans la Galerie (onglet Chemins).`)}sfx.sel();on(i)};return b})}
 function updPaths(){if(!pmode)return;$('pst').replaceChildren(...pathSws(pmode.s,i=>{pmode.s=i;pmode.last=null;updPaths()}));
@@ -8392,7 +8396,7 @@ function fcTick(dt){if(!FC.on)return;const g=FC.g,r=fcR();
 function fcEnd(ab){const g=FC.g;FC.g=null;if(g&&g.m==='own'&&FC.hook&&FC.hook.end)FC.hook.end(g.x,g.y,ab)}
 function fcDown(e){FC.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}FC.vx=FC.vy=0;FC.zt=0;
  if(FC.pts.size===1){FC.g={m:'wait',touch:e.pointerType==='touch',id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t0:performance.now(),tm:performance.now()};return}
- if(FC.pts.size===2){if(FC.g&&FC.g.m==='own')fcEnd(!!(FC.hook===edHook&&dmode?.drag)||performance.now()-FC.g.t0<320);const[a,b]=[...FC.pts.values()];FC.g={m:'pinch',d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z:FC.z,x:(a.x+b.x)/2,y:(a.y+b.y)/2}}}
+ if(FC.pts.size===2){if(FC.g&&FC.g.m==='own')fcEnd(!!(FC.hook===edHook&&(dmode?.drag||dmode?.str))||performance.now()-FC.g.t0<320);const[a,b]=[...FC.pts.values()];FC.g={m:'pinch',d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z:FC.z,x:(a.x+b.x)/2,y:(a.y+b.y)/2}}}
 function fcMove(e){const p=FC.pts.get(e.pointerId),g=FC.g;if(!p)return;p.x=e.clientX;p.y=e.clientY;if(!g)return;
  if(g.m==='pinch'){const[a,b]=[...FC.pts.values()];if(!b)return;const x=(a.x+b.x)/2,y=(a.y+b.y)/2;FC.x-=(x-g.x)/FC.z;FC.y-=(y-g.y)/FC.z;g.x=x;g.y=y;fcZoom(g.z*Math.hypot(a.x-b.x,a.y-b.y)/g.d,x,y);return}
  if(e.pointerId!==g.id)return;
@@ -8402,7 +8406,7 @@ function fcMove(e){const p=FC.pts.get(e.pointerId),g=FC.g;if(!p)return;p.x=e.cli
 function fcUp(e){if(!FC.pts.delete(e.pointerId))return;const g=FC.g;if(!g)return;
  if(g.m==='pinch'){if(FC.pts.size<2){fcSnap();FC.g=FC.pts.size?{m:'dead'}:null}return}
  if(g.m==='dead'){if(!FC.pts.size)FC.g=null;return}
- if(e.pointerId!==g.id)return;if(g.m==='own')return fcEnd(e.type==='pointercancel'&&FC.hook===edHook);FC.g=null;
+ if(e.pointerId!==g.id)return;if(g.m==='own'){if(FC.hook===edHook&&dmode?.str&&e.type==='pointerup')edStroke(edW(e.clientX,e.clientY));return fcEnd(e.type==='pointercancel'&&FC.hook===edHook)}FC.g=null;
  if(g.m==='pan'){if(RM||performance.now()-g.tm>70)FC.vx=FC.vy=0}else if(e.type!=='pointercancel'&&FC.hook.tap)FC.hook.tap(g.x0,g.y0)}
 cv.addEventListener('wheel',e=>{if(!FC.on)return;e.preventDefault();FC.zt=0;fcZoom(FC.z*Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
 addEventListener('blur',()=>{if(FC.on){fcEnd(true);FC.pts.clear();FC.g=null}});
@@ -8487,7 +8491,7 @@ function edTurn(){if(dmode.drag)return;const lifted=!dmode.hand;if(lifted){if(!d
  if(!edCheck()&&(x!==h.x||z!==h.z)){h.x=x;h.z=z;edCheck()}sfx.sel();if(!h.neu&&!h.err)edCommit();edUi()}
 
 /* --- annuler et rétablir --- */
-const edPathPut=(o,v)=>{const k=o.x+','+o.z,i=ix(o.x,o.z);S.paths=S.paths||{};if(v===undefined)delete S.paths[k];else S.paths[k]=v;gnd[i]=v===undefined?gnd0[i]:(v||GR);repaintTile(o.x,o.z)};
+const edPathPut=(o,v)=>{const k=o.x+','+o.z,i=ix(o.x,o.z);S.paths=S.paths||{};if(v===undefined)delete S.paths[k];else S.paths[k]=v;gnd[i]=v===undefined?gnd0[i]:(v||GR)};
 function edRun(ops,undo){const on=o=>o.t==='mv'||(o.t==='add')!==undo,obj=ops.filter(o=>o.t!=='path'),need={};
  /* vérifier d'abord, sans rien changer : stock, cabane habitée, places libres */
  for(const o of obj)if(o.t!=='mv'){if(on(o))need[o.d.k]=(need[o.d.k]||0)+1;else if(o.d.k==='cabane'&&vils.some(v=>v.res&&v.res.id===o.d.id))return'Quelqu’un habite dans cette cabane.'}
@@ -8499,14 +8503,78 @@ function edRun(ops,undo){const on=o=>o.t==='mv'||(o.t==='add')!==undo,obj=ops.fi
   if(e.o.t!=='mv'){S.dinv[d.k]--;if(dmode.back>0)dmode.back--;decos.push(d)}d.x=e.to[0];d.z=e.to[1];d.r=e.to[2];edOcc(d,1);placeDeco(d)}
  edVils(L.filter(e=>e.on).map(e=>e.o.d));
  const PL=ops.filter(o=>o.t==='path');for(const o of undo?PL.slice().reverse():PL){edPathPut(o,undo?o.a:o.b);if(o.o){if(undo){objs.set(o.o.key,o.o);occ[ix(o.x,o.z)]=o.o}else{objs.delete(o.o.key);occ[ix(o.x,o.z)]=null}}}
- return null}
+ if(PL.length)edPaintPaths(PL);return null}
 function edUndo(re){if(!edOn()||FC.g&&FC.g.m==='own')return;if(dmode.hand){const nx=!re&&dmode.hand.done;edBack();if(!nx){sfx.sel();return edUi()}}const A=re?dmode.re:dmode.un,Z=re?dmode.un:dmode.re;if(!A.length){sfx.no();return}
  const err=edRun(A[A.length-1],!re);if(err){sfx.no();edUi();return toast(err)}Z.push(A.pop());dmode.sel.clear();S.lastRank=Math.min(S.lastRank||0,rankI());sfx.sel();save();edUi()}
 
 /* --- chemins --- */
 const edCode=()=>dmode.ps<0?null:PSTY[dmode.ps][0];
-function edPath(x,z,code,L,loud){if(!inb(x,z))return;const k=x+','+z,a=S.paths?S.paths[k]:undefined,o=objs.get(k)||null;if(loud){const e=pathCan(x,z);if(e){sfx.no();return toast(e)}}if(pathSet(x,z,code,true))L.push({t:'path',x,z,a,b:S.paths[k],o:o&&!objs.get(k)?o:null})}
-function edStroke(p){const s=dmode.str,x=Math.floor(p[0]),z=Math.floor(p[1]);if(!s||s.x===x&&s.z===z)return;const n=s.x===undefined?0:Math.max(Math.abs(x-s.x),Math.abs(z-s.z));for(let i=n?1:0;i<=n;i++)edPath(n?Math.round(s.x+(x-s.x)*i/n):x,n?Math.round(s.z+(z-s.z)*i/n):z,edCode(),s.L);s.x=x;s.z=z}
+function edPath(x,z,code,L,loud){if(!inb(x,z))return;const k=x+','+z,a=S.paths?S.paths[k]:undefined,o=objs.get(k)||null;if(loud){const e=pathCan(x,z);if(e){sfx.no();return toast(e)}}if(pathSet(x,z,code,true,true))L.push({t:'path',x,z,a,b:S.paths[k],o:o&&!objs.get(k)?o:null})}
+/* C14.4 — le trait reste un aperçu jusqu'au lever du doigt. */
+function edPathStart(x,y){
+ dmode.str={cells:new Map(),code:edCode(),tiles:new Map(),count:0};
+ edStroke(edW(x,y));return true
+}
+function edPathCell(s,x,z){
+ const k=x+','+z;if(s.cells.has(k))return;
+ const err=pathCan(x,z),i=ix(x,z),g=err?null:s.code??(gnd0[i]===PA?GR:gnd0[i]);
+ const change=!err&&g!==gnd[i];if(change)s.count++;
+ s.cells.set(k,{x,z,g,err,change})
+}
+/* Traverser chaque frontière de case, y compris entre deux événements espacés.
+   Au coin exact, choisir le même raccord à l'aller et au retour. */
+function edStroke([u,v]){
+ const s=dmode.str;if(!s||!Number.isFinite(u)||!Number.isFinite(v))return;
+ const a=s.u??u,b=s.v??v,X=Math.floor(u),Z=Math.floor(v),dx=Math.sign(u-a),dz=Math.sign(v-b);
+ let x=Math.floor(a),z=Math.floor(b);s.u=u;s.v=v;
+ edPathCell(s,x,z);
+ while(x!==X||z!==Z){
+  const tx=x===X?Infinity:(x+(dx>0?1:0)-a)/(u-a),tz=z===Z?Infinity:(z+(dz>0?1:0)-b)/(v-b);
+  if(tx<tz-1e-9||Math.abs(tx-tz)<=1e-9&&dx>0)x+=dx;else z+=dz;
+  edPathCell(s,x,z)
+ }
+ const here=s.here=s.cells.get(X+','+Z),msg=here.err||(s.code===null?'Gomme':PSTY[dmode.ps][1])+' · '+s.count+(s.count>1?' cases':' case');
+ const t=$('dtop');if(t.dataset.pose!==msg)t.dataset.pose=msg;t.toggleAttribute('data-bloque',!!here.err)
+}
+function edPathView(s,W2S){
+ cx.save();
+ for(const p of s.cells.values()){
+  const [x,y]=W2S(p.x,0,p.z),bad=p.err;
+  if(x+TW<0||y+TD<0||x>=VW||y>=VH)continue;
+  if(p.change){
+   cx.globalAlpha=.83;
+   if(p.g===GR){cx.fillStyle=TH.grass;cx.fillRect(x,y,TW,TD)}
+   else{if(!s.tiles.has(p.g))s.tiles.set(p.g,pathSw(mk(TW,TD)[0],p.g));cx.drawImage(s.tiles.get(p.g),x,y)}
+   cx.globalAlpha=1
+  }
+  if(bad){cx.fillStyle='rgba(138,31,56,.48)';cx.fillRect(x,y,TW,TD)}
+  cx.strokeStyle=bad?'#8a1f38':p.change?'#fff4d6':'#975218';cx.strokeRect(x+.5,y+.5,TW-1,TD-1);
+  if(bad||s.code===null&&p.change){
+   const a=Math.round(x+TW/2),b=Math.round(y+TD/2);
+   cx.fillStyle=bad?'#8a1f38':'#4a2e3a';cx.fillRect(a-6,b-5,12,10);cx.fillStyle='#fff4d6';
+   if(bad)for(let j=-3;j<=3;j+=2){cx.fillRect(a+j-1,b+j-1,2,2);cx.fillRect(a+j-1,b-j-1,2,2)}
+   else cx.fillRect(a-4,b-1,8,2)
+  }
+ }
+ cx.restore();const g=FC.g;if(g?.touch&&s.here)edLoupe(s.here,W2S,{touch:true,moved:true,x:g.x,y:g.y,focusX:.5,focusZ:.5})
+}
+function edPathEnd(ab){
+ const s=dmode.str;dmode.str=null;
+ if(ab)return;
+ const L=[];let err;
+ for(const p of s.cells.values()){if(p.err)err=err||p.err;else if(p.change)edPath(p.x,p.z,s.code,L,false)}
+ if(L.length){edPaintPaths(L);edPush(L);sfx.pick();save();edTop()}
+ else if(err){sfx.no();toast(err)}
+}
+/* Grouper les retouches proches sans repeindre toute l'île pour une diagonale. */
+function edPaintPaths(L){
+ const areas=new Map();
+ for(const {x,z} of L){
+  const k=(x>>2)+','+(z>>2),a=areas.get(k);
+  if(!a)areas.set(k,[x,z,x,z]);else{a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],z);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],z)}
+ }
+ for(const a of areas.values())repaintTile(...a)
+}
 
 /* --- gestes --- */
 const edW=(x,y)=>{const[px,py]=toCanvas(x,y);return[(px+cam.x)/TW,(py+cam.y)/TD]};
@@ -8545,8 +8613,8 @@ function edScroll(dt){
  const [tx,ty]=fcTarget();edFollow(g,h,tx,ty)
 }
 /* Loupe tactile : la case centrale reste exactement celle qui sera posée. */
-function edLoupe(h,W2S){
- const q=dmode.drag;if(!q||!q.touch||q.out||!q.moved)return;
+function edLoupe(h,W2S,q=dmode.drag){
+ if(!q||!q.touch||q.out||!q.moved)return;
  const r=fcR(),u=VW/r.width,w=Math.round(110*u),d=Math.round(90*u),pad=Math.max(1,Math.round(3*u));
  const [px,py]=toCanvas(q.x,q.y),[ax,ay]=W2S(h.x+q.focusX,0,h.z+q.focusZ);
  const above=py-d-46*u>64*u,x=Math.round(clamp(px-w/2,8*u,VW-w-8*u)),y=Math.round(above?py-d-46*u:py+46*u);
@@ -8590,19 +8658,19 @@ const edHook={
  /* le panneau du bas ne doit jamais cacher la plage du sud */
  pad(){return[0,S.inside?0:40,0,S.inside||dmode&&dmode.clean?0:Math.max(0,$('dpan').offsetHeight-SEA_S)]},
  tap(x,y){if(dmode.clean)return edClean(false);const[wx,wz]=edW(x,y),X=Math.floor(wx),Z=Math.floor(wz);
-  if(dmode.tab==='path'){const L=[],c=edCode(),k=X+','+Z;if(inb(X,Z)&&!(c===null&&(S.paths||{})[k]===undefined&&gnd[ix(X,Z)]!==PA))edPath(X,Z,c!==null&&gnd[ix(X,Z)]===c&&S.paths&&S.paths[k]!==undefined?null:c,L,true);if(L.length){edPush(L);sfx.pick();save();edTop()}return}
+  if(dmode.tab==='path'){const L=[],c=edCode(),k=X+','+Z;if(inb(X,Z)&&!(c===null&&(S.paths||{})[k]===undefined&&gnd[ix(X,Z)]!==PA))edPath(X,Z,c!==null&&gnd[ix(X,Z)]===c&&S.paths&&S.paths[k]!==undefined?null:c,L,true);if(L.length){edPaintPaths(L);edPush(L);sfx.pick();save();edTop()}return}
   const h=dmode.hand;if(h){if(edOver(x,y))return;const[w,d]=decoFootOf(h.it[0].k,h.it[0].r);h.x=Math.floor(wx-(w-1)/2);h.z=Math.floor(wz-(d-1)/2);edCheck();sfx.sel();return edMsg()}
   const d=edHit(x,y,true);if(dmode.grp){if(!d)return;dmode.sel.has(d)?dmode.sel.delete(d):dmode.sel.add(d)}else{const was=d&&dmode.sel.has(d);if(!d&&!dmode.sel.size)return;dmode.sel=new Set(d&&!was?[d]:[])}sfx.sel();edUi()},
- start(x,y){if(dmode.clean)return false;if(dmode.tab==='path'){dmode.str={L:[]};edStroke(edW(x,y));return true}
+ start(x,y){if(dmode.clean)return false;if(dmode.tab==='path')return edPathStart(x,y);
   if(dmode.hand){if(!edOver(x,y))return false;edGrab(x,y);return true}
   const d=edHit(x,y);if(d&&dmode.sel.has(d)){edLift(edSel());edGrab(x,y);return true}
   if(dmode.grp){const p=edW(x,y);dmode.box={a:p,b:p};return true}return false},
- hold(x,y){if(dmode.clean||dmode.tab==='path'||dmode.hand)return false;const d=edHit(x,y);if(!d)return false;if(!dmode.sel.has(d)){if(dmode.grp)dmode.sel.add(d);else dmode.sel=new Set([d])}edLift(edSel());edGrab(x,y);sfx.sel();return true},
+ hold(x,y){if(dmode.clean||dmode.hand)return false;if(dmode.tab==='path')return edPathStart(x,y);const d=edHit(x,y);if(!d)return false;if(!dmode.sel.has(d)){if(dmode.grp)dmode.sel.add(d);else dmode.sel=new Set([d])}edLift(edSel());edGrab(x,y);sfx.sel();return true},
  move(x,y){if(dmode.str)return edStroke(edW(x,y));if(dmode.box){dmode.box.b=edW(x,y);return}const g=dmode.drag,h=dmode.hand;if(!g||!h)return;g.x=x;g.y=y;
   if(!g.moved&&Math.hypot(x-g.x0,y-g.y0)<5)return;
   g.moved=true;const was=g.out;g.out=edPanOver(y);if(was!==g.out)edHint();$('dpan').classList.toggle('over',g.out);if(!g.out)edFollow(g,h)},
  end(x,y,ab){edGhost(false);$('dpan').classList.remove('over');
-  if(dmode.str){const L=dmode.str.L;dmode.str=null;if(ab){if(L.length)edRun(L,true)}else edPush(L);save();return edTop()}
+  if(dmode.str)return edPathEnd(ab);
   if(dmode.box){const{a,b}=dmode.box;dmode.box=null;if(ab)return;const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),z0=Math.min(a[1],b[1]),z1=Math.max(a[1],b[1]);let n=0;for(const d of decos){if(!onFl(d)||!edIn(d.x,d.z))continue;const[w,e]=decoFootOf(d.k,d.r||0,d.x);if(d.x<x1&&d.x+w>x0&&d.z<z1&&d.z+e>z0&&!dmode.sel.has(d)){dmode.sel.add(d);n++}}if(n)sfx.sel();return edUi()}
   const g=dmode.drag,h=dmode.hand;dmode.drag=null;if(!h)return;if(ab){if(!h.neu||g?.catalog)edBack();else if(g){h.x=g.fromX;h.z=g.fromZ;edCheck()}return edUi()}
   if(g&&g.out){if(h.neu){edBack();sfx.sel();return edUi()}return edStore(h.it.map(o=>o.d))}
@@ -8620,6 +8688,7 @@ function edDraw(W2S,x0,x1,z0,z1){
  if(!cl&&edP().g){const a=Math.max(x0,S.inside?RX:0),b=Math.min(x1+1,S.inside?RX+roomWD()[0]:OW),c=Math.max(z0,S.inside?RZ:0),d=Math.min(z1+1,S.inside?RZ+roomWD()[1]:MH);
   if(h&&h.map){cx.fillStyle='rgba(224,72,90,.15)';for(let z=c;z<d;z++)for(let x=a;x<b;x++)if(h.map[ix(x,z)]){let e=x+1;while(e<b&&h.map[ix(e,z)])e++;const[sx,sy]=W2S(x,0,z);cx.fillRect(sx,sy,(e-x)*TW,TD);x=e}}
   const[sx,sy]=W2S(a,0,c),[ex,ey]=W2S(b,0,d);cx.fillStyle='rgba(58,44,92,.2)';for(let x=a;x<=b;x++)cx.fillRect(sx+(x-a)*TW,sy,1,ey-sy);for(let z=c;z<=d;z++)cx.fillRect(sx,sy+(z-c)*TD,ex-sx,1)}
+ if(!cl&&dmode.str)edPathView(dmode.str,W2S);
  if(!cl)for(const d of dmode.sel){if(d.lift||SAT.d.has(d))continue;const[w,e]=decoFootOf(d.k,d.r||0,d.x),[sx,sy]=W2S(d.x,0,d.z);cx.fillStyle='rgba(255,211,107,.4)';cx.fillRect(sx,sy,w*TW,e*TD);cx.lineWidth=2;cx.strokeStyle='#c0761a';cx.strokeRect(sx+1,sy+1,w*TW-2,e*TD-2);cx.lineWidth=1;const[gx,gy]=W2S(d.x+w/2,0,d.z+e/2);if(d.s)cx.drawImage(d.s.c,gx-d.s.ax,gy-d.s.ay)}
  if(h){const L=h.it.slice().sort((a,b)=>(a.k==='dalles'?-1e3:a.z+decoFootOf(a.k,a.r)[1])-(b.k==='dalles'?-1e3:b.z+decoFootOf(b.k,b.r)[1]));
   const marks=[];
@@ -8640,7 +8709,7 @@ function edDraw(W2S,x0,x1,z0,z1){
 /* --- interface du mode --- */
 const edEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function edBtn(ic,l,fn,o={}){const b=edEl('button',o.c||'');if(ic)b.append(pick(IC[ic]));if(l&&!o.ico)b.append(edEl('span','',l));b.setAttribute('aria-label',l);if(o.on!==undefined)b.setAttribute('aria-pressed',String(!!o.on));if(o.on)b.classList.add('on');if(o.off)b.classList.add('off');b.onclick=e=>{e.stopPropagation();au();fn()};return b}
-function edTop(){if(!edOn())return;if(!dmode.drag&&$('dtop').hasAttribute('data-pose'))edGhost(false);const g=edP().g;$('dtop').replaceChildren(edBtn(null,'Terminer',()=>{sfx.sel();stopDeco()},{c:'end'}),edBtn('undo','Annuler la dernière action',()=>edUndo(false),{ico:1,off:!dmode.un.length&&!dmode.hand}),edBtn('redo','Rétablir',()=>edUndo(true),{ico:1,off:!dmode.re.length||!!dmode.hand}),edBtn('grid','Grille',()=>{edP().g=g?0:1;sfx.sel();save();edTop()},{ico:1,on:!!g}),edBtn('eye','Voir sans l’interface',()=>edClean(true),{ico:1}))}
+function edTop(){if(!edOn())return;if(!dmode.drag&&!dmode.str&&$('dtop').hasAttribute('data-pose'))edGhost(false);const g=edP().g;$('dtop').replaceChildren(edBtn(null,'Terminer',()=>{sfx.sel();stopDeco()},{c:'end'}),edBtn('undo','Annuler la dernière action',()=>edUndo(false),{ico:1,off:!dmode.un.length&&!dmode.hand}),edBtn('redo','Rétablir',()=>edUndo(true),{ico:1,off:!dmode.re.length||!!dmode.hand}),edBtn('grid','Grille',()=>{edP().g=g?0:1;sfx.sel();save();edTop()},{ico:1,on:!!g}),edBtn('eye','Voir sans l’interface',()=>edClean(true),{ico:1}))}
 function edMsg(){const m=$('dpan').querySelector('.dm');if(!m)return;const h=dmode.hand;let t,bad=false;
  if(h){const n=h.it.length>1?`${h.it.length} objets`:DECO[h.it[0].k][0]+(h.neu?` (×${S.dinv[h.it[0].k]||0})`:'');const dim=h.it.length===1&&h.neu&&!h.err?decoFootOf(h.it[0].k,h.it[0].r):null,size=dim?' · '+(dim[0]*dim[1]===1?'1 case':dim.join(' × ')+' cases'):'';bad=!!h.err;t=`${n}${size} · ${h.err||(h.neu?'glisse pour placer, puis « Poser ».':'la place est libre.')}`}
  else t=edName(edSel())+(dmode.layers>1&&!dmode.grp?' · touche encore pour changer.':' · glisse pour déplacer.');m.textContent=t;m.classList.toggle('bad',bad);const ok=$('dpan').querySelector('.ok');if(ok)ok.classList.toggle('off',bad)}
@@ -8652,7 +8721,7 @@ function edUi(){if(!edOn())return;edTop();const B=$('dpan'),h=dmode.hand;edRemem
   if(one){const f=edP().fav,on=f.includes(k);A.append(edBtn(on?'heart':'heart0','Favori',()=>{on?f.splice(f.indexOf(k),1):f.push(k);sfx.sel();save();edUi()},{on}))}
   A.append(edBtn('non',h?(h.done?'Fini':'Annuler'):'Fermer',()=>{edBack();dmode.sel.clear();sfx.sel();edUi()}));B.append(A);return edMsg()}
  const N=edEl('div','dn');const tab=(k,l)=>edBtn(null,l,()=>{if(dmode.tab===k)return;edBack();dmode.sel.clear();dmode.grp=false;dmode.tab=k;sfx.sel();edUi()},{on:dmode.tab===k,c:'tb'});N.append(tab('obj','Meubles'));if(!S.inside)N.append(tab('path','Chemins'));
- if(dmode.tab==='path'){B.append(N);const s=edEl('div','dsw');s.append(...pathSws(dmode.ps,i=>{dmode.ps=i;edUi()}));B.append(s,edEl('p','dm2',dmode.ps<0?'Gomme : glisse sur un chemin pour l’effacer.':'Glisse le doigt pour tracer, à deux doigts pour bouger la vue.'));
+ if(dmode.tab==='path'){B.append(N);const s=edEl('div','dsw');s.append(...pathSws(dmode.ps,i=>{dmode.ps=i;edUi()}));B.append(s,edEl('p','dm2',dmode.ps<0?'Glisse pour gommer. Annuler restaure tout le trait.':'Glisse pour tracer, relâche pour poser. Deux doigts pour déplacer la vue.'));
   B.append(edBtn(null,'Tracer en marchant',()=>{const i=dmode.ps;stopDeco();startPaths(i)},{c:'wk'}));return}
  N.append(edBtn('find','Chercher',()=>{dmode.find=!dmode.find;if(!dmode.find)dmode.q='';sfx.sel();edUi();if(dmode.find)$('dq').focus()},{ico:1,on:dmode.find}),edBtn('grp','Groupe',()=>{dmode.grp=!dmode.grp;sfx.sel();if(dmode.grp)toast('Touche plusieurs objets, ou entoure-les du doigt.');edUi()},{ico:1,on:dmode.grp}),edBtn(dmode.big?'down':'upv',dmode.big?'Réduire':'Agrandir',()=>{dmode.big=!dmode.big;sfx.sel();edUi()},{ico:1}));B.append(N);
  if(dmode.find){const i=edEl('input');i.id='dq';i.type='search';i.placeholder='Nom ou série…';i.value=dmode.q;i.autocomplete='off';i.setAttribute('enterkeyhint','search');i.oninput=()=>{dmode.q=i.value;edList()};i.onfocus=()=>B.classList.add('kb');i.onblur=()=>{B.classList.remove('kb');setTimeout(()=>{scrollTo(0,0);resize()},60)};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};B.append(i)}
