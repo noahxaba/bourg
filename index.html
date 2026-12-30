@@ -3011,7 +3011,7 @@ if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement(
 /* ----- Sauvegarde : la partie (KEY), une copie de secours, et l'original d'une partie abîmée gardé de côté -----
    Règles : ne jamais écrire par-dessus une partie plus récente, ne jamais jeter une partie abîmée, toujours dire au joueur ce qui se passe. */
 const RESCUE=KEY+'-secours',BROKEN=KEY+'-abimee',WIPED=KEY+'-efface',OWNER=KEY+'-onglet',TAB=Date.now().toString(36)+Math.random().toString(36).slice(2);
-let WIPE=false,lastRaw=null,lastCopy=0,readIssue='',recovered='',writeIssue='',wipeSeen=null,stale=false,bootTry=0,lastNum=null;
+let WIPE=false,failedRaw=null,lastRaw=null,lastCopy=0,readIssue='',recovered='',writeIssue='',wipeSeen=null,stale=false,bootTry=0,lastNum=null;
 function wipeGame(){
  WIPE=true;
  try{for(const k of[BROKEN,RESCUE,KEY])localStorage.removeItem(k);localStorage.setItem(WIPED,Date.now())}
@@ -3039,7 +3039,7 @@ const soundVillage=raw=>{const v=parseVillage(raw);return!!v&&!mendVillage(v,nul
 /* l'original d'une partie abîmée reste sur l'appareil, au cas où */
 function keepBroken(raw){try{if(raw)localStorage.setItem(BROKEN,raw)}catch{}}
 function loadSave(){
- readIssue='';recovered='';lastCopy=0;
+ readIssue='';recovered='';lastCopy=0;failedRaw=null;
  try{
   lastRaw=localStorage.getItem(KEY);wipeSeen=localStorage.getItem(WIPED);
   const raw=localStorage.getItem(RESCUE),v=parseVillage(lastRaw),b=parseVillage(raw);
@@ -3050,7 +3050,7 @@ function loadSave(){
  return null
 }
 /* le démarrage a échoué : on tente la copie de secours, puis on s'arrête sans rien écrire */
-function bootFail(e,title){console.error('démarrage',e);keepBroken(lastRaw);let b=null;try{b=parseVillage(localStorage.getItem(RESCUE))}catch{}
+function bootFail(e,title){console.error('démarrage',e);failedRaw=lastRaw;keepBroken(lastRaw);let b=null;try{b=parseVillage(localStorage.getItem(RESCUE))}catch{}
  if(!bootTry++&&b){mendVillage(b,null);recovered='Reprise depuis la copie de secours.';return start(b,title)}
  if(bootTry<3){bootTry=3;recovered='';readIssue='Ta partie ne s’ouvre pas. Elle reste gardée sur cet appareil : réessaie plus tard.';TFRESH=true;return start(freshState('france'),true)}
  STD.drop();const l=$('load');l.hidden=false;l.textContent='Le jeu n’a pas pu démarrer. Touche l’écran pour réessayer.';l.onclick=()=>location.reload()}
@@ -3064,20 +3064,29 @@ function storeVillage(raw){
  if(readIssue||stale)return;
  const cur=localStorage.getItem(KEY);
  /* clé vidée par le système alors qu'on joue : on réécrit. Vidée par « Nouvelle partie » ailleurs, ou changée : la partie n'est plus à nous */
- if(cur!==lastRaw&&(cur!==null||localStorage.getItem(WIPED)!==wipeSeen)){goStale(false);return}
+ if(cur!==null?cur!==lastRaw:localStorage.getItem(WIPED)!==wipeSeen){goStale(false);return}
  if(raw!==cur){
   const prev=cur;
   try{localStorage.setItem(KEY,raw)}
   /* plus de place : la partie d'abord, la copie de secours ensuite si elle tient encore */
   catch(e){const cp=localStorage.getItem(RESCUE),old=localStorage.getItem(BROKEN);if(cp===null&&old===null)throw e;
-   if(old!==null)localStorage.removeItem(BROKEN);
-   try{localStorage.setItem(KEY,raw)}catch{localStorage.removeItem(RESCUE);try{localStorage.setItem(KEY,raw);lastCopy=0}catch(e2){try{localStorage.setItem(RESCUE,cp)}catch{}throw e2}}}
+   /* En cas d'échec total, remettre les copies retirées sans remplacer une écriture plus récente. */
+   try{
+    if(old!==null)localStorage.removeItem(BROKEN);
+    try{localStorage.setItem(KEY,raw)}
+    catch(err){if(cp===null)throw err;localStorage.removeItem(RESCUE);localStorage.setItem(KEY,raw);lastCopy=0}
+   }catch(err){
+    for(const [k,v] of [[RESCUE,cp],[BROKEN,old]])try{if(v!==null&&localStorage.getItem(k)===null&&localStorage.getItem(WIPED)===wipeSeen)localStorage.setItem(k,v)}catch{}
+    throw err
+   }
+  }
   lastRaw=raw;
   const now=Date.now();
   if(!lastCopy||now-lastCopy>=60000){
    lastCopy=now;
-   try{localStorage.setItem(RESCUE,soundVillage(prev)?prev:raw)}catch{}
+   try{localStorage.setItem(RESCUE,prev!==failedRaw&&soundVillage(prev)?prev:raw)}catch{}
   }
+  failedRaw=null;
  }
  if(writeIssue){writeIssue='';$('svw').hidden=true;toast('Sauvegarde rétablie.')}
  return true
@@ -11186,7 +11195,11 @@ $('cont').onclick=()=>{au();const sv=loadSave();if(sv)start(sv)};
 function start(st,title){$('load').hidden=false;$('title').hidden=true;setTimeout(()=>{try{S=st;P=null;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));syncClock();mkIcons();$('icoin').src=IC.coin.toDataURL();$('istar').src=IC.star.toDataURL();
  wakeHome();buildWorld();outSpot(title);if(!S.wx||S.wx==='Neige'&&!TH.snow)pickWx();ensureDaily();compose();buildBar();buildHud2();if(title){mode='title';app.classList.add('tmode');ctxT=null;$('load').hidden=true;sync();STD.ready(titleShow);return}enter()}catch(e){bootFail(e,title)}},30)}
 /* entrer dans le jeu : si une autre fenêtre vient d'enregistrer, on repart de sa version */
-function takeOver(){try{if(!TFRESH&&localStorage.getItem(KEY)!==lastRaw||TFRESH&&localStorage.getItem(KEY)!==null){const v=loadSave();if(v)return start(v)}enter()}catch(e){bootFail(e,true)}}
+function takeOver(){try{if(localStorage.getItem(KEY)!==lastRaw||localStorage.getItem(WIPED)!==wipeSeen){
+ const v=loadSave();if(v)return start(v);
+ /* Une autre fenêtre a effacé la partie. Ne jamais réenregistrer le décor de l'écran titre. */
+ return location.reload()
+}enter()}catch(e){bootFail(e,true)}}
 function enter(){mode='play';returnStart();try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;outGo();sync();fond('#f0cf94');hudSoft();if(S.intro)checkAch();badge();clkT=0;invWarm();
  if(!S.intro){if(S.ha)intro();else if(S.isl)startTent();else return quickArrival()}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else{const a=S.vr,v=a?.arrival&&a.rv===2&&tutoDone()&&vils.find(q=>q.id===a.neighbor);toast(v&&S.day===a.metDay?v.name+' aimerait reparler du bourg de vos rêves.':`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
