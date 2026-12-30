@@ -61,8 +61,7 @@
 /* --- icônes des Défis et des Succès : 20 pixels dessinés, doublés ou au naturel, jamais étirés entre deux --- */
 #app#app .dqi>canvas{width:40px;height:40px}
 #app#app :is(.dhp .nd canvas,.dq.done .dqi>canvas,.accat canvas){width:20px;height:20px}
-#app#app .dhp .ch{width:72px;height:58px}#app#app .dhp .ch canvas{width:auto;height:auto;zoom:2}
-#app#app #toast>canvas:not(.bst){width:20px;height:20px}
+#app#app #toast>canvas:not(.bst){width:20px;height:20px;object-fit:contain}
 @media(max-width:360px){#app#app #toast>canvas.bst{width:30px;height:24px}}
 
 /* --- les gestes (gestes.js) : pièce en route vers le reçu, carte de succès enfoncée du doigt --- */
