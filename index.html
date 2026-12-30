@@ -1137,19 +1137,26 @@ button:disabled{cursor:default}
  border:3px solid #5a3a28;border-radius:12px;background:#fff6e2;animation:none;
  box-shadow:inset 0 2px #fffdf6,inset 0 -3px #f3d9aa,0 3px #3a2c5c}
 #tuto.arrival{bottom:calc(env(safe-area-inset-bottom) + 88px);max-width:390px;margin:auto;padding:10px 9px 5px;pointer-events:auto}
+#firstPiece{flex:none;padding:6px 2px 2px;border-top:2px solid #c99d70}
+:is(#firstPiece,#tuto) .pieceChoice{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);gap:5px 7px;font:400 17px/1.1 Tiny5,'Pixelify Sans',sans-serif;color:#4a2e3a;text-shadow:none}
+.pieceName{grid-column:1/-1;display:flex;align-items:center;gap:7px;text-align:left;overflow-wrap:anywhere}
+.pieceName canvas{width:32px;height:30px;object-fit:contain;image-rendering:pixelated}
+.pieceName strong{margin-left:auto;white-space:nowrap;font-weight:400;color:#81491a}
 #tuto.arrival .opts{display:flex;gap:6px;margin:9px 0 4px;align-items:stretch}
-#tuto.arrival button,#deco:has(#dno[hidden]) #dok,#dpan.guide .da .ok,#side #s_all{
+#firstPiece .pieceChoice button,#tuto.arrival button,#deco:has(#dno[hidden]) #dok,#dpan.guide .da .ok,#side #s_all{
  font:400 18px/1.06 Tiny5,'Pixelify Sans',sans-serif;color:#4a2e3a;text-shadow:none;
  min-height:46px;background:#ffd36b;border:3px solid #5a3a28;border-radius:9px;
  box-shadow:inset 0 3px #fff0ae,inset 0 -4px #e99b40,0 2px #3a2c5c;touch-action:manipulation}
 #tuto.arrival button{flex:1;min-width:0;padding:6px 1px 8px;white-space:normal}
+:is(#firstPiece,#tuto.arrival) .pieceChoice button{min-width:0;padding:5px 3px 7px;white-space:normal;line-height:1.04;font-size:clamp(15px,4.6vw,18px)}
+:is(#firstPiece,#tuto.arrival) .pieceChoice button.later{background:#ffedc5;box-shadow:inset 0 3px #fffdf6,inset 0 -4px #f2bf75,0 2px #3a2c5c}
 #tuto.arrival .opts button.tile{font-size:16px;background:#ffedc5;box-shadow:inset 0 3px #fffdf6,inset 0 -4px #f2bf75,0 2px #3a2c5c}
 #tuto.arrival button canvas{display:block;image-rendering:pixelated;object-fit:contain;margin:0 auto 4px;width:42px;height:34px}
 #tuto.arrival button.quiet{min-height:44px;background:transparent;box-shadow:none;border:0;color:#774333;font-size:16px;padding:4px 12px;text-decoration:underline;text-underline-offset:3px}
 #side #s_all{font-size:14px;background:#ffedc5;box-shadow:inset 0 -3px #f2bf75,0 2px #3a2c5c}
 #deco:has(#dno[hidden]) #dmsg{font-size:17px}
 #dpan.guide .da .ok{font-size:16px}
-#tuto.arrival .opts button:active,#deco:has(#dno[hidden]) #dok:active,#dpan.guide .da .ok:active,#side #s_all:active{background:#ffbf59;box-shadow:inset 0 3px #e99b40;transform:translateY(2px)}
+:is(#firstPiece,#tuto.arrival) .pieceChoice button:active,#tuto.arrival .opts button:active,#deco:has(#dno[hidden]) #dok:active,#dpan.guide .da .ok:active,#side #s_all:active{background:#ffbf59;box-shadow:inset 0 3px #e99b40;transform:translateY(2px)}
 @media(max-height:650px),(max-width:350px){
  #app[data-welcome] #tuto,#tuto.arrival{font-size:16px;padding:6px}
  #tuto.arrival .opts{gap:4px;margin-top:6px}
@@ -3015,7 +3022,7 @@ if(TEST)addEventListener('DOMContentLoaded',()=>{const b=document.createElement(
 /* ----- Sauvegarde : la partie (KEY), une copie de secours, et l'original d'une partie abîmée gardé de côté -----
    Règles : ne jamais écrire par-dessus une partie plus récente, ne jamais jeter une partie abîmée, toujours dire au joueur ce qui se passe. */
 const RESCUE=KEY+'-secours',BROKEN=KEY+'-abimee',WIPED=KEY+'-efface',OWNER=KEY+'-onglet',TAB=Date.now().toString(36)+Math.random().toString(36).slice(2);
-let WIPE=false,lastRaw=null,lastCopy=0,readIssue='',recovered='',writeIssue='',wipeSeen=null,stale=false,bootTry=0,lastNum=null;
+let WIPE=false,failedRaw=null,lastRaw=null,lastCopy=0,readIssue='',recovered='',writeIssue='',wipeSeen=null,stale=false,bootTry=0,lastNum=null;
 function wipeGame(){
  WIPE=true;
  try{for(const k of[BROKEN,RESCUE,KEY])localStorage.removeItem(k);localStorage.setItem(WIPED,Date.now())}
@@ -3043,7 +3050,7 @@ const soundVillage=raw=>{const v=parseVillage(raw);return!!v&&!mendVillage(v,nul
 /* l'original d'une partie abîmée reste sur l'appareil, au cas où */
 function keepBroken(raw){try{if(raw)localStorage.setItem(BROKEN,raw)}catch{}}
 function loadSave(){
- readIssue='';recovered='';lastCopy=0;
+ readIssue='';recovered='';lastCopy=0;failedRaw=null;
  try{
   lastRaw=localStorage.getItem(KEY);wipeSeen=localStorage.getItem(WIPED);
   const raw=localStorage.getItem(RESCUE),v=parseVillage(lastRaw),b=parseVillage(raw);
@@ -3054,7 +3061,7 @@ function loadSave(){
  return null
 }
 /* le démarrage a échoué : on tente la copie de secours, puis on s'arrête sans rien écrire */
-function bootFail(e,title){console.error('démarrage',e);keepBroken(lastRaw);let b=null;try{b=parseVillage(localStorage.getItem(RESCUE))}catch{}
+function bootFail(e,title){console.error('démarrage',e);failedRaw=lastRaw;keepBroken(lastRaw);let b=null;try{b=parseVillage(localStorage.getItem(RESCUE))}catch{}
  if(!bootTry++&&b){mendVillage(b,null);recovered='Reprise depuis la copie de secours.';return start(b,title)}
  if(bootTry<3){bootTry=3;recovered='';readIssue='Ta partie ne s’ouvre pas. Elle reste gardée sur cet appareil : réessaie plus tard.';TFRESH=true;return start(freshState('france'),true)}
  STD.drop();const l=$('load');l.hidden=false;l.textContent='Le jeu n’a pas pu démarrer. Touche l’écran pour réessayer.';l.onclick=()=>location.reload()}
@@ -3068,20 +3075,29 @@ function storeVillage(raw){
  if(readIssue||stale)return;
  const cur=localStorage.getItem(KEY);
  /* clé vidée par le système alors qu'on joue : on réécrit. Vidée par « Nouvelle partie » ailleurs, ou changée : la partie n'est plus à nous */
- if(cur!==lastRaw&&(cur!==null||localStorage.getItem(WIPED)!==wipeSeen)){goStale(false);return}
+ if(cur!==null?cur!==lastRaw:localStorage.getItem(WIPED)!==wipeSeen){goStale(false);return}
  if(raw!==cur){
   const prev=cur;
   try{localStorage.setItem(KEY,raw)}
   /* plus de place : la partie d'abord, la copie de secours ensuite si elle tient encore */
   catch(e){const cp=localStorage.getItem(RESCUE),old=localStorage.getItem(BROKEN);if(cp===null&&old===null)throw e;
-   if(old!==null)localStorage.removeItem(BROKEN);
-   try{localStorage.setItem(KEY,raw)}catch{localStorage.removeItem(RESCUE);try{localStorage.setItem(KEY,raw);lastCopy=0}catch(e2){try{localStorage.setItem(RESCUE,cp)}catch{}throw e2}}}
+   /* En cas d'échec total, remettre les copies retirées sans remplacer une écriture plus récente. */
+   try{
+    if(old!==null)localStorage.removeItem(BROKEN);
+    try{localStorage.setItem(KEY,raw)}
+    catch(err){if(cp===null)throw err;localStorage.removeItem(RESCUE);localStorage.setItem(KEY,raw);lastCopy=0}
+   }catch(err){
+    for(const [k,v] of [[RESCUE,cp],[BROKEN,old]])try{if(v!==null&&localStorage.getItem(k)===null&&localStorage.getItem(WIPED)===wipeSeen)localStorage.setItem(k,v)}catch{}
+    throw err
+   }
+  }
   lastRaw=raw;
   const now=Date.now();
   if(!lastCopy||now-lastCopy>=60000){
    lastCopy=now;
-   try{localStorage.setItem(RESCUE,soundVillage(prev)?prev:raw)}catch{}
+   try{localStorage.setItem(RESCUE,prev!==failedRaw&&soundVillage(prev)?prev:raw)}catch{}
   }
+  failedRaw=null;
  }
  if(writeIssue){writeIssue='';$('svw').hidden=true;toast('Sauvegarde rétablie.')}
  return true
@@ -3914,7 +3930,8 @@ function openSheet(tab){stopCards();const was=sheet,ga=!RM&&window.GESTES?.avant
 
  if(tab==='objectifs'){if(was!==tab){if(!achGo)achPro=0;goalView=goalGo||'day';achCat='tous';achSel=achGo}goalGo=achGo=null;goalsTab(B,h3,p)}
  if(tab==='carte')carteTab(B,h3,p);if(tab==='hab')habTab(B,h3,p);if(tab==='noel')noelTab(B,h3,p);if(tab==='frimas')friShopTab(B,h3,p);if(tab==='carnet')carnetTab(B,h3,p);if(tab==='bric')bricTab(B,h3,p);if(tab==='etoile')starTab(B,h3,p);if(tab==='profil'){B.append(btn('Revoir le rêve du bourg',()=>{closeSheet();dreamAgain()}));if(S.isl&&S.intro&&!tutoDone())B.append(btn('Jouer sans guide',()=>{closeSheet();vrLeave()}));h3('Ton nom');nameEd(B);h3('Nom de ton bourg');townEd(B);h3('Ton anniversaire');postBirthdayUI(B);medTab(B,h3,p);profTab(B,h3,p)};if(tab==='infos')infoTab(B,h3,p);
- if(tab==='craft')craftTab(B,h3,p);if(tab==='planter')plantTab(B,h3,p);
+ $('firstPiece')?.remove();
+ if(tab==='craft'){craftTab(B,h3,p);const k=firstPiece();if(k&&arrivalReady('craft')){const box=del('div');box.id='firstPiece';pieceChoice(box,k,'craft');B.after(box)}}if(tab==='planter')plantTab(B,h3,p);
  if(tab==='deco'){const ks=Object.keys(S.dinv).filter(k=>S.dinv[k]>0);h3(`Charme du bourg : ${charm()} · ${RANKS[rankI()][0]}`);if(!ks.length)p('Tu n’as aucune décoration. Fabrique-en à ton établi !');
   const gr=document.createElement('div');gr.className='grid';for(const k of ks){const c=document.createElement('div');c.className='cell';c.append(pick(decoThumb(k)));const b=document.createElement('b');b.textContent='×'+S.dinv[k];c.append(b,document.createTextNode(DECO[k][0]));c.onclick=()=>{closeSheet();startDeco(k)};gr.append(c)}B.append(gr);
   p('Les décorations se posent partout sur ton île.');row(B,IC.brush,'Modification','Déplace, tourne ou range les objets posés. Astuce : un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}))}
@@ -6665,8 +6682,8 @@ const UNLOCK={carnet:[2,'le Carnet (au-dessus de l’Inventaire) : tes habitants
 function unl(k){return true}
 /* C1/C2 — du premier toit au premier objet. Le cadeau de la tente a été retiré (demande de Noah) ; `S.vr.gift` ne sert plus qu'aux parties qui l'ont déjà reçu. */
 let arrivalOwner=null,arrivalKey='';
-function arrivalReady(){
- return !!(S?.isl&&S.vr?.arrival&&S.intro&&S.tuto>=2&&S.tuto<9&&mode==='play'&&!sheet&&!D.on&&!dmode&&!pmode&&!lvOn&&!cine&&!fading&&!fsh&&!fishing&&!S.inside&&!S.isle&&!S.city&&!inShop()&&!stale)
+function arrivalReady(page=null){
+ return !!(S?.isl&&S.vr?.arrival&&S.intro&&S.tuto>=2&&S.tuto<9&&mode==='play'&&(page?sheet===page:!sheet)&&!D.on&&!dmode&&!pmode&&!lvOn&&!cine&&!fading&&!fsh&&!fishing&&!S.inside&&!S.isle&&!S.city&&!inShop()&&!stale)
 }
 function arrivalPlace(k){
  if(!arrivalReady()||!(S.dinv[k]>0))return;
@@ -6709,27 +6726,48 @@ function dreamCall(){
 }
 /* depuis le Profil : la bulle sort de la tête du joueur */
 function dreamAgain(){if(!window.REVE||cine||D.on||fading)return;REVE.prep();REVE.amorce();dreamGo(P)}
+/* Même choix à l'établi et dehors. Les étapes 4 et 5 se suivent pendant que le doigt peut encore être posé. */
+function firstPiece(){
+ const k=S?.vr?.c;
+ return S?.vr?.arrival&&(S.tuto===4||S.tuto===5)&&(S.stats.deco||0)<=(S.tutoD||0)&&typeof k==='string'&&Object.hasOwn(DECO,k)&&S.dinv[k]>0?k:null
+}
+function pieceChoice(box,k,page){
+ const owner=S,row=del('div','pieceChoice'),label=del('div','pieceName'),img=pick(decoThumb(k));
+ img.setAttribute('aria-hidden','true');label.append(img,del('span','',DECO[k][0]),del('strong','','+100 pièces'));
+ const act=(title,place)=>{
+  const b=del('button',place?'place':'later',title);b.type='button';
+  b.onclick=e=>{
+   e.stopPropagation();
+   if(owner!==S||!b.isConnected||!arrivalReady(page)||firstPiece()!==k)return;
+   if(page){$('satc')?.remove();closeSheet()}
+   if(place)arrivalPlace(k);else vrLeave()
+  };
+  return b
+ };
+ row.append(label,act('Poser',true),act('Garder dans le sac',false));box.append(row)
+}
 function arrivalPanel(el){
  if(!arrivalReady())return false;
  const v=S.vr,n=S.tuto;
  const bench=n===3&&benchFirst()&&S.dinv.etabli>0;
- const made=n>=4&&n<=5&&(S.stats.deco||0)<=(S.tutoD||0)&&v.c&&S.dinv[v.c]>0;
- const gift=n===2&&!v.stowed&&v.gift&&S.dinv[v.gift]>0;
+ const made=firstPiece();
+ const gift=n===2&&!v.stowed&&v.gift&&Object.hasOwn(DECO,v.gift)&&S.dinv[v.gift]>0;
  if(!bench&&!made&&!gift)return false;
- const k=bench?'etabli':made?v.c:v.gift,key=n+'_'+k;
+ const k=bench?'etabli':made||v.gift,key=(made?'piece':n)+'_'+k;
  if(arrivalOwner===S&&key===arrivalKey&&el.classList.contains('arrival'))return true;
  arrivalOwner=S;arrivalKey=key;el.style.animation='';el.classList.remove('top');el.classList.add('arrival');el.replaceChildren();
+ if(made){pieceChoice(el,k,null);return true}
  const owner=S,opts=del('div','opts'),add=(p,label,fn,cls,im)=>{
   const b=del('button',cls);b.type='button';if(im)b.append(pick(im));b.append(label);
   b.onclick=e=>{e.stopPropagation();if(S===owner&&arrivalReady()&&S.tuto===n&&arrivalKey===key)fn()};p.append(b)
  };
- el.append(del('div','',bench?'Trois bois réunis. Où veux-tu installer ton atelier ?':made?'Première création · +100 pièces':'Ton cadeau est dans le sac.'));
+ el.append(del('div','',bench?'Trois bois réunis. Où veux-tu installer ton atelier ?':'Ton cadeau est dans le sac.'));
  add(opts,bench?'Poser mon établi':'Poser · '+DECO[k][0],()=>arrivalPlace(k),'place')
  el.append(opts);
  if(gift)add(el,'Garder dans le sac',()=>{v.stowed=1;save();tutoShow()},'quiet');
  return true
 }
-function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||mode==='cin'||cine?.dream||dreamHush()||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||meetFace()||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
+function tutoShow(){welcomeHud();const el=$('tuto');tutoHint(false);if(!S||mode==='cin'||cine?.dream||dreamHush()||S.tuto===undefined||S.tuto>=9||!S.intro||D.on||meetFace()||S.city||S.isle||inShop()||S.tuto===4&&!!sheet||sheet==='craft'&&firstPiece()&&arrivalReady('craft')||['etoile','bric','maison'].includes(sheet)){el.hidden=true;return}el.hidden=false;
  if(S.vr?.arrival&&(phV||pmode||S.tuto===3&&fly.some(f=>f.dr?.un))){el.hidden=true;return}
  if(arrivalPanel(el))return;
  el.classList.remove('arrival');arrivalKey='';arrivalOwner=null;
@@ -11200,7 +11238,11 @@ $('cont').onclick=()=>{au();const sv=loadSave();if(sv)start(sv)};
 function start(st,title){$('load').hidden=false;$('title').hidden=true;setTimeout(()=>{try{S=st;P=null;TH=themeFor(S.ck,seasonOf(nowD(),S.ck));syncClock();mkIcons();$('icoin').src=IC.coin.toDataURL();$('istar').src=IC.star.toDataURL();
  wakeHome();buildWorld();outSpot(title);if(!S.wx||S.wx==='Neige'&&!TH.snow)pickWx();ensureDaily();compose();buildBar();buildHud2();if(title){mode='title';app.classList.add('tmode');ctxT=null;$('load').hidden=true;sync();STD.ready(titleShow);return}enter()}catch(e){bootFail(e,title)}},30)}
 /* entrer dans le jeu : si une autre fenêtre vient d'enregistrer, on repart de sa version */
-function takeOver(){try{if(!TFRESH&&localStorage.getItem(KEY)!==lastRaw||TFRESH&&localStorage.getItem(KEY)!==null){const v=loadSave();if(v)return start(v)}enter()}catch(e){bootFail(e,true)}}
+function takeOver(){try{if(localStorage.getItem(KEY)!==lastRaw||localStorage.getItem(WIPED)!==wipeSeen){
+ const v=loadSave();if(v)return start(v);
+ /* Une autre fenêtre a effacé la partie. Ne jamais réenregistrer le décor de l'écran titre. */
+ return location.reload()
+}enter()}catch(e){bootFail(e,true)}}
 function enter(){mode='play';returnStart();try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;outGo();sync();fond('#f0cf94');hudSoft();if(S.intro)checkAch();badge();clkT=0;invWarm();
  if(!S.intro){if(S.ha)intro();else if(S.isl)startTent();else return quickArrival()}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else{const a=S.vr,v=a?.arrival&&a.rv===2&&tutoDone()&&vils.find(q=>q.id===a.neighbor);toast(v&&S.day===a.metDay?v.name+' aimerait reparler du bourg de vos rêves.':`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
