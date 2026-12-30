@@ -893,6 +893,8 @@ button:disabled{cursor:default}
 @keyframes stdF{0%{transform:translateX(0.0000%)}17.79998%{transform:translateX(0.0000%)}17.80%{transform:translateX(-14.2857%)}20.32998%{transform:translateX(-14.2857%)}20.33%{transform:translateX(-28.5714%)}22.84998%{transform:translateX(-28.5714%)}22.85%{transform:translateX(-42.8571%)}25.37998%{transform:translateX(-42.8571%)}25.38%{transform:translateX(0.0000%)}27.89998%{transform:translateX(0.0000%)}27.90%{transform:translateX(-14.2857%)}30.42998%{transform:translateX(-14.2857%)}30.43%{transform:translateX(-28.5714%)}32.94998%{transform:translateX(-28.5714%)}32.95%{transform:translateX(-42.8571%)}35.47998%{transform:translateX(-42.8571%)}35.48%{transform:translateX(0.0000%)}38.00998%{transform:translateX(0.0000%)}38.01%{transform:translateX(-14.2857%)}40.27998%{transform:translateX(-14.2857%)}40.28%{transform:translateX(-57.1429%)}48.60998%{transform:translateX(-57.1429%)}48.61%{transform:translateX(-71.4286%)}52.77998%{transform:translateX(-71.4286%)}52.78%{transform:translateX(-85.7143%)}56.93998%{transform:translateX(-85.7143%)}56.94%{transform:translateX(-71.4286%)}61.10998%{transform:translateX(-71.4286%)}61.11%{transform:translateX(-85.7143%)}65.27998%{transform:translateX(-85.7143%)}65.28%{transform:translateX(-71.4286%)}69.43998%{transform:translateX(-71.4286%)}69.44%{transform:translateX(-57.1429%)}76.38998%{transform:translateX(-57.1429%)}76.39%{transform:translateX(-28.5714%)}78.90998%{transform:translateX(-28.5714%)}78.91%{transform:translateX(-42.8571%)}81.43998%{transform:translateX(-42.8571%)}81.44%{transform:translateX(0.0000%)}83.95998%{transform:translateX(0.0000%)}83.96%{transform:translateX(-14.2857%)}86.48998%{transform:translateX(-14.2857%)}86.49%{transform:translateX(-28.5714%)}89.01998%{transform:translateX(-28.5714%)}89.02%{transform:translateX(-42.8571%)}91.53998%{transform:translateX(-42.8571%)}91.54%{transform:translateX(0.0000%)}94.06998%{transform:translateX(0.0000%)}94.07%{transform:translateX(-14.2857%)}96.58998%{transform:translateX(-14.2857%)}96.59%{transform:translateX(-28.5714%)}100%{transform:translateX(-28.5714%)}}
 @media(prefers-reduced-motion:reduce){#std,#std::after,#std *{animation:none!important;transition:none!important}#std .x{opacity:.7}#std .pl{transform:translateX(-57.1429%)}}
 /* Le voile et l'écran de chargement couvrent tout : les noms de la barre du bas ont leur propre z-index. */
+#fade.porte{background:radial-gradient(ellipse at 50% 54%,#584052,#3a2c5c 76%)}
+#fade.porte::before,#fade.porte::after{display:none}
 #fade{z-index:48}#load{z-index:55}
 /* B11 — laisser le centre libre pendant la marche. */
 #zone,#app:where(:not(.edm,.phm)) #sheet[hidden]~#toast{
@@ -4265,22 +4267,56 @@ function sleep(){fade(()=>{if(S.min>=5*60)newDay();S.min=Math.max(TH.day[0],6)*6
 /* B9 — couvrir avant de changer de lieu, laisser le moteur peindre avant de révéler. */
 let veilAnim=null,viewAnim=null;
 RMq.addEventListener?.('change',e=>{if(e.matches){veilAnim?.cancel();viewAnim?.cancel()}});
+/* C15.3 — les portes gardent un voile uni. Le voyage conserve le ciel étoilé.
+   On prépare la pièce par petites tranches pendant la fermeture. */
+let passageFrame=null;
+function passage(mid,after,room='',voyage=false){
+ return fade(mid,after,false,{room,voyage})
+}
+function passageReady(){
+ return new Promise(resolve=>{
+  let raf;
+  const done=()=>{if(passageFrame!==done)return;passageFrame=null;cancelAnimationFrame(raf);resolve()};
+  passageFrame=done;
+  /* Secours si la boucle ne dessine pas (page superposée, par exemple). */
+  raf=requestAnimationFrame(()=>{raf=requestAnimationFrame(done)})
+ })
+}
+function passageArrive(){
+ P.mv=P.run=false;P.vx=P.vz=P.lx=P.lz=0;
+ cam.lx=cam.lz=0;cam.px=cam.pz=undefined;
+ [cam.x,cam.y]=camTarget();
+ if(!inShop()){zt=0;$('zone').style.opacity=0}
+ /* Le mélangeur existant fait le fondu, sans relancer la partition. */
+ AMB.sc=-1;if(ac)AMB.at=ac.currentTime
+}
 /* lent : l'arrivée dans le jeu depuis l'écran titre */
-async function fade(mid,after,lent){
+async function fade(mid,after,lent,route){
  if(fading)return;
  fading=true;P.goal=null;P.vx=P.vz=P.lx=P.lz=0;
+ let prep=0;
+ const door=route&&!route.voyage;
+ const warm=()=>{prep=0;if(!RM&&!shWarm([route.room],true))prep=requestAnimationFrame(warm)};
  const el=$('fade'),step=async opaque=>{
   el.style.opacity=opaque?'1':'0';
   if(!el.animate)return;
-  veilAnim=el.animate([{opacity:opaque?0:1},{opacity:opaque?1:0}],{duration:lent?opaque?450:850:opaque?160:200,easing:opaque?'ease-in':'ease-out'});
+  veilAnim=el.animate([{opacity:opaque?0:1},{opacity:opaque?1:0}],{duration:lent?opaque?450:850:door?opaque?140:170:opaque?160:200,easing:opaque?'ease-in':'ease-out'});
   try{await veilAnim.finished}catch(e){if(e.name!=='AbortError')throw e}finally{veilAnim=null}
  };
  try{
   el.classList.add('on');
+  if(route){
+   if(door)el.classList.add('porte');
+   if(joy.on&&!joy.moved)joyReset();
+   tapMark=null;hits=[];ctxT=null;
+   if(!RM&&route.room)prep=requestAnimationFrame(warm)
+  }
   if(!RM)await step(true);else await Promise.resolve();
+  if(prep){cancelAnimationFrame(prep);prep=0}
   fly.length=dust.length=prints.length=0;bagTarget=null;mid();
-  if(!RM){await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(!RM)await step(false)}
- }finally{el.style.opacity=0;el.classList.remove('on');fading=false}
+  if(route){hits=[];passageArrive()}
+  if(!RM){if(route)await passageReady();else await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));if(!RM)await step(false)}
+ }finally{if(prep)cancelAnimationFrame(prep);el.style.opacity=0;el.classList.remove('on','porte');fading=false}
  after&&after()
 }
 let morningMsg=[];
@@ -6142,8 +6178,8 @@ function galLife(project,o,t){
 function galGarl(W2S,t){const C=noelOn()?['#c8403c','#3f8a55','#ffd34a','#ffffff']:['#ff6a6a','#ffd34a','#7ac8ff','#9ae08a','#d08aff'];for(const z of[30.5,39.5]){const[ax,ay]=W2S(69.5,1.5,z),[bx,by]=W2S(74.5,1.5,z);const n=Math.round((bx-ax)/7);for(let i=0;i<=n;i++){const u=i/n,x=Math.round(ax+(bx-ax)*u),y=Math.round(ay+(by-ay)*u+Math.sin(u*Math.PI)*14+Math.sin(t*2+i)*.6);cx.fillStyle='#5a4a4a';cx.fillRect(x,y,7,1);if(i<n&&i%1===0){cx.fillStyle=C[i%C.length];cx.fillRect(x+1,y+1,5,2);cx.fillRect(x+2,y+3,3,2);cx.fillRect(x+3,y+5,1,1)}}}}
 const GAL_QUIET=new Set(['lampadaire','jardiniere','lampe_g','haie','massif','arbre_v']);
 const GAL_SIGN={shop_bric:[SHOP_B,'#6a3a1e','#ffe08a',1.92,.85,'Objets et déco'],shop_toit:[SHOP_T,'#1e4a6a','#dff4ff',2.8,.5,'Maisons, façades, sols'],shop_ferme:[SHOP_C+' · bientôt','#3f5a48','#f4ead6',1.72,1.45],arche:['Galerie de Bourg','#8a3a3a','#ffe9a8',2.05,.25]};
-function galEnter(){fade(()=>{S.city=1;P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4},()=>toast(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'))}
-function galExit(){fade(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6}P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
+function galEnter(){passage(()=>{S.city=1;P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI;P.dir=0;P.goal=null;},()=>toast(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'),'',true)}
+function galExit(){passage(()=>{S.city=0;{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6}P.face=0;P.dir=0;P.goal=null;},null,'',true)}
 const nightPrice=()=>{const h=hour();return h>=20||h<6};
 const pr=c=>Math.round(c*(nightPrice()?1.25:1));
 /* ===== Boutique : cosmétiques par rareté, garde-robe et apparence ===== */
@@ -7226,7 +7262,7 @@ function roomWalls(){const[w,d]=roomWD();const wp=WALLP[H().wp][1];const dx=RX+(
   /* montants de porte au bord des passages */for(const s of[a?-1:0,b?1:0])if(s)L.push(v?[0,0,s*.46,T+.08,.98,.08,wd]:[s*.46,0,0,.08,.98,T+.08,wd]);return L},BATM);
  for(const c of f[2])for(let i=c[2];i<=c[3];i++)if(!c[4].includes(i)){const[x,z]=c[0]==='v'?[RX+c[1],RZ+i]:[RX+i,RZ+c[1]];cliffs.push({x,z,s:pw(c[0]==='v'?1:0,c[4].includes(i-1)?1:0,c[4].includes(i+1)?1:0)})}if(f[3])cliffs.push({x:RX+f[3][0],z:RZ+f[3][1]+1,s:bake('stU',stairUp,{bat:3})});if(f[4])cliffs.push({x:RX+f[4][0],z:RZ+f[4][1]+1,s:bake('stD',stairDown,BATM)})}
 /* monter ou descendre : on marche sur l'escalier, l'écran passe au noir et on arrive devant l'autre escalier */
-function stairGo(up){const h=H(),to=(h.fl||0)+(up?1:-1);if(!HPLAN[h.lv][to])return;sfx.sel();fade(()=>{save();h.fl=to;buildWorld();S.inside=1;const f=flPlan(),s=up?f[4]:f[3];P.x=RX+s[0]+1;P.z=RZ+s[1]+2.5;P.face=0;P.dir=0;P.goal=null;cam.x=-1e4;save()},()=>toast(`${flPlan()[0]} · ${HOMES[h.lv][0]}`))}
+function stairGo(up){const h=H(),to=(h.fl||0)+(up?1:-1);if(!HPLAN[h.lv][to])return;sfx.sel();passage(()=>{save();h.fl=to;buildWorld();S.inside=1;const f=flPlan(),s=up?f[4]:f[3];P.x=RX+s[0]+1;P.z=RZ+s[1]+2.5;P.face=0;P.dir=0;P.goal=null;save()},()=>toast(`${flPlan()[0]} · ${HOMES[h.lv][0]}`))}
 function stairTick(){if(!S.inside||fading||cine)return;const i=ix(Math.floor(P.x),Math.floor(P.z));if(!STAIR.has(i)){stairLock=0;return}if(stairLock)return;stairLock=1;const f=flPlan(),c=f[3]&&Math.floor(P.x)-RX>=f[3][0]&&Math.floor(P.x)-RX<f[3][0]+2&&Math.floor(P.z)-RZ<f[3][1]+2;stairGo(!!c)}
 let stairLock=0;
 function floorPx(x,y,v){const f=H().floor,b=hex(FLOORS[f][1]);const sh=k=>b.map(c=>Math.max(0,Math.min(255,Math.round(c*k))));
@@ -7234,8 +7270,8 @@ function floorPx(x,y,v){const f=H().floor,b=hex(FLOORS[f][1]);const sh=k=>b.map(
  if(f===2||f===5){const cx2=Math.floor(x/16),cy2=Math.floor(y/11);if(x%16===0||y%11===0)return sh(.82);return sh((cx2+cy2)%2?.95:1.04)}
  if(f===4){const cy2=Math.floor(y/21);const o=cy2%2?16:0;if(y%21===0||(x+o)%32===0)return sh(.8);return sh(y%3?1:.96)}
  return sh(v<.4?.94:v<.7?1:1.04)}
-function homeEnter(){sfx.door();fade(()=>{if(H().fl){save();H().fl=0;buildWorld()}const[w,d]=roomWD();S.inside=1;P.x=RX+(w>>1)+.5;P.z=RZ+d-.7;P.face=Math.PI;P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(`${HOMES[H().lv][0]} · ${homeInfo(H().lv)} · bouton Modification pour placer tes meubles`)})}
-function homeExit(){sfx.door();fade(()=>{const[x,z,w,d]=homeFoot();S.inside=0;P.x=x+w/2;P.z=z+d+.6;P.face=0;P.dir=0;P.goal=null;cam.x=-1e4},null)}
+function homeEnter(){sfx.door();passage(()=>{if(H().fl){save();H().fl=0;buildWorld()}const[w,d]=roomWD();S.inside=1;P.x=RX+(w>>1)+.5;P.z=RZ+d-.7;P.face=Math.PI;P.dir=0;P.goal=null;for(const v of vils)v.tgt=null},()=>{toast(`${HOMES[H().lv][0]} · ${homeInfo(H().lv)} · bouton Modification pour placer tes meubles`)})}
+function homeExit(){sfx.door();passage(()=>{const[x,z,w,d]=homeFoot();S.inside=0;P.x=x+w/2;P.z=z+d+.6;P.face=0;P.dir=0;P.goal=null;},null)}
 /* ===== Cinématique d'agrandissement : le facteur Cheval arrive, bricole autour de la maison, et en quelques secondes elle est neuve et brillante ===== */
 /* le facteur Cheval : il a bâti tout seul son Palais idéal avec les pierres ramassées pendant ses tournées */
 const ARTI={name:'Le facteur Cheval',voice:420},ARTI_LOOK={hair:'#3a2a24',jacket:'#3a4a7a',pants:'#3a3a48',boots:'#3a2a24',fx:['g:lisse:#3a2a24','st:matelot:#3a4a7a:#c8403c','st:moustache:#3a2a24']};
@@ -7584,7 +7620,7 @@ const SH_FLOOR={
 const SHR={},SHG={};const shNight=()=>dark()>.45;
 function shKey(k){const h=H();if(k.startsWith('h:'))return[k,TH.ck,TH.season,TH.snow?1:0,shNight()?1:0].join('|');return[k,k==='toit'?'':shopK(k),TH.ck,TH.season,TH.snow?1:0,shNight()?1:0,noelOn()?1:0,k==='toit'?[h.lv,h.wall,h.roof]:''].join('|')}
 function shRoom(k){const key=shKey(k);if(SHR[k]&&SHR[k].key===key)return SHR[k];let G=SHG[k];if(!G||G.key!==key)G=SHG[k]={key,it:shGen(k,key)};let r;do r=G.it.next();while(!r.done);delete SHG[k];return SHR[k]=r.value}
-function shWarm(K=Object.keys(SH_DEF)){if(!S||fading||sheet)return;for(const k of K){const key=shKey(k);if(SHR[k]&&SHR[k].key===key)continue;if(!SHG[k]||SHG[k].key!==key)SHG[k]={key,it:shGen(k,key)};const t0=performance.now();let r;do r=SHG[k].it.next();while(!r.done&&performance.now()-t0<4);if(r.done){SHR[k]=r.value;delete SHG[k]}return}}
+function shWarm(K=Object.keys(SH_DEF),door=false){if(!S||fading&&!door||sheet)return true;for(const k of K){const key=shKey(k);if(SHR[k]&&SHR[k].key===key)continue;if(!SHG[k]||SHG[k].key!==key)SHG[k]={key,it:shGen(k,key)};const t0=performance.now();let r;do r=SHG[k].it.next();while(!r.done&&performance.now()-t0<(door?2:4));if(r.done){SHR[k]=r.value;delete SHG[k]}return r.done}return true}
 function* shGen(k,key){const D=SH_DEF[k]||hsDef(k),{w,d,wh}=D,W=w*TW+SHM*2,Hh=wh+d*TD+24,[c,g]=mk(W,Hh),nt=shNight();
  const R={k,key,w,d,wh,c,it:[],ent:[],sol:[],fx:[],lum:[],nt,X:x=>SHM+x*TW,Y:z=>wh+z*TD};
  /* sol */
@@ -7696,8 +7732,8 @@ function shOpen(tab,head){openSheet(tab);const B=$('sbody'),e=[...B.querySelecto
 
 /* ---- entrer, sortir, se déplacer ---- */
 const shBell=()=>{tone(1568,.18,'sine',.03);tone(2093,.3,'sine',.026,.09)};
-function shEnter(k){if(fading||SHI)return;shBell();fade(()=>{const R=shRoom(k);SHI={k,R,t:0,look:0,cd:3};R.kp=kpNew(R);P.x=SHX+R.w/2;P.z=SHZ+R.d-1.5;P.face=Math.PI;P.dir='up';P.goal=null;P.mv=false;cam.x=-1e4;shBanner(k);save()},()=>{if(inShop())kpHello(SHI.R.kp)})}
-function shLeave(){if(fading||!SHI)return;const k=SHI.k;if(SHI.h)sfx.door();shBell();fade(()=>{const[x,z]=shDoor(k);shOff();P.x=x;P.z=z+.85;P.face=0;P.dir='down';P.goal=null;P.mv=false;cam.x=-1e4;shLock=1;save()},null)}
+function shEnter(k){if(fading||SHI)return;shBell();passage(()=>{const R=shRoom(k);SHI={k,R,t:0,look:0,cd:3};R.kp=kpNew(R);P.x=SHX+R.w/2;P.z=SHZ+R.d-1.5;P.face=Math.PI;P.dir='up';P.goal=null;P.mv=false;shBanner(k);save()},()=>{if(inShop())kpHello(SHI.R.kp)},k)}
+function shLeave(){if(fading||!SHI)return;const k=SHI.k;if(SHI.h)sfx.door();else shBell();passage(()=>{const[x,z]=shDoor(k);shOff();P.x=x;P.z=z+.85;P.face=0;P.dir='down';P.goal=null;P.mv=false;shLock=1;save()},null)}
 function shBanner(k){const el=$('zone');el.textContent=SHI&&SHI.h?'Chez '+hsVil().name:SH_DEF[k].n;el.style.opacity=1;zt=2.2}
 /* appelé à chaque image : franchir la porte suffit. Le verrou évite de rentrer aussitôt après être sorti. */
 function shTick(dt,t){if(SHI&&!inShop())shOff();if(SHI&&SHI.h)return hsRoom(dt);if(S.inside)return;if(!S.city)return hsDoors(dt);
@@ -8328,7 +8364,7 @@ const hsE=v=>HSI[hsId(v)]||HSI.mirabelle,hsRes=v=>({v,get x(){return v.x-SHX},ge
 const shKp=()=>SHI?SHI.res||SHI.R.kp:null;
 
 /* ---- franchir la porte ---- */
-function hsEnter(v){if(fading||SHI)return;sfx.door();shBell();fade(()=>{const k=hsKey(v),R=shRoom(k);SHI={k,h:v.id,R,t:0,door:[v.home[0],v.home[1]-.55],res:hsRes(v)};P.x=SHX+R.w/2;P.z=SHZ+R.d-1.2;P.face=Math.PI;P.dir='up';P.goal=null;P.mv=false;cam.x=-1e4;hsPlace(v);shBanner(k);save()},()=>{const u=hsVil();if(!u)return;if(u.slp)return toast(`Chut… ${u.name} dort.`);const L=hsE(u).hi;u.face=Math.atan2(P.x-u.x,P.z-u.z);kpSay(SHI.res,L[Math.random()*L.length|0],3.6);if(!RM)anReact(u,'salut')})}
+function hsEnter(v){if(fading||SHI)return;sfx.door();passage(()=>{const k=hsKey(v),R=shRoom(k);SHI={k,h:v.id,R,t:0,door:[v.home[0],v.home[1]-.55],res:hsRes(v)};P.x=SHX+R.w/2;P.z=SHZ+R.d-1.2;P.face=Math.PI;P.dir='up';P.goal=null;P.mv=false;hsPlace(v);shBanner(k);save()},()=>{const u=hsVil();if(!u)return;if(u.slp)return toast(`Chut… ${u.name} dort.`);const L=hsE(u).hi;u.face=Math.atan2(P.x-u.x,P.z-u.z);kpSay(SHI.res,L[Math.random()*L.length|0],3.6);if(!RM)anReact(u,'salut')},hsKey(v))}
 /* le joueur n'est plus dans la pièce : l'habitant reprend sa journée */
 function shOff(){const v=hsVil();if(SHI.h)shLock=0;SHI=null;if(!v)return;v.hin=v.slp=v.hsay=v.up=0;v.hp=null;lifeDrop(v);v.x=v.home[0];v.z=v.home[1];v.in=1;v.ck=0;v.walkLine=null}
 /* pousser une porte suffit : la tienne, ou celle d'un habitant. S'il est sorti, un mot dit qu'il est dehors. */
@@ -8373,7 +8409,7 @@ addEventListener('blur',()=>{joyPause();save()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'){joyPause();save()}});addEventListener('pagehide',()=>{if(mode==='play')save()});
 function press(a){if((mode!=='play'&&mode!=='title')||fading||cine)return;if(D.on)return dlgInput(a);if(sheet){if(a==='b'){const bk=$('sbody').querySelector('.sback,.cbk');bk?bk.click():closeSheet()}return}if(dmode){if(a==='b')edEsc();return}if(fsh&&a==='a')return fishTap();if(pmode){if(a==='b')stopPaths();else if(a==='a'){const x=Math.floor(P.x+Math.sin(P.face||0)*.9),z=Math.floor(P.z+Math.cos(P.face||0)*.9);pathTap(x,z)}return}if(a==='a'&&ctxT&&!(performance.now()-D.closed<240))ctxAct(ctxT)}
 const joy={on:false,id:null,x0:0,y0:0,dx:0,dy:0,t0:0,moved:false};
-cv.addEventListener('pointerdown',e=>{au();if(mode!=='play')return;e.preventDefault();if(cine){if(!cine.out)return;HX.v=2.4}if(D.on){dlgTap();return}if(performance.now()-D.closed<240)return;if(sheet){closeSheet();return}if(FC.on)return fcDown(e);if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.x0=e.clientX;joy.y0=e.clientY;joy.dx=0;joy.dy=0;joy.t0=performance.now();joy.moved=false;joy.drag=null;joy.steering=false;try{cv.setPointerCapture(e.pointerId)}catch(_){joyReset();return}
+cv.addEventListener('pointerdown',e=>{au();if(mode!=='play'||fading)return;e.preventDefault();if(cine){if(!cine.out)return;HX.v=2.4}if(D.on){dlgTap();return}if(performance.now()-D.closed<240)return;if(sheet){closeSheet();return}if(FC.on)return fcDown(e);if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.x0=e.clientX;joy.y0=e.clientY;joy.dx=0;joy.dy=0;joy.t0=performance.now();joy.moved=false;joy.drag=null;joy.steering=false;try{cv.setPointerCapture(e.pointerId)}catch(_){joyReset();return}
  if(dmode&&dmode.k){const[px,py]=toCanvas(e.clientX,e.clientY);const wx=(px+cam.x)/TW,wz=(py+cam.y)/TD;const[w,d]=decoFootOf(dmode.k,dmode.r);if(wx>=dmode.x-.7&&wx<=dmode.x+w+.7&&wz>=dmode.z-1&&wz<=dmode.z+d+.7)joy.drag={ox:wx-dmode.x,oz:wz-dmode.z}}});
 cv.addEventListener('pointermove',e=>{if(FC.on)return fcMove(e);if(!joy.on||e.pointerId!==joy.id)return;if(joy.drag&&dmode&&dmode.k){const[px,py]=toCanvas(e.clientX,e.clientY);const nx=Math.round((px+cam.x)/TW-joy.drag.ox),nz=Math.round((py+cam.y)/TD-joy.drag.oz);if(nx!==dmode.x||nz!==dmode.z){dmode.x=nx;dmode.z=nz;updDeco()}if(Math.hypot(e.clientX-joy.x0,e.clientY-joy.y0)>6)joy.moved=true;return}let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const d=Math.hypot(dx,dy);if(d>10&&!joy.moved&&!dmode){joy.moved=true;const r=app.getBoundingClientRect();const j=$('joy');j.style.left=(joy.x0-r.left)+'px';j.style.top=(joy.y0-r.top)+'px';j.style.display='block';P.goal=null}
  if(joy.moved)joyAim(dx,dy,d)});
@@ -11120,7 +11156,7 @@ function titleShow(){resize();if(titre()){TIT.neuf();try{titleCast()}catch(e){co
  $('topt').onclick=e=>{e.stopPropagation();if(opening||sheet||D.on)return;au();sfx.sel();openSheet('opt')}}
 resize();mkIcons();
 let lt=performance.now(),saveT=0;
-let dwT=0;function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;testFill();const t=now/1000;try{update(dt,t);titleUpdate(dt,t);dwT+=dt;/* derrière une boutique ouverte, le monde se repeint 8 fois par seconde */if(!phV&&!(cine?.dream&&REVE.plein())&&mode!=='cin'&&mode!=='bal'&&!(mode==='play'&&dwT<.12&&SHOPX.includes(sheet))){draw(t,Math.min(.05,dwT));dwT=0}}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
+let dwT=0;function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;testFill();const t=now/1000;try{update(dt,t);titleUpdate(dt,t);dwT+=dt;/* derrière une boutique ouverte, le monde se repeint 8 fois par seconde */if(!phV&&!(cine?.dream&&REVE.plein())&&mode!=='cin'&&mode!=='bal'&&!(mode==='play'&&dwT<.12&&SHOPX.includes(sheet))){draw(t,Math.min(.05,dwT));dwT=0;passageFrame?.()}}catch(e){console.error(e)}if(mode==='play'){saveT+=dt;if(saveT>15){saveT=0;save()}}requestAnimationFrame(loop)}
 /* ===== cartes, habitants, Noël, neige, jauge ===== */
 const RAR=[null,['Commun','#b8c0cc',60],['Rare','#5aa8f0',28],['Épique','#b07af0',10],['Légendaire','#f6c040',2]];
 const PK={vente:'Ventes +{v} %',fruit:'Fruits vendus +{v} %',bois:'{v} % de chance de bois en double',xp:'Expérience +{v} %',defi:'Récompenses des défis +{v} %',rente:'+{v} pièces chaque matin',invit:'Invitations trouvées +{v} %',neige:'Boules de neige +{v} %'};
@@ -11664,7 +11700,7 @@ function carteTab(B,h3,p){const cur=S.inside?'bourg':curMap()==='ile'?'myst':cur
 function wmGo(k){wmSel=null;travel(k)}
 // un appui suffit : Bourg et Galerie partent tout de suite, l'Île mystère affiche ses tickets
 function wmPick(k,cur){if(fading)return;if(k==='fete'){if(!fiEv()){const n=fiNext();sfx.no();return toast(`L’île du mois dort encore. Elle ouvre le ${n.t} : ${n.e.n} !`,evIcon(n.e))}if(!tutoDone()){sfx.no();return toast('Termine d’abord ton installation : l’île du mois t’attendra.')}}if(k==='myst'){if(S.lv<3){sfx.no();return toast('L’Île mystère s’ouvre au niveau 3.')}wmSel='myst';sfx.sel();openSheet('carte');requestAnimationFrame(()=>{const w=document.querySelector('.wmi');if(w&&sheet==='carte')w.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})});return}if(k===cur&&!S.inside&&!SHI?.h)return toast('Tu es déjà ici.');sfx.sel();wmGo(k)}
-function travel(k,done){closeSheet();if(k===curMap()&&!S.inside&&S.isle!==2&&!(SHI&&SHI.h))return;fade(()=>{if(cove())for(const key of Object.keys(cove().used))if(S.cd[key]===Number.MAX_SAFE_INTEGER)delete S.cd[key];visClear();S.inside=0;S.city=k==='galerie'?1:0;S.isle=k==='ile'?1:k==='fete'?3:0;if(k==='fete')isleSet();if(k==='galerie'){P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI}else if(k==='ile'||k==='fete'){P.x=IDX;P.z=IDZ;P.face=Math.PI}else{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6;P.face=0}P.dir=0;P.goal=null;cam.x=-1e4;for(const v of vils)v.tgt=null},()=>{toast(k==='galerie'?(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'):k==='ile'?'Île des Brises · tout repousse chaque jour':k==='fete'&&fiM()?`Bienvenue ! ${fiM().host.name} t’attend sur la place.`:'Retour au Bourg');save();if(done)done()})}
+function travel(k,done){closeSheet();if(k===curMap()&&!S.inside&&S.isle!==2&&!(SHI&&SHI.h))return;passage(()=>{if(cove())for(const key of Object.keys(cove().used))if(S.cd[key]===Number.MAX_SAFE_INTEGER)delete S.cd[key];visClear();S.inside=0;S.city=k==='galerie'?1:0;S.isle=k==='ile'?1:k==='fete'?3:0;if(k==='fete')isleSet();if(k==='galerie'){P.x=GDX+1;P.z=GZ1-.8;P.face=Math.PI}else if(k==='ile'||k==='fete'){P.x=IDX;P.z=IDZ;P.face=Math.PI}else{const[x,z,w,d]=homeFoot();P.x=x+w/2;P.z=z+d+.6;P.face=0}P.dir=0;P.goal=null;for(const v of vils)v.tgt=null},()=>{toast(k==='galerie'?(dark()>.3?'La Galerie s’illumine le soir. Tarifs de nuit : +25 %':'Bienvenue à la Galerie de Bourg !'):k==='ile'?'Île des Brises · tout repousse chaque jour':k==='fete'&&fiM()?`Bienvenue ! ${fiM().host.name} t’attend sur la place.`:'Retour au Bourg');save();if(done)done()},'',true)}
 /* interface */
 /* Icône de l'évènement de Noël : petite scène de nuit (27×23), deux images pour la guirlande qui s'allume en alternance */
 const EVN_T=["........y........",".......yyy.......",".....yyyWyyy.....","......yyyyy......","......yYkYy......","......kwwsk......",".....kwwlgdk.....","....kwlgrggdk....","....kgagggbdk....",".....kwwlgdk.....","....kwwlgggdk....","...kwlgggbgddk...","..kwlgaggggrgdk..","..kggggggagggdk..","...kkwwlgggdkk...","..kwwlggbgggddk..",".kwlrggggggagddk.","kwlggggagggggbddk","kgbgggggggrggdddk",".kkkkkkkkkkkkkkk.","......kttTk......"];
