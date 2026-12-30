@@ -31,7 +31,10 @@ Règles à suivre pour tout nouveau graphisme ou écran.
 
 ## Interface
 - **Police** : Tiny5 (pixelisée, chiffres très lisibles) pour tout le texte ; Pixelify Sans réservée au logo.
-- **Formes** : coins arrondis, contour prune `#120c14` de 3 px, ombre portée plate de 3 px.
+- **Formes** : pièces dessinées pixel par pixel (`habillage.css`), coins entaillés en marches de 3 px, contour brun chaud, reflet crème en haut, épaisseur ambrée en bas, ombre violet froid d'un pixel. Ni coin arrondi lisse, ni halo, ni dégradé.
+- **Boutons** : miel pour l'action principale, papier pour les autres, brique pour ce qui efface ; jamais de vert. Appuyé, le bouton descend de son épaisseur (3 px).
+- **Pages** : une planche de bois en haut avec l'enseigne de la page, du papier crème dessous. La Boutique premium garde son velours bleu.
+- **Signes** (✕, ★, ✓, flèches) : dessinés sur la grille de Tiny5 ; jamais d'emoji ni de signe du téléphone.
 - **Zones** : haut = identité et monnaies ; droite = actions du moment (défis, événement) ; bas = navigation (Inventaire, Carte, Boutique).
 - **Une seule chose qui clignote à la fois** (tutoriel, alerte ou événement), jamais plusieurs.
 - **Thème des panneaux** : clair crème (fond `#fff6e2`, texte prune `#4a2e3a`, titres ambre `#c0761a`, contour `#5a3a28`), comme les pastilles du haut.
