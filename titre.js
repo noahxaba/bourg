@@ -14,7 +14,7 @@
      entrer(fin)    passage au jeu sans coupure : l'horizon se relève et la caméra rejoint le joueur, puis fin()
    Réduction des animations : une seule image fixe, ni glissement ni oiseau en vol. */
 window.TITRE=J=>{
-const{cx,cv,mk,mix,hex,clamp}=J,ease=u=>u*u*u*(u*(u*6-15)+10),TW=32,TD=21,B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const{cx,cv,mk,mix,hex,clamp}=J,ease=u=>u*u*(3-2*u),TW=32,TD=21,B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const R=(g,c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
 let k=1,spot=null,go=null,VW=0,VH=0,g1=0,hy0=0,Rd=1,hy=0,ext=0,rows=[],CX=0,CY=0,cx0=0,posed=false,BF,bg,MK,mg,SK,sg,skT=-9,skK='';
 
@@ -25,12 +25,23 @@ function cadre(X,Z){VW=J.VW;VH=J.VH;CX=X;CY=Z;g1=Math.round(VH*.52);hy0=Math.rou
  ext=hy<rows.length?Math.max(0,-rows[hy]):0;return ext}
 
 /* ---- le sol ---- */
-function fond(){const h=g1+ext;if(!BF||BF.width!==VW||BF.height<h)[BF,bg]=mk(VW,Math.max(h,g1+260));bg.globalCompositeOperation='copy';bg.drawImage(cv,0,0,VW,g1,0,ext,VW,g1);bg.globalCompositeOperation='source-over';
- /* pendant l'arrivée dans le jeu, il faut un peu de sol au nord de l'écran */if(ext){bg.save();bg.beginPath();bg.rect(0,0,VW,ext);bg.clip();R(bg,J.TH.water,0,0,VW,ext);bg.drawImage(J.GC,-CX,ext-CY-J.GC.pad);bg.restore()}
- cx.clearRect(0,0,VW,g1)}
+/* Pendant l'arrivée dans le jeu, le sol (terrain, herbe, mer, ombres) est peint d'avance, une fois, pour tout le trajet de la caméra (dalles), puis seulement déplacé : le refaire à chaque image hachait le mouvement. Eau et herbe sont prises à l'instant où l'on arrivera, pour que rien ne saute à la fin.
+   feuille() : où le jeu peint son sol en ce moment ; `pose` = une dalle en cours, `vide` = nulle part, le sol est déjà prêt */
+let pose=null,vide=null,FS=null,sx0=0,sy0=0;const NORD=260,DUREE=1.5;
+function dalles(t,a,b){const A=a.map(Math.round),B=b.map(Math.round),x0=Math.min(A[0],B[0]),y0=Math.min(A[1],B[1])-NORD,[c,g]=mk(VW+Math.abs(A[0]-B[0]),VH+NORD+Math.abs(A[1]-B[1]));
+ g.imageSmoothingEnabled=false;const vu=new Set();for(const[x,y]of[[A[0],y0],[B[0],y0],[A[0],B[1]],[B[0],A[1]],A,B]){const n=x+','+y;if(vu.has(n)&&(x!==B[0]||y!==B[1]))continue;vu.add(n);pose={x,y,g,f:0};g.save();g.translate(x-x0,y-y0);g.beginPath();g.rect(0,0,VW,VH);g.clip();try{J.peins(t)}finally{g.restore()}if(!pose.f)throw new Error('sol du titre');pose=null}
+ return{c,x0,y0,VW,VH}}
+const glisse=()=>!!(go&&go.sol&&!pose);
+function feuille(){if(pose)return pose.g;if(!glisse())return cx;if(go.sol.VW!==VW||go.sol.VH!==VH){go.sol=null;return cx}return(vide||(vide=mk(1,1)))[1]}
+/* rend vrai quand il n'y avait qu'une dalle à peindre */
+function fond(){if(pose){pose.f=1;return true}
+ if(glisse()){const o=go.sol;FS=o.c;sx0=CX-o.x0;sy0=CY-o.y0;cx.clearRect(0,0,VW,VH);cx.drawImage(FS,sx0,sy0+g1,VW,VH-g1,0,g1,VW,VH-g1);return false}
+ const h=g1+ext;if(!BF||BF.width!==VW||BF.height<h)[BF,bg]=mk(VW,Math.max(h,g1+NORD));bg.globalCompositeOperation='copy';bg.drawImage(cv,0,0,VW,g1,0,ext,VW,g1);bg.globalCompositeOperation='source-over';FS=BF;sx0=0;sy0=ext;
+ if(ext){bg.save();bg.beginPath();bg.rect(0,0,VW,ext);bg.clip();R(bg,J.TH.water,0,0,VW,ext);bg.drawImage(J.GC,-CX,ext-CY-J.GC.pad);bg.restore()}
+ cx.clearRect(0,0,VW,g1);return false}
 /* voile du lointain, seulement sur ce qui est déjà peint, jamais sur le ciel : fort au-delà de l'horizon, puis de moins en moins sur le sol qui s'approche */
 function voile(a,y,h){a*=k*(1-.55*pal().n);if(a<.01)return;cx.globalCompositeOperation='source-atop';cx.globalAlpha=a;R(cx,pal().hz,0,y,VW,h);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
-function poser(){posed=true;voile(.34,0,g1);for(let y=hy;y<g1;){const s=rows[y];let n=1;while(y+n<g1&&rows[y+n]===s+n)n++;cx.drawImage(BF,0,s+ext,VW,n,0,y,VW,n);y+=n}for(let i=0;i<14;i++)voile(.42*Math.pow(1-i/14,1.6),hy+i*6,6)}
+function poser(){posed=true;voile(.34,0,g1);for(let y=hy;y<g1;){const s=rows[y];let n=1;while(y+n<g1&&rows[y+n]===s+n)n++;cx.drawImage(FS,sx0,s+sy0,VW,n,0,y,VW,n);y+=n}for(let i=0;i<14;i++)voile(.42*Math.pow(1-i/14,1.6),hy+i*6,6)}
 function tour(g){if(!posed&&g>(hy<rows.length?rows[hy]:0))poser()}
 
 /* ---- couleurs du ciel : la même palette que la petite fenêtre et la page du ciel ---- */
@@ -101,7 +112,7 @@ const FG=[[-14,-66,0],[8,-44,1],[-26,-22,2],[36,-8,0]];let FC,fg;
 function avant(t){if(!posed)poser();const H=170;if(k>.02&&VH>560){if(!FC||FC.width!==VW)[FC,fg]=mk(VW,H);fg.globalCompositeOperation='source-over';fg.clearRect(0,0,VW,H);const d=(1-k)*150,px=(CX-cx0)*.4,e=Math.min(0,(VW-390)/2*0);
   for(const s of[0,1])for(const[x,y,v]of FG){const T=J.arbre((v+s)%3),X=Math.round((s?VW-x-6:x)-px+e),Z=Math.round(H+22+y+d);J.feuille(fg,T,X-T.ax,Z-T.ay,J.pli(X/TW,s*9+v,t)*1.2)}
   fg.globalCompositeOperation='source-atop';fg.globalAlpha=.4;R(fg,'#3a2c5c',0,0,VW,H);fg.globalAlpha=1;cx.drawImage(FC,0,VH-H)}
- const h=Math.max(1,hy+1);if(!MK||MK.width!==VW||MK.height<h)[MK,mg]=mk(VW,Math.max(h,hy0+2));mg.globalCompositeOperation='copy';mg.drawImage(cv,0,0,VW,h,0,0,VW,h);mg.globalCompositeOperation='source-over'}
+ const h=Math.max(1,hy+1);if(h<2)return;/* plus de ciel à l'écran */if(!MK||MK.width!==VW||MK.height<h)[MK,mg]=mk(VW,Math.max(h,hy0+2));mg.globalCompositeOperation='copy';mg.drawImage(cv,0,0,VW,h,0,0,VW,h);mg.globalCompositeOperation='source-over'}
 
 /* ---- un rouge-gorge se pose sur le logo, regarde autour de lui et repart ; jamais la nuit ni sous la pluie ---- */
 const OBP={o:'#4a2e3a',b:'#8f6c55',l:'#b08a6a',r:'#ea7448',w:'#fff0d8',k:'#2a1a2a',y:'#d8a050'},OB=[['...ooo......','..obbbo.....','.yrkbbbo....','..rrrbbboo..','..rrrlbbbbo.','..orrwlbbbbo','...owwwllooo','....oowwo...','.....y.y....'],['...ooo......','..obbbo.....','.yrkbbbo....','..rrrbbbo...','..rrrwbbbo..','...rrwwbbboo','....owwoobbo','.....oo..oo.'],['.....obbo...','....olbbo...','.oooolbbo...','obbbolbo....','yrkbbbbboo..','.rrrwbbbbboo','..orwwwooo..','....ooo.....']];
@@ -118,7 +129,11 @@ const teinte=()=>{const p=pal();return p.n>.05?`rgba(66,52,140,${(.17*p.n).toFix
 /* sans maison à soi, on regarde la maison d'habitant la mieux entourée : des arbres autour, un peu d'eau au loin, loin des bords */
 function lieu(){const f=J.maison();if(f)return[f[0]+f[2]/2,f[1]+f[3]];let best=-1e9,at=[29.5,33];for(const o of J.objs.values()){if(o.kind!=='bld'||!(o.hid||o.nid))continue;const x=o.x+o.w/2,z=o.z+o.d;let s=0;for(const q of J.objs.values()){const dx=Math.abs(q.x-x),dz=z-q.z;if(dx>7||dz<-5||dz>17)continue;s+=q.kind==='tree'?dz>0?1:.3:q.kind==='bld'?3:q.kind==='flower'||q.kind==='bush'?.4:0}s=Math.min(s,20)-Math.max(0,8-x)*3-Math.max(0,x-J.OW+8)*3-Math.max(0,14-z)*1.5;if(s>best){best=s;at=[x,z]}}return at}
 function vise(t){if(!spot)spot=lieu();const x=spot[0]*TW-VW/2+(J.RM?0:Math.sin(t*Math.PI*2/70)*1.7*TW),m=J.OW*TW-J.VW;cx0=clamp(spot[0]*TW-J.VW/2,0,Math.max(0,m));return[clamp(x,0,Math.max(0,m)),spot[1]*TD-Math.round(J.VH*.6)]}
-function cam(t){VW=J.VW;const a=vise(go?go.t0:t);if(!go){k=1;return a}if(go.a===undefined)go.a=t;const u=clamp((t-go.a)/1.7,0,1),e=ease(u),b=J.cible();k=1-e;if(u>=1&&!go.f){go.f=1;setTimeout(go.fin,0)}return[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]}
+/* l'arrivée avance au rythme des images : une image en retard n'est jamais rattrapée d'un bond */
+function cam(t){VW=J.VW;if(pose)return[pose.x,pose.y];const a=vise(go?go.t0:t);if(!go){k=1;return a}go.u=Math.min(1,(go.u||0)+(go.l===undefined?0:clamp(t-go.l,0,.04))/DUREE);go.l=t;const u=go.u,e=ease(u),b=go.b;k=1-e;if(u>=1&&!go.f){go.f=1;setTimeout(go.fin,0)}return[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]}
+function proche(t=0){VW=J.VW;VH=J.VH;const a=vise(t),b=J.cible();return Math.abs(a[0]-b[0])>VW*1.3||Math.abs(a[1]-b[1])>VH?null:[a,b]}
 /* rend faux quand le joueur est trop loin de l'endroit montré : le jeu garde alors son fondu */
-function entrer(t,fin){if(J.RM||go)return false;const a=vise(t),b=J.cible();if(Math.abs(a[0]-b[0])>J.VW*1.3||Math.abs(a[1]-b[1])>J.VH)return false;go={t0:t,fin};return true}
-return{cadre,Y,fond,tour,avant,ciel,cam,entrer,oiseau,teinte,lieu:()=>spot||(spot=lieu()),pal,calme,neuf(){ob={t:0,n:0,f:''};spot=null;go=null;k=1},get fin(){return go&&!go.f&&go.fin}}};
+function entrer(t,fin){if(J.RM||go)return false;const q=proche(t);if(!q)return false;const[a,b]=q;let sol=null;try{sol=dalles(t,a,b)}catch(e){pose=null;console.error(e);return false}go={t0:t,b,sol,fin};return true}
+/* une dalle à blanc pendant que l'écran titre attend : le nord de l'île et la vue d'arrivée sont déjà préparés quand on touche « Continuer » */
+let chT=0;function chauffe(dt,t){if(J.RM||go||chT<0||(chT+=dt)<1.4)return;chT=-1;try{const q=proche(t);if(q)dalles(t,...q)}catch(e){pose=null;console.error(e)}}
+return{cadre,Y,feuille,chauffe,fond,glisse,get dalle(){return !!pose},get avance(){return pose?DUREE:0},tour,avant,ciel,cam,entrer,oiseau,teinte,lieu:()=>spot||(spot=lieu()),pal,calme,neuf(){chT=0;ob={t:0,n:0,f:''};spot=null;go=null;k=1},get fin(){return go&&!go.f&&go.fin}}};

@@ -35,7 +35,7 @@ Copier `teaser-1.js` en `teaser-2.js` (plans, titres, durées) et `musique-tease
 
 ## Le film dans le jeu
 
-Le rêve du premier habitant (`reve.js`, à la racine) montre deux plans du teaser 1, tournés plus lentement et sans musique : le bourg qui grandit, puis la caméra qui recule sans coupure visible jusqu’à la vue d’ensemble. Le découpage est dans `tools/trailers/reve.js`. Pour refaire ses trois fichiers :
+Le rêve du premier habitant (`reve.js`, à la racine) montre deux plans du teaser 1, tournés plus lentement et sans musique : le bourg qui grandit, puis la caméra qui recule sans coupure visible jusqu’à la vue d’ensemble. Le découpage est dans `tools/trailers/reve.js`. Pour refaire ses fichiers (le film, sa première image, sa dernière, et les dix images fixes qui racontent le même rêve quand le film ne peut pas être lu, aux instants de `PAS` dans `reve.js`) :
 
 ```
 node tools/trailers/tourne.js reve
@@ -43,6 +43,7 @@ cd /tmp/teasers/reve
 ffmpeg -i jardins-image.mkv -i large-image.mkv -filter_complex "[0][1]xfade=duration=0.6:offset=4.5,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -an -c:v libx264 -preset slow -crf 30 -tune animation -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart film.mp4
 ffmpeg -sseof -0.05 -i film.mp4 -frames:v 1 -q:v 5 film.jpg
 ffmpeg -i film.mp4 -frames:v 1 -q:v 4 debut.jpg
+i=1; for t in 0.9 1.7 2.4 3.1 3.9 4.7 5.5 6.2 6.9 7.8; do ffmpeg -ss $t -i film.mp4 -frames:v 1 -vf scale=648:-1:flags=area -q:v 7 pas-$i.jpg; i=$((i+1)); done
 ```
 
 Les copier dans `reve/`, puis augmenter `CACHE` dans `reve.js`.
