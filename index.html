@@ -6861,7 +6861,7 @@ let renteN=0;function renteDay(){const rd=dayIdx(new Date());if((S.days||1)<2||!
 /* ===== Mémoire des habitants =====
    Ce dont chacun se souvient (cadeaux, choix, habitudes, absences, moments vécus ensemble, réussites du joueur) et le moment où ça lui revient. Les phrases sont dans souvenirs.js (MEM_T, une ligne par habitant).
    Tout est dans S.mem, une fiche par id d'habitant : g = cadeaux { objet: [combien, dernier jour] }, m = premier jour vécu sous la pluie, la neige, la nuit, chez lui, à la Galerie, h = heures des visites (une par jour, 5 tranches),
-   c = choix de BOURG_STORIES [A|B, jour], q = jour de sa demande personnelle, d0 = jour de la rencontre, n = S.days à la dernière discussion, u = jour où chaque souvenir a été dit, t = jour du dernier souvenir, bye = amitié gardée quand il quitte l'île.
+   c = choix de BOURG_STORIES [A|B, jour], q = jour de sa demande personnelle, d0 = jour de la rencontre, n = S.days à la dernière discussion, u = jour où chaque souvenir a été dit, t = jour du dernier souvenir, bye = amitié gardée quand il quitte l'île. piece = dernière décoration vue (jour, identifiant, modèle et place).
    S.mem['*'] = le joueur : rd = dernier vrai jour vu, gap et back = dernière longue absence et jour du retour, w = relevé des activités, hb = activité préférée, hl, rk, dx = déjà connu, ev = réussites à raconter.
    Un souvenir est la phrase d'accueil (memGreet) : un par jour et par habitant au plus. Rien n'est affiché ailleurs, et rien n'est donné ni retiré au joueur. */
 const memAgo=d=>isNum(d)&&d<=S.day?S.day-d:Infinity;/* une date du jeu avancée puis remise ne bloque rien */
@@ -6904,15 +6904,22 @@ function memGreet(v){const T=(window.MEM_T||{})[v.id];if(!T||!v.talk||!isNum(v.c
  if(r.t!==d){
   if(G.gap&&memAgo(G.back)<=3&&r.back!==G.back&&v.chat<=G.back-G.gap){r.back=G.back;r.n=S.days||1;return tell(G.gap>=14?'long':'abs',{j:G.gap})}
   if(new1&&memAgo(v.chat)>=8&&isNum(r.n)&&(S.days||1)-r.n>=4)return tell('ici');
+  /* Le lendemain ou dans la semaine, seul le témoin reconnaît l'exemplaire encore à sa place. */
+  if(r.piece){
+   const p=r.piece,age=memAgo(p.day);
+   if(age>7||!isNum(p.id)||!Object.hasOwn(DECO,p.k)||!decos.some(o=>o.id===p.id&&o.k===p.k&&o.x===p.x&&o.z===p.z))delete r.piece;
+   else if(age>=1&&T.piece&&!isNum(r.u.piece)){delete r.piece;return tell('piece',{i:DECO[p.k][0]})}
+  }
   const L=[],due=(k,cool,w,o,key=k)=>{if(T[k]&&memAgo(r.u[key])>=cool)L.push([k,o,key,w])},once=1e6;
   for(const k of memNow(v))if(memAgo(r.m[k])>=2&&isNum(r.m[k]))due(k,30,6);
-  for(const e of G.ev)if(isDict(e)&&memAgo(e.d)<=12&&v.chat<=e.d){const s=e.t==='prise'&&[...FISH,...BUGS].find(q=>q[0]===e.x),o=e.t==='maison'?{m:MEM_HOME[e.x]}:e.t==='rang'?{r:MEM_RANK[e.x]}:s?{p:memBeast(s)}:null;if(o)due(e.t,once,8,o,e.t+'_'+e.x)}
+  for(const e of G.ev)if(isDict(e)&&memAgo(e.d)<=12&&v.chat<=e.d){const s=e.t==='prise'&&[...FISH,...BUGS].find(q=>q[0]===e.x),o=e.t==='maison'&&e.x===H().lv?{m:MEM_HOME[e.x]}:e.t==='rang'&&e.x===rankI()?{r:MEM_RANK[e.x]}:s?{p:memBeast(s)}:null;if(o)due(e.t,once,8,o,e.t+'_'+e.x)}
   if(isNum(r.d0)){const a=memAgo(r.d0),q=[[365,'un an'],[100,'cent jours'],[30,'un mois']].find(x=>a>=x[0]&&a<x[0]+30);if(q)due('temps',once,8,{d:q[1]},'temps_'+q[0])}
   /* les autres souvenirs laissent passer au moins un jour entre deux */
   if(memAgo(r.t)>=2){
    if(Array.isArray(r.c)&&memAgo(r.c[1])>=5)due(r.c[0],once,4);if(r.q&&memAgo(r.q)>=4)due('quete',once,3);
-   const gs=Object.keys(r.g).filter(k=>RES[k]&&memAgo(r.g[k][1])>=4),f=gs.filter(k=>memFav(v,k)),a=gs.filter(k=>!memFav(v,k)&&(!v.likes.includes(k)||RES[k][1]>=60));
-   if(f.length)due('cher',40,3,{o:memObj(any(f))});if(a.length)due('autre',40,3,{o:memObj(any(a))});
+   const gs=Object.keys(r.g).filter(k=>RES[k]&&Array.isArray(r.g[k])&&isNum(r.g[k][1])&&r.g[k][1]<=d-4).sort((a,b)=>r.g[b][1]-r.g[a][1]);
+   const f=gs.find(k=>memFav(v,k)&&r.g[k][1]>(r.u.cher??-1)),a=gs.find(k=>!memFav(v,k)&&(!v.likes.includes(k)||RES[k][1]>=60)&&r.g[k][1]>(r.u.autre??-1));
+   if(f)due('cher',40,3,{o:memObj(f)});if(a)due('autre',40,3,{o:memObj(a)});
    const n=r.h.reduce((s,x)=>s+x,0),b=memBand();if(n>=6&&r.h[b]>=n*.6)due('heure',45,2,{h:MEM_H[b]});
    if(G.hb&&MEM_A[G.hb])due('gout',60,2,{a:MEM_A[G.hb][0]},'gout_'+G.hb)}
   if(L.length){let q=Math.random()*L.reduce((s,x)=>s+x[3],0);const x=L.find(y=>(q-=y[3])<0)||L[0];return tell(x[0],x[1],x[2])}
@@ -8680,7 +8687,8 @@ function startDeco(k,tab){if(!edHere()){sfx.no();return toast('Le mode Modificat
  if(pmode)stopPaths();if(dmode)stopDeco();if(k==='etabli')tuto(1);P.goal=null;joy.on=joy.moved=false;joy.dx=joy.dy=0;$('joy').style.display='none';
  dmode={ed:1,ch0:charm(),k:null,tab:tab==='path'&&!S.inside?'path':'obj',ps:0,sel:new Set(),grp:false,hand:null,un:[],re:[],back:0,q:'',find:false,f:'all',big:false};edRot=0;
  fcOpen(edHook);if(k)edNew(k);edUi();sync();if(k)edSee()}
-function stopDeco(){const edits=edOn()?dmode.un:null;if(phoOn())phoStop();if(dmode?.k==='__home')fcClose();if(edOn()){fcClose();edBack();save();if(!S.inside)edGain(dmode.ch0)}dmode=null;$('deco').hidden=true;app.classList.remove('edm','edc');sync();if(edits?.length)vieNotice(edits)}
+function stopDeco(){const edits=edOn()?dmode.un:null;if(phoOn())phoStop();if(dmode?.k==='__home')fcClose();if(edits){fcClose();edBack();if(!S.inside)edGain(dmode.ch0)}dmode=null;
+ try{if(edits?.length)vieNotice(edits)}finally{if(edits)save();$('deco').hidden=true;app.classList.remove('edm','edc');sync()}}
 function edSync(){const on=edOn();app.classList.toggle('edm',on);const h=!on||D.on||!!sheet;$('dpan').hidden=h;$('dtop').hidden=h}
 
 /* --- règles de pose --- */
@@ -10119,6 +10127,10 @@ function vieNotice(edits){
  }
  if(!v)return;
  noticeOwner=S;noticeUntil=t+22;
+ if(isNum(d.id)&&Object.hasOwn(DECO,d.k)){
+  const r=memOf(v);
+  if(!isNum(r.u.piece))r.piece={day:S.day,id:d.id,k:d.k,x:d.x,z:d.z}
+ }
  if(!RM){
   const a=anSt(v,t);a.piece={x,z,t};a.mi=null;a.nm=t+3;a.far=0
  }
