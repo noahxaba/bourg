@@ -6,6 +6,7 @@
      o = {app, tete() : [x, y] à l'écran, rm : mouvements réduits, bruit(nom), fin}
    REVE.plein() : la bulle cache tout l'écran (le jeu arrête de se peindre derrière).
    Le film reprend les deux plans du teaser où le bourg grandit (tools/trailers/reve.js). Il est muet : la musique de Bourg continue sans coupure pendant le rêve (demande de Noah). Pour le changer : remplacer reve/film.mp4 (H.264), debut.jpg (sa première image) et film.jpg (vue du bourg entier), puis ajuster DUREE et PAS, et augmenter CACHE.
+   Le film n'est jamais montré directement : chaque image est recopiée sur une toile (ec) seulement si elle est plus loin que la précédente (m.vu). Quoi que fasse le lecteur (blocage, retour au début, mémoire reprise par le téléphone), le rêve ne peut donc qu'avancer ou attendre. Ne jamais remettre une image d'avant m.vu.
    Sans le film (hors ligne, format refusé, économie d'énergie) ou s'il se bloque en route, douze images fixes (debut.jpg, pas-1.jpg à pas-10.jpg, film.jpg), installées avec le jeu, racontent le même rêve en entier. Elles sont tirées du film : les refaire avec lui (tools/trailers/LISEZMOI.md). */
 window.REVE=(()=>{
 const CACHE='bourg-film-3',DUREE=9.35,TENUE=1.4,PAS=[0,.9,1.7,2.4,3.1,3.9,4.7,5.5,6.2,6.9,7.8,9.1];/* TENUE : on contemple le bourg entier avant que la bulle se referme. PAS : instants du film montrés par debut.jpg, pas-1.jpg à pas-10.jpg et film.jpg */
@@ -44,7 +45,7 @@ async function prend(n){
  try{c=await caches.open(CACHE);r=await c.match(u)}catch{c=null}
  if(!r){r=await fetch(u);if(r.status!==200)throw new Error(n+' : '+r.status);if(c)try{await c.put(u,r.clone())}catch{/* plus de place : on le montre sans le garder */}}
  return r.blob()}
-function prep(){
+function prep(){vue(0);
  return job||(job=(async()=>{try{film=await prend('film.mp4');/* les films d'avant libèrent leur place */try{for(const n of await caches.keys())if(/^bourg-film-/.test(n)&&n!==CACHE)await caches.delete(n)}catch{}}catch(e){job=null/* on réessaiera */}})())}
 let vid=null,url='',rate=false,pris=false;
 /* le lecteur peut naître avant l'arrivée du film : ce qui compte pour l'iPhone, c'est qu'il ait reçu un appui */
@@ -57,7 +58,12 @@ function chauffe(){const v=vid;if(v&&url&&!(on&&on.parti))v.play().then(()=>{if(
 function amorce(la){/* la = on est déjà dans l'appui */
  prep();if(la&&!on){if(video())chauffe();else lecteur().play().catch(()=>{});return}if(pris)return;pris=true;const T=['touchend','pointerup','click','keydown'],go=()=>{if(on)return fin();const v=video()||lecteur();fin();if(url)chauffe();else v.play().catch(()=>{})},fin=()=>{for(const t of T)removeEventListener(t,go,true)};
  for(const t of T)addEventListener(t,go,true)}
-function range(){if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.remove()}if(url)URL.revokeObjectURL(url);vid=null;url='';rate=pris=false;film=job=null}
+function range(){if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.remove()}if(url)URL.revokeObjectURL(url);vid=null;url='';rate=pris=false;film=job=null;VUES.length=0}
+
+/* ---- les images fixes, prêtes à peindre ; chargées seulement quand on en a besoin (chacune pèse lourd dans la mémoire du téléphone) ---- */
+const VUES=[];
+function vue(i){if(VUES[i])return VUES[i];const V=VUES[i]={im:null,non:false},e=new Image();e.src='reve/'+(i?i<PAS.length-1?'pas-'+i:'film':'debut')+'.jpg';V.pret=(e.decode?e.decode():new Promise((a,b)=>{e.onload=a;e.onerror=b})).then(()=>V.im=e,()=>{V.non=true;return null});return V}
+const amorceImages=()=>{for(let i=1;i<PAS.length;i++)VUES[i]=null;if(VUES[0]?.non)VUES[0]=null;vue(0)};
 
 /* ---- la bulle : une couronne de nuages en gros pixels autour de l'image ---- */
 const PX=2,C={bord:'#5a3a28',ombre:'#d5c6ec',clair:'#fff6e2'},disques={};
@@ -88,19 +94,22 @@ function joue(o){
  if(on){o.fin&&o.fin();return}
  const app=o.app,el=document.createElement('div'),st=(e,c)=>{e.style.cssText=c;return e};
  st(el,'position:absolute;inset:0;z-index:48;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent');el.id='reve';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Le rêve du bourg : les chemins, la place et les jardins apparaissent, puis le bourg entier au soleil couchant');
- const nuit=st(document.createElement('div'),'position:absolute;inset:0;background:#3a2c5c;opacity:0'),box=st(document.createElement('div'),'position:absolute;left:0;top:0;overflow:hidden;background:#8fc27a;visibility:hidden'),CS='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%';
- /* la première image du film, posée devant lui jusqu'à ce qu'il avance vraiment */const deb=st(new Image(),CS+';z-index:1');deb.alt='';deb.src='reve/debut.jpg';
- /* tout le rêve en images fixes qui se fondent l'une dans l'autre : il est entier même si le film manque, tarde ou se bloque */const pas_=PAS.map((_,i)=>{const e=st(new Image(),CS+';opacity:0;z-index:2');e.alt='';e.src='reve/'+(i?i<PAS.length-1?'pas-'+i:'film':'debut')+'.jpg';return e});const cv=st(document.createElement('canvas'),'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none'),g=cv.getContext('2d');
+ amorceImages();const nuit=st(document.createElement('div'),'position:absolute;inset:0;background:#3a2c5c;opacity:0'),box=st(document.createElement('div'),'position:absolute;left:0;top:0;overflow:hidden;background:#8fc27a;visibility:hidden'),CS='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%';
+ /* la toile du rêve : elle garde la dernière image montrée tant qu'une plus avancée n'est pas prête */const ec=st(document.createElement('canvas'),CS+';z-index:1');ec.width=1080;ec.height=1920;const eg=ec.getContext('2d',{alpha:false});eg.fillStyle='#8fc27a';eg.fillRect(0,0,1080,1920);const peint=(im,a=1)=>{eg.globalAlpha=a;eg.drawImage(im,0,0,1080,1920);eg.globalAlpha=1};const cv=st(document.createElement('canvas'),'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none'),g=cv.getContext('2d');
  const bt=st(document.createElement('button'),"position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);min-height:44px;padding:0 14px;font:400 16px Tiny5,'Pixelify Sans',sans-serif;color:#4a2e3a;background:#fff6e2;border:3px solid #5a3a28;border-radius:12px;box-shadow:2px 2px 0 #3a2c5c;opacity:0;transition:opacity .2s");bt.type='button';bt.textContent='Passer';
- box.append(deb,...pas_);el.append(nuit,box,cv,bt);app.append(el);
+ box.append(ec);el.append(nuit,box,cv,bt);app.append(el);
  const m=on={ph:'nait',t:0,all:0,u:0,l:performance.now(),t0:performance.now(),sec:false,plein:false,vu:0,stop:false};
- const ecran=()=>{const v=video();if(v&&v.parentNode!==box)box.append(st(v,CS))};ecran();
+ const ecran=()=>{const v=video();if(v&&v.parentNode!==box)box.append(st(v,CS))};ecran();vue(0).pret.then(im=>{if(im&&on===m&&!m.vu&&!m.zi)peint(im)});
  const va=p=>{m.ph=p;m.t=0},bruit=n=>{try{o.bruit&&o.bruit(n)}catch{}};
  const pret=()=>!!vid&&!rate&&vid.readyState>=2&&!vid.seeking;
  /* sans film, ou s'il s'arrête en route : la suite du rêve, en images, à partir du même instant */
- const secours=()=>{if(m.sec)return;m.sec=true;m.zt=m.vu;m.z0=m.vu},vues=()=>{const T=m.zt||0,F=o.rm?.2:.32;pas_.forEach((e,i)=>{e.style.opacity=i&&PAS[i]<=m.z0||!i?1:cl((T-PAS[i]+F/2)/F)})};
- /* un film déjà vu ne repart pas du début : s'il se bloque, on réessaie, puis on referme la bulle */
- const repart=()=>vid.play().catch(()=>{if(on===m&&m.ph==='film'&&!m.vu&&!document.hidden)secours()});
+ const secours=()=>{if(m.sec)return;m.sec=true;m.zt=m.vu;/* la première image fixe est toujours plus loin que la dernière du film */m.zi=PAS.findIndex((t,i)=>i&&t>m.vu+.15);if(m.zi<0)m.zi=PAS.length;m.za=0;m.zw=0;if(vid)vid.pause()};
+ const vues=dt=>{const i=m.zi,F=o.rm?.2:.32;if(i>=PAS.length){m.zt+=dt;return}const V=vue(i);if(i+1<PAS.length)vue(i+1);
+  /* pas encore arrivée : on contemple ce qu'on voit, sans jamais revenir en arrière */if(!V.im&&!V.non&&(m.zw+=dt)<(m.zl?.4:3)){m.zt=Math.min(m.zt+dt,PAS[i]-F/2);return}
+  m.zt+=dt;if(!V.im){m.zi++;m.zw=0;m.zl=1;m.zt=Math.max(m.zt,PAS[i]);return}const a=cl((m.zt-PAS[i]+F/2)/F);if(a>m.za){peint(V.im,a>=1?1:(a-m.za)/(1-m.za));m.za=a}if(a>=1){m.zi++;m.za=m.zw=0;if(i<PAS.length-1)VUES[i]=null}};
+ /* un film déjà vu ne repart pas du début : s'il se bloque, on réessaie à l'endroit où il en était, puis on finit en images */
+ const repart=()=>{if(m.sec)return;if(m.vu&&vid.readyState&&!vid.seeking&&vid.currentTime<m.vu-.2)vid.currentTime=m.vu;vid.play().catch(()=>{if(on===m&&m.ph==='film'&&!m.vu&&!document.hidden)secours()})};
+ /* certains lecteurs rendent une image vide : on le voit une fois, au départ */const vide=()=>{const a=document.createElement('canvas');a.width=a.height=4;const q=a.getContext('2d');q.drawImage(vid,0,0,4,4);return q.getImageData(0,0,4,4).data.every((v,i)=>i%4===3||v<12)};
  const lance=()=>{m.parti=1;if(m.sec)return;if(vid.currentTime>.05)vid.currentTime=0;repart()};
  const fini=()=>{if(m.stop)return;m.stop=true;document.removeEventListener('visibilitychange',cache);removeEventListener('keydown',touche,true);el.remove();on=null;range();try{o.fin&&o.fin()}catch(e){console.error(e)}};
  const sort=()=>{if(m.ph==='rentre'||m.ph==='pop')return;bt.style.opacity=0;bt.disabled=true;if(vid)vid.pause();m.u0=m.u;if(m.u<.02){va('pop');bruit('pop')}else{va('rentre');bruit('rentre')}};
@@ -120,12 +129,14 @@ function joue(o){
    const q=cl((m.t-N.points)/(N.nait-N.points));s=o.rm?1:q<=0?0:1+(q<.7?q/.7*1.12-1:.12*(1-(q-.7)/.3));if(m.t>=N.flotte&&(pret()||m.sec||m.t>N.attend)){if(!pret())secours();va('grandit');bruit('grandit');bt.style.opacity=1}
   }else if(m.ph==='grandit'){m.u=o.rm?1:io(cl(m.t/N.grandit));if(m.t>=(o.rm?.05:N.grandit)){m.u=1;va('film');lance()}}
   else if(m.ph==='film'){
-   if(m.sec){m.zt+=dt;if(m.zt>=DUREE+TENUE)sort()}
+   if(m.sec){vues(dt);if(m.zi>=PAS.length&&m.zt>=DUREE+TENUE)sort()}
    else if(m.tenu){if((m.tenu+=dt)>TENUE)sort()}
-   else{const c=vid.currentTime;if(vid.ended||c>=DUREE){vid.pause();m.tenu=.001}else if(c>m.vu+.01&&!vid.seeking){if(!m.vu)deb.style.visibility='hidden';m.vu=c;m.fige=0}else{const f=m.fige||0;m.fige=f+dt;if(!m.vu){if(m.fige>3)secours()}else if(m.fige>1.6)secours();else if(Math.floor(m.fige)>Math.floor(f))repart()}}
+   else{const c=vid.currentTime,bon=vid.readyState>=2&&!vid.seeking;
+    if(bon&&c>m.vu+.004){if(!m.vu&&vide())secours();else{peint(vid);m.vu=c;m.fige=0}}
+    else{const f=m.fige||0;m.fige=f+dt;if(m.fige>(!m.vu?3:c<m.vu-.2?2.2:1.2))secours();else if(m.vu&&bon&&c<m.vu-.2||Math.floor(m.fige*2)>Math.floor(f*2))repart()}
+    if(!m.sec&&m.vu>=DUREE-.1){vid.pause();m.tenu=.001}}
   }else if(m.ph==='rentre'){m.u=o.rm?0:m.u0*(1-io(cl(m.t/N.rentre)));if(m.t>=(o.rm?.05:N.rentre)){m.u=0;va('pop');bruit('pop')}}
   else if(m.ph==='pop'){pop=cl(m.t/N.pop);s=1+pop*.18;if(m.t>=N.pop)return fini()}
-  if(m.sec)vues();
   m.plein=m.ph==='film';
   /* place de la bulle : près de la tête, puis tout l'écran */
   const[hx,hy]=o.tete(),u=m.u,w0=136*s,h0=106*s,fw=Math.min(W,H*9/16),fh=fw*16/9,flot=o.rm?0:Math.sin(m.all*2.1)*2.5*(1-u);
