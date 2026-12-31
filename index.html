@@ -684,7 +684,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #ppan{bottom:calc(env(safe-area-inset-bottom) + 8px);left:8px;right:8px;padding:8px;display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
 :is(#ptop,#ppan,#pfr,#pho,#pho *)[hidden]{display:none}
 :is(#ppan,#pho) .dc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}:is(#ppan,#pho) .dc::-webkit-scrollbar{display:none}:is(#ppan,#pho) .dc button{flex:none;min-height:40px;min-width:44px;padding:0 13px;font-size:15px;border-width:2px;border-radius:20px;white-space:nowrap;display:flex;align-items:center;gap:6px}:is(#ppan,#pho) .dc canvas{width:16px;height:16px;object-fit:contain}
-#ppan .dc:not([data-t=h]):not([data-t=c]),#pho .cen{justify-content:center}
+#pho .cen{justify-content:center}#ppan .dc{align-items:center}@media(max-width:359px){#ppan .pn .tb{font-size:13px}}@media(min-height:700px){#ppan .dc{min-height:72px}}#ppan .dc .tn canvas{width:22px;height:22px}#ppan .sep{flex:none;width:3px;height:26px;border-radius:2px;background:#e4c48a}#ppan .dc .pc{flex-direction:column;justify-content:flex-end;gap:3px;min-width:64px;padding:4px 8px 6px;border-radius:14px;font-size:13px;line-height:1}#ppan .dc .pc canvas{width:44px;height:44px;image-rendering:pixelated}#ppan .dc .vi canvas{width:52px;height:42px}
 #ppan .on,#pho .on{background:#ffd36b;border-color:#c0761a}
 #ppan .pn{display:grid;grid-template-columns:1fr 1fr 68px 1fr 1fr;gap:5px;align-items:center}#ppan .tb{min-height:44px;padding:0;font-size:15px;border-radius:12px}
 #ppan .shot{width:64px;height:64px;min-height:0;padding:0;justify-self:center;border-radius:50%;border:4px solid #5a3a28;background:#fffdf6;box-shadow:0 3px 0 #2a1a2a55;display:grid;place-items:center}#ppan .shot i{width:44px;height:44px;border-radius:50%;background:#e8505a;box-shadow:inset 3px 3px 0 #ff9a96,inset -3px -4px 0 #b8343f}
@@ -1953,7 +1953,9 @@ const FACE_AT={'0_0':[15,24,30,19,35],'0_1':[15,24,30,19,35],'0_2':[15,24,30,19,
  '3_9':[14,22,26,18,31],'3_11':[14,22,26,18,31],'3_8':[15,22,26,19,31],'3_10':[14,22,26,18,31],
  /* bras levés, puis marche : on sourit et on cligne aussi en saluant et en marchant */
  '5_9':[16,23,25,20,30],'6_2':[15,22,26,19,31],'6_3':[18,24,25,21,30],'6_4':[14,22,26,18,31],
- '1_0':[14,23,29,18,34],'1_1':[14,22,28,17,33],'1_2':[14,22,28,17,33],'1_3':[13,22,28,17,33],'1_9':[13,20,28,17,33],'1_10':[12,19,27,16,32],'1_11':[13,20,28,16,33],'1_12':[13,20,27,17,32]};FACE_AT.p_d=FACE_AT['3_9'];
+ '1_0':[14,23,29,18,34],'1_1':[14,22,28,17,33],'1_2':[14,22,28,17,33],'1_3':[13,22,28,17,33],'1_9':[13,20,28,17,33],'1_10':[12,19,27,16,32],'1_11':[13,20,28,16,33],'1_12':[13,20,27,17,32],
+ /* en pleine course (photo) */
+ '2_2':[14,22,27,17,32],'2_11':[13,21,26,17,31]};FACE_AT.p_d=FACE_AT['3_9'];
 const FACE_EYE={repos:['...','wdd','wdd','lll'],ferme:['...','sss','ddd','lll'],joie:['...','sds','dsd','lll'],mi:['...','sss','ddd','wdd'],grand:['ddd','wdw','wdw','sws'],triste:['s..','ssd','ddd','wdd'],bougon:['d..','sdd','wdd','lss'],
  bas:['...','sss','ddd','sdd'],haut:['sss','wdd','wdd','sww'],coeur:['...','rsr','rrr','srs'],gauche:['...','ddw','ddw','sll'],droite:['...','wdd','wdd','lls'],clin:['...','sds','dsd','lll'],doux:['...','sss','ddd','sws'],timide:['...','sss','ddd','sdd']};
 const FACE_MOUTH={sourire:['d..d','.dd.'],rire:['dddd','.rr.'],o:['.dd.','.dd.'],parle:['.dd.','.rr.'],plat:['.dd.','....'],moue:['.dd.','d..d'],baille:['.dd.','dddd','drrd','.dd.']};
@@ -7915,15 +7917,15 @@ function shCam(){const R=SHI.R,x0=SHX*TW-SHM,x1=x0+R.c.width,y0=SHZ*TD-R.wh,y1=y
 function shDraw(t,dt){const R=SHI.R,[tx,ty]=FC.on?fcTarget():shCam();camFollow(tx,ty,dt,FC.on,!cine&&!fading);const CX=Math.round(cam.x),CY=Math.round(cam.y),ox=SHX*TW-CX,oy=SHZ*TD-CY;
  cx.fillStyle='#1e1838';cx.fillRect(0,0,VW,VH);cx.drawImage(R.c,ox-SHM,oy-R.wh);const W2S=(x,y,z)=>[Math.round(x*TW-CX),Math.round(z*TD-y*TY-CY)],pt=(x,y,z)=>[Math.round(ox+x*TW),Math.round(oy+z*TD-y*TY)];
  for(const f of R.fx){if(f.t==='c')f.fn(ox,oy-R.wh,t);if(f.t==='fan'){const[a,y]=pt(.2,f.y,f.z),[b]=pt(R.w-.2,f.y,f.z),C=noelOn()?['#c8403c','#3f8a55','#ffd34a']:['#e86a6a','#ffd34a','#7ac8ff','#9ae08a'];for(let i=0;i*9<b-a;i++){const u=i*9/(b-a),yy=y+Math.round(Math.abs(Math.sin(u*Math.PI*3))*16);cx.fillStyle='#5a3a28';cx.fillRect(a+i*9,yy,9,1);cx.fillStyle=C[i%C.length];cx.fillRect(a+i*9+1,yy+1,7,2);cx.fillRect(a+i*9+2,yy+3,5,2);cx.fillRect(a+i*9+3,yy+5,3,2)}}}
- const L=[];for(const e of R.ent)L.push(e);if(!phoNo()){const p=playerEnt(t);L.push({pl:p,key:P.z-SHZ,x:P.x-SHX,z:P.z-SHZ})}if(R.kp)L.push({kp:R.kp,key:R.kp.z,x:R.kp.x,z:R.kp.z});const rv=hsVil();if(rv)L.push({rv,key:rv.z-SHZ+(rv.slp?1.25:rv.up?.4:0),x:rv.x-SHX,z:rv.z-SHZ});L.sort((a,b)=>a.key-b.key);
+ const L=[];for(const e of R.ent)L.push(e);if(!phoNo()){const p=playerEnt(t);L.push({pl:p,key:P.z-SHZ,x:P.x-SHX,z:P.z-SHZ})}if(R.kp)L.push({kp:R.kp,key:R.kp.z,x:R.kp.x,z:R.kp.z});const rv=hsVil(),mt=rv&&phoMate(rv,t);if(mt)L.push({...mt,key:mt.wz-SHZ,x:mt.wx-SHX,z:mt.wz-SHZ});else if(rv)L.push({rv,key:rv.z-SHZ+(rv.slp?1.25:rv.up?.4:0),x:rv.x-SHX,z:rv.z-SHZ});L.sort((a,b)=>a.key-b.key);
  cx.globalAlpha=.2;for(const e of L)if(e.s&&e.s.sh&&!e.up&&e.sh!==0){const[x,y]=pt(e.x,0,e.z);if(x>-140&&x<VW+140&&y>-140&&y<VH+140)cx.drawImage(e.s.sh.c,x-e.s.sh.ax,y-e.s.sh.ay)}cx.globalAlpha=1;
- cx.fillStyle='rgba(60,40,80,.24)';for(const e of L)if(e.pl||e.kp||e.rv&&!e.rv.slp&&!e.rv.up){const[x,y]=pt(e.x,0,e.z);cx.beginPath();cx.ellipse(x,y,e.kp?(R.k==='toit'?9:16):9,e.kp?4:3,0,0,7);cx.fill()}
+ cx.fillStyle='rgba(60,40,80,.24)';for(const e of L)if(e.pl||e.kp||e.mate||e.rv&&!e.rv.slp&&!e.rv.up){const[x,y]=pt(e.x,0,e.z);cx.beginPath();cx.ellipse(x,y,e.kp?(R.k==='toit'?9:16):9,e.kp?4:3,0,0,7);cx.fill()}
  for(const q of dust){if(q.t<0)continue;const[sx,sy]=W2S(q.x,0,q.z),a=1-q.t/.45;cx.fillStyle=`rgba(255,248,232,${.6*a})`;cx.beginPath();cx.arc(sx+q.dx*q.t*14,sy-q.t*6,1.5+q.t*6,0,7);cx.fill()}
  hits=[];for(const it of R.it)if(it.hr)hits.push({x:ox-SHM+it.hr[0],y:oy-R.wh+it.hr[1],w:it.hr[2],h:it.hr[3],it});
  const act=ctxT&&ctxT.shi&&!ctxT.shi.kp?ctxT.shi:null;
  let pv=null;const pvH=[];for(const e of L){const[x,y]=pt(e.x,0,e.z);if(e.pl){const p=e.pl,X=x-p.s.ax,Y=y-p.s.ay-p.bob;if(P.cos)cosAura(X,Y,p.s,t);breeze({s:p.s,sq:p.sq,an:p.an},X,Y,t);if(!phoOn())pv=[p.s,X,Y];continue}
   if(e.kp){const s=kpFrame(e.kp,t),X=x-s.ax,Y=y-s.ay;cx.drawImage(s.c,X,Y);hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,kp:1});if(R.k==='toit'&&!RM)kpSmoke(x+(s.ax>27?-3:3),y-90,t);continue}
-  if(e.fn){e.fn(x,y,t);continue}
+  if(e.fn){e.fn(x,y,t);continue}if(e.mate){breeze(e,x-e.s.ax,y-e.s.ay-e.bob,t);continue}
   if(e.rv){const v=e.rv;if(v.slp){const[a,b]=pt(hsE(v).lit[0],.62,hsE(v).lit[1]-.42);hsBed(v,a,b,t);hits.push({x:a-22,y:b-36,w:44,h:60,kp:1});continue}const a=vilAnim(v,t),s=a.s,X=x-s.ax,Y=y-s.ay-(a.bob||0)-(v.up||0);breeze({s,an:a,sq:a.sq},X,Y,t);hits.push({x:X,y:Y,w:s.w,h:s.h,sw:s.w,m:s.mask,kp:1});continue}
   if(x<-150||x>VW+150||y<-40||y>VH+170)continue;let s=e.s;
   if(e.draw==='pet'){const A=e.set();s=A.down[Math.floor(t*2.4+e.sd)%8]}
@@ -9085,19 +9087,43 @@ const reach=o=>o.kind2?.4:o.kind==='bld'?Math.max(o.w,o.d)/2+.9:o.kind==='log'?1
    Rangement : IndexedDB « bourg-album », jamais localStorage. L'album ne peut donc ni remplir ni abîmer la sauvegarde de la partie, qui ne retient que les réglages S.pho. */
 const PHO_F={p:['Portrait',3,4],c:['Carré',1,1],l:['Paysage',4,3]},PHO_MAX=150,PHO_MB=80;
 const PHO_FR=[['','Sans cadre'],['creme','Classique'],['hiver','Hiver'],['noel','Noël'],['printemps','Printemps'],['ete','Été'],['automne','Automne']];
-/* poses : [nom, image de secours, réglage pour anPose]. Les expressions n'apparaissent que si le moteur d'animations (anPose) est là. */
-const PHO_POSE=[['Naturel',null,{}],['Salut !',A=>A.joy[0],{occ:'saluer'}],['Hourra !',A=>A.joy[1],null],['Par ici',A=>A.joy[2],null],['En marche',A=>A.walk[2],null],['En course',A=>A.run[4],null],['Yeux fermés',A=>A.closed||A[0],{mood:'tendre'}],
- ['Assis',0,{occ:'assis'}],['Dodo',0,{occ:'dormir'}],['Lecture',0,{occ:'lire'}],['Goûter',0,{occ:'manger'}],['Danse',0,{occ:'danser'}],['Étoiles',0,{occ:'etoiles'}]];
-const PHO_MOOD=[['joie','Joyeux'],['rire','Mort de rire'],['tendre','Tendre'],['clin','Clin d’œil'],['surpris','Surpris'],['pense','Pensif'],['gene','Gêné'],['triste','Triste'],['bougon','Bougon'],['sommeil','Endormi']];
-const phoOn=()=>!!(dmode&&dmode.pho),phoNo=()=>phoOn()&&!!dmode.nohero,phoAn=()=>typeof anPose==='function';
+/* poses : n = nom, occ = occupation d'OCC (u = le meilleur passage du geste, le seul montré : une photo ne tombe jamais entre deux), k = pose de la planche, toujours de face (retournée si on se tourne à gauche),
+   mv = image de marche ou de course selon la direction, bob = hauteur du saut, eye / mouth = visage de la pose ; g = ce que font les voisins : une autre pose, 'vu' (ils regardent le héros), 'la' (ils regardent ce qu'il montre), sinon la même que lui. */
+const PHO_POSE=[{n:'Naturel',mouth:'sourire',g:'libre'},{n:'Salut !',k:'5_9',eye:'joie',mouth:'sourire'},{n:'Hourra !',k:'6_3',eye:'joie',mouth:'rire'},{n:'Saut !',k:'6_2',bob:9,eye:'joie',mouth:'rire'},{n:'Fier',k:'3_9',mouth:'sourire'},{n:'Par ici',k:'6_4',mouth:'sourire',g:'la'},{n:'Rêveur',k:'3_10',eye:'haut',mouth:'sourire',g:'vu'},
+ {n:'En marche',mv:{down:'1_1',up:'1_7',left:'1_10'},mouth:'sourire'},{n:'En course',mv:{down:'2_2',up:'2_7',left:'2_11'},mouth:'rire'},{n:'Assis',occ:'assis',u:[6.6,7.7]},{n:'Dodo',occ:'dormir',u:[5.1,8.6]},{n:'Danse',occ:'danser',u:[0,3.3]},{n:'Musique',occ:'musique',u:[0,4.8],g:'danse'},{n:'Photo',occ:'photographier',u:[1.7,2.8],g:'libre'},{n:'Lecture',occ:'lire',u:[7.3,8.3],g:'vu'},{n:'Goûter',occ:'manger',u:[2.5,3.3],g:'vu'},{n:'Étoiles',occ:'etoiles',u:[2.5,4.5]}];
+/* visages : [clé, nom, yeux, bouche] ; ils se posent sur n'importe quelle pose vue de face ou de côté */
+const PHO_MOOD=[['joie','Joyeux','joie','sourire'],['rire','Fou rire','joie','rire'],['ravi','Ravi','','rire'],['tendre','Tendre','doux','sourire'],['coeur','Amoureux','coeur','sourire'],['clin','Clin d’œil','clin','sourire'],['surpris','Surpris','grand','o'],['pense','Pensif','haut','plat'],['gene','Gêné','timide','plat'],['triste','Triste','triste','moue'],['bougon','Bougon','bougon','moue'],['sommeil','Endormi','ferme','o']];
+const phoOn=()=>!!(dmode&&dmode.pho),phoNo=()=>phoOn()&&!!dmode.nohero,phoEns=()=>phoOn()&&!!dmode.ens;
 const phoP=()=>S.pho||(S.pho={f:'p',fr:'',d:0,n:0});
 const phoTown=()=>(S.town||'').trim()||'Bourg';
 const phoPlace=()=>inShop()&&SHI.h?['s_'+SHI.k,'Chez '+hsVil().name]:inShop()?['s_'+SHI.k,{bric:SHOP_B,toit:SHOP_T}[SHI.k]||'Boutique']:S.inside?['m'+(H().fl||0),'Ma maison']:S.city?['g','Galerie de Bourg']:S.isle===3&&fiM()?['f',fiM().n]:S.isle?['i','Île mystère']:['b','Au bourg'];
 /* recréée au besoin : un changement de saison en plein cadrage refait le joueur */
 const phoPose=()=>P.pose||(P.pose={i:0,mood:'',dir:'down'});
-function phoPlayer(t){const q=phoPose(),e={key:P.z,wx:P.x,wz:P.z,pl:1,ch:1,bob:0,sq:0},p=PHO_POSE[q.i]||PHO_POSE[0],A=P.S[q.dir];
- if(phoAn()&&(q.mood||p[2]&&(p[2].occ||p[2].mood)||!p[1])){const a=anPose(P.S,{...p[2],...(q.mood?{mood:q.mood}:{}),dir:q.dir},t);return{...e,s:a.s,an:a,bob:a.bob||0}}
- return{...e,s:p[1]?p[1](A):A[Math.floor(t*2.6)%8]}}
+/* une silhouette en pose : le héros (me = 1) ou un voisin. m = visage choisi, prioritaire sur celui de la pose */
+function phoFig(A,p,m,dir,t,me=1,i=0){const R=anR(),M=PHO_MOOD.find(x=>x[0]===m);R.me=me;
+ if(p.occ){const O=OCC[p.occ],[a,b]=p.u;R.pr=O.pr||null;R.sit=O.sit||0;O.f(R,RM?(a+b)/2:a+(t+i*.37)%(b-a));if(R.turn)dir=R.turn}
+ if(p.eye)R.eye=p.eye;if(p.mouth)R.mouth=p.mouth;if(M){R.eye=M[2];R.mouth=M[3]}if(p.lk)R.lk=p.lk;
+ R.em=null;R.flash=0;R.bob=Math.round(p.bob||R.bob);R.sq=Math.round(R.sq);
+ const L=dir==='left'||dir==='right',mo=R.mouth+(me?'':'|m');
+ if(p.k){R.dir='down';R.s=A.f(p.k,dir==='left'?1:0,R.eye||(me?'':'repos'),mo);return R}
+ R.dir=dir;if(p.mv){R.s=A.f(p.mv[L?'left':dir],dir==='right'?1:0,dir==='up'?'':R.eye||(me?'':L?'gauche':'repos'),dir==='up'?'':mo);return R}
+ if(!R.eye&&R.lk)R.eye=R.lk<0?'gauche':'droite';anFrame(R,A,dir,t);return R}
+const phoP0=()=>PHO_POSE[phoPose().i]||PHO_POSE[0];
+function phoPlayer(t){const q=phoPose(),a=phoFig(P.S,phoP0(),q.mood,q.dir,t);return{key:P.z,wx:P.x,wz:P.z,pl:1,ch:1,sq:0,s:a.s,an:a,bob:a.bob}}
+
+/* --- photo de groupe : les voisins dehors au même endroit (ou l'habitant chez qui on est) viennent poser autour du héros. Rien que du dessin : leur vraie place et leur journée ne changent pas --- */
+const PHO_SPOT=[[-1.2,-.14],[1.2,-.14],[-.64,-1.16],[.66,-1.16],[-1.98,-1.02],[1.98,-1.02],[-2.35,.12],[2.35,.12],[-1.1,.86],[1.1,.86]],PHO_LIBRE=[{k:'3_9',eye:'joie',mouth:'sourire'},{k:'5_9',eye:'joie',mouth:'rire'},{mouth:'sourire'},{eye:'clin',mouth:'sourire'}];
+function phoGang(){if(S.isle)return[];const L=inShop()?[hsVil()].filter(v=>v&&!v.slp):S.inside?[]:vils.filter(v=>v.out&&v.S&&!!v.gal===!!S.city);
+ L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));const Q=PHO_SPOT.filter(([x,z])=>free(P.x+x,P.z+z)),t=performance.now()/1000;return L.slice(0,6).map((v,i)=>Q[i]&&{v,i,at:Q[i],t:t+i*.09}).filter(Boolean)}
+function phoMate(v,t){const G=phoEns()&&dmode.ens.find(g=>g.v===v);if(!G)return null;const[x,z]=G.at,sd=x<0?-1:1,u=RM?1:clamp((t-G.t)/.55,0,1),q=phoPose(),p=phoP0(),A=v.S;let a;
+ if(u<1){a=anR();a.dir=sd<0?'right':'left';a.s=A[a.dir].walk[Math.floor(Math.max(0,t-G.t)*13)%8]}
+ else{const g=p.g,me=dmode.nohero,f=g==='libre'||me&&g==='vu'?PHO_LIBRE[(G.i+v.id.length)%4]:g==='danse'?PHO_POSE.find(o=>o.occ==='danser'):g==='vu'?{mouth:'sourire',lk:-sd}:g==='la'?{eye:'grand',mouth:'o',lk:q.dir==='left'?-1:1}:p;a=phoFig(A,f,q.mood,f===p&&!p.k&&q.dir!=='down'?q.dir:p.k&&f===p&&sd>0?'left':'down',t,0,G.i+1)}
+ return{key:P.z+z,s:a.s,an:a,bob:a.bob,wx:P.x+x+sd*(1-u)*(1-u)*2.2,wz:P.z+z,ch:1,mate:1}}
+function phoTogether(){if(dmode.ens){dmode.ens=null;return}const L=phoGang();if(!L.length){sfx.no();return toast('Personne d’autre ici pour le moment.')}dmode.ens=L;phoPlan(1)}
+
+/* --- plans : ce que l'on voit autour du sujet, du portrait à la vue large. Le sujet se place un peu sous le milieu, jamais collé au bord --- */
+const PHO_PLAN=[['Gros plan',112,.2],['Plan moyen',196,.13],['Vue large',340,.1]];
+function phoPlan(i){const R=dmode.r;if(!R)return;const[,w,k]=PHO_PLAN[i],e=fcStep(),in_=S.inside||inShop(),z=fcClampZ(Math.max(e,Math.round(Math.min(R.w,R.h)/w/e)*e,in_&&i===2?0:e)),p=phoP(),h=R.h/z;FC.vx=FC.vy=FC.zt=0;dmode.go=[P.x*TW,P.z*TD-h*(k-(p.n||p.d?.05:0)),z]}
 
 /* --- le viseur --- */
 function phoBox(){if(inShop()){const R=SHI.R,x=SHX*TW-SHM,y=SHZ*TD-R.wh;return[x,y,x+R.c.width,y+R.c.height]}
@@ -9107,8 +9133,6 @@ function phoBox(){if(inShop()){const R=SHI.R,x=SHX*TW-SHM,y=SHZ*TD-R.wh;return[x
 const phoHook={min:.4,box:phoBox,fit:()=>!!S.inside||inShop(),pad(){const R=dmode.r,r=fcR();return R?[R.x,R.y,r.width-R.x-R.w,r.height-R.y-R.h]:[0,0,0,0]},
  tap(){if(dmode.clean)phoClean(false)},
  tick(dt){const g=dmode.go;if(!g)return;if(FC.g||FC.vx||FC.vy||g[3]&&g[3]!==FC.z){dmode.go=null;return}const[x,y]=phoAim(g[0],g[1]),k=RM?1:1-Math.exp(-dt*9);if(g[2]){FC.z+=(g[2]-FC.z)*k;if(Math.abs(g[2]-FC.z)<.004)FC.z=g[2];g[3]=FC.z}FC.x+=(x-FC.x)*k;FC.y+=(y-FC.y)*k;if(k===1||Math.hypot(x-FC.x,y-FC.y)<.6&&(!g[2]||FC.z===g[2]))dmode.go=null}};
-/* zoom d'arrivée : taille normale, ou un peu plus si la pièce ne remplit pas le cadre */
-function phoZ0(){const b=phoBox(),R=dmode.r;return clamp(Math.max(R.w/(b[2]-b[0]),R.h/(b[3]-b[1])),1,3)}
 /* position de caméra qui met ce point du monde au milieu du cadre, et l'inverse */
 function phoOff(){const R=dmode.r,r=fcR();return R?[R.x+R.w/2-r.width/2,R.y+R.h/2-r.height/2]:[0,0]}
 function phoAim(x,y){const[a,b]=phoOff();return[x-a/FC.z,y-b/FC.z]}
@@ -9119,7 +9143,7 @@ function phoLayout(){if(!phoOn())return;const r=fcR(),top=$('ptop').getBoundingC
 function phoOver(){const R=dmode.r,c=$('pfc'),p=phoP();c.width=R.w*3;c.height=R.h*3;phoDress(c.getContext('2d'),c.width,c.height,{f:p.f,fr:p.fr,d:p.d,n:p.n,town:phoTown(),t:nowD().getTime()})}
 function phoStart(){if(mode!=='play'||D.on||fading||cine||!S.intro)return;if(fsh||fishing){sfx.no();return toast('Termine d’abord ta pêche.')}
  if(!phoFrOk(phoP().fr))phoP().fr='';if(pmode)stopPaths();if(dmode)stopDeco();if(sheet)closeSheet();P.goal=null;joy.on=joy.moved=false;joy.dx=joy.dy=0;$('joy').style.display='none';P.mv=false;P.vx=P.vz=0;
- dmode={pho:1,tab:'f',r:null,nohero:false,go:null};P.pose=null;fcOpen(phoHook);sync();phoUi();dmode.go=[P.x*TW,P.z*TD-22,phoZ0()]}
+ dmode={pho:1,tab:'f',r:null,nohero:false,go:null};P.pose=null;fcOpen(phoHook);sync();phoUi();phoPlan(1)}
 const phoFrOk=k=>PHO_FR.some(f=>f[0]===k);
 function phoStop(){phoShut();if(P)P.pose=null;fcClose();app.classList.remove('phc')}
 function phoSync(){const on=phoOn();app.classList.toggle('phm',on);const h=!on||D.on||!!sheet;for(const k of['ptop','ppan','pfr'])$(k).hidden=h;$('pho').hidden=h||!phV}
@@ -9128,18 +9152,21 @@ function phoClean(v){dmode.clean=v;app.classList.toggle('phc',v);if(v)toast('Tou
 /* tout ce qui dépasse du lieu (vide, autres lieux de la carte) est caché ; le cadre, lui, reste toujours à l'intérieur */
 function phoMask(W2S){const b=phoBox(),[ax,ay]=W2S(b[0]/TW,0,b[1]/TD),[bx,by]=W2S(b[2]/TW,0,b[3]/TD);cx.fillStyle='#1e1838';if(ay>0)cx.fillRect(0,0,VW,ay);if(by<VH)cx.fillRect(0,by,VW,VH-by);if(ax>0)cx.fillRect(0,0,ax,VH);if(bx<VW)cx.fillRect(bx,0,VW-bx,VH)}
 const phoChip=(l,on,fn)=>edBtn(null,l,()=>{fn();sfx.sel();save();phoUi()},{on});
+/* petite vignette du héros dans sa pose, ou de son seul visage (deux fois plus grand) */
+function phoMini(o,m,dir,vis){const W=vis?26:44,H=vis?21:44,[c,g]=mk(W,H),a=phoFig(P.S,o,m,dir,0),s=a.s,b=cx;cx=g;try{if(vis){const[y,x]=s.hk;g.drawImage(s.c,(W>>1)-x,H-3-y)}else anDraw(s,a,(W>>1)-s.ax,H-3-s.ay-Math.min(4,a.bob),0,0)}finally{cx=b}return c}
+const phoCard1=(l,c,on,fn)=>{const b=phoChip(l,on,fn);b.classList.add('pc');if(c.width===26)b.classList.add('vi');b.prepend(c);return b};
 function phoUi(){if(!phoOn())return;const p=phoP(),T=$('ptop'),B=$('ppan'),old=B.querySelector('.dc'),sx=old&&old.dataset.t===dmode.tab?old.scrollLeft:0;
- T.replaceChildren(edBtn(null,'Terminer',()=>{sfx.sel();stopDeco()},{c:'end'}),edBtn('hero','Revenir sur mon personnage',()=>{sfx.sel();dmode.go=[P.x*TW,P.z*TD-22,phoZ0()];FC.vx=FC.vy=0},{ico:1}),edBtn('eye','Voir sans l’interface',()=>phoClean(true),{ico:1}),edBtn('album','Album',()=>{sfx.sel();phoShow(phoAlbum)},{c:'alb'}));
- const C=edEl('div','dc');C.dataset.t=dmode.tab;
- if(dmode.tab==='f')for(const k in PHO_F)C.append(phoChip(PHO_F[k][0],p.f===k,()=>p.f=k));
- if(dmode.tab==='c')C.append(...phoFrames().map(([k,n])=>phoChip(n,p.fr===k,()=>p.fr=k)));
- if(dmode.tab==='t')C.append(phoChip('Nom du village',!!p.n,()=>p.n=p.n?0:1),phoChip('Date',!!p.d,()=>p.d=p.d?0:1));
- if(dmode.tab==='h'){C.append(phoChip(dmode.nohero?'Héros masqué':'Masquer',dmode.nohero,()=>dmode.nohero=!dmode.nohero));
-  if(!dmode.nohero){const q=phoPose(),D4=['down','left','up','right'];C.append(edBtn('turn','Tourner',()=>{q.dir=D4[(D4.indexOf(q.dir)+1)%4];sfx.sel()},{c:'tn'}));
-   PHO_POSE.forEach(([n,f],i)=>{if(f===0&&!phoAn()||n==='Yeux fermés'&&(phoAn()||!P.S.down.closed))return;C.append(phoChip(n,q.i===i&&(i>0||!q.mood),()=>{q.i=i;if(!i)q.mood='';if(n==='Yeux fermés')q.dir='down'}))});
-   if(phoAn())for(const[k,n]of PHO_MOOD)C.append(phoChip(n,q.mood===k,()=>{q.mood=q.mood===k?'':k;if(q.dir==='up')q.dir='down'}))}}
+ T.replaceChildren(edBtn(null,'Terminer',()=>{sfx.sel();stopDeco()},{c:'end'}),edBtn('hero','Revenir sur mon personnage',()=>{sfx.sel();phoPlan(1)},{ico:1}),edBtn('eye','Voir sans l’interface',()=>phoClean(true),{ico:1}),edBtn('album','Album',()=>{sfx.sel();phoShow(phoAlbum)},{c:'alb'}));
+ const C=edEl('div','dc');C.dataset.t=dmode.tab;const sep=()=>edEl('i','sep');
+ if(dmode.tab==='f'){for(const k in PHO_F)C.append(phoChip(PHO_F[k][0],p.f===k,()=>p.f=k));C.append(sep(),...PHO_PLAN.map(([n],i)=>edBtn(null,n,()=>{sfx.sel();phoPlan(i)})))}
+ if(dmode.tab==='c')C.append(phoChip('Nom',!!p.n,()=>p.n=p.n?0:1),phoChip('Date',!!p.d,()=>p.d=p.d?0:1),sep(),...phoFrames().map(([k,n])=>phoChip(n,p.fr===k,()=>p.fr=k)));
+ const q=phoPose();
+ if(dmode.tab==='h'){C.append(phoChip('Ensemble',!!dmode.ens,phoTogether));const hid=phoChip(dmode.nohero?'Héros masqué':'Masquer le héros',dmode.nohero,()=>dmode.nohero=!dmode.nohero);
+  if(!dmode.nohero||dmode.ens){const D4=['down','left','up','right'];C.append(edBtn('turn','Tourner',()=>{let i=D4.indexOf(q.dir);do i=(i+1)%4;while(phoP0().k&&i===2);q.dir=D4[i];sfx.sel();phoUi()},{c:'tn',ico:1}),sep());
+   PHO_POSE.forEach((o,i)=>C.append(phoCard1(o.n,phoMini(o,q.mood,q.dir),q.i===i,()=>{q.i=i;if(o.k&&q.dir==='up')q.dir='down'})),sep())}C.append(hid)}
+ if(dmode.tab==='v')for(const[k,n]of[['','De la pose'],...PHO_MOOD])C.append(phoCard1(n,phoMini(phoP0(),k,q.dir==='up'?'down':q.dir,1),q.mood===k,()=>{q.mood=k;if(q.dir==='up')q.dir='down'}));
  const tab=(k,l)=>edBtn(null,l,()=>{dmode.tab=k;sfx.sel();phoUi()},{on:dmode.tab===k,c:'tb'}),sh=edEl('button','shot');sh.setAttribute('aria-label','Prendre la photo');sh.append(edEl('i'));sh.onclick=e=>{e.stopPropagation();au();phoShot()};
- const N=edEl('div','pn');N.append(tab('f','Format'),tab('c','Cadre'),sh,tab('t','Texte'),tab('h','Héros'));B.replaceChildren(C,N);C.scrollLeft=sx;phoLayout()}
+ const N=edEl('div','pn');N.append(tab('f','Format'),tab('c','Cadre'),sh,tab('h','Pose'),tab('v','Visage'));B.replaceChildren(C,N);C.scrollLeft=sx;phoLayout()}
 /* les cadres de la saison en cours d'abord */
 function phoFrames(){const s=TH.season,o=k=>k===''?0:k==='creme'?1:k===s||k==='noel'&&noelOn()?2:3;return PHO_FR.slice().sort((a,b)=>o(a[0])-o(b[0]))}
 addEventListener('resize',()=>{if(phoOn())setTimeout(phoLayout,90)});
@@ -11249,7 +11276,7 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  if(!GBk&&!S.inside)for(const d of decos)if(!seenO.has(d)&&(grdSeen(d,CXr,CYr)||tiX&&grdSeen(d,CXr,CYr-tiX))){const[sw,sd]=GRAND[d.k].f;L.push({key:d.z+sd,s:grdNow(d,t),wx:d.x+sw/2,wz:d.z+sd/2,o:d})}
  for(const d of decos)if(d.k==='dalles'&&!d.lift&&onFl(d)&&d.x>=x0-1&&d.x<=x1&&d.z>=z0-1&&d.z<=z1){const[sx,sy]=W2S(d.x+.5,0,d.z+.5);cx.drawImage(d.s.c,sx-d.s.ax,sy-d.s.ay)}
  if(!GBk)for(const c of cliffs)if(c.x>=x0-1&&c.x<=x1&&c.z>=z0-1&&c.z<=z1+3)L.push({key:c.z+.98,s:c.sn&&roomSun().day<.3?c.sn:c.s,wx:c.x+.5,wz:c.z+.5,cl:1});
- mboxEnt(L,t);galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob});vieThing(L,v,t)}
+ mboxEnt(L,t);galDraw(L,t);for(const v of vils)if(v.out&&!!v.gal===!!GBk){const G=phoMate(v,t);if(G){L.push(G);continue}const a=vilAnim(v,t);L.push({key:v.z,s:a.s,an:a,wx:v.x,wz:v.z,npc:v,ch:1,bob:a.bob});vieThing(L,v,t)}
  if(!phoNo()&&!grdRide()){const e=HX?outEnt(t):playerEnt(t);if(e)L.push(e)}
  petDraw(L,t);friDraw(L,t);cineDraw(L,t);satEnt(L,t);
  if(!GBk&&!TI?.dalle)vivDo('ents',L,t,dt);
@@ -11323,7 +11350,7 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  if(zoneAt(Math.floor(P.x),Math.floor(P.z))==='clairiere'&&dk>.4){cx.fillStyle='#d8ff6a';for(let i=0;i<14;i++){const p=parts[i];cx.globalAlpha=.5+.5*Math.sin(t*3+i);cx.fillRect(Math.abs(p.x+Math.sin(t+i)*10)%VW|0,Math.abs(p.y*.5+Math.cos(t*.7+i)*8)%VH|0,1,1)}cx.globalAlpha=1}
  if(!TT&&!S.inside)skyRibbon(cx,VW,VH,t,skyNow(),true);if(ISO&&S.isle===2)mystMist(t);if(ISO&&S.isle===3&&ISK)fiAir(W2S,t);showerDraw();if(!phoOn())drawGauge(W2S);if(GBk){cx.font="10px Tiny5,'Pixelify Sans'";cx.textAlign='center';for(const o of objs.values()){if(o.kind!=='bld'||!GAL_SIGN[o.type])continue;const[nm,bgc,fgc,y,dz,sub]=GAL_SIGN[o.type];const[sx,sy]=W2S(o.x+o.w/2,y,o.z+o.d/2+dz);const w=Math.round(cx.measureText(nm).width+12);const X=Math.round(sx-w/2);cx.fillStyle='rgba(30,20,30,.55)';cx.fillRect(X+1,sy-10,w,15);cx.fillStyle=bgc;cx.fillRect(X,sy-11,w,15);cx.fillStyle=fgc;cx.fillRect(X+1,sy-10,w-2,1);cx.fillText(nm,sx,sy);if(sub){cx.font="8px Tiny5,'Pixelify Sans'";const w2=Math.round(cx.measureText(sub).width+8),X2=Math.round(sx-w2/2);cx.fillStyle='rgba(255,250,236,.92)';cx.fillRect(X2,sy+5,w2,11);cx.fillStyle=bgc;cx.fillText(sub,sx,sy+13);cx.font="10px Tiny5,'Pixelify Sans'"}}cx.textAlign='left'}
  if(phoOn())phoMask(W2S);
- guideMark(W2S,t);mboxDraw(W2S,t);if(!TT){relBubble(W2S);vieBubble(W2S);satTop(W2S)}
+ guideMark(W2S,t);mboxDraw(W2S,t);if(!TT){if(!phoEns()){relBubble(W2S);vieBubble(W2S)}satTop(W2S)}
  // icône contextuelle
  if(ctxT&&!cine&&!fading&&!SAT.L.length&&!(ctxTalk()&&bulWho())){const c=tcenter(ctxT);const top=ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.kind==='rock'||ctxT.kind==='bush'?'pelle':ctxTalk()?'talk':ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'mail':(OB[ctxT.kind]||OB.bld).ic;ctxFace(ik);{const l=ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'Courrier':ctxT.kind==='tree'?'Couper':ctxT.kind==='rock'?'Casser':ctxT.kind==='bush'?'Arracher':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  if(!TT)hudDraw()}
