@@ -1273,10 +1273,10 @@ function themeFor(ck,se,d=nowD()){const b=C[ck],t={...b,season:se,day:[...b.day]
 const RES={bois:['Bois',4],pierre:['Pierre',5],fruit:['Baies',20],f_pomme:['Pommes',20],f_poire:['Poires',20],f_peche:['Pêches',20],f_cerise:['Cerises',20],f_orange:['Oranges',20],fruitor:['Fruit doré',300],neige:['Boules de neige',8],fleur:['Fleurs',7],champi:['Champignons',14],coquille:['Coquillages',16],fer:['Fer',18],luciole:['Luciole',40],pepite:['Pépites d’or',1000]};
 const rn=k=>RES[k][0];/* au milieu d'une phrase, accordé */const rnN=(k,n)=>rn(k).toLowerCase()+(n>1&&/^(pierre|luciole)$/.test(k)?'s':'');
 const isFr=k=>k==='fruit'||k.startsWith('f_');
-/* Outils : deux familles, quatre raretés. u = usages avant la casse (0 : ne casse jamais), w = bois par arbre abattu, g = jours pour qu'un arbre planté grandisse.
+/* Outils : deux familles, quatre raretés. u = usages avant la casse (0 : ne casse jamais), w = bois par arbre abattu ou pierres par rocher détruit.
    Les clés hachette, hache et pelle sont celles des anciennes parties : ne pas les renommer. L'usure est dans S.axeU, S.pelU, puis S.tu. */
 const TOOL={hachette:{f:'hache',r:0,u:12,w:3,n:'Hache en pierre'},hache:{f:'hache',r:1,u:30,w:4,n:'Hache en fer'},hache3:{f:'hache',r:2,u:80,w:5,n:'Hache dorée'},hache4:{f:'hache',r:3,u:0,w:6,n:'Hache étoilée'},
- pelle:{f:'pelle',r:0,u:10,g:3,n:'Pelle en pierre'},pelle2:{f:'pelle',r:1,u:25,g:3,n:'Pelle en fer'},pelle3:{f:'pelle',r:2,u:60,g:2,n:'Pelle dorée'},pelle4:{f:'pelle',r:3,u:0,g:1,n:'Pelle étoilée'},
+ pelle:{f:'pelle',r:0,u:10,w:3,n:'Pelle en pierre'},pelle2:{f:'pelle',r:1,u:25,w:4,n:'Pelle en fer'},pelle3:{f:'pelle',r:2,u:60,w:5,n:'Pelle dorée'},pelle4:{f:'pelle',r:3,u:0,w:6,n:'Pelle étoilée'},
  /* cannes : u = prises avant de casser (rater ne coûte rien), b = temps en plus pour ferrer quand « ! » apparaît */
  canne:{f:'canne',r:0,u:15,b:1,n:'Canne en bois'},canne2:{f:'canne',r:1,u:40,b:1.1,n:'Canne en fer'},canne3:{f:'canne',r:2,u:100,b:1.2,n:'Canne dorée'},canne4:{f:'canne',r:3,u:0,b:1.35,n:'Canne étoilée'}};
 const TOOLS=[...Object.keys(TOOL),'kitpont'];
@@ -2416,7 +2416,7 @@ function isleFruit(){const V=VF(),any=L=>L[Math.floor(Math.random()*L.length)],u
  const k=FRT.filter(f=>V.got[f]),lost=V.b?k.filter(f=>f!==V.b&&!(S.inv['f_'+f]>0)&&!(S.plant||[]).some(p=>p.f===f)):[];return any(lost.length?lost:k)}
 /* première cueillette d'un fruit inconnu : il est découvert pour toujours */
 function fruitFound(f){const V=VF();if(V.got[f])return;V.got[f]=1;const n=FRN[f];sfx.up();if(P)P.joyT=.9;save();const c=FRT.filter(x=>V.got[x]).length;
- say(SYS,[`✦ Nouveau fruit ✦ Tu découvres les ${n[1]} ! (${c} sur ${FRT.length})`,`Rapporte-les au Bourg : avec une pelle, à fabriquer à l’établi, tu pourras en planter. Un ${n[2].toLowerCase()} grandit en ${FR_DAYS} jours, ou plus vite avec une belle pelle.`])}
+ say(SYS,[`✦ Nouveau fruit ✦ Tu découvres les ${n[1]} ! (${c} sur ${FRT.length})`,`Rapporte-les au Bourg : ouvre ton Sac pour en planter. Un ${n[2].toLowerCase()} grandit en ${FR_DAYS} jours.`])}
 const FR_ROWS={
  pomme:["......s....",".....sll...","..ooo.ooo..",".oRRRoRRRo.","oRwwRRRRRRo","oRwRRRRRRRo","oRRRRRRRRRo","oRRRRRRRRRo",".oyRRRRRyo.","..oyyRyyo..","...ooooo..."],
  poire:["......s....",".....sll...","....ooo....","...oGwGo...","...oGGGo...","..oGwGGGo..",".oGGGGGGGo.","oGGGGGGGGGo","oGGGGGGGGGo","oGyGGGGGyGo",".oyyyGyyyo.","..ooooooo.."],
@@ -2952,7 +2952,7 @@ function updPaths(){if(!pmode)return;$('pst').replaceChildren(...pathSws(pmode.s
 
 /* --- objets --- */
 const OB={tree:{ic:'axe'},rock:{ic:'pick'},bush:{ic:'hand'},flower:{ic:'hand'},champi:{ic:'hand'},shell:{ic:'hand'},fish:{ic:'rod'},fly:{ic:'hand'},log:{ic:'axe'},bld:{ic:'hand'},deco:{ic:'hand'},brokenbridge:{ic:'ham'}};
-function addObj(kind,x,z,extra={}){if(kind==='tree'&&S&&S.cut&&S.cut.includes(x+','+z))return null;const key=x+','+z;const o={kind,x,z,key,...extra};if(kind==='tree'){const h=((Math.imul(x,374761393)^Math.imul(z,668265263)^(S?S.seed:0))>>>0);if(o.fr===undefined)o.fr=h%1000<25?2:h%1000<560?1:0;if(!o.ft){const V=S&&S.vf;o.ft=V&&(x<OW?V.b:V.isle)||FRT[(h>>>11)%FRT.length]}}objs.set(key,o);occ[ix(x,z)]=o;o.s=objSprite(o);return o}
+function addObj(kind,x,z,extra={}){if(S&&S.cut&&(kind==='tree'&&S.cut.includes(x+','+z)||kind==='rock'&&x<OW&&S.cut.includes('r'+x+','+z)))return null;const key=x+','+z;const o={kind,x,z,key,...extra};if(kind==='tree'){const h=((Math.imul(x,374761393)^Math.imul(z,668265263)^(S?S.seed:0))>>>0);if(o.fr===undefined)o.fr=h%1000<25?2:h%1000<560?1:0;if(!o.ft){const V=S&&S.vf;o.ft=V&&(x<OW?V.b:V.isle)||FRT[(h>>>11)%FRT.length]}}objs.set(key,o);occ[ix(x,z)]=o;o.s=objSprite(o);return o}
 const gt=()=>S?S.day*1440+S.min:0;
 function objSprite(o){const t=o.gold?{...TH,rock:'#d89a26',rock2:'#ffce53'}:TH;const ready=!S||!S.cd[o.key]||S.cd[o.key]<=gt();
  switch(o.kind){
@@ -6630,13 +6630,13 @@ function craftTab(B,h3,p){const nb=benchNear(),el=(t,c,x)=>{const e=document.cre
  const nav=el('div','cnav'),bk=el('button','cbk','← Sommaire');bk.onclick=()=>{sfx.sel();craftCat=null;openSheet('craft')};nav.append(bk);for(const[id,name]of CCAT){const b=el('button',id===craftCat?'on':null,name);b.onclick=()=>{if(id===craftCat)return;sfx.sel();craftCat=id;openSheet('craft')};nav.append(b)}B.append(nav);
  const hd=el('div','chead');hd.style.setProperty('--bg',cat[4]);hd.append(el('b',null,cat[1]),el('span',null,cat[2]));B.append(hd);
  warn();const lazy=[],ks=cat[0]==='out'?TOOLS.map(k=>k==='kitpont'?'reparer':k).filter(k=>k!=='reparer'||!S.bridge||S.inv.kitpont):craftKs(cat[3]),kn=known();
- const FAM=[['Haches','Pour abattre les arbres',k=>TOOL[k]&&TOOL[k].f==='hache'],['Pelles','Pour planter des fruits',k=>TOOL[k]&&TOOL[k].f==='pelle'],['Cannes à pêche','Pour attraper des poissons',k=>TOOL[k]&&TOOL[k].f==='canne'],['Pour explorer','Ouvre un passage',k=>!TOOL[k]]];if(!ks.length)p('Rien dans cette rubrique pour l’instant. Monte de niveau pour découvrir de nouveaux modèles.');
+ const FAM=[['Haches','Pour abattre les arbres',k=>TOOL[k]&&TOOL[k].f==='hache'],['Pelles','Pour détruire les rochers',k=>TOOL[k]&&TOOL[k].f==='pelle'],['Cannes à pêche','Pour attraper des poissons',k=>TOOL[k]&&TOOL[k].f==='canne'],['Pour explorer','Ouvre un passage',k=>!TOOL[k]]];if(!ks.length)p('Rien dans cette rubrique pour l’instant. Monte de niveau pour découvrir de nouveaux modèles.');
  /* pour la première décoration, les modèles les plus simples passent devant */for(const r of cat[0]==='out'?FAM:S.tuto===5||S.tuto===3?[0,1,2,3,4]:[4,3,2,1,0]){const F=cat[0]==='out',g=F?ks.filter(r[2]):ks.filter(k=>recR(k)===r).sort((a,b)=>(craftMax(b)>0)-(craftMax(a)>0)||REC[a].n.localeCompare(REC[b].n,'fr'));if(!g.length)continue;
   if(F){const rh=el('div','cfam');rh.append(el('b',null,r[0]),el('small',null,r[1]));B.append(rh)}else{const rh=el('div','rarh');rh.style.setProperty('--rc',COS_RAR[r][1]);rh.append(rarTag({r}),el('small',null,g.length+(g.length>1?' modèles':' modèle')));B.append(rh)}const gr=el('div','cgrid');
   for(const k of g){const R=REC[k],T=TOOL[k],lk=!kn.includes(k),own=T&&!T.u&&S.inv[k]>0,m=lk?0:craftMax(k),o=R.out?R.out[0]:k;const c=el('div','cprod'+(m||own?'':' no'));c.dataset.k=k;c.style.setProperty('--rc',COS_RAR[recR(k)][1]);const ph=el('div','cph');
    if(!R.out&&!thumbC[k]){const[pc]=mk(34,34);ph.append(pc);lazy.push([pc,k])}else ph.append(pick(ico(o)));ph.append(el('span','ctag',R.out?T?COS_RAR[T.r][0]:'×1':(R.deco>1?'×'+R.deco+' · ':'')+'+'+DECO[k][1]+' charme'));
    const ch=el('span','need');for(const[x,n]of Object.entries(R.need)){const i=el('button',haveK(x)<n?'miss':null);i.append(pick(ico(x)),el('span',null,resName(x)),el('b',null,`${Math.min(haveK(x),999)}/${n}`));i.setAttribute('aria-label',`${resName(x)}, ${haveK(x)} sur ${n}. Où en trouver ?`);i.setAttribute('aria-expanded','false');i.onclick=()=>resTip(i,x);ch.append(i)}
-   const bx=el('span','cbtn');bx.append(btn(own?'À toi pour toujours':lk?`Au niveau ${Object.keys(LVL_UNLOCK).find(l=>LVL_UNLOCK[l].includes(k))}`:'Fabriquer',()=>tx('c'+k,()=>startCraft(k,1)),!m||!nb));if(m>1)bx.append(btn('×'+m,()=>tx('m'+k,()=>startCraft(k,m)),!nb));c.append(ph,el('b',null,R.n));if(T)c.append(el('small','cfx',T.f==='hache'?`${T.w} bois par arbre · ${T.u?T.u+' coups':'ne casse jamais'}`:T.f==='canne'?`${T.b>1?`+${Math.round(T.b*100-100)} % de temps pour ferrer · `:''}${T.u?T.u+' prises':'ne casse jamais'}`:`Pousse en ${daysTxt(T.g)} · ${T.u?T.u+' trous':'ne casse jamais'}`));c.append(ch,bx);gr.append(c)}B.append(gr)}
+   const bx=el('span','cbtn');bx.append(btn(own?'À toi pour toujours':lk?`Au niveau ${Object.keys(LVL_UNLOCK).find(l=>LVL_UNLOCK[l].includes(k))}`:'Fabriquer',()=>tx('c'+k,()=>startCraft(k,1)),!m||!nb));if(m>1)bx.append(btn('×'+m,()=>tx('m'+k,()=>startCraft(k,m)),!nb));c.append(ph,el('b',null,R.n));if(T)c.append(el('small','cfx',T.f==='hache'?`${T.w} bois par arbre · ${T.u?T.u+' coups':'ne casse jamais'}`:T.f==='canne'?`${T.b>1?`+${Math.round(T.b*100-100)} % de temps pour ferrer · `:''}${T.u?T.u+' prises':'ne casse jamais'}`:`${T.w} pierres par rocher · ${T.u?T.u+' coups':'ne casse jamais'}`));c.append(ch,bx);gr.append(c)}B.append(gr)}
  const fill=()=>{if(sheet!=='craft'||!lazy.length)return;const t=performance.now();while(lazy.length&&performance.now()-t<8){const[pc,k]=lazy.shift();if(pc.isConnected)pc.replaceWith(pick(decoThumb(k)))}if(lazy.length)setTimeout(fill,30)};if(lazy.length)setTimeout(fill,60)}
 function benchNear(){return decos.find(d=>d.k==='etabli'&&onFl(d)&&Math.hypot(d.x+1-P.x,d.z+.5-P.z)<2.6)}
 function ensureBench(){if(!(S.dinv.etabli>0)&&!decos.some(d=>d.k==='etabli'))S.dinv.etabli=1}
@@ -7636,12 +7636,12 @@ function sacTab(B,h3,p,view='all'){
  if(ps.length){h3('Pousses d’arbres');p('Place-toi devant un coin d’herbe libre, puis « Planter ».');for(const f of ps)row(B,fruitSpr(f),`Pousse de ${FRN[f][2].toLowerCase()} ×${S.pousse[f]}`,`Donne des ${FRN[f][1]} chaque jour.`,btn('Planter',()=>{closeSheet();plantTree(f)}))}
  }
  if(res){
- part('Ressources','Pour fabriquer, offrir ou vendre. Les fruits se plantent à la pelle.');
+ part('Ressources','Pour fabriquer, offrir ou vendre.',plantable().length?btn('Planter un fruit',()=>openSheet('planter')):null);
  if(!ms.length)p('Rien pour l’instant. Approche-toi des arbres, rochers et fleurs pour récolter.');
  groups(ms,resR,(gr,k,r)=>cell(gr,ico(k),S.inv[k],rn(k),r));
  }
  if(!all&&gear&&!tools.length)p('Aucun outil dans ton sac. Tu peux fabriquer une hache, une pelle ou une canne à pêche à l’établi.');
- if(tools.length){h3('Outils');tools.forEach(k=>{const T=TOOL[k];row(B,ico(k),`${T?T.n:'Kit de pont'} ×${S.inv[k]}`,T?`${T.f==='hache'?`Abat les arbres : ${T.w} bois à chaque fois.`:T.f==='canne'?`Pour pêcher au bord de l’eau${T.b>1?`, avec ${Math.round(T.b*100-100)} % de temps en plus pour ferrer`:''}.`:`Plante un fruit de ton sac : l’arbre grandit en ${daysTxt(T.g)}.`} ${T.u?`Encore ${toolLeft(k)} ${toolU(k,toolLeft(k))} avant de casser.`:'Ne casse jamais.'}`:'Répare le pont de la carrière.',T&&T.f==='pelle'?btn('Planter',()=>openSheet('planter')):null)})}}
+ if(tools.length){h3('Outils');tools.forEach(k=>{const T=TOOL[k];row(B,ico(k),`${T?T.n:'Kit de pont'} ×${S.inv[k]}`,T?`${T.f==='hache'?`Abat les arbres : ${T.w} bois à chaque fois.`:T.f==='canne'?`Pour pêcher au bord de l’eau${T.b>1?`, avec ${Math.round(T.b*100-100)} % de temps en plus pour ferrer`:''}.`:`Détruit les rochers : ${T.w} pierres à chaque fois.`} ${T.u?`Encore ${toolLeft(k)} ${toolU(k,toolLeft(k))} avant de casser.`:'Ne casse jamais.'}`:'Répare le pont de la carrière.')})}}
 /* poser la tente ou la maison d'un habitant : petit panneau à part */
 function updDeco(){if(!dmode||dmode.ed)return;if(dmode.k==='__hab'){const h=HAB.find(x=>x.id===dmode.id);$('dno').hidden=false;$('dno').textContent='Plus tard';$('dok').hidden=false;$('dok').textContent='Installer ici';$('dok').style.gridColumn='1/4';const err=habPlotOk(dmode.x,dmode.z,dmode.id);dmode.err=err;$('dmsg').textContent=`${h.n} : où veux-tu que je m’installe ? ${err||'Glisse la maison du doigt, puis « Installer ici ».'}`;return}if(dmode.k==='__home'){const same=dmode.x===dmode.from[0]&&dmode.z===dmode.from[1],err=same?null:homeOk(dmode.x,dmode.z);dmode.err=err;$('dno').hidden=false;$('dno').textContent='Annuler';$('dok').hidden=false;$('dok').textContent='Installer ici';$('dok').style.gridColumn='1/4';$('dmsg').textContent=`Où veux-tu poser ta ${H().lv?'maison':'tente'} ? ${err?err+'.':'Glisse-la du doigt, puis «\u00a0Installer\u00a0ici\u00a0». Glisse le sol pour voir le reste de l’île.'}`;return}$('dno').textContent='Fermer';if(dmode.k==='__tent'){$('dno').hidden=true;$('dok').hidden=false;$('dok').textContent='Planter ici';$('dok').style.gridColumn='1/-1';const err=tentOk(dmode.x,dmode.z);dmode.err=err;$('dmsg').textContent=`Où veux-tu planter ta tente ? ${err?err+' : glisse-la un peu plus loin.':'Glisse-la du doigt, puis touche « Planter ici ».'}`;return}}
 $('pwalk').onclick=()=>{if(!pmode)return;pmode.walk=!pmode.walk;pmode.last=null;sfx.sel();updPaths()};$('pend').onclick=()=>{sfx.sel();const i=pmode?pmode.s:0;stopPaths();startDeco(null,'path');if(edOn()){dmode.ps=i;edUi()}};
@@ -9754,10 +9754,7 @@ function update(dt,t){if(mode!=='play')return;arrivalStudy?.tick(dt);paceTick(dt
   if(f.dr&&!f.dr.ok&&window.JOIES&&f.t+JOIES.R.go>=JOIES.R.fall)satContact(f)
  }if(!fly.length)bagTarget=null;
  ctxT=null;if(inShop())ctxT=D.on||sheet||fading||dmode?null:shNear();else if(!D.on&&!sheet&&!dmode&&!pmode&&!fishing&&!grdA&&!meetFace()){let bd=1.7;for(const v of vils)if(v.out&&!meetIs(v)){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<bd){bd=d;ctxT={npc:v,x:v.x,z:v.z}}}if(FRI&&friOn()){const d=Math.hypot(FRI.x-P.x,FRI.z-P.z);if(d<bd){bd=d;ctxT={fri:1,x:FRI.x-.5,z:FRI.z-.5}}}
-  if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc','boite_lettres'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;if(!ctxT&&mboxNear())ctxT=MB;
-   /* pelle en main et un fruit dans le sac : à l'arrêt devant un coin libre, on peut planter */
-
-   if(!ctxT&&toolOf('pelle')&&P.idleT>.7&&pathsHere()&&plantable().length){const q=plantSpot();if(!q.why)ctxT={plant:1,x:q.x,z:q.z}}}}
+  if(!ctxT)ctxT=galNear();if(!ctxT){const px=Math.floor(P.x),pz=Math.floor(P.z);let best=null;for(let z=pz-2;z<=pz+2;z++)for(let x=px-2;x<=px+2;x++){if(!inb(x,z))continue;const o=occ[ix(x,z)]||objs.get(x+','+z);if(!o||!o.kind)continue;if(o.kind==='bld'&&(o.type==='tente'||o.hid||o.nid||/* les maisons s'ouvrent toutes seules */o.kind2||GAL_QUIET.has(o.type)||o.type==='banc_v'))continue;if(o.kind==='deco'&&!grdOf(o)?.act&&!['etabli','fontaine','cabane','balancoire','hamac','banc','boite_lettres'].includes(o.k))continue;if(!o.s&&o.kind!=='fish')continue;if(AUTO.has(o.kind)&&!canChop(o)&&!canDig(o))continue;if(o.kind==='brokenbridge'&&S.bridge)continue;const c=tcenter(o);const d=grdOf(o)?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-GRAND[o.k].f[0]/2+.6),c[1]-P.z)+GRAND[o.k].f[0]/2-.6:o.kind==='bld'&&o.w>=3?Math.hypot(Math.max(0,Math.abs(c[0]-P.x)-o.w/2+.6),c[1]-P.z):Math.hypot(c[0]-P.x,c[1]-P.z);const rdy=!S.cd[o.key]||S.cd[o.key]<=gt();if(d<reach(o)+.1&&(d<bd||grdOf(o)&&!best)&&(rdy||o.kind==='bld'||o.kind==='deco'||canChop(o)||canDig(o))){if(o.kind==='fly'&&dark()<.3)continue;bd=d;best=o}}ctxT=best;if(!ctxT&&mboxNear())ctxT=MB;}}
  strollTick(dt,!locked);if(tt>0){tt-=dt;if(tt<=0){$('toast').style.opacity=0;app.classList.remove('notice')}}
  dlgTick(dt);
  for(const j of S.craft)if(!j.told){j.end=0;j.told=1;if(REC[j.k])toast(`${REC[j.k].n} t’attend à l’établi !`,IC.qatelier);badge()}}
@@ -11266,7 +11263,7 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  if(phoOn())phoMask(W2S);
  guideMark(W2S,t);mboxDraw(W2S,t);if(!TT){relBubble(W2S);vieBubble(W2S);satTop(W2S)}
  // icône contextuelle
- if(ctxT&&!cine&&!fading&&!SAT.L.length&&!(ctxTalk()&&bulWho())){const c=tcenter(ctxT);const top=ctxT.plant?(ctxT.z+.5>P.z+.3?-1.1:.9):ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.plant?'pelle':ctxTalk()?'talk':ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'mail':(OB[ctxT.kind]||OB.bld).ic;ctxFace(ik);{const l=ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'Courrier':ctxT.plant?'Planter':ctxT.kind==='tree'?'Couper':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
+ if(ctxT&&!cine&&!fading&&!SAT.L.length&&!(ctxTalk()&&bulWho())){const c=tcenter(ctxT);const top=ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.kind==='rock'?'pelle':ctxTalk()?'talk':ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'mail':(OB[ctxT.kind]||OB.bld).ic;ctxFace(ik);{const l=ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'Courrier':ctxT.kind==='tree'?'Couper':ctxT.kind==='rock'?'Casser':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  if(!TT)hudDraw()}
 function hudXp(el){
  const w=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%',changed=el._xpLv!==S.lv;
@@ -11702,13 +11699,13 @@ function mystMist(t){const g=cx.createRadialGradient(VW/2,VH*.48,Math.min(VW,VH)
  for(let i=0;i<16;i++){const p=parts[i];const x=(p.x*1.7+Math.sin(t*.4+i)*30+VW*4)%VW,y=(p.y*.9+Math.cos(t*.3+i*1.3)*20+VH*4)%VH;cx.globalAlpha=.35+.35*Math.sin(t*2+i);cx.fillStyle=i%3?'#d8c0ff':'#9af0ff';cx.fillRect(x|0,y|0,2,2)}cx.globalAlpha=1}
 function frTxt(h){const v=vils.find(x=>x.hab===h.id);return v?` · amitié niv. ${flvl(v)}`:''}
 let autoAct=0;
-/* Planter : un fruit du sac et une pelle (voir TOOL), ou une ancienne pousse achetée avant la v145 (S.pousse, sans pelle, une nuit) */
+/* Planter, depuis le Sac et sans outil : un fruit (sac = 1), ou une ancienne pousse achetée avant la v145 (S.pousse, une nuit) */
 const plantable=()=>FRT.filter(f=>S.inv['f_'+f]>0);
 /* le meilleur outil d'une famille, ce qui lui reste (0 : ne casse jamais), et un usage (vrai s'il vient de casser) */
 const toolOf=f=>Object.keys(TOOL).filter(k=>TOOL[k].f===f&&S.inv[k]>0).pop();
 const toolLeft=k=>TOOL[k].u&&((k==='hachette'?S.axeU:k==='pelle'?S.pelU:(S.tu||{})[k])||TOOL[k].u);
 function toolUse(k){const T=TOOL[k];if(!T.u)return false;let n=toolLeft(k)-1;const end=n<=0;if(end){S.inv[k]--;n=T.u}if(k==='hachette')S.axeU=n;else if(k==='pelle')S.pelU=n;else(S.tu=S.tu||{})[k]=n;return end}
-const toolU=(k,n)=>({hache:'coup',canne:'prise'}[TOOL[k].f]||'trou')+(n>1?'s':'');
+const toolU=(k,n)=>(TOOL[k].f==='canne'?'prise':'coup')+(n>1?'s':'');
 const toolTxt=k=>{const n=toolLeft(k),w=toolU(k,n);return n?`encore ${n} ${w}`:'ne casse jamais'};
 const daysTxt=n=>n+(n>1?' jours':' jour');
 /* le premier coin libre devant le joueur, sinon pourquoi c'est impossible */
@@ -11716,20 +11713,23 @@ function plantSpot(){const fx=Math.sin(P.face||0),fz=Math.cos(P.face||0);const C
  let why='Pas de place ici : trouve un coin d’herbe libre.';for(const[x,z]of C){if(!inb(x,z)||x>=OW)continue;const i=ix(x,z),g=gnd[i];if(g!==GR&&g!==SA){why='Pas sur un chemin ni dans l’eau.';continue}const o=occ[i]||objs.get(x+','+z);if(o&&!['flower','champi','shell'].includes(o.kind)||decos.some(d=>d.x===x&&d.z===z))continue;
   let crowd=false;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const o=inb(x+dx,z+dz)&&occ[ix(x+dx,z+dz)];if(o&&(o.kind==='tree'||o.kind==='bld'))crowd=true}if(crowd){why='Trop serré : laisse une case libre autour de l’arbre.';continue}return{x,z}}
  return{why}}
-function plantTree(f,pel){if(!pathsHere()){sfx.no();return toast('Les arbres se plantent sur ton île, au Bourg.')}const pk=pel&&toolOf('pelle'),pg=pk&&TOOL[pk].g;if(pel?!(pk&&S.inv['f_'+f]>0):!(S.pousse&&S.pousse[f]>0))return;
+function plantTree(f,sac){if(!pathsHere()){sfx.no();return toast('Les arbres se plantent sur ton île, au Bourg.')}if(sac?!(S.inv['f_'+f]>0):!(S.pousse&&S.pousse[f]>0))return;
  const{x,z,why}=plantSpot();if(why){sfx.no();return toast(why)}const k=x+','+z,old=occ[ix(x,z)]||objs.get(k);if(old){objs.delete(old.key);occ[ix(x,z)]=null}
- if(pel)S.inv['f_'+f]--;else S.pousse[f]--;S.plant=S.plant||[];S.plant.push({x,z,f,d:S.day,...(pel?{g:pg}:{})});if(S.cut)S.cut=S.cut.filter(c=>c!==k);delete S.cd[k];if(S.fr)delete S.fr[k];
- const o=addObj('tree',x,z,{alt:0,fr:1,ft:f,pd:S.day,...(pel?{pg}:{})});if(o)secouer(o,.35);face(x+.5,z+.5);P.actT=.42;sfx.pick();tone(660,.08,'triangle',.04,.1);puff(x+.5,z+.5,5,'#a8745a');addXP(2);stat('plante');
- const end=pel&&toolUse(pk)?' Ta pelle s’est cassée.':'';
- toast(`${FRN[f][2]} planté ! ${pel?`Ses fruits arrivent dans ${daysTxt(pg)}.`:'Il grandit cette nuit.'}${end}`,fruitSpr(f));save()}
-function plantTab(B,h3,p){const L=plantable(),n=toolOf('pelle');
- if(!n)p(`Il te faut une pelle : fabrique-la à ton établi, avec ${needTxt(REC.pelle.need).replace(', ',' et ')}.`);
- else if(!L.length)p('Tu n’as aucun fruit à planter. Cueilles-en sur un arbre, puis reviens ici.');
- else p(`Choisis un fruit de ton sac : il devient un arbre devant toi. Il grandit en ${daysTxt(TOOL[n].g)}, puis donne 3 fruits chaque jour.`);
- for(const f of L)row(B,fruitSpr(f),`${rn('f_'+f)} ×${S.inv['f_'+f]}`,`Fait pousser un ${FRN[f][2].toLowerCase()}`,btn('Planter',()=>{closeSheet();plantTree(f,1)},!n));
- if(n)p(`${TOOL[n].n} : ${toolTxt(n)}.`)}
+ if(sac)S.inv['f_'+f]--;else S.pousse[f]--;S.plant=S.plant||[];S.plant.push({x,z,f,d:S.day,...(sac?{g:FR_DAYS}:{})});if(S.cut)S.cut=S.cut.filter(c=>c!==k);delete S.cd[k];if(S.fr)delete S.fr[k];
+ const o=addObj('tree',x,z,{alt:0,fr:1,ft:f,pd:S.day,...(sac?{pg:FR_DAYS}:{})});if(o)secouer(o,.35);face(x+.5,z+.5);P.actT=.42;sfx.pick();tone(660,.08,'triangle',.04,.1);puff(x+.5,z+.5,5,'#a8745a');addXP(2);stat('plante');
+ toast(`${FRN[f][2]} planté ! ${sac?`Ses fruits arrivent dans ${daysTxt(FR_DAYS)}.`:'Il grandit cette nuit.'}`,fruitSpr(f));save()}
+function plantTab(B,h3,p){const L=plantable();
+ p(L.length?`Choisis un fruit de ton sac : il devient un arbre devant toi. Il grandit en ${daysTxt(FR_DAYS)}, puis donne 3 fruits chaque jour.`:'Tu n’as aucun fruit à planter. Cueilles-en sur un arbre, puis reviens ici.');
+ for(const f of L)row(B,fruitSpr(f),`${rn('f_'+f)} ×${S.inv['f_'+f]}`,`Fait pousser un ${FRN[f][2].toLowerCase()}`,btn('Planter',()=>{closeSheet();plantTree(f,1)}))}
 const canChop=o=>o.kind==='tree'&&!!toolOf('hache')&&!S.city&&o.fr!==2&&!treeYoung(o)&&o.x<OW;
-function ctxAct(o){if(D.on||sheet||cine||fading||lvOn||dmode||mode!=='play'||performance.now()-D.closed<240)return;P.goal=null;if(o.plant)return openSheet('planter');if(canChop(o))return chopTree(o);act(o)}
+/* la pelle détruit un rocher du Bourg pour de bon (S.cut, « r » + case). Les derniers restent : sans eux, plus de pierre ni de fer à ramasser */
+const canDig=o=>o.kind==='rock'&&!!toolOf('pelle')&&!S.city&&o.x<OW,ROCK_MIN=6,ORE_MIN=3;
+function digRock(o){const k=toolOf('pelle');if(!k)return;let n=0,m=0;for(const q of objs.values())if(q.kind==='rock'&&q.x<OW){n++;if(q.ore)m++}
+ if(n<=ROCK_MIN||o.ore&&m<=ORE_MIN){sfx.no();return toast(n<=ROCK_MIN?'Garde ces derniers rochers : ils te donnent des pierres.':'Garde ces derniers rochers à points bleus : ils te donnent du fer.')}
+ face(o.x+.5,o.z+.5);P.actT=.42;objs.delete(o.key);occ[ix(o.x,o.z)]=null;delete S.cd[o.key];(S.cut=S.cut||[]).push('r'+o.key);sfx.hit();shake(.22);puff(o.x+.5,o.z+.5,8,'#9a90b0');
+ satSrc=o;try{addInv('pierre',TOOL[k].w);if(o.ore)addInv('fer',1)}finally{satSrc=null}addXP(2);
+ if(toolUse(k)){sfx.no();toast('Crac… ta pelle s’est cassée !',ico(k))}else toast(`Rocher détruit ! ${TOOL[k].n} : ${toolTxt(k)}`,ico(k));save()}
+function ctxAct(o){if(D.on||sheet||cine||fading||lvOn||dmode||mode!=='play'||performance.now()-D.closed<240)return;P.goal=null;if(canChop(o))return chopTree(o);if(canDig(o))return digRock(o);act(o)}
 function chopTree(o){const ax=toolOf('hache');if(!ax)return;objs.delete(o.key);occ[ix(o.x,o.z)]=null;if(o.pd!==undefined)S.plant=(S.plant||[]).filter(p=>p.x!==o.x||p.z!==o.z);else{S.cut=S.cut||[];S.cut.push(o.key)}sfx.hit();shake(.22);puff(o.x+.5,o.z+.5,8,'#b07a4a');satSrc=o;try{addInv('bois',TOOL[ax].w)}finally{satSrc=null}addXP(2);stat('abattre');if(toolUse(ax)){sfx.no();toast('Crac… ta hache s’est cassée !',ico(ax))}else toast(`Arbre abattu ! ${TOOL[ax].n} : ${toolTxt(ax)}`,ico(ax));save()}
 function thumb(cols){const[c,g]=mk(27,27);g.fillStyle=cols[0];g.fillRect(0,0,27,27);g.fillStyle=cols[1];g.fillRect(4,10,19,13);g.fillStyle=cols[2];g.fillRect(9,4,9,8);g.fillStyle=cols[3]||'#fff';g.fillRect(12,14,3,4);return c}
 /* ===== Carte illustrée : quatre îles animées (Bourg, Galerie, Île mystère, Île du mois) ===== */
