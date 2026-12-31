@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bourg · Étude du héros</title>
+<style>
+@font-face{font-family:Tiny;src:url(../polices/tiny5.woff2)}
+@font-face{font-family:Pixel;src:url(../polices/pixelify-sans.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#fff2d6;color:#482938;font:17px/1.3 Pixel,system-ui,sans-serif}
+main{width:min(1100px,96%);margin:auto;padding:clamp(12px,4vw,48px) 5px 32px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font:normal clamp(30px,5vw,54px)/1 Tiny,monospace}header{border-bottom:3px solid;margin-bottom:16px;padding-bottom:12px}
+strong{font:normal 20px Tiny,monospace;color:#883836}nav{display:flex;gap:5px;flex-wrap:wrap}
+button{color:inherit;cursor:pointer;background:#fffaf0;border:2px solid #482938;box-shadow:0 3px #482938;border-radius:10px;font:inherit;min-height:44px;padding:5px 13px;touch-action:manipulation}
+button[aria-pressed=true]{background:#ffbf59}button:active{transform:translateY(2px);box-shadow:none}button:focus-visible{outline:3px solid #228593;outline-offset:3px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0}
+article{min-width:0;overflow:hidden;border:2px solid;border-radius:14px;box-shadow:0 4px #482938;background:#fffaf0}
+.field{display:grid;place-items:center;position:relative;aspect-ratio:1;background:#bcd87e;overflow:hidden}
+.field:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,#d1a462 62% 64%,#f2ce88 64% 91%,#d1a462 91% 93%,transparent 93%)}
+.field:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 9px 13px,#52363521 0 2px,transparent 2.5px) 0 0/43px 31px,radial-gradient(ellipse at 16px 27px,#ffffdb4d 0 2px,transparent 2.5px) 0 0/57px 49px}
+.night .field{background:#324857}.night .field:before{filter:brightness(.48) saturate(.5)}.night .field:after{opacity:.42}
+canvas{image-rendering:pixelated;width:100%;position:relative;z-index:1;align-self:end;margin-bottom:4%;max-width:288px}
+.small canvas{width:48px;align-self:end;margin-bottom:14%}
+h2{font:normal clamp(19px,2.4vw,28px) Tiny,monospace;border-top:2px solid;padding:7px 10px 0}
+article p{font-size:15px;padding:4px 10px 10px;color:#76413e}
+footer{padding-top:2px}small{display:block;color:#734a47;margin-top:18px;max-width:76ch}
+@media(max-width:770px){#grid{grid-template-columns:1fr 1fr;gap:10px}body{font-size:15px}button{padding:4px 8px}article p{font-size:13px}header{margin-bottom:10px}#grid{margin:12px 0}main{padding-top:calc(10px + env(safe-area-inset-top))}}
+</style>
+<main><header><h1>Bourg · Le héros</h1><strong>H1 / Étude de mouvement</strong></header>
+<div class="row"><nav aria-label="Mouvement"><button data-mode="idle">Face</button><button data-mode="walk">Marche</button><button data-mode="run">Course</button></nav>
+<nav aria-label="Affichage"><button id="scale" aria-pressed="false">Taille 1×</button><button id="night" aria-pressed="false">Nuit</button></nav></div>
+<section id="grid" aria-label="Comparaison des silhouettes"></section>
+<footer><nav><button id="play">Pause</button><button id="step">Image suivante</button><button id="turn" aria-pressed="false">Miroir</button></nav><output id="num"></output></footer>
+<small>Étude indépendante du jeu. Le témoin utilise la planche actuelle sans les effets du moteur. Les trois essais partagent la même ligne de sol. À 1×, un pixel du dessin occupe un pixel CSS. « Nuit » change uniquement le décor.</small></main>
+<script>
+const source={"pal":["#e09f43","#cc8139","#bc6b27","#b05823","#a34b1f","#93401b","#813817","#632d14","#411e0d","#f2d1ac","#e9b786","#c0ac93","#d7986a","#b67f5c","#eae5db","#d3cdc0","#b5b0a8","#9b9893","#7b7876","#818b9d","#4d5469","#3f465c","#353b4e","#292e3d","#251f1c","#201009","#0b0604","#927e66","#715d4e","#55443b","#3f3027"],"grp":[0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,5,5,5,5],"fr":{"0_0":[30,42,14,"......................................................................p88...........................p458..........................p555p....................qqqqqp55568pppq...............p6677p64456888pqq..............8666664445676677pq............87655544345565558p...........7433345443335433345q........q843322344433344322246p......p754344444543333333233588....q7554444444542123344333558....q8665444445542123444445555p....pq7655564653211245545567pp.....qq768ppp740003346554678q......pq66qpfb720034456664447p......p566q91ca52101257p75335pp....855687024ca334344778854568q...pp777226531c3443363277756pq.....qp377e583aa4247833758pp........p378eoo299a9bpoe282q..........pq6peb229999925e183p...........qq8ac299999911a1qqp............q8a9999999999a2qq..............qoa9999aa99ctqq...............qqu71aaaac88qqq...............qusiqqqqqooohop..............qubsigp116hhtgfpu............ppdbotsfc1bisugffq............qdddpigghcfhhorddop...........qccppbfeefefgiq301q..........qacc7ibbf999ffhqdccu..........q99ctpotrbdasnoqdaacq.........occdpmllmlkmnllqtacdq..........odoolkklmomlllmqsdp............oqolkmmppolkkmqqo.............qq87unnppqlt7utqq.............oihtuooqqqou6ddup.............ugggstq..qoshgghq.............qqqqqq....qqqqqq....................................."],"0_1":[30,42,14,"......................................................................8qp..........................q656p.........................q6445p....................ppp8p54456pppq................7757p6545578868q..............p5556664455665678q............8p55555434555555678...........8333344333355433346q........p743222343233343222348q......p7433334443323333322235q.....p444444444643223343223457p....q7664444446322223433235667q....pq6666445732122354322467p8.....pq677788730012255333358q8.....8p68pq9aa30112357544457pp....pp55pue72ca4211246p655567p....8556p424631a32342067776557....pp77p313563aa4415781177778......qq3366683aacddp886256qp........po17fop299aacpoe3832q.........ppp79d2a9999906ecpp7q..........pqsac19999990cc1ppq............qsa9999999999a3qp..............p7a999dd999c3qq...............pquaaaaaacc8qqq...............prsqqt677pqtrip..............orguhfopqqfgsrfup............pte9psihc0diitrebp............pcddobfitssfhssddsq...........pcdpugffefefgso6dsq..........o9acpggfffefagro8caq..........p9ccqpotbagddmoqt99q..........oacsqmlmmlllllkquccq...........pdqokskmoomlkknqdop............pqmsklooqomklnqqo.............ptuutmqoqqnm85soo............pubrtu8qqqqo87rrso............qhgghstp..qorgggho.............qqqqqq....qqqqqqp...................................."],"0_2":[29,42,14,"....................................................................pq8.........................q7558........................q7445p...................pqppq74456ppqp...............75778754556888ppq............p4556654455665778q...........pq7555543355655558p.........p7533344433455433445p.......q853222344333443322346q.....q7533334444323333322245p7...p7553434446332333442344557...q865443445632123443334566p8...pp7645556642113454323568pp....8q66888762212345543256q8.....qp66q99840023446644445pp....pq5666c3ac210024577555558q...p5668004531322231188765558...p8878136541d34446771c7776p.....q84855o8aca3c5p8h6d26pq.......88p4io89aaa92pse471q.........88p2e4299999a4he1p3q.........pqqaa199999990ca3ppq...........qc99999999999cqpq.............uda99ccc99acpqq..............oqtcacccad3oqoq..............qssqq8656qohsoq.............pbbufgpqqqfhtrgq............pub9oshga0ffhuefgp...........q1ddpbeiifffgocddq..........pqacqugeeffffgsq11q..........o9acqhg999ffbbrqcccq.........uaacqousc9fcsnqqccaq.........qccqomllmmmmnnmqdcdu.........pocqkkklmmmmlllmqdo...........oqqlkkmoqoolkkmqqu...........qqt87unq..qls77tqq...........prbs7uoq..qu87rrtp...........pgggrtoq..qosgggdq............qqqqqq....qqqqqq..................................."],"0_3":[29,42,14,"....................................................................8qp.........................q655p........................q6446q...................pqpqq64467pppp...............7778p654568888pq.............p6556654456666678p...........8q65655434556555688.........p8433344333455433456q.......p7532223333334443222388.....q74333333443233433222368....p7544334445532234433345687...q755433444662123443335666p....pp65565446641234644334677p....pq6688762c3223465433457pp....pq67qb170a0234456543467q.....p667b12aa10002457654356p....p657801341a23323217855567p...87686257651c3343686357766p.....q856d9p61924a6q765647qq.......q78dep6c99ae1pf66816p........787de609999905ee1p3q..........qsac199999991cc7ppq...........paa9999999999d8qq.............oa999acc99acpqp..............qq6ccaaca03pquu..............qstqqtts6qoiiuu.............pfbthfqpqpfitggo............qrebqihgccbisoeeop...........q1cdq9fhhhighpc11q..........pqacqq9feefeghuu1cp..........o9acqbb9bff9bbrqcaau.........uaccqoosahidrnoqccaq.........qccoommmmklmmllqcccp.........pocpllllmnnmkkkqsdp............qptkklnopokkkoqqu............qt7ttmq..qlt76tqq...........pubr7uoq..qo87hrtq...........qhggbstq..qusgggrq............qqqqqq....qqqqqq..................................."],"1_9":[28,41,13,".................................................................888.........................844p.......................q8446p8q.................ppqp644558688qq.............865554345666658qq...........8545544345554444pq........q7422334434454322348q......p543333344323333222247q....q65444334443233343334558....qp6644434443223444345678p....pp6555355432224533356p88.....p8667p763102345443356q......q76qs9t50034456764236q.....p656qcca321012458o65556p....75577012ac3234135c866558....ppp553662ac445546a9877pq......ppp4bp299d59r64c99pq..........pde8099c19uec1aa8p..........pa9199999cr9cs888p..........q999999999aa1q78q............qa9cc999aad5qqq..............ucccaaaaroqqq................qtcdd6qurhqq.................oqpqtgdgffspq...............ptobgtsgfetd8q..............uqslistps3aacpp............udqii9ghiqpcccdq...........qcsubb9gghopq42dq...........pcsontrinnnputd7p............uqqmmtmmmnouqpo..............onmopllmoquuo...............qruplkmonttoo...............ouuommnqttttuq................qpnmmqttighq................pq88upqigiq.................pub57uqhiq..................pgghhsqqp....................qqqqq......................................"],"1_10":[27,40,13,"....................................pq8........................q45q.......................q456q..................q7qqq4457qqqp..............p766644456668qq............8p5564444565557q..........p53335443445433458q......q74343334432443333558q....q7544444454324433223458....q8654444454333333333345p....p8755544543223333334567.....q76886653112355434677q.....q56qsr741013466566666q....p557qaa810245667600248p....755pc22a31111777400246oo...pp65354cc32221575200556p.....ppqc77a934315a763238pp......8q9p8a9d4ft79b7547q........ppa219991fs199p765p........qaa9999999921d867q..........pa9999999912q8pqp..........quad9a99ac1pqqqq.............pocaac38qqpq.................qqq7shghtp.................qqrhhhgspo.................qoshop9a3o.................qihsodaacsp................qrghssdcc7q................qussop5c4po................pnmumortqqp.................qtultqqoqp..................qlttuomnuqp................qkknoomuuru................qtllnottsiq...............op87tuppdgto...............qgbstupqgiq................qgghiiqpqp.................qqqqqq....................................."],"1_11":[27,41,13,"...............................................................qpp........................p55p......................pp445p..................ppppp444688op..............8755554456666qqp...........884555444565565pq.........p43334543335544456p......q74333333433344433334q....q7443334444323344433346p...q8653444454322344333345p8...p8654445543224453444667p....p86764553222445544468pp....p56pos752022446655457q....o767pc9a61003456886556p....76681042c4111036db865568...pp752265da4332251a9p666o.....op6bopc9a442626c9t7qq.......qqeu999ad9ot9219t8.........qq9a9999a99r9c7d7q.........qs99999999accsp8pq..........oc99c9999aacpp8p............paadc99ac17qqq..............ppaaaacooqqoq...............oqqqpuhhggrp...............ouqrhjttefd6u..............oquhitopg9cac8.............qqihhghtqqaadq.............qqgffffbiqaddq.............qqtsdbllnqdcsq............oqmmltlllmnqpq............prsumotlllnqqoq............qhttnoqollmqpuq............qgttuoqollmptrq............poiiupoolmnqthq..............oqqouo7uoqhsq.................uuhs7uppq..................qgghirq.....................qqqqq...................................."],"1_12":[28,40,14,"..................................................................ppp........................q856p...................qqqqq8557p..................p555p75567qqq8..............8p556654556558qq............8744554444655667q.........p843223444345643355p.......p64344333433444332245p......q5444444453234433223458.....p754444454323333322345p8.....pp655445422234432345668.....q858p8854113445333478pp.....p56qb9840134556555556pp....8556pa1c21002567po75566p....8556p121032102577as75566p....qp483620c333326609a767pp......ppah8d9c5dc7c63098pp........pq7h6999c9ro9a61a88.........qpa9999999as996q87q.........ooa9999999acc2877q...........os99cc9999a16qqp8............pqbdc999c2qqqu................pdattcuuopuo................qqqqqihigfb7q...............pspu9jmiee95dq.............ucdqiskiood1ac1p...........uaadogkfghtqpcddo...........qc47pb9eghiqpcc1o...........ordqqotdimmnqdc8.............poqqlllllmnqqqo...............uqllllmnqqquq...............pnklmpqmmu7qo..............ooulmoqnlt7shq.............qsttumpopuutgsp.............qfhttoqqopsggq..............pihhrtqqqthhq................pqqqo...oqq...................................."],"2_9":[30,39,14,".....................................................................8p............................p4qp..........................p456p.....................qqqp65456qqqq.................p656754457665pqq..............8854554355654558q.............854344433445333558pp........8p52233343334433233568........p53334444323343222346p.......8543333454322344334467p8......q66433345432234443256778......q865555564211335443356p........8p6788872002345654435p........p768p99610223457854334p.......866pc020c2222246986444q.......q6673556cc34324599878qp.......pp65715709d5e770aa86q...........74qce7a99993ddaap6q............7p0a0999991ccss88q............qp999999999a2888qq.............8s9933999a16qqquo..............uusc99actttrghroqpp...........uoqouu8puhrref95casq..........oprtqptsliurfrb4cccuq........orcbhttsnkhpuqqp11csdq.......q9aa1rusieebbsqqp82torq.......qac12oqtbb9bmmmmoppttq........otc1pouqt67llllmpqpqq..........uoo...uqukllmoqp....................oqkklno.......................pqkkmq........................qtlllq........................q7668q.......................otgrutq.......................pgghiiq........................qqqqq.........................................."],"2_10":[29,37,12,".......................................pq..........................p64p.........................p446q....................ppppq4456pqq.................8555554556668q...............884555444565558pq...........p54333443345544568q.........8543333443334444456p.......qq54333344433344322356q......qp544333444323443433456q......qp554445433234543345567.......p56886542123454335678p.......856quu52102445543356q8......p557p9a4203544567433588......766701214311245767544488......pp72364a33322429d85557q........qqeop9a55a122cap68q..........7qa9999a99pe21ap66p..........pp99999999d9ccu67p...........pp999999999a1pqqpp...........oq9adt9a99ac7qqqpu..........u8ad8rcaa9adtosggipqpp.......qaaa6qprddpsogfffccddtq......pacc2iiqqoggnuggbccccdbp......uac3iqqhrrnisqqqqpcccbq.......popqqqogf9bbsonuq8cdrp.............ohf9smomnuuooup..............oqttlmmnnpq.................qqlllllmoqq................qpotkklloo...................qbsttlmqp....................qhit7uo......................qihs7uq.......................oshio.........................oqq............................................"],"2_11":[27,37,12,".....................................qp........................q54p.......................p545p..................qqqqp5456qqq...............7455554457668q.............p54555444566558q..........p5444444344554456p.......8p5333344433455444468.....q754334444432333322346p....q7654444444323343333458p....q7655443432233443344668.....q66876432112354335568p.....p56qrd52012245543456pp....p5568aa310115455553467p....8668023c32111558p544468.....pp24464a2443141986555q.......8p94pa9444721a9667p........8q93699a2ss01ab768.........p8aaa999ar9accu76p.........up999999999ccp88qo.........qqt9c9999aadpqqo..........od96oaaa9acdupirp..........q9acpqtcccquhisdru.........qac01huoqsbsub9cdcq........puac5ruqbbsiutaccdq.........oqqoqqqrhgfbc17op................qig99gtpoqp................qonstmnmlnqp................onnlllllml7pp..............pllmonllkt7bu.............outlmqpntutrhq.............qt7uuqqopurhsp............psgu7uq..oshhp.............qhhhiuq...qop..............oqqqqu......................................"],"2_12":[29,37,13,".....................................................................qq7.....................qqpqp655p....................p555p5456pqq................pp74465456668qq.............8644445444566556qp..........844322344334554455qq........75444333443334544455q........p66444444432344322345q........p75444454323333222457p.......p655555542223432245568.......856pq5543122354334668p......p556pd7520023465333558p......75580a1400344566433458p.......p88112c4110356p553345p........8p7c6dd3343539875555q.........pp9oc995dc32aap668p..........os99a99add11aap768...........o9aa9999d9aaas766p...........us99aa999ac1qp8qu.............usaac99aa1sqqqqu..............ppdaaactophhh5qqq..............uqqqohgighb31dpp.............qpqtffhugg68c3aq.............qrta9bhouoquccup.............ucc2doqgghutsppp.............ucc7upabdumoqqqq.............utc7pldlmmlllou5o.............oqqmmlmlllmmm7rso............qtllmoqqmllm87ihtq.........pottlmmp..qutopuiitq........pibttuup.....qqqouqo.........pggsuuuq......................ptiisp........................pqqq............................................."]},"seq":{"down":{"idle":["0_0","0_1","0_2","0_3"],"walk":["1_0","1_1","1_2","1_3"],"run":["2_0","2_1","2_2","2_3"],"act":["3_8","3_9","3_10","3_11"]},"up":{"idle":["0_7","0_8"],"walk":["1_7","1_8"],"run":["2_6","2_7","2_8"]},"left":{"idle":["0_9","0_11"],"walk":["1_9","1_10","1_11","1_12"],"run":["2_9","2_10","2_11","2_12"],"act":["3_0","3_1","3_4","3_7"]},"joy":{"joy":["6_2","6_3","6_4","5_9"]}}};
+// H1 · repère commun au sol, en pixels. Les postures restent indépendantes du jeu.
+function pose(id,mode,frame,blink=false){
+ const G=Array.from({length:48},()=>Array(48).fill(null));
+ const put=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(G[y]&&x>=0&&x<48)G[y][x]=c};
+ const f=frame%8,side=mode!=='idle',run=mode==='run';
+ if(!id){
+  const k=source.seq[side?'left':'down'][mode][f>>1], [w,h,ax,p]=source.fr[k];
+  for(let i=0;i<p.length;i++)if(p[i]!=='.')put(24+(side?-1:1)*(i%w-ax),45-h+Math.floor(i/w),source.pal['0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(p[i])]);
+  return G
+ }
+ const A=id===1,B=id===2,C=id===3;
+ const ink='#392032',dark='#652d34',hair=A?'#b55228':B?'#9b4126':'#813728',light=A?'#e98b39':B?'#d97534':'#bd592c',sun='#ffac55',skin='#ffc88f',shade='#e6835e',cream='#fff0c8',fold='#ce9475',navy='#383550',blue='#555372',boot='#8f4431',leather='#bd642d',gold='#ffd46b',red='#cb3440',wine='#83223b',teal='#21505b',sea='#317577';
+ function box(x,y,w,h,c){for(let i=0;i<w;i++)for(let j=0;j<h;j++)put(x+i,y+j,c)}
+ function oval(x,y,w,h,c){for(let j=-h;j<=h;j++){let q=Math.floor(w*Math.sqrt(1-(j/(h+.35))**2));box(x-q,y+j,2*q+1,1,c)}}
+ function line(x,y,u,v,c,r=0){let n=Math.max(Math.abs(x-u),Math.abs(y-v),1);for(let i=0;i<=n;i++)oval(x+(u-x)*i/n,y+(v-y)*i/n,r,r,c)}
+ function path(c,r,...p){for(let i=2;i<p.length;i+=2)line(p[i-2],p[i-1],p[i],p[i+1],c,r)}
+ const stride=[1,.72,.24,-.58,-1,-.72,-.24,.58][f], wave=side?stride:0;
+ const bob=side?(run?[-2,0,1,-1][f%4]:[0,1,0,-1][f%4]):f===6||f===7?-1:0;
+ const hip=32+(A?1:C?-2:0)+bob,neck=hip-(A?7:C?10:8),lean=side?(run?4:1):0,tx=24+lean,sy=neck+2;
+ function leg(sign){
+  const a=sign*wave,bent=side&&(sign>0?[2,0,0,1,2,4,5,4]:[2,4,5,4,2,0,0,1])[f];
+  let x=24+(side?Math.round(a*(run?9:5)):sign*3),y=41-(side?Math.round(bent*(run?1.55:.57)):0);if(run&&a<-.8)y-=2;
+  const knee=side?Math.round(24+(x-24)*.53+(run?(a>0?4:3):1)):x,ky=Math.round((hip+y)/2)-(run&&a>0?3:0),u=24+(side?0:sign*2);
+  for(let r=3;r>=2;r--)path(r===3?ink:sign<0&&side?'#28223e':navy,r,u,hip,knee,ky,x,y-1);
+  if(!A)line(u+1,hip+1,knee+1,ky,blue);
+  const tip=x+(side?2:sign);
+  box(x-2,y-2,5,5,ink);box(tip-3,y,7,4,ink);box(x-1,y-1,3,3,boot);box(tip-2,y+1,5,1,leather);box(tip-2,y+2,5,1,cream);
+  if(C){box(x,y-1,2,1,gold);box(x,y+1,2,1,gold)}
+ }
+ function arm(sign){
+  const u=tx+(side?-sign:sign*5),v=sy+1,a=-sign*wave;
+  const ex=side?u+Math.round(a*(run?6:4))-2:u+sign,ey=v+(run?3:4);
+  const hx=side?ex+(run?4:Math.round(a*2)+1):ex,hy=ey+(run?(a>0?-4:-1):side&&a>0?1:3);
+  path(ink,3,u,v,ex,ey,hx,hy);line(ex,ey,hx,hy,shade,2);oval(hx,hy,2,2,skin);
+  line(u,v,ex,ey,fold,2);line(u,v-1,ex,ey-1,cream,1);
+  if(!A)box(ex-2,ey,5,1,cream)
+ }
+ function bag(){
+  let x=side?19:18,y=hip-2+(side&&f%4===2?1:0);
+  box(x-3,y-2,8,7,ink);box(x-2,y-1,6,5,boot);box(x-2,y-1,6,2,leather);box(x,y,2,2,gold);put(x+1,y+1,boot)
+ }
+ leg(-1);leg(1);
+ if(side)arm(-1);
+ if(B&&side){
+  let y=neck+(run?-2:1),tip=tx-(run?16:13),flutter=[0,1,2,1,0,-1,-2,-1][f];
+  for(let r of [2,1])path(r===2?ink:red,r,tx,neck,tx-8,y,tip,y+flutter);
+  line(tx-8,y+1,tip+2,y+3+flutter,wine,1)
+ }
+ for(let y=neck;y<=hip;y++){
+  let t=(y-neck)/(hip-neck),x=Math.round(tx-lean*t),r=side?4:5;
+  box(x-r-1,y,2*r+3,1,ink);box(x-r,y,2*r+1,1,C?teal:cream);box(x-r,y,2,1,C?sea:fold);
+  if(C&&t<.48)box(x+(side?2:-1),y,Math.max(1,4-Math.round(t*7)),1,cream);
+  if(C&&t>.38&&y%3===0)put(x+(side?3:1),y,gold)
+ }
+ box(19,hip,11,2,ink);if(!A)box(23,hip,3,1,gold);
+ line(tx+3,sy-1,20,hip,ink,1);line(tx+3,sy-1,20,hip,leather);
+ if(!side)arm(-1);if(!A)bag();arm(1);
+ if(B){line(tx-4,neck,tx+4,neck,wine,2);line(tx-4,neck,tx+4,neck,red,1);put(tx+3,neck,'#ff8156')}
+ // Visage et cheveux sur des calques séparés du mouvement des pieds.
+ const X=tx+(run?1:0),Y=neck-(A?9:B?8:7),w=A?11:B?10:9,h=A?9:B?8:7;
+ const ox=X-(side?1:0);
+ oval(ox,Y-2,w,h,ink);oval(ox,Y-2,w-1,h-1,dark);
+ const fx=X+(side?3:0),fw=w-(side?4:2);
+ for(let sign of side?[-1]:[-1,1]){
+  const ear=fx+sign*fw;
+  oval(ear,Y+2,2,3,ink);oval(ear,Y+2,1,2,shade);put(ear,Y+1,skin)
+ }
+ oval(fx,Y+1,fw,h-1,ink);oval(fx,Y+1,fw-1,h-2,shade);oval(fx,Y+1,fw-1,h-3,skin);
+ if(side)box(fx+fw-2,Y+2,2,2,skin);
+ const eyeY=Y+1;
+ for(let sign of side?[1]:[-1,1]){
+  const x=fx+sign*(side?1:C?3:4);
+  if(blink)box(x-1,eyeY+1,3,1,ink);
+  else{box(x-1,eyeY-1,B?3:2,B?4:3,ink);if(!A){put(x-1,eyeY-1,cream);put(x,eyeY+(B?2:1),'#99412b')}}
+  if(!A)line(x-1,eyeY-3,x+1,eyeY-3+(C?-sign:0),dark);
+  if(B){put(x+sign,eyeY+3,'#ec7655');put(x+sign*2,eyeY+2,'#ec7655')}
+ }
+ const mx=fx+(side?fw-2:0),my=Y+(C?4:5);
+ box(mx-1,my,side?2:3,1,dark);if(!side)put(mx+2,my-1,dark);if(!side&&B)put(mx,my+1,'#e98962');if(B&&run)box(mx-1,my-1,2,1,red);
+ const top=Y-h-1,wind=side&&run?2:0;
+ const locks=[[0,-h+1,w-3,4],[-w+4,-h+2,5,3],[w-4,-h+2,4,3],[-w+1,-3,3,3],[-2,-5,3,3]];
+ if(!side)locks.push([w-1,-3,3,3]);else locks.push([-w+2,0,3,3],[-w+4,3,3,2]);
+ for(let layer of [0,1])for(let [x,y,a,b] of locks){
+  const u=ox+x-(x<0?wind:0),v=Y+y;
+  oval(u,v,a-layer,b-layer,layer?hair:ink);
+  if(layer){line(u-a+1,v+1,u-1,v+b-1,dark);line(u-1,v-b+1,u+1,v-b+1,light)}
+ }
+ for(let r of [2,1])path(r===2?ink:hair,r,ox+1,top+2,ox,top-1,ox-2-wind,top-2+(side&&f%4===1?1:0));
+ if(!B){
+  for(let r of [2,1])path(r===2?ink:hair,r,ox-4,Y-h+2,ox-w-wind,Y-h);
+  line(ox-w+1-wind,Y-h+1,ox-4,Y-h+2,light)
+ }else{
+  oval(ox+1,Y-6,3,3,dark);oval(ox+2,Y-7,3,3,hair);line(ox+1,Y-7,ox+3,Y-7,light)
+ }
+ line(ox-6,Y-h+2,ox-4,Y-h+1,light);
+ line(ox+3,Y-h,ox+5,Y-h+1,light);put(ox+3,Y-h,sun);put(ox-5,Y-h+1,sun);
+ line(ox-w+1-wind,Y-4,ox-w+3-wind,Y-5,light);
+ if(!side){put(fx,Y+3,shade);put(fx-2,my-1,dark)}
+ if(A&&!blink){put(fx+(side?0:3),eyeY-1,cream);if(!side)put(fx-5,eyeY-1,cream)}
+ if(C&&!side){box(20,sy,1,5,sea);put(21,sy+2,gold);put(22,sy+4,gold)}
+ return G
+}
+const $=id=>document.getElementById(id);
+const cards=[['Actuel','Planche de référence'],['A · Fidélité','Épi cuivré, tunique claire'],['B · Malice','Foulard rouge, joues tachetées'],['C · Voyageur','Gilet pétrole, bottes lacées']].map(([title,note],i)=>{
+ const a=document.createElement('article');
+ a.innerHTML='<div class="field"><canvas width="48" height="48" role="img"></canvas></div><h2>'+title+'</h2><p>'+note+'</p>';
+ $('grid').append(a);const c=a.querySelector('canvas');c.setAttribute('aria-label',title);
+ return c.getContext('2d')
+});
+let frame=0,mode='idle',mirror=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;
+const modes=[...document.querySelectorAll('[data-mode]')];
+const frames=new Map();
+function draw(){
+ cards.forEach((g,i)=>{
+  const key=[i,mode,frame].join('-');
+  if(!frames.has(key))frames.set(key,pose(i,mode,frame,mode==='idle'&&frame===6));
+  g.clearRect(0,0,48,48);g.fillStyle='#45283b48';g.beginPath();g.ellipse(24,44,11,2,0,0,2*Math.PI);g.fill();
+  frames.get(key).forEach((row,y)=>row.forEach((c,x)=>{if(c){g.fillStyle=c;g.fillRect(mirror?47-x:x,y,1,1)}}))
+ });
+ $('num').value='Image '+(frame+1)+' / 8';
+ $('play').textContent=playing?'Pause':'Lecture';
+ modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+}
+for(const b of modes)b.onclick=()=>{mode=b.dataset.mode;frame=0;last=performance.now();draw()};
+$('play').onclick=()=>{playing=!playing;last=performance.now();draw()};
+$('step').onclick=()=>{playing=false;frame=(frame+1)%8;draw()};
+for(const [id,cls] of [['scale','small'],['night','night'],['turn','mirror']])$(id).onclick=()=>{let on=$('grid').classList.toggle(cls);$(id).setAttribute('aria-pressed',String(on));if(id==='turn'){mirror=on;draw()}};
+function loop(t){const ms=mode==='idle'?240:mode==='walk'?110:78;if(playing&&t-last>=ms){last=t;frame=(frame+1)%8;draw()}requestAnimationFrame(loop)}
+draw();requestAnimationFrame(loop)
+</script></html>
