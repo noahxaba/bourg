@@ -7,6 +7,7 @@
      Y(g)           hauteur à l'écran d'un point du sol (g = sa hauteur quand la carte est à plat)
      fond(t,dt)     le sol à plat est peint : on le range, et le haut de l'image devient transparent
      tour(g)        appelé avant chaque dessin debout, du plus loin au plus proche : pose le sol arrondi et son voile de lointain au bon moment
+     prend(g,X,Y,w,h), rend()   entourent chaque dessin debout (faux : il est caché, rien à peindre) : sa place exacte sur la courbe, au-delà du pixel entier, et le voile de lointain qui le quitte peu à peu
      avant(t)       feuillages du premier plan, puis on note ce qui cache le ciel
      ciel(t)        après la lumière de l'heure : le ciel, la mer et les îles viennent derrière tout le reste
      cam(t)         où regarde la caméra
@@ -16,7 +17,7 @@
 window.TITRE=J=>{
 const{cx,cv,mk,mix,hex,clamp}=J,ease=u=>u*u*(3-2*u),TW=32,TD=21,B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const R=(g,c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-let k=1,prog=0,NORD=260,hv=0,dy=0,spot=null,go=null,VW=0,VH=0,g1=0,hy0=0,Rd=1,hy=0,ext=0,rows=[],CX=0,CY=0,cx0=0,posed=false,BF,bg,MK,mg,SK,sg,skT=-9,skK='';
+let k=1,prog=0,NORD=260,hv=0,dy=0,dx=0,mo=0,nl=0,spot=null,go=null,VW=0,VH=0,g1=0,hy0=0,Rd=1,hy=0,ext=0,rows=[],CX=0,CY=0,cx0=0,posed=false,BF,bg,MK,mg,SK,sg,skT=-9,skK='';
 
 /* ---- la courbe : au-dessus de g1 le sol s'enroule comme sur un gros rouleau de rayon Rd / k ; k = 1 au titre. Vers le jeu, le rouleau grossit : l'horizon monte, sort par le haut, puis le sol finit de s'aplatir (k = 0). Ne pas mélanger la vue ronde et la vue plate à la place : l'horizon sautait hors de l'écran à mi-chemin ---- */
 const Y=g=>{const n=g-dy;if(n>=g1||k<1e-4)return g;const q=Rd/k;return g1+dy-q*Math.sin(Math.min(2.7,(g1-n)/q))};/* dy : la fraction de pixel que doux rattrape ; sans elle, l'horizon tremblerait à chaque pas de la caméra */
@@ -24,9 +25,12 @@ const Y=g=>{const n=g-dy;if(n>=g1||k<1e-4)return g;const q=Rd/k;return g1+dy-q*M
 let PK=null;function courbe(e){if(!PK||PK.g!==g1||PK.r!==Rd){const N=400,L=[0];for(let i=1;i<=N;i++){const q=1-(i-.5)/N,a=Math.asin(Math.min(1,g1*q/Rd));L[i]=L[i-1]+Rd/q/q*(Math.sin(a)-a*Math.cos(a))}PK={g:g1,r:Rd,L,N}}
  const{L,N}=PK,v=e*L[N];let a=0,b=N;while(b-a>1){const m=a+b>>1;L[m]<=v?a=m:b=m}return 1-(a+(L[b]>L[a]?(v-L[a])/(L[b]-L[a]):0))/N}
 const part=()=>{const u=go&&!pose?go.u||0:0;return glisse()?clamp(Math.min(u,1-u)*12,0,1):0};/* 0 au départ et à l'arrivée */
-function cadre(X,Z,fy=0){dy=fy*part();VW=J.VW;VH=J.VH;CX=X;CY=Z;g1=Math.round(VH*.52);hy0=Math.round(VH*.315);Rd=g1-hy0;NORD=Math.ceil(g1*.58);k=prog?courbe(prog):1;hv=k<1e-4?-1e4:g1+dy-Rd/k;posed=false;
+const net=(v,e=v)=>{const n=Math.round(v);return n+(e-n)*mo};/* au pixel entier quand rien ne bouge, à sa place exacte pendant le mouvement */
+function cadre(X,Z,fy=0,fx=0){mo=part();dy=fy*mo;dx=fx*mo;nl=0;VW=J.VW;VH=J.VH;CX=X;CY=Z;g1=Math.round(VH*.52);hy0=Math.round(VH*.315);Rd=g1-hy0;NORD=Math.ceil(g1*.58);k=prog?courbe(prog):1;hv=k<1e-4?-1e4:g1+dy-Rd/k;posed=false;
  rows=[];hy=g1;let last=g1;for(let g=g1-1;g>-NORD;g--){const y=Y(g);if(y>=last)break;const r=Math.round(y);if(r<0)break;for(let q=Math.round(last)-1;q>=r;q--)rows[q]=g;last=y;hy=r}
- ext=hy<rows.length?Math.max(0,-rows[hy]):0;return ext}
+ ext=hy<rows.length?Math.max(0,-rows[hy]):0;
+ /* jusqu'où chercher les dessins debout : bien au-delà de l'horizon, tant qu'une cime de 110 px peut en dépasser ; sinon les arbres surgissent d'un coup */
+ const q=Rd/k;return k<1e-4?0:Math.max(0,Math.ceil((hv>-4?q*Math.min(2.7,Math.PI-Math.asin(Math.max(-1,1-110/q))):g1-rows[0])-g1))}
 
 /* ---- le sol ---- */
 /* Pendant l'arrivée dans le jeu, le sol (terrain, herbe, mer, ombres) est peint d'avance, une fois, pour tout le trajet de la caméra (dalles), puis seulement déplacé : le refaire à chaque image hachait le mouvement. Eau et herbe sont prises à l'instant où l'on arrivera, pour que rien ne saute à la fin.
@@ -48,8 +52,20 @@ function fond(){if(pose){pose.f=1;return true}
  cx.clearRect(0,0,VW,g1);return false}
 /* voile du lointain, seulement sur ce qui est déjà peint, jamais sur le ciel : fort au-delà de l'horizon, puis de moins en moins sur le sol qui s'approche */
 function voile(a,y,h){a*=k*(1-.55*pal().n);if(a<.01)return;cx.globalCompositeOperation='source-atop';cx.globalAlpha=a;R(cx,pal().hz,0,y,VW,h);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
-function poser(){posed=true;voile(.34,0,g1);for(let y=hy;y<g1;){const s=rows[y];let n=1;while(y+n<g1&&rows[y+n]===s+n)n++;cx.drawImage(FS,sx0,s+sy0,VW,n,0,y,VW,n);y+=n}for(let i=0;i<14;i++)voile(.42*Math.pow(1-i/14,1.6),Math.round(hv)+i*6,6)}
+/* le sol arrondi : rangée par rangée, au pixel près, quand rien ne bouge ; pendant le mouvement, par bandes prises à leur place exacte, sinon les rangées sautent une à une et le sol grésille */
+function rangees(){for(let y=hy;y<g1;){const s=rows[y];let n=1;while(y+n<g1&&rows[y+n]===s+n)n++;cx.drawImage(FS,sx0,s+sy0,VW,n,0,y,VW,n);y+=n}}
+function bandes(){const q=Rd/k,o=g1+dy,G=y=>y>=o?y:o-q*Math.asin(Math.min(1,(o-y)/q)),top=Math.max(0,hv),b=g1+1;cx.save();cx.imageSmoothingEnabled=true;cx.globalAlpha=mo;let y=top,a=G(y);
+ while(y<b){const n=Math.min(b,Math.floor(y)+(y-hv<q*.35?1:4)),e=G(n);cx.drawImage(FS,sx0,a+sy0,VW,e-a,0,y,VW,n-y);if(y===top&&glisse()&&hv>0){mg.globalAlpha=mo;mg.drawImage(FS,sx0,a+sy0,VW,Math.max(1,e-a),0,y,VW,n-y);mg.globalAlpha=1}y=n;a=e}cx.restore()}
+function poser(){posed=true;voile(.34,0,g1);if(!mo||k<1e-4)rangees();else{if(mo<1)rangees();bandes()}for(let i=0;i<14;i++)voile(.42*Math.pow(1-i/14,1.6),Math.round(hv)+i*6,6)}
 function tour(g){if(!posed&&g>(hy<rows.length?rows[hy]:0))poser()}
+
+/* un dessin debout. Tant que le voile de l'horizon le couvre, il est d'abord peint sur une petite feuille à lui (une par dessin et par image) : elle reçoit son reste de voile, puis se pose à la fraction de pixel. Ailleurs sur la courbe, un simple décalage suffit (`encore` le redessine devant le ciel) */
+const PF=[],M=26;let pr=null;
+function prend(g,X,Y0,w,h){pr=null;const n=g-dy;if(n>=g1||k<1e-4)return null;if(!posed&&Y0>hv+1)return false;/* entièrement caché derrière l'horizon */const y=Y(g),f=mo*(y-g-Math.round(y)+Math.round(g)),v=posed?.34*k*(1-.55*pal().n)*(1-ease(clamp((y-hv)/60,0,1))):0,H=haut(Y0);
+ if(v<.01){if(!H&&Math.abs(f)<.01)return null;cx.save();cx.imageSmoothingEnabled=true;cx.translate(0,f);pr={H,f};return cx}
+ const W=w+M*2,E=h+M*2;let p=PF[nl];if(!p||p[0].width<W||p[0].height<E)p=PF[nl]=mk(Math.max(W,p?p[0].width:0,110),Math.max(E,p?p[0].height:0,120));nl++;const c=p[1];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.imageSmoothingEnabled=false;c.clearRect(0,0,p[0].width,p[0].height);c.setTransform(1,0,0,1,M-X,M-Y0);pr={p,X:X-M,Y:Y0-M+f,W,E,v,H};return c}
+function rend(encore){const q=pr;pr=null;if(!q)return;if(!q.p){cx.restore();if(q.H){const g=q.H;g.save();g.imageSmoothingEnabled=true;g.translate(0,q.f);encore(g);g.restore()}return}const[c,g]=q.p;if(q.v>=.01){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=q.v;R(g,pal().hz,0,0,q.W,q.E);g.globalAlpha=1}
+ for(const d of q.H?[cx,q.H]:[cx]){d.save();d.globalAlpha=1;d.imageSmoothingEnabled=true;d.drawImage(c,0,0,q.W,q.E,q.X,q.Y,q.W,q.E);d.restore()}}
 
 /* ---- couleurs du ciel : la même palette que la petite fenêtre et la page du ciel ---- */
 let PAL={};function pal(){const S=J.S,h=J.hour(),q=[Math.round(h*12),S.wx,J.TH.ck,J.TH.season,J.TH.snow].join();if(PAL.k===q)return PAL;const p=J.cielPal(h,S.wx),g=J.gris(S.wx),am=h<12,f=p.w*(1-g);/* aube rose, couchant abricot : plus francs que dans la petite fenêtre, car le ciel est grand */p.bot=mix(p.bot,am?'#ffc9b6':'#ffb27c',f*.62);p.top=mix(p.top,am?'#a48fd0':'#a87cb8',f*.3);
@@ -111,14 +127,15 @@ function peindre(t){const H=hy0+14,p=pal();if(!SK||SK.width!==VW||SK.height!==H)
  g.globalAlpha=1;nuages(g,base,t,p);
  /* brume claire posée sur l'horizon */for(let i=0;i<5;i++){g.globalAlpha=.14;R(g,p.hz,0,base-4-i*7,VW,4+i*7)}g.globalAlpha=1;
  large(g,hy0+4,t,p,lx,lk);oiseaux(g,base,t,p)}
-function ciel(t){const H=hy+1;if(H<=1||!MK)return;const now=J.RM?0:t;if(skK!==pal().k+VW+VH||now-skT>.1||now<skT||go){skK=pal().k+VW+VH;skT=now;peindre(now)}
- cx.save();cx.beginPath();cx.rect(0,0,VW,H);cx.clip();cx.globalAlpha=1;cx.globalCompositeOperation='destination-in';cx.drawImage(MK,0,0);cx.globalCompositeOperation='destination-over';cx.drawImage(SK,0,hy-hy0);R(cx,pal().top,0,0,VW,H);cx.restore()}
+function ciel(t){const H=(mo?Math.max(hy,Math.floor(hv)):hy)+1;if(H<=1||!MK)return;const now=J.RM?0:t;if(skK!==pal().k+VW+VH||now-skT>.1||now<skT||go){skK=pal().k+VW+VH;skT=now;peindre(now)}
+ cx.save();cx.beginPath();cx.rect(0,0,VW,H);cx.clip();cx.globalAlpha=1;cx.globalCompositeOperation='destination-in';cx.drawImage(MK,0,0);cx.globalCompositeOperation='destination-over';cx.imageSmoothingEnabled=mo>0;cx.drawImage(SK,dx,net(hy,hv)-hy0);R(cx,pal().top,0,0,VW,H);cx.restore()}
 
 /* ---- premier plan : des arbres tout proches dans les coins du bas ; ils bougent au vent et glissent plus vite que le bourg ---- */
 const FG=[[-14,-66,0],[8,-44,1],[-26,-22,2],[36,-8,0]];let FC,fg;
-function avant(t){if(!posed)poser();const H=170;if(prog<.98&&VH>560){if(!FC||FC.width!==VW)[FC,fg]=mk(VW,H);fg.globalCompositeOperation='source-over';fg.clearRect(0,0,VW,H);const d=prog*155,px=(CX-cx0)*.4,e=Math.min(0,(VW-390)/2*0);
-  for(const s of[0,1])for(const[x,y,v]of FG){const T=J.arbre((v+s)%3),X=Math.round((s?VW-x-6:x)-px+e),Z=Math.round(H+22+y+d);J.feuille(fg,T,X-T.ax,Z-T.ay,J.pli(X/TW,s*9+v,t)*1.2)}
-  fg.globalCompositeOperation='source-atop';fg.globalAlpha=.4;R(fg,'#3a2c5c',0,0,VW,H);fg.globalAlpha=1;cx.drawImage(FC,0,VH-H)}
+function avant(t){if(!posed)poser();const H=170;if(prog<.98&&VH>560){const P0=90,HF=H+80;if(!FC||FC.width!==VW+P0*2)[FC,fg]=mk(VW+P0*2,HF);fg.globalCompositeOperation='source-over';fg.clearRect(0,0,FC.width,HF);const d=prog*155,px=(CX+dx-cx0)*.4;
+  /* les arbres ne bougent pas dans leur feuille : c'est elle qui glisse */
+  for(const s of[0,1])for(const[x,y,v]of FG){const T=J.arbre((v+s)%3),X=P0+(s?VW-x-6:x),Z=H+22+y;J.feuille(fg,T,X-T.ax,Z-T.ay,J.pli((X-P0-Math.round(px))/TW,s*9+v,t)*1.2)}
+  fg.globalCompositeOperation='source-atop';fg.globalAlpha=.4;R(fg,'#3a2c5c',0,0,FC.width,HF);fg.globalAlpha=1;cx.save();cx.imageSmoothingEnabled=mo>0;cx.drawImage(FC,net(-px,dx-px)-P0,net(VH-H+d,VH-H+d+dy));cx.restore()}
  const h=Math.max(1,hy+1);if(h<2||glisse())return;if(!MK||MK.width!==VW||MK.height<h)[MK,mg]=mk(VW,Math.max(h,hy0+2));mg.globalCompositeOperation='copy';mg.drawImage(cv,0,0,VW,h,0,0,VW,h);mg.globalCompositeOperation='source-over'}
 
 /* ---- un rouge-gorge se pose sur le logo, regarde autour de lui et repart ; jamais la nuit ni sous la pluie ---- */
@@ -145,4 +162,4 @@ function proche(t=0){VW=J.VW;VH=J.VH;const a=vise(t),b=J.cible();return Math.abs
 function entrer(t,fin){if(J.RM||go)return false;const q=proche(t);if(!q)return false;const[a,b]=q;let sol=null;try{sol=dalles(t,a,b)}catch(e){pose=null;console.error(e);return false}go={t0:t,b,sol,fin};cv.style.willChange='transform';return true}
 /* une dalle à blanc pendant que l'écran titre attend : le nord de l'île et la vue d'arrivée sont déjà préparés quand on touche « Continuer » */
 let chT=0;function chauffe(dt,t){if(J.RM||go||chT<0||(chT+=dt)<1.4)return;chT=-1;try{const q=proche(t);if(q)dalles(t,...q)}catch(e){pose=null;console.error(e)}}
-return{cadre,Y,haut,presse(){if(go)go.v=2.6},doux,feuille,chauffe,fond,glisse,get dalle(){return !!pose},get avance(){return pose?DUREE:0},tour,avant,ciel,cam,entrer,oiseau,teinte,lieu:()=>spot||(spot=lieu()),pal,calme,neuf(){chT=0;ob={t:0,n:0,f:''};spot=null;go=null;prog=0},get fin(){return go&&!go.f&&go.fin}}};
+return{cadre,Y,haut,prend,rend,presse(){if(go)go.v=2.6},doux,feuille,chauffe,fond,glisse,get dalle(){return !!pose},get avance(){return pose?DUREE:0},tour,avant,ciel,cam,entrer,oiseau,teinte,lieu:()=>spot||(spot=lieu()),pal,calme,neuf(){chT=0;ob={t:0,n:0,f:''};spot=null;go=null;prog=0},get fin(){return go&&!go.f&&go.fin}}};
