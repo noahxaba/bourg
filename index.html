@@ -971,6 +971,9 @@ button:disabled{cursor:default}
 #day.open .dgr small{color:#714458;animation:none;line-height:1.2}
 #day .dgr button.again{min-width:150px;padding:6px 18px}
 #day.gift.open .dgc{width:min(215px,27vh)}
+#day .dgr .visitEvent{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;padding:5px 10px;min-height:44px;background:#ffedc5;border:2px solid #925432;border-radius:12px;color:#563142;font-size:16px;line-height:1.1;box-shadow:0 2px #925432;overflow-wrap:anywhere}
+#day .visitEvent canvas{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+#day .visitEvent:active{transform:translateY(2px);box-shadow:none}
 #day.gift:not(.open) .dgr{position:sticky;bottom:5px}
 @media(max-height:650px){#lvup .joyCard{padding:10px}#lvup .joyCard .lvt{margin-bottom:7px}#day.gift h2{font-size:25px}#day.gift .dgc{width:min(180px,29vh)}#day.open .dgr b{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#lvup,#lvup *,#day.gift,#day.gift *{animation:none!important}#lvup .lvn .o{display:none}}
@@ -4839,16 +4842,47 @@ function giftList(got){
  });
  return list
 }
+/* Une seule piste de reprise, sans fabriquer de demande ni modifier la partie. */
+function visitHint(){
+ if(!tutoDone())return '';
+ const a=S.vr,topic=returnTopic(a);
+ if(topic||a?.arrival&&a.rv===2&&!a.plan&&!a.recalled&&S.day===a.metDay){
+  const v=vils.find(q=>q.id===a.neighbor);
+  if(v)return topic==='water'?v.name+' aimerait reparler du rocher au bord de l’eau.':topic==='tent'?v.name+' aimerait reparler du coin devant chez toi.':v.name+' aimerait reparler du bourg de vos rêves.'
+ }
+ const d=S.daily?.day===S.day&&S.daily.list?.length?S.daily:null;
+ if(d&&chestReady(d))return 'Ton coffre du jour est prêt dans Défis !';
+ const v=vils.find(q=>q.met&&q.req?.need&&Object.keys(q.req.need).length&&unlockedFor(q)&&awakeV(q)&&has(q.req.need));
+ if(v)return 'Tu as tout ce que '+v.name+' t’a demandé !';
+ if(d){
+  const o=d.list.reduce((best,q)=>!q.done&&q.have>0&&q.have<q.n&&DQ_T[q.k]&&(!best||q.have*best.n>best.have*q.n)?q:best,null);
+  if(o)return 'Défis · '+DQ_T[o.k][0]+' · '+o.have+'/'+o.n;
+  if(toClaim(d.list).length)return 'Une récompense t’attend dans Défis.'
+ }
+ if(S.post?.items?.some(m=>m.gift&&!m.taken))return 'Un cadeau t’attend dans ta boîte aux lettres.';
+ return postCount()?'Tu as du courrier à lire chez toi.':''
+}
 function giftShow(){const W=welOn(),wi=S.wel||0,wk=W&&wi<7,st=W?(wk?wi+1:wi-6):(S.login?.streak||0)%7+1,nb=W&&!wk?30:7,title=W?wk?'Semaine de bienvenue':'Mois de bienvenue':'Cadeau du jour',el=rdvOpen('gift'+(W?' wel':''),title),w=del('div','dgw'),cv=evCanvas(130,124,giftDraw,'dgc'),rw=del('div','dgr'),go=del('button','dgo','Ouvrir !'),bar=W?welGrid(wi):del('div','dgk'),hero=W?welHero(wi):null;cv._c=noelOn()?'#d8404e':GIFT_COL[TH.season]||GIFT_COL.hiver;let opened=0;const t0=performance.now();
  if(!W)LOGIN.forEach((L,i)=>{const d=del('div','dgd'+(i<st-1?' done':i===st-1?' now':'')),k=L[L.length-1][0];d.append(del('small',null,i<st-1?'✓':'J'+(i+1)),pick(k==='?'?IC.chest:ico(k)),del('span',null,k==='?'?'500 +':L.map(a=>a[1]).join('+')));bar.append(d)});
  rw.append(go);w.append(del('h2',null,title),del('p','dgs',`${S.name?`Bonjour ${S.name} ! `:''}${W?'Cadeau':'Jour'} ${st} sur ${nb}`),...(renteN?[del('p','dgs',`Tes habitants t’ont aussi offert ${renteN} pièces.`)]:[]),...(W?[hero,bar,cv,rw]:[cv,rw,bar]));renteN=0;el.append(del('i','lvr0'),w);sfx.open();dayLoop();
- const next=()=>{if(!w.isConnected||!opened)return;dayClose();calmFor(60);if(returnTopic(S.vr)){returnStart();REUNION.rest=25}for(const id of new Set(cv._got.map(([k])=>k==='coin'?'cur':k==='star'?'cst':'b_sac')))pulseHud(id);if(adDue())adShow();else morning()};
+ let offer=null;
+ const next=(show=false)=>{if(!w.isConnected||!opened)return;dayClose();calmFor(60);if(returnTopic(S.vr)){returnStart();REUNION.rest=25}for(const id of new Set(cv._got.map(([k])=>k==='coin'?'cur':k==='star'?'cst':'b_sac')))pulseHud(id);if(show&&offer&&curEvent()?.id===offer.id)adShow();else morning()};
  dayTap=()=>{const now=performance.now();if(!opened){if(now-t0<250)return;opened=(W?WEL[wi]:LOGIN[st-1])[0][0]==='coin'?1:2;au();cv._got=W?welGive():loginGive(st);cv._t0=(now-t0)/1000;sfx.coin();setTimeout(()=>{if(w.isConnected)sfx.up()},RM?0:320);el.classList.add('open');w.scrollTop=0;
    const sk=cv._got.map(a=>COSI[a[0]]).find(Boolean),b=giftList(cv._got),end=W?wi===6?'Semaine complète ! Le mois de bienvenue commence à ta prochaine visite.':wi===WEL.length-1?'Mois complet, merci d’être là ! Les cadeaux du jour continuent.':'Le prochain cadeau t’attend à ta prochaine visite.':st===7?'Semaine complète ! Une nouvelle série commence demain.':'Reviens demain pour le prochain cadeau.';
-   rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,end));cv._o=now;
+   const milestone=W?wi===6||wi===WEL.length-1:st===7;
+   const hint=milestone||firstDay()?'':visitHint();
+   rw.setAttribute('aria-live','polite');rw.replaceChildren(b,del('small',null,hint||end));cv._o=now;
+   /* L'annonce du jour tient dans le reçu. Son détail reste facultatif. */
+   if(adDue()){
+    offer=curEvent();
+    const see=del('button','visitEvent');see.type='button';
+    see.append(pick(evIcon(offer)),del('span',null,offer.n+' · Voir l’évènement'));
+    see.onclick=e=>{e.stopPropagation();if(performance.now()-cv._o>=300)next(true)};
+    rw.append(see);S.evAd=S.day;save()
+   }
    /* un skin gagné : on laisse le temps de l'admirer, et on peut le porter tout de suite */
    if(sk){const on=del('button','dgo','Le porter !');on.onclick=e=>{e.stopPropagation();if(!w.isConnected||performance.now()-cv._o<250)return;cosEquip(sk);sfx.up();next()};rw.append(on)}
-   else dayTm=setTimeout(next,st===nb||W&&cv._got.length>1?4600:3400);
+   else if(!offer)dayTm=setTimeout(next,st===nb||W&&cv._got.length>1?4600:3400);
    const done=del('button','again',sk?'Garder au Casier':'Continuer');done.type='button';done.onclick=e=>{e.stopPropagation();next()};rw.append(done);done.focus({preventScroll:true})}
   else if(now-cv._o>700)next()};
  el.onclick=()=>dayTap&&dayTap();go.focus({preventScroll:true})}
@@ -11273,7 +11307,7 @@ function takeOver(){try{if(localStorage.getItem(KEY)!==lastRaw||localStorage.get
  return location.reload()
 }enter()}catch(e){bootFail(e,true)}}
 function enter(){mode='play';returnStart();try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;outGo();sync();fond('#f0cf94');hudSoft();if(S.intro)checkAch();badge();clkT=0;invWarm();
- if(!S.intro){if(S.ha)intro();else if(S.isl)startTent();else return quickArrival()}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else{const a=S.vr,v=a?.arrival&&a.rv===2&&tutoDone()&&vils.find(q=>q.id===a.neighbor);toast(v&&S.day===a.metDay?v.name+' aimerait reparler du bourg de vos rêves.':`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`)}}save()}
+ if(!S.intro){if(S.ha)intro();else if(S.isl)startTent();else return quickArrival()}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else toast(visitHint()||(S.name?`Bon retour, ${S.name} !`:`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`))}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
 let TFRESH=false;
 /* Neige du logo (logo-neige.png, dessinée par tools/neige-logo.py) : elle s'accumule colonne par colonne sous les flocons, puis quelques flocons et un peu de poudreuse qui glisse. Réduction des animations : neige posée, immobile. */
