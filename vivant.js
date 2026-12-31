@@ -17,7 +17,7 @@
      canards par deux sur l'eau ; papillons et abeilles du printemps à l'automne, libellules l'été, chouette la nuit, lucioles les nuits d'été.
    Des bandes déjà posées attendent hors de l'écran du côté où l'on marche. Peu à la fois : voir MAX. Avec la réduction des animations, les bêtes sont posées, immobiles, et s'effacent si on approche. */
 window.VIVANT=J=>{
-const{mk,spr,clamp,vegR,TW,TD,OW,MW,MH,SOL,ventF,VENT,AIR,LUX,seaAt,seaRing,seaDrops}=J,cx=J.cx,H=Math.random,PI2=Math.PI*2;
+const{mk,spr,clamp,vegR,TW,TD,OW,MW,MH,SOL,ventF,VENT,AIR,LUX,seaAt,seaRing,seaDrops}=J,H=Math.random,PI2=Math.PI*2;
 const MAX={bande:3,papillon:5,abeille:3,libellule:2,luciole:7};
 
 /* ---- dessins : tournés vers la droite, le miroir est fait tout seul ---- */
@@ -65,7 +65,7 @@ const FORME={mouette:MO,chouette:CH};
 const oiseau=(e,p,m)=>{const F=FORME[e]||PO;return img(e+p,F[p]||F.pose,COUL[e],m,e==='mouette'?5:3)};
 
 /* ---- le moment ---- */
-let neufN=0,T0=-9,P0=null,cx0=0,cz0=0,jour=1,sec=1;
+let cx=null;/* là où le jeu peint en ce moment : l'écran, ou la feuille du sol à l'écran titre */let neufN=0,T0=-9,P0=null,cx0=0,cz0=0,jour=1,sec=1;
 const ou={x0:0,x1:0,z0:0,z1:0};
 const vu=(x,z,m=0)=>x>ou.x0-m&&x<ou.x1+m&&z>ou.z0-m&&z<ou.z1+m;
 /* l'averse d'une partie précédente, qui finit de s'effacer à l'écran, ne compte pas */const mouille=()=>J.S.wx==='Pluie'||J.S.wx==='Orage',pluie=()=>mouille()?AIR.pluie:0;
@@ -169,7 +169,7 @@ function canards(dt,L,t,neuf){caT-=dt;
   const r=img(q.e+q.a,CA[q.a],COUL[q.e],q.m,0);L.push({key:q.z,s:r,wx:q.x,wz:q.z,bob:J.RM?0:Math.round(.5+.5*Math.sin(t*1.7+i*2)),shs:{}})}
  if(D.length&&(D.every(q=>!vu(q.x,q.z,3.5))||AIR.orage>.4))D=[]}
 /* sauts, sillages et gouttes : à plat, sous les personnages */
-function sol(W2S,t,dt){if(!ici())return;dt=clamp(dt,0,.05);
+function sol(W2S,t,dt){cx=J.cx;if(!ici())return;dt=clamp(dt,0,.05);
  for(const q of D){const[x,y]=W2S(q.x,0,q.z);cx.globalAlpha=.34;const s=img(q.e+q.a,CA[q.a],COUL[q.e],q.m,0);cx.save();cx.translate(0,y*2+1);cx.scale(1,-1);cx.drawImage(s.c,0,3,s.w,5,x-s.ax+(J.RM?0:Math.round(Math.sin(t*2+q.z)*.7)),y-4,s.w,5);cx.restore();cx.globalAlpha=1}
  for(let i=EAU.length-1;i>=0;i--){const e=EAU[i];e.t+=dt;if(e.t>e.l){EAU.splice(i,1);continue}if(e.t<0)continue;const u=e.t/e.l,[x,y]=W2S(e.x,0,e.z);seaRing(x,y,2+u*e.r,e.a*(1-u));if(e.g)seaDrops(x,y,e.t,e.g,.7,['#ffffff','#dff0ff'])}
  if(!J.RM&&J.mer){sautT-=dt;if(sautT<0){sautT=11+H()*17;if(AIR.pluie<.2&&!J.peche()){const p=cherche(24,(x,z)=>large(x,z,.8)&&z<ou.z1-3);if(p){PS={x:p[0],z:p[1],m:H()<.5?1:0,t:0};EAU.push({x:p[0],z:p[1],t:0,l:1,r:9,a:.6,g:5})}}}
@@ -204,7 +204,7 @@ function passe(x,z){for(const e of marche){const a=x-e.x,b=z-e.z;if(a*a+b*b<.6)r
 
 /* ---- lucioles des nuits d'été : elles s'allument chacune à leur heure ---- */
 let LU=[];
-function nuit(W2S,t){if(!ici())return;const on=jour<.25&&chaud()&&J.TH.season!=='automne'&&AIR.pluie<.1;if(on&&LU.length<MAX.luciole&&H()<.03||on&&neufN){const n=neufN?MAX.luciole:1;neufN=0;for(let i=0;i<n;i++){const p=cherche(10,(x,z)=>[SOL.herbe].includes(tuile(Math.floor(x),Math.floor(z)))&&libre(x,z)&&z<ou.z1-3);if(p)LU.push({x:p[0],z:p[1],w:H()*20,p:3+H()*2.5})}}
+function nuit(W2S,t){cx=J.cx;if(!ici())return;const on=jour<.25&&chaud()&&J.TH.season!=='automne'&&AIR.pluie<.1;if(on&&LU.length<MAX.luciole&&H()<.03||on&&neufN){const n=neufN?MAX.luciole:1;neufN=0;for(let i=0;i<n;i++){const p=cherche(10,(x,z)=>[SOL.herbe].includes(tuile(Math.floor(x),Math.floor(z)))&&libre(x,z)&&z<ou.z1-3);if(p)LU.push({x:p[0],z:p[1],w:H()*20,p:3+H()*2.5})}}
  const c=J.halo('viv',11,[[0,[216,255,140,.5]],[.4,[190,240,110,.2]],[1,[170,230,90,0]]]);
  for(let i=LU.length-1;i>=0;i--){const q=LU[i],d=J.jeu()?Math.hypot(J.P.x-q.x,J.P.z-q.z):9;if(d<1.3){q.x+=(q.x-J.P.x)/d*.012;q.z+=(q.z-J.P.z)/d*.008}const a=Math.pow(Math.max(0,Math.sin((t+q.w)*PI2/q.p)),2)*(1-jour*4);if(!vu(q.x,q.z,2)||!on){if(a<.05||!vu(q.x,q.z,2)){LU.splice(i,1);continue}}if(a<.04)continue;const s=J.RM?0:1,[x,y]=W2S(q.x+Math.sin(t*.5+q.w)*.7*s,.55+Math.sin(t*.8+q.w)*.22*s,q.z+Math.cos(t*.37+q.w)*.5*s);cx.globalAlpha=a;cx.globalCompositeOperation='lighter';cx.drawImage(c,x-c.o,y-c.o);cx.globalCompositeOperation='source-over';cx.fillStyle='#f4ffc0';cx.fillRect(x,y,2,1);cx.fillRect(x,y+1,1,1)}cx.globalAlpha=1}
 

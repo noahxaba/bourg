@@ -5,10 +5,10 @@
    REVE.joue(o) : une bulle naît au-dessus d'une tête, grandit jusqu'à remplir l'écran, montre le film, puis se referme. o.fin() est appelée une seule fois, quoi qu'il arrive.
      o = {app, tete() : [x, y] à l'écran, rm : mouvements réduits, bruit(nom), fin}
    REVE.plein() : la bulle cache tout l'écran (le jeu arrête de se peindre derrière).
-   Le film reprend les deux plans du teaser où le bourg grandit (tools/trailers/reve.js). Il est muet : la musique de Bourg continue sans coupure pendant le rêve (demande de Noah). Pour le changer : remplacer reve/film.mp4 (H.264), debut.jpg (sa première image) et film.jpg (vue du bourg entier), puis ajuster DUREE et PLANS, et augmenter CACHE.
-   Sans le film (hors ligne, format refusé), la caméra recule sur film.jpg, qui est toujours installée avec le jeu. */
+   Le film reprend les deux plans du teaser où le bourg grandit (tools/trailers/reve.js). Il est muet : la musique de Bourg continue sans coupure pendant le rêve (demande de Noah). Pour le changer : remplacer reve/film.mp4 (H.264), debut.jpg (sa première image) et film.jpg (vue du bourg entier), puis ajuster DUREE et PAS, et augmenter CACHE.
+   Sans le film (hors ligne, format refusé, économie d'énergie) ou s'il se bloque en route, douze images fixes (debut.jpg, pas-1.jpg à pas-10.jpg, film.jpg), installées avec le jeu, racontent le même rêve en entier. Elles sont tirées du film : les refaire avec lui (tools/trailers/LISEZMOI.md). */
 window.REVE=(()=>{
-const CACHE='bourg-film-3',DUREE=9.35;
+const CACHE='bourg-film-3',DUREE=9.35,TENUE=1.4,PAS=[0,.9,1.7,2.4,3.1,3.9,4.7,5.5,6.2,6.9,7.8,9.1];/* TENUE : on contemple le bourg entier avant que la bulle se referme. PAS : instants du film montrés par debut.jpg, pas-1.jpg à pas-10.jpg et film.jpg */
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,io=u=>u*u*(3-2*u),li=(a,b,u)=>a+(b-a)*u;
 const mot={
 pepin:'J’ai vu pousser cette tente en une minute. Mes poiriers sont jaloux.',
@@ -47,14 +47,15 @@ async function prend(n){
 function prep(){
  return job||(job=(async()=>{try{film=await prend('film.mp4');/* les films d'avant libèrent leur place */try{for(const n of await caches.keys())if(/^bourg-film-/.test(n)&&n!==CACHE)await caches.delete(n)}catch{}}catch(e){job=null/* on réessaiera */}})())}
 let vid=null,url='',rate=false,pris=false;
+/* le lecteur peut naître avant l'arrivée du film : ce qui compte pour l'iPhone, c'est qu'il ait reçu un appui */
+function lecteur(){if(vid)return vid;const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;v.setAttribute('aria-hidden','true');return vid=v}
 function video(){
- if(vid||rate||!film)return vid;
- const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;v.setAttribute('aria-hidden','true');
- v.addEventListener('error',()=>{rate=true});url=URL.createObjectURL(film);v.src=url;v.load();vid=v;chauffe();return v}
+ if(url||rate||!film)return url&&!rate?vid:null;
+ const v=lecteur();v.addEventListener('error',()=>{if(url&&vid===v)rate=true});url=URL.createObjectURL(film);v.src=url;v.load();chauffe();return v}
 /* un iPhone ne prépare la première image d'un film qu'après un vrai départ : on le lance, puis on l'arrête aussitôt au début. Dès que le rêve l'a lancé pour de bon (parti), plus personne n'y touche : il ne recommence jamais */
-function chauffe(){const v=vid;if(v&&!(on&&on.parti))v.play().then(()=>{if(vid!==v||on&&on.parti)return;v.pause();if(v.currentTime)v.currentTime=0}).catch(()=>{})}
-function amorce(){
- prep();if(pris)return;pris=true;const T=['touchend','pointerup','click','keydown'],go=()=>{if(on)return fin();if(!video())return;fin();chauffe()},fin=()=>{for(const t of T)removeEventListener(t,go,true)};
+function chauffe(){const v=vid;if(v&&url&&!(on&&on.parti))v.play().then(()=>{if(vid!==v||on&&on.parti)return;v.pause();if(v.currentTime)v.currentTime=0}).catch(()=>{})}
+function amorce(la){/* la = on est déjà dans l'appui */
+ prep();if(la&&!on){if(video())chauffe();else lecteur().play().catch(()=>{});return}if(pris)return;pris=true;const T=['touchend','pointerup','click','keydown'],go=()=>{if(on)return fin();const v=video()||lecteur();fin();if(url)chauffe();else v.play().catch(()=>{})},fin=()=>{for(const t of T)removeEventListener(t,go,true)};
  for(const t of T)addEventListener(t,go,true)}
 function range(){if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.remove()}if(url)URL.revokeObjectURL(url);vid=null;url='';rate=pris=false;film=job=null}
 
@@ -87,28 +88,28 @@ function joue(o){
  if(on){o.fin&&o.fin();return}
  const app=o.app,el=document.createElement('div'),st=(e,c)=>{e.style.cssText=c;return e};
  st(el,'position:absolute;inset:0;z-index:48;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent');el.id='reve';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Le rêve du bourg : les chemins, la place et les jardins apparaissent, puis le bourg entier au soleil couchant');
- const nuit=st(document.createElement('div'),'position:absolute;inset:0;background:#3a2c5c;opacity:0'),box=st(document.createElement('div'),'position:absolute;left:0;top:0;overflow:hidden;background:#8fc27a;visibility:hidden'),im=st(new Image(),'position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated;max-width:none');
- im.alt='';im.src='reve/film.jpg';im.style.visibility='hidden';/* la première image du film, posée devant lui jusqu'à ce qu'il avance vraiment */const deb=st(new Image(),'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;z-index:1');deb.alt='';deb.src='reve/debut.jpg';const cv=st(document.createElement('canvas'),'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none'),g=cv.getContext('2d');
+ const nuit=st(document.createElement('div'),'position:absolute;inset:0;background:#3a2c5c;opacity:0'),box=st(document.createElement('div'),'position:absolute;left:0;top:0;overflow:hidden;background:#8fc27a;visibility:hidden'),CS='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%';
+ /* la première image du film, posée devant lui jusqu'à ce qu'il avance vraiment */const deb=st(new Image(),CS+';z-index:1');deb.alt='';deb.src='reve/debut.jpg';
+ /* tout le rêve en images fixes qui se fondent l'une dans l'autre : il est entier même si le film manque, tarde ou se bloque */const pas_=PAS.map((_,i)=>{const e=st(new Image(),CS+';opacity:0;z-index:2');e.alt='';e.src='reve/'+(i?i<PAS.length-1?'pas-'+i:'film':'debut')+'.jpg';return e});const cv=st(document.createElement('canvas'),'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none'),g=cv.getContext('2d');
  const bt=st(document.createElement('button'),"position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);min-height:44px;padding:0 14px;font:400 16px Tiny5,'Pixelify Sans',sans-serif;color:#4a2e3a;background:#fff6e2;border:3px solid #5a3a28;border-radius:12px;box-shadow:2px 2px 0 #3a2c5c;opacity:0;transition:opacity .2s");bt.type='button';bt.textContent='Passer';
- box.append(im,deb);el.append(nuit,box,cv,bt);app.append(el);
+ box.append(deb,...pas_);el.append(nuit,box,cv,bt);app.append(el);
  const m=on={ph:'nait',t:0,all:0,u:0,l:performance.now(),t0:performance.now(),sec:false,plein:false,vu:0,stop:false};
- const ecran=()=>{const v=video();if(v&&v.parentNode!==box)box.append(st(v,'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%'))};ecran();
+ const ecran=()=>{const v=video();if(v&&v.parentNode!==box)box.append(st(v,CS))};ecran();
  const va=p=>{m.ph=p;m.t=0},bruit=n=>{try{o.bruit&&o.bruit(n)}catch{}};
  const pret=()=>!!vid&&!rate&&vid.readyState>=2&&!vid.seeking;
- /* sans film : la même fin, sur l'image du bourg entier */
- const secours=()=>{if(m.sec)return;m.sec=true;m.st=m.all;im.style.visibility='';deb.style.visibility='hidden';if(vid)vid.style.visibility='hidden';if(m.ph==='film'){m.t=0;m.zt=0}};
- const vue=()=>{const w=box.clientWidth,H=box.clientHeight,k=o.rm?1:io(cl((m.zt||0)/3.6)),e=Math.exp(Math.log(5)*(1-k)),z=Math.max(w/1080,H/1920)*e,cy=li(596,960,o.rm?1:1-(e-1)/4);im.style.width='1080px';im.style.transform=`translate(${w/2-540*z}px,${H/2-cy*z}px) scale(${z})`};
+ /* sans film, ou s'il s'arrête en route : la suite du rêve, en images, à partir du même instant */
+ const secours=()=>{if(m.sec)return;m.sec=true;m.zt=m.vu;m.z0=m.vu},vues=()=>{const T=m.zt||0,F=o.rm?.2:.32;pas_.forEach((e,i)=>{e.style.opacity=i&&PAS[i]<=m.z0||!i?1:cl((T-PAS[i]+F/2)/F)})};
  /* un film déjà vu ne repart pas du début : s'il se bloque, on réessaie, puis on referme la bulle */
  const repart=()=>vid.play().catch(()=>{if(on===m&&m.ph==='film'&&!m.vu&&!document.hidden)secours()});
- const lance=()=>{m.parti=1;if(m.sec){m.zt=0;return}if(o.rm){vid.pause();m.plan=-1;return}if(vid.currentTime>.05)vid.currentTime=0;repart()};
+ const lance=()=>{m.parti=1;if(m.sec)return;if(vid.currentTime>.05)vid.currentTime=0;repart()};
  const fini=()=>{if(m.stop)return;m.stop=true;document.removeEventListener('visibilitychange',cache);removeEventListener('keydown',touche,true);el.remove();on=null;range();try{o.fin&&o.fin()}catch(e){console.error(e)}};
  const sort=()=>{if(m.ph==='rentre'||m.ph==='pop')return;bt.style.opacity=0;bt.disabled=true;if(vid)vid.pause();m.u0=m.u;if(m.u<.02){va('pop');bruit('pop')}else{va('rentre');bruit('rentre')}};
- const cache=()=>{if(m.ph!=='film'||m.sec||o.rm)return;if(document.hidden)vid.pause();else repart()};
+ const cache=()=>{if(m.ph!=='film'||m.sec||m.tenu)return;if(document.hidden)vid.pause();else repart()};
  const touche=e=>{e.stopPropagation();if(e.key==='Escape'||(e.key==='Enter'||e.key===' ')&&document.activeElement===bt){e.preventDefault();sort()}};
  document.addEventListener('visibilitychange',cache);addEventListener('keydown',touche,true);
  for(const n of['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','click'])el.addEventListener(n,e=>e.stopPropagation(),{passive:true});
  bt.addEventListener('click',sort);
- const PLANS=[.3,2.2,4,9.1];
+ if(o.rm)secours();/* mouvements réduits : des images fixes, jamais le film */
  const image=now=>{if(on!==m)return;requestAnimationFrame(image);const dt=Math.min(.05,Math.max(0,(now-m.l)/1000));m.l=now;if(document.hidden)return;m.t+=dt;m.all+=dt;
   try{pas(dt)}catch(e){console.error(e);fini()}};
  function pas(dt){
@@ -119,17 +120,17 @@ function joue(o){
    const q=cl((m.t-N.points)/(N.nait-N.points));s=o.rm?1:q<=0?0:1+(q<.7?q/.7*1.12-1:.12*(1-(q-.7)/.3));if(m.t>=N.flotte&&(pret()||m.sec||m.t>N.attend)){if(!pret())secours();va('grandit');bruit('grandit');bt.style.opacity=1}
   }else if(m.ph==='grandit'){m.u=o.rm?1:io(cl(m.t/N.grandit));if(m.t>=(o.rm?.05:N.grandit)){m.u=1;va('film');lance()}}
   else if(m.ph==='film'){
-   if(m.sec){if(m.zt>(o.rm?3.5:5))sort()}
-   else if(o.rm){const n=Math.floor(m.t/1.7);if(n>=PLANS.length)sort();else if(n!==m.plan){m.plan=n;vid.currentTime=PLANS[n];deb.style.visibility='hidden'}const w=m.t%1.7;box.style.opacity=Math.min(1,w/.3,(1.7-w)/.2)}
-   else{const c=vid.currentTime;if(vid.ended||c>=DUREE)sort();else if(c>m.vu+.01&&!vid.seeking){if(!m.vu)deb.style.visibility='hidden';m.vu=c;m.fige=0}else{const f=m.fige||0;m.fige=f+dt;if(!m.vu){if(m.fige>3)secours()}else if(m.fige>4)sort();else if(Math.floor(m.fige)>Math.floor(f))repart()}}
+   if(m.sec){m.zt+=dt;if(m.zt>=DUREE+TENUE)sort()}
+   else if(m.tenu){if((m.tenu+=dt)>TENUE)sort()}
+   else{const c=vid.currentTime;if(vid.ended||c>=DUREE){vid.pause();m.tenu=.001}else if(c>m.vu+.01&&!vid.seeking){if(!m.vu)deb.style.visibility='hidden';m.vu=c;m.fige=0}else{const f=m.fige||0;m.fige=f+dt;if(!m.vu){if(m.fige>3)secours()}else if(m.fige>1.6)secours();else if(Math.floor(m.fige)>Math.floor(f))repart()}}
   }else if(m.ph==='rentre'){m.u=o.rm?0:m.u0*(1-io(cl(m.t/N.rentre)));if(m.t>=(o.rm?.05:N.rentre)){m.u=0;va('pop');bruit('pop')}}
   else if(m.ph==='pop'){pop=cl(m.t/N.pop);s=1+pop*.18;if(m.t>=N.pop)return fini()}
-  if(m.sec){if(m.ph==='grandit'||m.ph==='film')m.zt=(m.zt||0)+dt;}
-  m.plein=m.ph==='film';if(m.sec||!vid)vue();
+  if(m.sec)vues();
+  m.plein=m.ph==='film';
   /* place de la bulle : près de la tête, puis tout l'écran */
   const[hx,hy]=o.tete(),u=m.u,w0=136*s,h0=106*s,fw=Math.min(W,H*9/16),fh=fw*16/9,flot=o.rm?0:Math.sin(m.all*2.1)*2.5*(1-u);
   const cx0=cl(hx+34,106,W-106),cy0=cl(hy-112,132,H-190),k=Math.max(0,w0)*Math.pow(fw/Math.max(1,w0),u),l=Math.max(0,h0)*Math.pow(fh/Math.max(1,h0),u),X=li(cx0,W/2,u)-k/2,Y=li(cy0+flot,H/2,u)-l/2;
-  box.style.visibility=s>.05&&!pop?'visible':'hidden';box.style.width=k+'px';box.style.height=l+'px';const coin=Math.min(k,l)*.46*(1-cl(u*1.25));box.style.borderRadius=coin+'px';box.style.transform=`translate(${X}px,${Y}px)`;if(m.sec||!vid)vue();
+  box.style.visibility=s>.05&&!pop?'visible':'hidden';box.style.width=k+'px';box.style.height=l+'px';const coin=Math.min(k,l)*.46*(1-cl(u*1.25));box.style.borderRadius=coin+'px';box.style.transform=`translate(${X}px,${Y}px)`;
   nuit.style.opacity=(m.ph==='pop'?.22*(1-pop):.22*cl(m.all/.8))+.3*u;
   const cw=Math.ceil(W/PX),ch=Math.ceil(H/PX);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;g.imageSmoothingEnabled=false}else if(m.plein&&(m.cd=(m.cd||0)+dt)<.08)return;/* plein écran : les nuages respirent doucement, 12 fois par seconde */m.cd=0;g.clearRect(0,0,cw,ch);
   const bx=(W-fw)/2,by=(H-fh)/2,r=li(14,Math.max(by>20||bx>20?34:26,fw/NX*.64,fh/NY*.64),u)*Math.min(1,s);
