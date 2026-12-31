@@ -1962,7 +1962,37 @@ function facePaint(out,key,pal,look,late){const A=FACE_AT[key];if(!A)return;cons
  if(E&&!late){if(net){/* habitants : la mèche au-dessus des yeux prend la couleur des cheveux, plus de tache brune */const G=sprMeta(key).G;for(const[x,y]of sprEyePx(key))if(y<=y0&&SPR.grp[G[y][x]]===0)at(x,y,pal[G[y][x]])}const same=eye==='gauche'||eye==='droite';for(let j=0;j<4;j++)for(let i=0;i<3;i++){const a=E[j][i],b=E[j][same?i:2-i];if(a!=='.')at(xl+i,y0+j,C[a]);if(eye==='clin')continue;if(b!=='.')at(xr+i,y0+j,C[b])}
   if(/joie|coeur|clin|doux|timide/.test(eye))for(const x of[xl-1,xl,xr+2,xr+3])if(out[y0+4]&&out[y0+4][x]!==pal[SPR_OUT])at(x,y0+4,mixC(pal[10],'#f2788a',.55))}
  const M=FACE_MOUTH[mouth];if(M){const y1=mouth==='baille'?my-1:my;C.d=late?'#5a2430':'#7a3034';C.r='#e8786e';M.forEach((r,j)=>{for(let i=0;i<4;i++)if(r[i]!=='.')at(mx+i,y1+j,C[r[i]])})}}
+// Tenue d'origine uniquement. Retouches à la construction de chaque pose.
+function polishHero(G,out,pal,top,key){
+ for(let y=top+3;y<G.length-1;y++)for(let x=1;x<G[y].length-1;x++){
+  const v=G[y][x],a=G[y-1][x],b=G[y+1][x],l=G[y][x-1],r=G[y][x+1];
+  if(v<0||a<0||b<0||l<0||r<0)continue;
+  let c=v;
+  if(y<=top+13){
+   // Suivre les mèches cuivrées et conserver les pointes sombres.
+   if((v===2||v===1)&&(l===v||r===v)&&a>v&&a<6)c=v-1;
+   else if(v===3&&(r===2||l===2)&&a===4)c=2;
+   else if((v===5||v===6)&&a>=2&&a<=4&&(b===v||b===v+1))c=v+1;
+  }else if(y>=top+23){
+   // Lumière sur les revers et les semelles, ombre sous les plis.
+   if((v===15||v===16)&&(l===15||r===15||l===14||r===14))c=14;
+   else if(v===17&&(a===15||a===14))c=18;
+   else if(v===21&&(a===23||a>=24&&a<=26)&&(r===21||l===21))c=20;
+   else if(v===22&&(b===23||b===24))c=23;
+   else if(v===16&&b===26&&(l===16||r===16))c=15;
+  }
+  if(c!==v)out[y][x]=pal[c];
+ }
+ // Les quatre poses de face partagent le même col et le même ourlet.
+ if(/^0_[0-3]$/.test(key)){
+  const dx=(G[0].length-SPR.fr[key][0])/2,dy=G.length-SPR.fr[key][1];
+  for(const [x,y,px] of [[12,28,'f'],[17,28,'f'],[12,29,'gea0afg'],[12,30,'hgfffgh'],[12,31,'feefeef'],[12,32,'gfffffg']]){
+   for(let i=0;i<px.length;i++)out[dy+y][dx+x+i]=pal[parseInt(px[i],36)];
+  }
+ }
+}
 function sprGrid(key,pal,hat,look){const F=sprMeta(key),{G,w,top,ax}=F;const out=G.map(r=>r.map(v=>v<0?null:pal[v]));
+ if(look?._bourg)polishHero(G,out,pal,top,key);
  if(pal._pat){const kind=look.pat[0];for(let y=0;y<F.h;y++)for(let x=0;x<w;x++){const v=G[y][x];if(v<0||SPR.grp[v]!==2||y<F.neck)continue;if(kind==='ray'?(y-F.neck)%3===1:((x+y)%4===0&&y%2===0))out[y][x]=pal._pat[v]}}
  if(look&&(look.hair||look.eye))for(const[x,y]of sprEyePx(key)){const v=G[y][x];out[y][x]=SPR.grp[v]!==0?SPR.pal[v]:v<5?mixC(look.eye||'#8a4a24','#fff0d8',.12):look.eye||SPR.pal[v]};
  if(look&&look._f)facePaint(out,key,pal,look,0);
@@ -6321,7 +6351,7 @@ function cosGive(id){const c=COSI[id];if(!c||cosHas(c))return;cos().own.push(id)
 function cosOn(c){const E=cos().eq;return E[c.cat]===c.id||(!E[c.cat]&&c.r<0)}
 function cosEquip(c,off){const E=cos().eq;if(off||c.r<0)delete E[c.cat];else E[c.cat]=c.id;rebuildPlayer();save()}
 /* apparence du joueur (avec un essai éventuel par-dessus) */
-function myLook(tr){const E=cos().eq,sk=tr||E.skin&&COSI[E.skin];return{L:{...(sk?sk.lk:{})},hat:null}}
+function myLook(tr){const E=cos().eq,sk=tr||E.skin&&COSI[E.skin];return{L:{...(sk?sk.lk:{_bourg:true})},hat:null}}
 function heroIcon(look,hat){return sprSprite(SPR.seq.down.idle[0],sprPal(look),hat,0,look)}
 /* ---- écrans ---- */
 function lookPreview(B,tr,big){const wrap=document.createElement('div');wrap.className='lookp';const cv=document.createElement('canvas');cv.width=48;cv.height=48;cv.className='px';wrap.append(cv);
