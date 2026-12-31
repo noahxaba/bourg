@@ -6950,6 +6950,7 @@ function pickWx(){const tot=TH.wx.reduce((s,w)=>s+w[1],0);let q=rng(S.seed+S.day
    Deux habitants présents se rejoignent près du joueur et parlent en bulles ; ensuite, chacun en donne sa version (choix « À propos » du menu). Les textes sont dans relations.js (window.RELATIONS), rien ne change sans lui.
    S.rel['a b'] (clé du duo) : k = jour où chaque scène a été entendue, d = jour de la dernière (une nouvelle par jour et par duo au plus), t = ce que chacun a encore à raconter {id: clé de scène, 'ok' ou 'fable'},
    f = jour d'une brouille en cours, fk = sa scène, c = conseil donné par le joueur (1 ou 2), b = jour où ils se sont croisés sans se parler.
+   fil = histoire en cours {k: scène de départ, i: suite choisie, 0 sans conseil}.
    Une brouille se répare seule en trois jours, ou dès le lendemain d'un conseil ; une seule à la fois dans le bourg, et elle ne coûte rien au joueur. Noah reste en dehors : il garde ses sujets.
    REL (jamais sauvegardé) : cd = secondes avant la prochaine rencontre, m = la rencontre en cours {v: celui qui vient, o: celui qui attend, L: répliques [habitant, texte], i, t, say, end}. */
 const REL={cd:35,m:null,said:[]},relId=v=>v.hab||v.id;
@@ -6967,9 +6968,17 @@ function relNext(x,y){const q=relDuo(x,y);if(!q)return null;const R=window.RELAT
   if(memAgo(r.f)>=(r.c?1:3)){const p=e.q?b:a,o=e.q?a:b;return{L:relLines([r.c?e.c[r.c-1][2]:e.p,...e.r2],p,o),w:9,mood:'ok',end:seen(e.k,'ok',r=>{delete r.f;delete r.c;delete r.fk})}}
   return r.b===d||!R.boude?null:{L:relLines(any(R.boude),x,y),w:2,mood:'f',end(){relOf(q.k,1).b=d}}}
  if(r.d!==d){
+  /* La suite attend une autre journée et les deux protagonistes, même après une absence. */
+  const fil=r.fil,chap=fil&&q.L.find(e=>e.k===fil.k&&e.suite);
+  if(chap&&isNum(r.k[chap.k])&&d<=r.k[chap.k])return null;
+  if(chap&&d>r.k[chap.k]){
+   const fin=chap.suite[fil.i===1||fil.i===2?fil.i:0];
+   return{L:relLines(fin.r,a,b),w:8,story:true,end:seen(fin.k,fin.k,r=>{delete r.fil})}
+  }
   const F=R.fables||{},z=ia==='lafontaine'?b:ib==='lafontaine'?a:null,fb=z&&F[relId(z)];
   if(fb&&!isNum(r.k.fable)&&(Math.random()<.5||!q.L.some(e=>!isNum(r.k[e.k])))){const p=z===a?b:a;return{L:[[p,fb[0]],[p,fb[1]],[z,fb[2]]],w:6,end:seen('fable','fable')}}
-  const e=q.L.find(e=>!isNum(r.k[e.k])&&talkIf(e.si,a)&&!(e.f&&relAny()))||q.L.find(e=>!e.f&&memAgo(r.k[e.k])>60&&isNum(r.k[e.k])&&talkIf(e.si,a));
+  const e=q.L.find(e=>!isNum(r.k[e.k])&&talkIf(e.si,a)&&!(e.f&&relAny()))||q.L.find(e=>!e.f&&!e.suite&&memAgo(r.k[e.k])>60&&isNum(r.k[e.k])&&talkIf(e.si,a));
+  if(e?.suite)return{L:relLines(e.r,a,b),w:6,story:true,end:seen(e.k,e.k,r=>{r.fil={k:e.k,i:0}})};
   if(e)return{L:relLines(e.r,e.i?b:a,e.i?a:b),w:6,mood:e.f?'f':'',end:seen(e.k,e.k,e.f?r=>{r.f=d;r.fk=e.k;delete r.c}:null)}}
  const f=(o,T)=>{const L=(T?.[relId(o)]||[]).filter(s=>!REL.said.includes(s));return L.length?any(L):null},s=f(x,R.dit),u=f(y,R.rep);
  return s&&u?{L:[[x,s],[y,u]],w:1,end(){REL.said.push(s,u);if(REL.said.length>36)REL.said.splice(0,2)}}:null}
@@ -6988,7 +6997,7 @@ function relStart(v,o){if(REL.m&&REL.m.v!==v||!relFree()||relNear(o)>7)return fa
  lifeDrop(v);v.held=o.held=0;for(const e of[v,o]){e.tgt=null;e.occ='discuter';e.occT=e.work=0;e.walkLine=null}REL.m={v,o,...n,say:1,i:-1,t:0,l:0};return true}
 function relStop(ok){const m=REL.m;REL.m=null;if(!m)return;for(const e of[m.v,m.o]){e.rsp=null;if(m.say){e.bub=0;e.occ=null;e.wait=Math.max(e.wait||0,.6)}}
  if(!m.say){REL.cd=12;return}
- if(!ok&&m.i<m.L.length/2){REL.cd=25;return}/* trop peu entendu : ils recommenceront */
+ if(!ok&&(m.story||m.i<m.L.length/2)){REL.cd=25;return}/* trop peu entendu : ils recommenceront */
  REL.cd=130+Math.random()*110;m.end();if(ok){if(m.mood==='ok'){anReact(m.v,'aime');anReact(m.o,'aime')}else if(m.mood==='f'){m.v.face=Math.atan2(m.v.x-m.o.x,0);m.o.face=-m.v.face;m.v.wait=m.o.wait=2.4}}save()}
 function relTick(dt){const m=REL.m;if(!m){if(!relFree()||fishing)return;if((REL.cd-=dt)<=0&&!relPick())REL.cd=6;return}
  const{v,o}=m;if(!relHere()||!vils.includes(v)||!vils.includes(o)||!v.out||!o.out||!!v.gal!==!!o.gal||!!v.gal!==!!S.city||relNear(o)>11)return relStop();
@@ -7029,10 +7038,12 @@ function sayBubble(W2S,m,v,s){const[x,y]=W2S(v.x,2.35,v.z);cx.textAlign='center'
 /* ce que cet habitant a encore à raconter d'un autre, installé lui aussi : la plus récente d'abord */
 function relTold(v){if(isNoah(v)||!window.RELATIONS)return null;let best=null;for(const o of vils){if(o===v)continue;const q=relDuo(v,o);if(!q)continue;const r=relOf(q.k),t=isDict(r.t)&&r.t[relId(v)];if(!t||best&&best.r.d>=r.d)continue;
   const s=q.a===v?'a':'b';if(t==='fable'){const f=window.RELATIONS.fables?.[relId(relId(v)==='lafontaine'?o:v)];if(f)best={q,r,o,f};continue}
-  const e=t==='ok'?q.L.find(e=>e.oa&&isNum(r.k[e.k])):q.L.find(e=>e.k===t);if(e)best={q,r,o,e,n:t==='ok'?e['o'+s]:e[s],adv:t!=='ok'&&e.f&&r.fk===e.k&&isNum(r.f)&&!r.c&&q[e.q?'b':'a']===v}}
+  const e=t==='ok'?q.L.find(e=>e.oa&&isNum(r.k[e.k])):q.L.find(e=>e.k===t)||q.L.find(e=>e.suite?.some(f=>f.k===t))?.suite.find(f=>f.k===t);
+  if(e)best={q,r,o,e,idea:s==='a'&&!!e.suite&&r.fil?.k===t,n:t==='ok'?e['o'+s]:e[s],adv:t!=='ok'&&e.f&&r.fk===e.k&&isNum(r.f)&&!r.c&&q[e.q?'b':'a']===v}}
  return best}
-function relTell(v,b){const id=relId(v),end=()=>{const r=relOf(b.q.k,1);if(r.t)delete r.t[id];finishChat(v)},node=n=>{if(typeof n==='string')n={t:n};const p=talkTxt(n.t).split('|');n.c?ask(v,p,n.c.map(([l,a])=>({l,fn:()=>node(a)}))):say(v,p,end)};
+function relTell(v,b){let idea=0;const id=relId(v),end=()=>{const r=relOf(b.q.k,1);if(idea&&r.fil?.k===b.e.k)r.fil.i=idea;if(r.t)delete r.t[id];finishChat(v)},node=n=>{if(typeof n==='string')n={t:n};const p=talkTxt(n.t).split('|');n.c?ask(v,p,n.c.map(([l,a])=>({l,fn:()=>node(a)}))):say(v,p,end)};
  if(b.f){if(id!=='lafontaine')return node(b.f[3]);const l=s=>s.replace('\n',' ');return node({t:any(window.RELATIONS.fab).replaceAll('{x}',b.o.name),c:[['Récite-la-moi',l(b.f[0])+'|'+l(b.f[1])],['Une autre fois','Elle attendra. Elle est bien plus patiente que le lièvre.']]})}
+ if(b.idea)return ask(v,b.n.split('|'),b.e.c.map(([l,a],i)=>({l,fn:()=>{idea=i+1;node(a)}})).concat({l:'Je vous laisse choisir',fn:end}));
  if(b.adv)return ask(v,b.n.split('|'),b.e.c.map(([l,a],i)=>({l,fn:()=>{relOf(b.q.k,1).c=i+1;node(a)}})).concat({l:'Je vais y réfléchir',fn:null}));
  node(b.n)}
 /* ===== Secrets personnels =====
