@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bourg · Atelier du héros</title>
+<style>
+*{box-sizing:border-box}body{background:#fffaef;color:#472e24;max-width:620px;margin:auto;padding:20px 14px;font:16px/1.45 system-ui}header,section,nav{display:flex;align-items:center;gap:8px}header{justify-content:space-between}h1{font: bold 29px Georgia;margin:6px 0 16px}
+small,label{font-size:13px;font-weight:650}section{display:grid;grid-template-columns:repeat(2,1fr);background:#fff1d6;border-radius:20px;text-align:center;padding:18px 0 8px}article+article{border-left:1px solid #e8d5b6;color:#994422}
+canvas{display:block;width:100%;image-rendering:pixelated}nav{margin:12px 0}label,button{flex:1}button,select{cursor:pointer;background:#fffcf6;color:inherit;font:inherit;border:1px solid #d6bd9c;border-radius:14px;min-height:45px;padding:7px}select{width:100%;font-size:16px;margin-top:4px}button:first-child{background:#713521;color:white}input{width:100%;accent-color:#93401b}p{font-size:14px;min-height:3em}a{color:#873c1b}output{font-variant-numeric:tabular-nums}
+</style>
+<header><small>BOURG　/　H2</small><output id="count"></output></header>
+<h1>Le héros en mouvement</h1>
+<section><article><b>Avant</b><canvas width="48" height="51"></canvas></article><article><b>Après</b><canvas width="48" height="51"></canvas></article></section>
+<nav><label>Geste<select id="action"><option value="walk">Marche</option><option value="run">Course</option><option value="wave">Salut</option><option value="rest">Souffle</option><option value="pick">Ramassage</option></select></label>
+<label>Vue<select id="dir"><option value="left">Gauche</option><option value="right">Droite</option><option value="down">Face</option><option value="up">Dos</option></select></label>
+<label>Vitesse<select id="rate"><option value="1">× 1</option><option value=".5">× 0,5</option><option value=".25">× 0,25</option></select></label></nav>
+<nav><button id="play">Pause</button><button id="prev">Précédent</button><button id="next">Suivant</button></nav>
+<input id="step" type="range" min="0" max="7" value="0" aria-label="Pose">
+<p id="info"></p>
+<small>Sprites originaux et H1 · Mouvements adaptés de la <a href="https://github.com/noahxaba/bourg/pull/168">PR 168</a>. Aperçu indépendant du jeu. <a href="heros-h1-avant-apres.gif">Revoir H1</a></small>
+<script src="heros-h2.js"></script>
+<script>
+const $=id=>document.getElementById(id),views=[...document.querySelectorAll('canvas')].map(c=>c.getContext('2d'));
+let i=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer;
+function paint(){
+ const d=$('dir').value,m=d==='right',a=$('action').value;
+ const cycle=H2.cycles[(m?'left':d)+a];
+ views.forEach((ctx,j)=>{
+  ctx.clearRect(0,0,48,62);
+  const [w,h,ax,p,bob]=H2.fr[cycle[j][i]];
+  {
+   ctx.fillStyle='#e7d2af';ctx.fillRect(14,46,20,1);
+   for(let n=0;n<p.length;n++){
+    if(p[n]==='.')continue;
+    ctx.fillStyle=H2.pal[parseInt(p[n],36)];
+    ctx.fillRect(24+(m?-1:1)*(n%w-ax),48-h-bob+Math.floor(n/w),1,1);
+   }
+  }
+ });
+ $('step').value=i;$('count').textContent='Pose '+(i+1)+' / 8';$('play').textContent=playing?'Pause':'Lecture';
+ $('info').textContent=({walk:'Même cadence des deux côtés. Observe les appuis et le balancement des bras.',run:'Observe le passage entre l’appui et la suspension.',wave:'Le repos à gauche sert de référence. De face, le héros sourit en levant la main.',rest:'Après la course, le héros reprend son souffle. De face, il cligne des yeux.',pick:'Le geste générique devient un ramassage au sol.'})[a];
+ clearTimeout(timer);
+ if(playing)timer=setTimeout(()=>{i=(i+1)%8;paint()},({walk:100,run:70,wave:140,rest:190,pick:115})[a]/Number($('rate').value));
+}
+function seek(n){i=(n+8)%8;playing=false;paint()}
+$('prev').onclick=()=>seek(i-1);$('next').onclick=()=>seek(i+1);$('step').oninput=e=>seek(+e.target.value);
+$('play').onclick=()=>{playing=!playing;paint()};
+$('action').onchange=()=>{if(['wave','rest'].includes($('action').value))$('dir').value='down';i=0;paint()};
+$('rate').onchange=$('dir').onchange=paint;paint();
+</script></html>
