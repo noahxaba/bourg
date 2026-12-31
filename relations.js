@@ -469,3 +469,52 @@ mozart:['Tu l’as dit en do ! Redis-le en fa !','Tra la la, et ensuite ? ET ENS
 /* deux habitants fâchés qui se croisent */
 boude:[['Hum.','Hum.','Je n’ai rien dit.','Moi non plus.'],['Tiens. Il y a du vent.','Oui. Un vent très frais.','Je parlais au vent.'],['Je passais.','Eh bien, passe.','Je passe LENTEMENT.']]
 };
+
+/* C22 — Une idée au passage. La suite 0 arrive sans intervention, les suivantes
+   correspondent aux deux conseils donnés à a. Les clés des scènes restent stables. */
+{
+ const histoire=(duo,k,r,a,b,c,suites)=>{
+  const suite=suites.map(([r,a,b],i)=>({k:k+'.'+i,r,a,b}));
+  window.RELATIONS.duos[duo].splice(1,0,{k,r,a,b,c,suite})
+ };
+ histoire('noisette lilas','enseigne',
+ ['Claude, on me demande tous les jours ce que je vends. Tu me ferais une enseigne ?','Bien sûr. Je vois un matin de brume, des reflets mauves…','Je vends des pommes de terre.','Oui. Au premier plan.'],
+ 'Il a mis son chevalet devant la boutique. Il me reste une chance de choisir le modèle.','Antoine voudrait une enseigne qu’on reconnaît de loin. Moi, j’aimerais qu’on ait envie de s’approcher.',
+ [['La plus grosse patate','Je vais chercher Berthe. Oui, elle a un prénom.'],['Peins plutôt le vendeur','Il va falloir que je trouve mon beau tablier.']],[
+ [['Il y a un trou dans ton tableau, Claude.','Glisse une pomme de terre dedans.','Oh ! Et quand je la vends ?','Tu changes d’enseigne.'],'Je change le modèle à chaque vente. Les clients restent pour voir la suite.','C’est ma première nature morte qui se renouvelle toute seule.'],
+ [['Berthe ne tient pas sur la planche.','Alors je vais en peindre la moitié.','Et l’autre moitié ?','Sur la porte. Ferme un peu, tu vas voir.'],'Tu avais raison pour Berthe. Les gens ferment ma porte pour la voir entière. Même en entrant.','Pour une fois, mon tableau a des gonds.'],
+ [['Ne bouge plus, Antoine.','Même pas pour servir ?','Surtout pas. Tu souris juste avant de dire le prix.','C’est mon meilleur moment.'],'Ton idée de portrait était bonne. On me demande déjà si le tablier est à vendre.','J’ai laissé une place pour le prix. Il change plus souvent que son sourire.']
+ ]);
+ histoire('brume lilas','veille',
+ ['Claude, une enfant a peur du noir. Tu pourrais lui peindre une nuit qui rassure ?','Qu’est-ce qu’elle voit de son lit ?','Un grand carré noir.','Alors commençons par une petite lumière.'],
+ 'Je voudrais lui apporter un détail à peindre. Quelque chose qu’elle reconnaîtra.','Florence me demande une nuit assez petite pour tenir sur une table de chevet.',
+ [['Ta lampe de ronde','Je la poserai près de sa fenêtre.'],['Une luciole','J’en ai vu une dans les roseaux. Je vais lui montrer le chemin.']],[
+ [['Elle a mis le tableau sous son oreiller.','Mais elle ne le voit plus !','Elle dit que maintenant, c’est la nuit qui dort.'],'Je suis sortie sur la pointe des pieds. On ne réveille pas la nuit.','J’ai peint six couches de bleu. Elle a trouvé la septième en fermant les yeux.'],
+ [['Tu as peint ma lampe deux fois ?','Non, une fois. Le reste, c’est le reflet de la vraie sur le verre.','Elle saura quand je passe.'],'Comme tu me l’as proposé, j’ai levé ma lampe. Une petite main a répondu derrière la vitre.','Ce tableau s’allume tous les soirs à l’heure de la ronde.'],
+ [['La luciole est repartie, Claude.','Pas avant d’avoir signé. Regarde, là.','Ce point vert ?','C’est elle qui a choisi la place.'],'Ta luciole a fait une heureuse. Maintenant, elle attend la nuit pour chercher ses sœurs.','J’ai laissé une seule touche de vert. C’est la plus petite signature que je connaisse.']
+ ]);
+ histoire('noisette cleopatre','couronne',
+ ['Majesté, une pomme de terre de mon étal a trois couronnes.','Ce sont des germes, Antoine.','Elle a pourtant droit à un titre.','Je vous écoute.'],
+ 'Elle plaisante, mais elle attend vraiment que je lui propose un titre.','Il a aligné ses légumes par ordre de taille. J’ai connu des cours moins disciplinées.',
+ [['Reine du potager','Il me faut un trône. Une cagette fera l’affaire.'],['Ambassadrice de la purée','Je vais prévenir les cuisines. Pas de geste brusque.']],[
+ [['J’ai planté la prétendante.','Sans attendre mon décret ?','Elle commençait à faire des racines.','Voilà au moins une dynastie solide.'],'Je guette les premières feuilles de la famille royale.','Je lui ai accordé un lopin de terre. Elle en a aussitôt pris possession.'],
+ [['La reine du potager vous reçoit.','Sur une cagette ?','En bois véritable.','Je réclame une audience privée.'],'Ton titre lui va si bien que je refuse de la vendre.','J’ai salué une pomme de terre ce matin. Nous étions seules. Enfin, je le croyais.'],
+ [['Notre ambassadrice de la purée est revenue des cuisines.','Entière ?','Oui. Elle a négocié la libération de six carottes.','Je lui confie les affaires étrangères.'],'Grâce à ton idée, il y a sept légumes en liberté dans ma boutique.','Je ne sais pas ce qu’elle a dit au cuisinier. Il a servi du riz.']
+ ]);
+ histoire('baker chaplin','rappel',
+ ['Charlie, on a un problème. Ils applaudissent avant la fin du numéro.','(Il salue, attend, puis recommence à saluer.)','Justement. On ne rentrera jamais chez nous.'],
+ 'Il nous faut une sortie de scène. Si possible avant le petit déjeuner.','(Il montre la sortie, puis ses chaussures. Elles refusent.)',
+ [['Sortez à reculons','On donnera l’impression d’arriver. J’adore !'],['Faites entrer le public','Je leur laisse le premier pas.']],[
+ [['On a oublié de fermer le rideau.','(Il prend le rideau par la main et le raccompagne en coulisses.)','Bravo. Maintenant ils applaudissent le rideau.'],'Le rideau a eu droit à son premier rappel. Charlie est fou de jalousie.','(Il tend un bouquet au rideau et reprend discrètement une fleur.)'],
+ [['Encore trois pas en arrière… deux… un…','(Il franchit la porte à reculons et frappe de l’extérieur.)','Charlie, surtout, n’entre pas !'],'Ta sortie à reculons a marché. Le public nous a attendus de l’autre côté.','(Il rembobine sa démarche, jusqu’à retrouver son chapeau.)'],
+ [['À vous de danser, mesdames et messieurs !','(Il s’assied au premier rang et applaudit.)','Charlie ! Tu as applaudi avant la fin !'],'Avec ton idée, j’ai découvert un danseur formidable au dernier rang. Il vendait les billets.','(Il fait mine de déchirer un billet, puis en plie un tout petit danseur.)']
+ ]);
+ histoire('aurore einstein','minute',
+ ['Albert, je parie que je peux compter une minute sans montre.','Parfait. Je vais vérifier.','Avec quoi ?','Ah.'],
+ 'Je voudrais une mesure indépendante. Albert propose de compter en même temps que moi, plus fort.','Galilée a parié une minute de son temps. Je cherche encore comment la lui rendre.',
+ [['Comptez les gouttes','Un bol, un peu d’eau, une épingle. Je m’en occupe.'],['Utilisez un pendule','Je vais emprunter une ficelle. Et une pomme.']],[
+ [['J’ai fini !','Moi aussi, mais je ne voulais pas t’interrompre.','Depuis quand ?','Une bonne minute.'],'Nous avons déclaré deux vainqueurs. C’était le seul moyen de finir avant la nuit.','J’ai gagné une minute. Je l’ai passée à attendre Galilée.'],
+ [['Soixante gouttes !','Cinquante-neuf, Galilée.','Tu en as raté une.','Non. Deux sont tombées ensemble. Elles se tenaient la main.'],'Ton bol fonctionne très bien. Je referai l’essai dès qu’Albert aura fini de sécher ses notes.','Nous sommes en désaccord sur une goutte. C’est très peu pour un océan de questions.'],
+ [['La pomme ne se balance plus.','Il lui manque un morceau.','Albert…','Je voulais savoir si une pomme plus légère irait plus vite.'],'Ta ficelle a tenu. C’est la pomme qui a souffert.','Le résultat de l’expérience ? Un peu acide.']
+ ]);
+}
