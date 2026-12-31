@@ -8680,7 +8680,7 @@ function startDeco(k,tab){if(!edHere()){sfx.no();return toast('Le mode Modificat
  if(pmode)stopPaths();if(dmode)stopDeco();if(k==='etabli')tuto(1);P.goal=null;joy.on=joy.moved=false;joy.dx=joy.dy=0;$('joy').style.display='none';
  dmode={ed:1,ch0:charm(),k:null,tab:tab==='path'&&!S.inside?'path':'obj',ps:0,sel:new Set(),grp:false,hand:null,un:[],re:[],back:0,q:'',find:false,f:'all',big:false};edRot=0;
  fcOpen(edHook);if(k)edNew(k);edUi();sync();if(k)edSee()}
-function stopDeco(){if(phoOn())phoStop();if(dmode?.k==='__home')fcClose();if(edOn()){fcClose();edBack();save();if(!S.inside)edGain(dmode.ch0)}dmode=null;$('deco').hidden=true;app.classList.remove('edm','edc');sync()}
+function stopDeco(){const edits=edOn()?dmode.un:null;if(phoOn())phoStop();if(dmode?.k==='__home')fcClose();if(edOn()){fcClose();edBack();save();if(!S.inside)edGain(dmode.ch0)}dmode=null;$('deco').hidden=true;app.classList.remove('edm','edc');sync();if(edits?.length)vieNotice(edits)}
 function edSync(){const on=edOn();app.classList.toggle('edm',on);const h=!on||D.on||!!sheet;$('dpan').hidden=h;$('dtop').hidden=h}
 
 /* --- règles de pose --- */
@@ -9497,13 +9497,34 @@ function anim(e,A,t,o){
  /* départ et arrêt : le haut du corps part un peu avant les pieds, et se pose un peu après */
  if(!!o.mv!==!!a.mv){a.mv=o.mv?1:0;if(o.mv)a.wb=t;else a.ws=t}
  const sd=dir==='left'?-1:dir==='right'?1:0;
+ if(a.piece){
+  const p=a.piece,u=t-p.t;
+  if(u>1.55||o.talk||o.chat||o.occ||a.re||!relFree()||!vieCan(e)||near>6||Math.hypot(e.x-p.x,e.z-p.z)>5||VIE.b?.v===e)a.piece=null;
+  else if(u>=0){
+   const admire=u<.93;
+   R.at=admire?[p.x,p.z]:[P.x,P.z];
+   if(o.mv){a.mi=null;a.oc=null;if(o.pas)o.pas(R,Math.floor(e.ph)%8,t-a.sd,sd)}
+   else if(u>.18)dir=admire?dirOf(Math.atan2(p.x-e.x,p.z-e.z)):toP();
+   if(u>.52&&pk!=='bougon')R.mouth='sourire';
+   if(u>1.1&&u<1.32){R.hy++;if(pk==='doux'||pk==='digne')R.eye='doux'}
+   return anEnd(R,A,e,a,dir,t,T,near)
+  }
+ }
  if(o.mv){a.mi=null;a.oc=null;if(a.re&&a.re.k!=='adore')a.re=null}
  if(o.mv&&!a.re){a.nm=Math.max(a.nm,t+1.5);a.bd=0;
   if(!me){/* en marchant : il cligne, et jette un coup d'œil souriant à qui il croise */
    if(near<2.7&&near>.7&&t>a.wg){a.wg=t+9+Math.random()*8;a.wl=t+1.5}
    if(near<9&&(t<a.wl||t<a.fw-2.6)){R.at=[P.x,P.z];R.mouth=pk==='bougon'?'':'sourire'}
    if(o.pas)o.pas(R,Math.floor(e.ph)%8,t-a.sd,sd);
-   if(t-a.wb<.16){R.hx=sd;if(!sd)R.hy=1}}
+   /* Au croisement, saluer sans interrompre le pas ni les gestes de métier. */
+    if(!RM&&o.met&&!o.talk&&!o.chat&&near<3&&R.at&&t<a.wl&&t>a.wl-1.24&&relFree()&&!vilBusy(e)&&!VIE.b&&!R.eye){
+     const u=t-a.wl+1.24,h=hour();
+     if(!S.city&&lifeWet()){if(u<.36){R.hy++;R.eye='mi'}}
+     else if(pk==='digne'||pk==='bougon'){if(u<.22)R.hy++}
+     else if(pk==='doux'||h>=20||h<7){if(u<.34)R.eye='doux'}
+     else if(u<.18||pk==='vif'&&u>.32&&u<.48){R.eye='joie';R.hy++}
+    }
+    if(t-a.wb<.16){R.hx=sd;if(!sd)R.hy=1}}
   return anEnd(R,A,e,a,dir,t,T,near)}
  if(a.re){const r=AN_RX[a.re.k],u=(t-a.re.t)/r.d;r.f(R,u,T.e,pk);if(near<7)dir=R.k?'down':toP();if(a.re.hold&&u<.85)R.hold=[a.re.hold,Math.min(1,u*6)];
   if(o.talk){a.tk=1;if(!RM&&u>.2&&anSpk(t))R.mouth='parle'}}
@@ -10073,6 +10094,37 @@ function vieHalt(v){const o=VIE_HALT[vieId(v)];if(!o||v.gal)return;v.hl=1;v.occ=
 const VIE={cd:9,th:22,b:null,q:null,st:null,wx:null,sk:null,run:0,pet:0,idle:0,day:0,ck:0,did:{}};
 const VIE_RX={pluie:'surpris',neige:'surpris',peche:'aime',deco:'aime',court:'surpris',tenue:'surpris',mascotte:'aime'};
 const vieCan=v=>v.out&&v.met!==false&&!!v.gal===!!S.city&&!v.hin&&!v.door&&!(v.bub>0)&&!(v.call>0)&&!(v.bye>0)&&!vilBusy(v)&&v.occ!=='dormir'&&!(REL.m&&(REL.m.v===v||REL.m.o===v));
+/* Après l'édition, un seul voisin regarde le dernier meuble encore en place.
+   L'historique de l'éditeur exclut les poses annulées. Aucun trajet n'est modifié. */
+let noticeOwner=null,noticeUntil=0;
+function vieNotice(edits){
+ if(!relFree()||S.city||stale||VIE.b||VIE.q||REL.m||MEET.m||fishing)return;
+ const t=performance.now()/1000;
+ if(noticeOwner===S&&t<noticeUntil)return;
+ let d;
+ for(let i=edits.length-1;i>=0&&!d;i--){
+  const ops=edits[i];
+  for(let j=ops.length-1;j>=0;j--){
+   const o=ops[j];if(o.t==='add'&&o.d.k!=='dalles'&&o.d.x<OW&&decos.includes(o.d)){d=o.d;break}
+  }
+ }
+ if(!d)return;
+ const [w,h]=decoFootOf(d.k,d.r||0,d.x),x=d.x+w/2,z=d.z+h/2;
+ if(Math.hypot(x-P.x,z-P.z)>6)return;
+ let v=null,best=4.5;
+ for(const q of vils){
+  if(!q.met||!vieCan(q)||!lifeSeen(q)||relNear(q)>5||vilOcc(q)||q.hsay>0||AN.get(q)?.re)continue;
+  const dist=Math.hypot(q.x-x,q.z-z);
+  if(dist<best){best=dist;v=q}
+ }
+ if(!v)return;
+ noticeOwner=S;noticeUntil=t+22;
+ if(!RM){
+  const a=anSt(v,t);a.piece={x,z,t};a.mi=null;a.nm=t+3;a.far=0
+ }
+ const key=vieId(v)+'deco';
+ if(vieQ(v)?.deco&&!(t-VIE.did[key]<600)&&VIE.cd<2)VIE.q={v,k:'deco',t:1.55,x:3}
+}
 /* l'habitant le plus proche qui n'a pas encore réagi à cela réagira dans un instant */
 function vieAsk(k,R=6,d=.7){if(VIE.q&&VIE.q.k!=='soir')return;const n=performance.now()/1000,v=vils.filter(v=>relNear(v)<R&&vieCan(v)&&vieQ(v)?.[k]&&!(n-VIE.did[vieId(v)+k]<600)).sort((a,b)=>relNear(a)-relNear(b))[0];if(v)VIE.q={v,k,t:d,x:9}}
 function vieSay(v,s,k){VIE.b={v,s,t:0,l:1.7+s.length*.056};VIE.cd=15;VIE.th=38+Math.random()*34;REL.cd=Math.max(REL.cd,14);const r=VIE_RX[k];
@@ -10081,7 +10133,7 @@ function vieTick(dt){for(const v of vils)if(v.put&&v.occ!==v.put.o){if(!RM&&life
  const b=VIE.b;if(!relHere()){VIE.b=VIE.q=null;VIE.st=null;return}
  if(b&&(!vils.includes(b.v)||!b.v.out||vilBusy(b.v)||b.v.bub>0||relNear(b.v)>9))VIE.b=null;else if(b&&!relWait()){b.t+=dt;if((b.l-=dt)<=0)VIE.b=null}
  if(relWait()||fishing||P.nt)return;VIE.cd-=dt;VIE.th-=dt;
- if((VIE.ck-=dt)<=0){VIE.ck=.4;const s=S.stats,c={peche:s.poisson||0,travail:(s.bois||0)+(s.pierre||0),fleur:(s.fleur||0)+(s.fruit||0),deco:s.deco||0},sk=cos().eq.skin||'',o=VIE.st,wx=S.wx,n=LUX.night>.45?1:0;
+ if((VIE.ck-=dt)<=0){VIE.ck=.4;const s=S.stats,c={peche:s.poisson||0,travail:(s.bois||0)+(s.pierre||0),fleur:(s.fleur||0)+(s.fruit||0)},sk=cos().eq.skin||'',o=VIE.st,wx=S.wx,n=LUX.night>.45?1:0;
   if(o){if(wx!==VIE.wx){if(/Pluie|Orage/.test(wx)&&!/Pluie|Orage/.test(VIE.wx))vieAsk('pluie',7,1.6);else if(wx==='Neige')vieAsk('neige',7,1.6)}
    if(n&&!VIE.nt)vieAsk('soir',7,2);if(sk!==VIE.sk)vieAsk('tenue',6,1);for(const k in c)if(c[k]>o[k])vieAsk(k)}
   VIE.st=c;VIE.wx=wx;VIE.sk=sk;VIE.nt=n;
