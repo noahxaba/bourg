@@ -363,9 +363,9 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .lkcard .ok{position:absolute;top:3px;right:3px;font-style:normal;font-size:13px;line-height:1;background:#3f8a55;color:#fff;border:2px solid #120c14;border-radius:5px;padding:2px 3px}
 /* galerie des personnages (onglet Habitants) */
 .hbhero .lkinfo{gap:4px}.hbhero .lkinfo b{font-size:17px;text-transform:none}.hbhero .lkinfo small{font-size:14px;line-height:1.3}.hbhero .hbtal{color:#c0761a;font-weight:800}.hbbt{display:flex;flex-wrap:wrap;gap:6px;align-self:stretch}.hbhero .hbbt button{flex:1 0 auto;margin:0}.hbhero button.lkeq.out{background:#fffaf0;color:#8a4a3a;border-color:#e8cfa4;box-shadow:0 3px 0 #e8cfa4}
-.dexpages.colb{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 6px;background:#fff0ca}.dexpages .dqb{grid-column:1/-1}.dexpages small{grid-area:1/2;font-size:14px;color:#77421e}.dexpages.full b{color:#326246}
-@media(max-width:360px){.dexpages.colb{grid-template-columns:1fr}.dexpages small{grid-area:auto}}
-.dexfact{margin:0 0 9px;padding:8px 11px;border:2px solid #e2c48e;border-radius:10px;background:#fffaf0;color:#4a2e3a;font-size:15px;line-height:1.3}.lkcard.lock span{color:#c8bcd0}.hbhero .hbhow{font-style:italic}.pocket .lkcats button.hbinv{background:linear-gradient(180deg,#8fe0a0,#3f8a55);color:#fff;border-color:#1e4a2a;box-shadow:0 2px #1e4a2a}.lkgrid.hbgrid .lkcard canvas{aspect-ratio:56/64}
+.dexpages.colb{grid-template-columns:1fr 1fr;gap:5px 12px}.dexpages b{display:block;margin-bottom:3px}.dexpages small{grid-column:1/-1;font-size:14px;color:#77421e;text-align:center}
+.dexGrid .dexNew{position:absolute;top:5px;left:5px;z-index:1;font-style:normal;font-size:18px;line-height:1;color:#ffd36b;text-shadow:0 2px #493452,2px 0 #493452,-2px 0 #493452,0 -2px #493452}
+.dexfact{margin:9px 4px 11px;color:#4a2e3a;font-size:15px;line-height:1.3}.lkcard.lock span{color:#c8bcd0}.hbhero .hbhow{font-style:italic}.pocket .lkcats button.hbinv{background:linear-gradient(180deg,#8fe0a0,#3f8a55);color:#fff;border-color:#1e4a2a;box-shadow:0 2px #1e4a2a}.lkgrid.hbgrid .lkcard canvas{aspect-ratio:56/64}
 .lkcard.more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fffaf0;border:3px dashed #e8cfa4;box-shadow:none;min-height:80px}
 .lkcard.more b{font-size:22px;color:#f0b040}.lkcard.more span{background:none;border:0;color:#c0761a;white-space:normal;font-size:13px}
 /* bouton et onglet « Évènement » (Noël) */
@@ -450,7 +450,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 .pocket .cell canvas{width:44px;height:44px;margin:3px auto 5px}
 .pocket .cell b{position:absolute;right:2px;top:2px;font-size:14.5px;line-height:18px;background:#53364a;color:#fff4d6;padding:0 5px;border-radius:8px}
 .pocket .cell.rc{border-color:var(--rc);box-shadow:inset 0 -5px 0 var(--rc)}.pocket button.cell.rc{box-shadow:inset 0 -5px 0 var(--rc),0 3px #dfbd8e}
-.sacpart{margin:14px 0 4px;padding:9px 12px;border-radius:13px;border:3px solid #5a3a28;box-shadow:0 3px #5a3a28}.sacpart b{display:block;font-size:17px}.sacpart small{display:block;font-size:15px;line-height:1.3;margin-top:2px}.sacpart.pose{background:#dff0d2;color:#2f5a34}.sacpart.garde{margin-top:22px;background:#f1e4cf;color:#5a3a28}
+.sacpart{display:flex;align-items:center;gap:10px;margin:14px 0 2px}.bagHead+.sacpart{margin-top:6px}.sacpart>div{flex:1;min-width:0}.sacpart b{display:block;font-size:19px;font-weight:400;color:#a85f10}.sacpart small{display:block;font-size:15px;line-height:1.25;margin-top:1px;color:#7a564e}.rarh.sacr{margin:9px 0 6px;padding:0;border:0}.rarh.sacr::after{content:'';flex:1;height:2px;background:var(--rc)}
 .rarh{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding-bottom:4px;border-bottom:3px solid var(--rc)}.rarh .rar{font-size:15px;line-height:22px;padding:0 10px;border-radius:9px}.rarh small{color:#8a6a62;font-size:15px}
 /* Établi en catalogue */
 #sheet.catal #sbody{padding:0 3px 8px}
@@ -932,12 +932,6 @@ button:disabled{cursor:default}
 .dexHero .lkinfo small{color:#6b4850;overflow-wrap:anywhere}
 .dexHero .lkinfo .hbtal{color:#23624c}
 .dexHero .lkinfo .hbhow{color:#7a4125}
-.dexLast{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#ffedbe;border:2px solid #ce9140;box-shadow:0 2px #ad7434;border-radius:12px;padding:6px 10px;margin:0 0 10px;color:#56304a}
-.dexLast small,.dexLast b{display:block;overflow-wrap:anywhere}
-.dexLast small{font-size:13px;color:#75421e}
-.dexLast b{font-size:16px}
-.dexLast::before{content:'✦';font-size:22px;color:#95501e}
-.dexLast::after{content:'›';margin-left:auto;font-size:22px}
 .dexShelf{display:flex;align-items:center;gap:6px;grid-column:1/-1;font-size:15px;margin:6px 0 2px;color:#59354c}
 .dexShelf::before{content:'';width:11px;height:11px;border:2px solid #54354a;border-radius:4px;background:var(--rc)}
 .dexShelf::after{content:'';height:2px;flex:1;background:#e4c69c}
@@ -945,9 +939,9 @@ button:disabled{cursor:default}
 .dexGrid .lkcard{min-width:0;padding:0;display:flex;flex-direction:column;align-items:stretch;border-radius:10px}
 .dexGrid .lkcard span{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;font-size:14px}
 .dexGrid .lkcard canvas{height:auto}
-.dexGrid .lkcard:focus-visible,.dexLast:focus-visible{outline:3px solid #337c97;outline-offset:2px}
-@media(max-width:360px){.pocket .dexpages.colb{grid-template-columns:1fr}.pocket .dexpages small{grid-area:auto}.dexHero .lkinfo b{font-size:16px}}
-@media(prefers-reduced-motion:no-preference){.dexLast.fresh::before{animation:dexStamp .22s ease-out}@keyframes dexStamp{from{opacity:.3;transform:scale(.6) rotate(-20deg)}}}
+.dexGrid .lkcard:focus-visible{outline:3px solid #337c97;outline-offset:2px}
+@media(max-width:360px){.dexHero .lkinfo b{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){@keyframes dexStamp{from{opacity:.3;transform:scale(.6) rotate(-20deg)}}}
 /* B13 — les grands moments restent lisibles dès le premier appui. */
 #lvup,#day.gift{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 #lvup .joyCard{animation:momentIn .2s ease-out both;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere}
@@ -4700,7 +4694,7 @@ function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s
  // Les clés non numériques suivent l’ordre des premières prises, même après rechargement.
  const ids=Object.keys(S.dex||{}).reverse(),lastId=ids.find(id=>id.startsWith(kind+':')&&list.some(x=>id===kind+':'+x[0])),last=list.find(x=>kind+':'+x[0]===lastId);
  const fresh=last&&dexFresh[kind].get(S.dex)===lastId;
- let sel=(fresh&&last)||list.find(s=>s[0]===dexSel)||list.find(s=>now.includes(s)&&!S.dex?.[kind+':'+s[0]])||last||list[0],chosen,lastCard;
+ let sel=(fresh&&last)||list.find(s=>s[0]===dexSel)||list.find(s=>now.includes(s)&&!S.dex?.[kind+':'+s[0]])||last||list[0],chosen;
  const hero=del('div','lkhero hbhero dexHero'),fact=del('p','dexfact'),cv=document.createElement('canvas');
  function detail(){
  dexSel=sel[0];
@@ -4712,7 +4706,7 @@ function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s
  const sm=t=>{const x=document.createElement('small');x.textContent=t;inf.append(x);return x};
  sm(`${[...sel[3]].map(x=>SEAN[x]).join(', ').replace(/^./,c=>c.toUpperCase())} · ${hTxt(sel[4])}${sel[7]?' · sous la pluie':''}`);
  if(kind==='b')sm(`Se cache ${DEX_SRC[sel[6]]}.`);
- if(e)sm(kind==='f'?`Record de ${e.max} cm · ×${e.n}`:`Captures ×${e.n}`).className='hbtal';
+ if(e){sm(kind==='f'?`Record de ${e.max} cm · ×${e.n}`:`Captures ×${e.n}`).className='hbtal';if(sel===last)sm('Dernière découverte').className='hbhow'}
  else sm(now.includes(sel)?'De sortie en ce moment !':'Pas encore dans ton carnet.').className='hbhow';
  if(sel[8])curTxt(sm(''),`Se vend ${nFr(price(beastK(sel)))} p.`);
  hero.append(inf);dexDraw(cv,0);fact.textContent=BEAST_T[sel[0]];
@@ -4723,16 +4717,13 @@ function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s
   chosen=d;sel=s;d.classList.add('sel');d.setAttribute('aria-pressed','true');detail()
  }
  detail();B.append(hero,fact);
- if(last){
-  const btn=del('button','dexLast'+(fresh?' fresh':'')),txt=del('span');btn.type='button';
-  txt.append(del('small','','Dernière découverte'),del('b','',last[1]));btn.append(txt);
-  btn.onclick=()=>{if(lastCard.hidden)filter(0);select(last,lastCard);B.scrollTop=0};B.append(btn);
-  if(fresh)dexFresh[kind].delete(S.dex)
- }
- const nx=Math.ceil((n+1)/5)*5,left=DEX_TOT-n,prog=del('div','colb dexpages'+(left<=0?' full':''));
- prog.append(del('b','',left<=0?'Carnet complet !':nx<=DEX_TOT?'Pages du carnet':left===1?'Plus qu’une espèce !':`Encore ${left} espèces !`),qBar(n,DEX_TOT));
+ if(fresh)dexFresh[kind].delete(S.dex);
+ /* une seule carte pour les deux avancées : tout le carnet, puis la saison */
+ const nx=Math.ceil((n+1)/5)*5,left=DEX_TOT-n,prog=del('div','colb dexpages'+(left<=0?' full':'')),step=(t,have,need)=>{const x=del('div');x.append(del('b','',t),qBar(have,need));prog.append(x)};
+ {const se=SEAL[TH.season],L=list.filter(s=>s[3].includes(se)),full=cnt(kind,list)>=list.length;
+ step(left<=0?'Carnet complet !':nx<=DEX_TOT?'Tout le carnet':left===1?'Plus qu’une espèce !':`Encore ${left} espèces !`,n,DEX_TOT);
+ step(full?(kind==='f'?'Tous les poissons ✓':'Tous les insectes ✓'):'Cette saison',full?list.length:cnt(kind,L),full?list.length:L.length)}
  if(nx<=DEX_TOT)prog.append(del('small','',`+${nx*20} pièces à ${nx} pages`));B.append(prog);
- {const se=SEAL[TH.season],L=list.filter(s=>s[3].includes(se)),hv=L.filter(s=>S.dex?.[kind+':'+s[0]]).length,full=cnt(kind,list)>=list.length;colBar(B,full?`Tous les ${kind==='f'?'poissons':'insectes'} sont trouvés`:`${kind==='f'?'Poissons':'Insectes'} de cette saison`,full?list.length:hv,full?list.length:L.length)}
  const g=del('div','lkgrid hbgrid dexGrid'),filters=del('div','dexFilters'),cards=[],shelves=[],empty=del('div','dexEmpty');
  const known=s=>!!S.dex?.[kind+':'+s[0]],missing=list.filter(s=>!known(s)),available=now.filter(s=>!known(s));
  const modes=[['Tout',list],['À trouver',missing],['De sortie',available]];
@@ -4759,11 +4750,11 @@ function carnetTab(B,h3,p){const n=dexN(),cnt=(k,L)=>L.filter(s=>S.dex?.[k+':'+s
    const group=list.filter(x=>x[5]===s[5]),head=del('div','dexShelf',RAR[s[5]][0]);
    head.style.setProperty('--rc',RAR[s[5]][1]);head.append(del('small'));head.classList.toggle('done',group.every(known));shelves.push([head,group]);g.append(head)
   }
- const k=kind+':'+s[0],hg=!!S.dex?.[k],d=document.createElement('button');d.type='button';d.setAttribute('aria-label',s[1]+', '+RAR[s[5]][0]+(hg?', trouvé':', à découvrir'));d.setAttribute('aria-pressed',String(s===sel));if(s===sel)chosen=d;d.className='lkcard'+(s===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',RAR[s[5]][1]);
+ const k=kind+':'+s[0],hg=!!S.dex?.[k],d=document.createElement('button');d.type='button';d.setAttribute('aria-label',s[1]+', '+RAR[s[5]][0]+(hg?s===last?', dernière découverte':', trouvé':', à découvrir'));d.setAttribute('aria-pressed',String(s===sel));if(s===sel)chosen=d;d.className='lkcard'+(s===sel?' sel':'')+(hg?'':' lock');d.style.setProperty('--rc',RAR[s[5]][1]);
   const c=document.createElement('canvas');c.className='lockc px';c.width=56;c.height=64;c._k=kind;c._s=s;c._got=hg;c._draw=dexDraw;c._off=i*.37;d.append(c);
-  if(hg){const mark=del('i','ok','✓');mark.setAttribute('aria-label','Déjà trouvé');d.append(mark)}
+  if(hg){const mark=del('i','ok','✓');mark.setAttribute('aria-label','Déjà trouvé');d.append(mark);if(s===last)d.append(del('i','dexNew','★'))}
   const t=document.createElement('span');t.textContent=s[1];d.append(t);
-  d.onclick=()=>select(s,d);cards.push([s,d]);g.append(d);if(s===last)lastCard=d});
+  d.onclick=()=>select(s,d);cards.push([s,d]);g.append(d)});
  g.append(empty);filter(0);B.append(g);lockLoop()}
 /* Objectifs express : 3 mini-missions renouvelées toutes les 3 heures */
 const EXP_POOL=[['bois','Récolter 5 bois',5],['pierre','Casser 4 pierres',4],['fleur','Cueillir 3 fleurs',3],['poisson','Pêcher 2 poissons',2],['insecte','Attraper 1 insecte',1],['talk','Terminer 2 discussions',2],['fruit','Cueillir 3 fruits',3],['help','Aider 1 habitant',1],['gift','Offrir 1 cadeau',1],['craft','Fabriquer 1 objet',1]];
@@ -7630,24 +7621,22 @@ function sacTab(B,h3,p,view='all'){
  /* deux parties bien séparées : ce qui se pose dans le bourg, puis ce qui ne se pose pas ; dans chacune, la rareté la plus haute en haut */
  const ds=place?Object.keys(S.dinv).filter(k=>DECO[k]&&S.dinv[k]>0).sort((a,b)=>decoPrice(b)-decoPrice(a)||DECO[a][0].localeCompare(DECO[b][0],'fr')):[],ms=res?Object.keys(RES).filter(k=>(S.inv[k]||0)>0).sort((a,b)=>RES[b][1]-RES[a][1]||rn(a).localeCompare(rn(b),'fr')):[];
  const ps=place?FRT.filter(f=>S.pousse&&S.pousse[f]>0):[],tools=gear?TOOLS.filter(k=>S.inv[k]>0):[],lazy=[];
- const part=(cls,title,sub)=>{const d=document.createElement('div');d.className='sacpart '+cls;const b=document.createElement('b');b.textContent=title;const t=document.createElement('small');t.textContent=sub;d.append(b,t);B.append(d)};
+ /* un simple titre de partie, avec son action à droite s'il y en a une */
+ const part=(title,sub,act)=>{const d=del('div','sacpart'),t=del('div');t.append(del('b','',title),del('small','',sub));d.append(t);if(act)d.append(act);B.append(d)};
  const groups=(L,rOf,add)=>{for(let r=3;r>=0;r--){const g=L.filter(k=>rOf(k)===r);if(!g.length)continue;
-  const hd=document.createElement('div');hd.className='rarh';tierFrame(hd,r);hd.style.setProperty('--rc',COS_RAR[r][1]);const c=document.createElement('small');c.textContent=g.length+(g.length>1?' sortes':' sorte');hd.append(rarTag({r}),c);B.append(hd);
+  const hd=document.createElement('div');hd.className='rarh sacr';tierFrame(hd,r);hd.style.setProperty('--rc',COS_RAR[r][1]);const c=document.createElement('small');c.textContent=g.length;c.setAttribute('aria-label',g.length+(g.length>1?' sortes':' sorte'));hd.append(rarTag({r}),c);B.append(hd);
   const gr=document.createElement('div');gr.className='grid';for(const k of g)add(gr,k,r);B.append(gr)}};
- h3(`Ton sac · charme ${charm()} (${RANKS[rankI()][0]})`);
  if(all&&!ds.length&&!ms.length&&!ps.length&&!tools.length)p('Ton sac est vide. Approche-toi des arbres et des fleurs pour récolter, ou fabrique une décoration à ton établi.');
  if(place){
- part('pose','À poser dans le bourg','Touche un objet pour le placer où tu veux.');
+ part('À poser','Touche un objet pour le placer.',btn('Modification',()=>{closeSheet();startDeco(null)}));
  if(!ds.length&&!ps.length)p('Rien à poser pour l’instant. Fabrique une décoration à ton établi ou achètes-en au Bric-à-Bourg.');
  groups(ds,decoR,(gr,k,r)=>{const go=()=>{closeSheet();startDeco(k)};if(thumbC[k])cell(gr,thumbC[k],'×'+S.dinv[k],DECO[k][0],r,go);else{cell(gr,mk(34,34)[0],'×'+S.dinv[k],DECO[k][0],r,go);lazy.push([gr.lastChild.firstChild,k])}});
  /* les vignettes pas encore dessinées arrivent une à une, sans bloquer l'ouverture */
  const fill=()=>{if(sheet!=='sac'||!lazy.length||!lazy[0][0].isConnected)return;const t=performance.now();while(lazy.length&&performance.now()-t<8){const[ph,k]=lazy.shift();if(ph.isConnected)ph.replaceWith(pick(decoThumb(k)))}if(lazy.length)setTimeout(fill,30)};if(lazy.length)setTimeout(fill,60);
  if(ps.length){h3('Pousses d’arbres');p('Place-toi devant un coin d’herbe libre, puis « Planter ».');for(const f of ps)row(B,fruitSpr(f),`Pousse de ${FRN[f][2].toLowerCase()} ×${S.pousse[f]}`,`Donne des ${FRN[f][1]} chaque jour.`,btn('Planter',()=>{closeSheet();plantTree(f)}))}
- row(B,IC.brush,'Modification','Déplace, tourne ou range ce qui est posé. Un appui long sur un objet marche aussi.',btn('Modifier',()=>{closeSheet();startDeco(null)}));
- p('Tu peux poser tes décorations partout sur ton île.');
  }
  if(res){
- part('garde','Ressources','Selon la ressource, tu peux fabriquer, offrir ou vendre au Bric-à-Bourg. Une pelle permet de planter les fruits.');
+ part('Ressources','Pour fabriquer, offrir ou vendre. Les fruits se plantent à la pelle.');
  if(!ms.length)p('Rien pour l’instant. Approche-toi des arbres, rochers et fleurs pour récolter.');
  groups(ms,resR,(gr,k,r)=>cell(gr,ico(k),S.inv[k],rn(k),r));
  }
