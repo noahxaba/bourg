@@ -11723,7 +11723,8 @@ function plantTab(B,h3,p){const L=plantable();
  for(const f of L)row(B,fruitSpr(f),`${rn('f_'+f)} ×${S.inv['f_'+f]}`,`Fait pousser un ${FRN[f][2].toLowerCase()}`,btn('Planter',()=>{closeSheet();plantTree(f,1)}))}
 const canChop=o=>o.kind==='tree'&&!!toolOf('hache')&&!S.city&&o.fr!==2&&!treeYoung(o)&&o.x<OW;
 /* la pelle détruit un rocher du Bourg pour de bon (S.cut, « r » + case). Les derniers restent : sans eux, plus de pierre ni de fer à ramasser */
-const canDig=o=>o.kind==='rock'&&!!toolOf('pelle')&&!S.city&&o.x<OW,ROCK_MIN=6,ORE_MIN=3;
+/* seulement un rocher déjà récolté, une fois ses pierres arrivées dans le sac : les deux ne se superposent jamais (demande de Noah) */
+const canDig=o=>o.kind==='rock'&&S.cd[o.key]>gt()&&!fly.length&&!!toolOf('pelle')&&!S.city&&o.x<OW,ROCK_MIN=6,ORE_MIN=3;
 function digRock(o){const k=toolOf('pelle');if(!k)return;let n=0,m=0;for(const q of objs.values())if(q.kind==='rock'&&q.x<OW){n++;if(q.ore)m++}
  if(n<=ROCK_MIN||o.ore&&m<=ORE_MIN){sfx.no();return toast(n<=ROCK_MIN?'Garde ces derniers rochers : ils te donnent des pierres.':'Garde ces derniers rochers à points bleus : ils te donnent du fer.')}
  face(o.x+.5,o.z+.5);P.actT=.42;objs.delete(o.key);occ[ix(o.x,o.z)]=null;delete S.cd[o.key];(S.cut=S.cut||[]).push('r'+o.key);sfx.hit();shake(.22);puff(o.x+.5,o.z+.5,8,'#9a90b0');
