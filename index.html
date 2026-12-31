@@ -2413,7 +2413,7 @@ function sprSprite(key,pal,hat,mir,look){
  /* skins animés (Voyageur cosmique, Robot, Statue d'or, Esprit de la forêt) : des images qui défilent toutes seules */
  if(look&&(look.cosmos||look.anim)&&look._ph===undefined){const n=look.cosmos?COSMOS_N:look.anim,ms=look.cosmos||look.leg?85:110,F=[],fr=p=>F[p]||(F[p]=sprSprite(key,pal,hat,mir,{...look,_ph:p}));const sp=Object.assign({},fr(0));Object.defineProperty(sp,'c',{get:()=>fr(look.leg&&RM?0:Math.floor(performance.now()/ms)%n).c});return sp}
 const{G,ax,top}=sprGrid(key,pal,hat,look);const g=mir?G.map(r=>r.slice().reverse()):G;const w=g[0].length;
- const sp=gridSprite(g);sp.ax=mir?w-1-ax:ax;sp.ay=g.length-1;const ps=Math.min(26,w);sp.pr=[Math.max(0,Math.min(w-ps,sp.ax-ps/2|0)),Math.max(0,top-1),ps];{const h=sprMeta(key).hd;sp.hk=[h.chin,mir?w-1-h.hx:h.hx]}/* menton et milieu de la tête : de quoi bouger la tête seule (anDraw) */return sp}
+ const sp=gridSprite(g);sp.ax=mir?w-1-ax:ax;sp.ay=g.length-1;const ps=Math.min(26,w);sp.pr=[Math.max(0,Math.min(w-ps,sp.ax-ps/2|0)),Math.max(0,top-1),ps];{const h=sprMeta(key).hd,L=look&&look.leg/* marges des légendaires */,x=h.hx+(L?LEG_PX:0);sp.hk=[h.chin+(L?LEG_PY:0),mir?w-1-x:x]}/* menton et milieu de la tête : de quoi bouger la tête seule (anDraw) */return sp}
 function sheetSet(look,hat){const pal=sprPal(look),C={};const S=(k,m)=>{const id=k+(m?'m':'');return C[id]||(C[id]=sprSprite(k,pal,hat,m,look))};
  const pad=(keys,pat,m)=>pat.map(i=>S(keys[i],m));const Q=SPR.seq;
  /* tout est dessiné à la demande : une petite carte du Casier n'a besoin que du personnage de face au repos, pas des 4 côtés en train de marcher (c'était ce qui faisait ramer l'inventaire) */
