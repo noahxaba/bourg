@@ -540,6 +540,12 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;-we
 #hud .chip>img{filter:drop-shadow(0 1px #39233740)}
 #hud .chip>img{position:relative;flex:none;width:28px;height:28px;image-rendering:pixelated}#hud #cst img{width:34px;height:34px;margin:0 -3px}
 #hud .chip>span{position:relative;flex:1;min-width:0;text-align:right;white-space:nowrap}
+.xpCount,.xpSpark{position:fixed;z-index:24;pointer-events:none;transform:translateX(-50%);white-space:nowrap;color:#57331c;font-size:16px;line-height:1.15}
+.xpCount{border:2px solid #8e5831;border-radius:12px;padding:3px 8px;background:#fff2c6;box-shadow:0 2px #53311c40;font-weight:bold}
+.xpSpark{color:#ffdc63;text-shadow:1px 1px #8e5831,-1px -1px #8e5831}
+#lvup:not(.rm) .level.multi .lvn .n{animation:lvNew .3s ease-out .5s both,xpShine .65s ease-out .82s}
+@keyframes xpShine{50%{text-shadow:0 0 12px #fff3a4,0 0 20px #ec962a}}
+@media(prefers-reduced-motion:reduce){#lvup .level.multi .lvn .n{animation:none!important}}
 #hud #lvl{background:linear-gradient(#ffe489 0 18%,#ffd467 18% 50%,#f6ba47 50%) 0 0/var(--xp,0%) 100% no-repeat padding-box,#fff6e2;transition:background-size .4s;font-size:20px}
 #hud .chip .long{font-size:19px}#hud .chip .wide{font-size:16px}
 @media(max-width:360px){#hud .chips{gap:6px}#hud .chip{padding:0 7px 0 3px;font-size:18px;gap:2px}#hud .chip>img{width:22px;height:22px}#hud #cst img{width:28px;height:28px}#hud #lvl{font-size:18px}#hud .chip .long{font-size:16px}#hud .chip .wide{font-size:13.5px}}
@@ -1438,6 +1444,60 @@ function achEmb(l){const q='e'+l.id;if(ACH_IC[q])return ACH_IC[q];const[c,g]=mk(
    Buts réglés par simulation pour 15 minutes par jour : commun = premiers jours, rare = deux semaines, épique = deux mois, légendaire = quatre à huit mois, ultra = environ trois ans. */
 const ACH_CAT=[['nature','Nature','fleur'],['peche','Pêche','poisson'],['voisins','Voisins','qcoeur'],['atelier','Atelier','qatelier'],['maison','Maison','qmaison'],['commerce','Commerce','coin'],['aventure','Aventure','qaventure']];
 /* pièces et diamants par rareté (un diamant dès le commun : sur un mois, les succès en donnent à peu près autant qu'avant les paliers) */
+/* XP des succès. Une récompense déjà encaissée vaut 1, celle à réclamer vaut 2.
+   La migration passe après achMig et crédite la valeur de base, sans talent aléatoire. */
+const ACH_XP=[5,15,30,60,120];
+function xpInit(){
+ if(!S.xpLog){
+  if(!ACH)achInit();
+  achMig();
+  const log=S.xpLog={homes:{},friends:{},house:S.home?.lv||0};
+  for(const id of Object.keys(S.hab?.plot||{}))log.homes['h_'+id]=1;
+  for(const [id,m] of Object.entries(S.mem||{}))if(m?.bye)log.homes[id.startsWith('h_')?id:'h_'+id]=1;
+  for(const v of vils){
+   if(v.res)log.homes[v.id]=1;
+   log.friends[v.id]=flvl(v);
+  }
+  let count=0,x=0;
+  for(const l of ACHL)for(const a of l.T)if(S.ach[a[0]]===1){count++;x+=ACH_XP[a[5]]}
+  if(x){
+   log.note={count,x};
+   addXP(x,true);
+  }
+ }
+ xpHouse();
+ xpMail();
+}
+function xpMail(){
+ const note=S.xpLog?.note,letter=window.LETTRES?.poste?.medailles;
+ if(!note||!letter)return false;
+ const box=S.post||={items:[],queue:[],wait:0};
+ if(!box.items.some(m=>m.id==='bilan_xp')){
+  const to=S.name||'Voisin',n=note.count;
+  const body='Bonjour '+to+',\n\n'+letter.b.replace('{paliers}',n===1?'un palier':nFr(n)+' paliers').replace('{xp}',nFr(note.x));
+  box.items.unshift({id:'bilan_xp',from:letter.de,title:letter.t,to,body,day:S.days||1});
+ }
+ delete S.xpLog.note;
+ return true;
+}
+function xpHouse(){
+ const log=S.xpLog,lv=S.home?.lv||0;
+ if(!log||lv<=log.house)return;
+ const amount=30*(lv-log.house);
+ log.house=lv;addXP(amount);
+}
+function xpWelcome(id){
+ const log=S.xpLog;
+ if(!log||log.homes[id])return;
+ log.homes[id]=1;addXP(20);
+}
+function xpFriend(v,before,after){
+ const log=S.xpLog;
+ if(!log)return 0;
+ const levels=after-Math.max(before,log.friends[v.id]||1);
+ if(levels<=0)return 0;
+ log.friends[v.id]=after;addXP(levels*10);return levels*10;
+}
 const ACH_RW=[[1000,1],[2000,1],[4000,3],[10000,8],[100000,100]];
 let ACHL=[];
 function achInit(){const n=nFr,pz=HOMES.length-1,sk=COS.filter(c=>c.r>=0&&c.r<4&&!c.lk.old&&!c.lk.off).length+PETS.filter(x=>!x.secret).length,hb=HAB.filter(h=>!h.secret).length,L={
@@ -3071,6 +3131,7 @@ const SV_NEED={ck:[v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(
  ...Object.fromEntries(['inv','dinv','cd','stats','ach'].map(k=>[k,[isDict,()=>({})]])),dc:[Array.isArray,()=>[]],craft:[Array.isArray,()=>[]],recipes:[Array.isArray,()=>[]]};
 const SV_MAY=(()=>{const o={},add=(f,t)=>{for(const k of t.split(' '))o[k]=f};
  add(isNum,'day min days since slots lvrc px pz note lastRank nv isle inside city rkM fst fbest invit invitR wel achV achP hv can');add(isDict,'vf own eco fr login rente adv dex npcH zones paths pho col rf exp tour mb bb pousse shw ev vr fi fiS tu grk mem rel sec');add(Array.isArray,'vs pst plant cut');add(v=>typeof v==='string','name town wx');o.isl=v=>Object.prototype.hasOwnProperty.call(ISLS,v);
+ o.xpLog=v=>isDict(v)&&isDict(v.homes)&&isDict(v.friends)&&isNum(v.house)&&Object.values(v.friends).every(isNum)&&(!v.note||isDict(v.note)&&isNum(v.note.count)&&isNum(v.note.x));
  o.home=v=>isDict(v)&&isNum(v.lv)&&v.lv>=0&&!!HOMES[v.lv]&&!(v.pend&&!HOMES[v.pend]);o.hab=v=>isDict(v)&&isDict(v.got)&&Array.isArray(v.on);o.cos=v=>isDict(v)&&Array.isArray(v.own)&&isDict(v.eq);o.pets=v=>isDict(v)&&isDict(v.got);
  o.daily=o.sem=v=>isDict(v)&&Array.isArray(v.list);o.fri=o.fi=v=>isDict(v)&&(!v.q||Array.isArray(v.q.list));o.ha=v=>Array.isArray(v)&&isNum(v[0])&&isNum(v[1]);o.post=v=>isDict(v)&&Array.isArray(v.items)&&v.items.every(isDict)&&Array.isArray(v.queue);return o})();
 const SV_ROW={dc:d=>isDict(d)&&typeof d.k==='string'&&isNum(d.x)&&isNum(d.z),vs:isDict,plant:p=>isDict(p)&&isNum(p.x)&&isNum(p.z),craft:isDict};
@@ -3576,15 +3637,15 @@ function achievementValues(){const st=S.stats;return {bois:st.bois||0,fleur:st.f
 let ultQ=null;
 function checkAch(){if(!ACH)achInit();achMig();achRaise();const val=achievementValues(),got=[];for(const l of ACHL)for(const a of l.T){if(S.ach[a[0]])continue;if(!(val[a[4]]>=a[3]))break;S.ach[a[0]]=2;got.push(a)}if(!got.length||!tutoDone())return;/* pendant le guide, la pastille de Défis suffit */const a=got.reduce((x,y)=>y[5]>x[5]?y:x);if(a[5]===4&&!TEST)ultQ=a;
  goalNews(got.length>1?`${got.length} paliers de succès franchis ! Récompenses à réclamer dans Défis.`:`Succès ${COS_RAR[a[5]][0].toLowerCase()} : ${a[1]} ! Récompense à réclamer dans Défis.`,achEmb(got[0][8]));sfx.up()}
-function addXP(n){const lv0=S.lv;{const m=n*(1+perk('xp')/100);n=Math.floor(m)+(Math.random()<m%1?1:0)}S.xp+=n;let up=false;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;up=true}if(up){if(!window.JOIES&&P)P.joyT=.9;pulseHud('lvl');const un=[];for(let l=lv0+1;l<=S.lv;l++)for(const k of LVL_UNLOCK[l]||[])if(REC[k])un.push(k);if(S.lv>=6&&lv0<6)S.slots=3;const ls=[];for(let l=(S.lvrc||1)+1;l<=S.lv;l++)if(LVR[l]){grantLvr(l);ls.push(l)}
+function addXP(n,exact=false){const lv0=S.lv;if(!exact){const m=n*(1+perk('xp')/100);n=Math.floor(m)+(Math.random()<m%1?1:0)}S.xp+=n;let up=false;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;up=true}if(up){if(!window.JOIES&&P)P.joyT=.9;pulseHud('lvl');const un=[];for(let l=lv0+1;l<=S.lv;l++)for(const k of LVL_UNLOCK[l]||[])if(REC[k])un.push(k);if(S.lv>=6&&lv0<6)S.slots=3;const ls=[];for(let l=(S.lvrc||1)+1;l<=S.lv;l++)if(LVR[l]){grantLvr(l);ls.push(l)}
  const ex=[];
- if(lvQ){lvQ.to=S.lv;lvQ.ls.push(...ls);lvQ.un.push(...un);lvQ.ex.push(...ex)}else lvQ={from:lv0,to:S.lv,ls,un,ex};if(!lvQ.s)lvQ.w=.8;else{const a=SAT.L.find(s=>s.k==='niveau'&&s.t<JOIES.N.full);if(a)a.n=S.lv}}}
+ if(lvQ){lvQ.to=S.lv;lvQ.ls.push(...ls);lvQ.un.push(...un);lvQ.ex.push(...ex)}else lvQ={from:lv0,to:S.lv,ls,un,ex};if(!lvQ.s)lvQ.w=.8;else{const a=SAT.L.find(s=>s.k==='niveau'&&s.t<JOIES.N.full);if(a)a.n=S.lv}}xpGain(n)}
 /* montée de niveau : ce qui est ouvert se ferme, puis une fenêtre montre le nouveau niveau et ce qu'on vient de gagner */
 let lvQ=null,lvOn=0,lvRaf=0;
 /* seuls les grands niveaux ouvrent une fenêtre (premier niveau, tous les 5, nouvelle recette, décoration ou skin) ; les autres se disent en un message, sans couper le jeu. Une page ouverte n'est jamais fermée. */
 const lvBig=q=>q.from===1||q.un.some(k=>REC[k])||q.ls.some(l=>{const r=LVR[l];return l%5===0||r.d||r.out&&COSI[OLD_OUT[r.out]]||r.hair&&COSI[OLD_HAIR[r.hair]]});
 function lvSmall(q){let c=0,d=0;for(const l of q.ls){c+=LVR[l].c;d+=LVR[l].s}toast(`Niveau ${q.to} ! ${c||d?`Tu gagnes ${rwTxt({c,d})}.`:'Continue comme ça !'}`,IC.coin)}
-function lvTick(dt){if(!lvQ||lvOn||!lvQ.s&&returnQuiet()||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvBig(lvQ);if(big&&!lvQ.s&&(performance.now()<joyHold||S.vr?.arrival&&firstDay()&&(!calm()||loginDue())))return;
+function lvTick(dt){if(!lvQ||lvOn||!lvQ.s&&returnQuiet()||satLv()||sheet||mode!=="play"||D.on||fishing||cine||fading||dmode||pmode||!S.intro)return;if(!tutoDone()){lvQ.w=12;return}/* le guide d'abord : les récompenses sont déjà dans le sac */lvQ.w-=dt;if(lvQ.w>0)return;const big=lvQ.to-lvQ.from>1||lvBig(lvQ);if(big&&!lvQ.s&&(performance.now()<joyHold||S.vr?.arrival&&firstDay()&&(!calm()||loginDue())))return;
  /* le laurier d'abord, seulement quand le détail peut s'ouvrir juste après lui */if(!lvQ.s){lvQ.s=1;if(!inShop()&&satGo('niveau',{n:lvQ.to}))return}
  const q=lvQ;lvQ=null;big?lvShow(q):lvSmall(q)}
 function xpProgress(){
@@ -3596,7 +3657,7 @@ function xpProgress(){
 }
 function lvShow(q){calmFor(45);const el=$('lvup');el.setAttribute('aria-label','Niveau supérieur');el.replaceChildren();el.classList.toggle('rm',RM);lvOn=1;P.vx=P.vz=0;P.goal=null;
  const c=document.createElement('div');const step=Math.floor(q.to/10)>Math.floor(q.from/10)?10:Math.floor(q.to/5)>Math.floor(q.from/5)?5:0;
- c.className='lvc joyCard level'+(step===10?' tenth':step?' fifth':'');el.append(c);
+ c.className='lvc joyCard level'+(q.to-q.from>1?' multi':'')+(step===10?' tenth':step?' fifth':'');el.append(c);
  const t=document.createElement('div');t.className='lvt';t.textContent=q.to-q.from>1?`+${q.to-q.from} niveaux !`:'Niveau supérieur !';
  const n=document.createElement('div');n.className='lvn';const sm=document.createElement('small');sm.textContent='NIVEAU';const o=document.createElement('b');o.className='o';o.textContent=q.from;const nw=document.createElement('b');nw.className='n';nw.textContent=q.to;if(step&&q.to===q.from+1)t.textContent='Niveau '+q.to+' atteint !';
  n.append(sm,o,nw);satLaurel(n,step);c.append(t,n,xpProgress());
@@ -3623,8 +3684,8 @@ addEventListener('keydown',e=>{if(!lvOn)return;e.stopImmediatePropagation();
  if(!['Enter',' ','Escape','e','E'].includes(e.key))return;e.preventDefault();if(e.repeat)return;
  if((e.key==='Enter'||e.key===' ')&&active?.tagName==='BUTTON'&&panel.contains(active))active.click();else if(dayTap)dayTap(e.key);else lvClose()},true);
 const recentFriend=new WeakMap();
-function friend(v,n){const before=flvl(v);if(n>0&&!RM)recentFriend.set(v,{fp:v.fp,lv:before,at:performance.now()});v.fp+=n;if(n>0)S.stats.amitie=(S.stats.amitie||0)+n;const after=flvl(v);if(n>0)satGo('amitie',{v,n,a:satPct(before,v.fp-n),b:after>before?1:satPct(after,v.fp),up:after>before?after:0,first:v.fp===n});if(after>before){sfx.up();const rw=after*100;S.coins+=rw;if(after%2===0)S.coins+=100;
- const msgs=[`Amitié avec ${v.name} : niveau ${after} ! +${rw} pièces${after%2===0?' et 100 pièces bonus':''}.`];if(before<3&&after>=3&&!v.qd)msgs.push(`${v.name} a une demande personnelle pour toi. Parle-lui !`);if(before<5&&after>=5&&!v.res&&!v.hab)msgs.push(`${v.name} aimerait peut-être vivre au bourg. Fabrique une cabane, pose-la et invite-la !`);if(tierOf(after)>tierOf(before))msgs.push(`${v.name} et toi : ${TIERS[tierOf(after)]} !`);
+function friend(v,n){const before=flvl(v);if(n>0&&!RM)recentFriend.set(v,{fp:v.fp,lv:before,at:performance.now()});v.fp+=n;if(n>0)S.stats.amitie=(S.stats.amitie||0)+n;const after=flvl(v);if(n>0)satGo('amitie',{v,n,a:satPct(before,v.fp-n),b:after>before?1:satPct(after,v.fp),up:after>before?after:0,first:v.fp===n});if(after>before){const bonus=xpFriend(v,before,after);sfx.up();const rw=after*100;S.coins+=rw;if(after%2===0)S.coins+=100;
+ const msgs=[`Amitié avec ${v.name} : niveau ${after} ! +${rw} pièces${after%2===0?' et 100 pièces bonus':''}${bonus?' · +'+bonus+' XP':''}.`];if(before<3&&after>=3&&!v.qd)msgs.push(`${v.name} a une demande personnelle pour toi. Parle-lui !`);if(before<5&&after>=5&&!v.res&&!v.hab)msgs.push(`${v.name} aimerait peut-être vivre au bourg. Fabrique une cabane, pose-la et invite-la !`);if(tierOf(after)>tierOf(before))msgs.push(`${v.name} et toi : ${TIERS[tierOf(after)]} !`);
  setTimeout(()=>{if(!D.on&&msgs.length>1)say(SYS,msgs);else toast(msgs[0],IC.qcoeur)},200);checkAch()}}
 
 /* ---- menus ---- */
@@ -3772,6 +3833,7 @@ function postOffers(){
 function postSouv(v){const g=isDict(S.mem)&&isDict(S.mem[v.id])&&S.mem[v.id].g;if(!isDict(g))return null;const L=Object.keys(g).filter(k=>Array.isArray(g[k])&&(BEASTZ[k]||MEM_O[k]));return L.sort((a,b)=>g[b][1]-g[a][1])[0]||null}
 let postSelected='',postFilter='tout',postPulse=0,postMir='';
 function postDue(){
+ if(xpMail())save();
  const box=S.post||={items:[],queue:[],wait:0};box.queue=[];
  if(!window.LETTRES)return;/* en mode test, le jour du jeu fait foi : on peut avancer la date */
  const d=TEST?S.day:dayIdx(new Date()),first=!box.items.length,ok=(l,n)=>!isNum(l)||d-l>=n||l>d+1;
@@ -4246,7 +4308,7 @@ function sellMenu(v){const ks=Object.keys(RES).filter(k=>k!=='bulbe'&&(S.inv[k]|
 const HAT_REFUND=[0,0,0,2,1,1,1,1,3];
 function shop(v){return say(v,['Les boutiques ont déménagé à la Galerie de Bourg !','Ouvre la Carte, en bas de l’écran, pour y aller.'])}
 function invite(v){{const nb=noteBourg().n;if(vils.filter(o=>o.res).length>=nb+1)return say(v,`J’aimerais tellement vivre au bourg… mais il doit d’abord gagner en charme. Décore-le et fais-toi des amis pour qu’il gagne une étoile de plus.`)}const free=decos.find(d=>d.k==='cabane'&&!vils.some(o=>o.res&&o.res.id===d.id));if(!free)return say(v,'J’adorerais vivre au bourg ! Mais il me faudrait une cabane libre. Fabrique-en une et pose-la.');
- ask(v,'Tu... tu m’invites à vivre au bourg ? Vraiment ?',[{l:'Oui, bienvenue !',fn:()=>{v.res={id:free.id,x:free.x+1,z:free.z+2.4};sfx.up();say(v,`Youpi ! J'emménage dans la cabane. Je retournerai voir ${ZN[v.zone]} de temps en temps.`);checkAch();save()}},{l:'Plus tard',fn:null}])}
+ ask(v,'Tu... tu m’invites à vivre au bourg ? Vraiment ?',[{l:'Oui, bienvenue !',fn:()=>{v.res={id:free.id,x:free.x+1,z:free.z+2.4};xpWelcome(v.id);sfx.up();say(v,`Youpi ! J'emménage dans la cabane. Je retournerai voir ${ZN[v.zone]} de temps en temps.`);checkAch();save()}},{l:'Plus tard',fn:null}])}
 
 /* ---- actions ---- */
 const regrow=h=>Math.round(h*12*(TH.regrowF||1));
@@ -4553,15 +4615,16 @@ const SPI={};
 function beastIcon(s){if(!SPI[s[0]]){const k=beastKit(48,44);BEAST[s[0]](k);SPI[s[0]]=k.end()}return SPI[s[0]]}
 const spIcon=(kind,s,known)=>known?beastIcon(s):dexGrey(s);
 const dexN=()=>Object.keys(S.dex||{}).length,DEX_TOT=FISH.length+BUGS.length;
+const dexXP=s=>s[5]===4?20:5;
 function dexFirst(kind,s,n,gain){
- const title='Nouvelle page · '+RAR[s[5]][0],line=n+' / '+DEX_TOT+' pages · +'+nFr(gain)+' pièces';
+ const title='Nouvelle page · '+RAR[s[5]][0],line=n+' / '+DEX_TOT+' pages · +'+nFr(gain)+' pièces · +'+dexXP(s)+' XP';
  toast(title+' · '+s[1]+' · '+line,spIcon(kind,s,1));
  const box=del('div','dexFirst');box.style.setProperty('--rc',RAR[s[5]][1]);box.setAttribute('role','status');
  box.append(del('small','',title),del('b','',s[1]),del('small','',line));$('toast').lastElementChild.replaceWith(box)
 }
 function dexAdd(kind,s,size){S.dex=S.dex||{};const id=kind+':'+s[0];const e=S.dex[id];const prime=s[5]===2?25:0;if(prime)S.coins+=prime;
  /* une prise = un seul message, qui additionne tout ce qu'elle rapporte */
- if(!e){S.dex[id]={n:1,max:size||0};dexFresh[kind].set(S.dex,id);const st=[0,50,50,120,500][s[5]],n=dexN(),pg=n%5===0?n*20:0;S.coins+=st+pg;addXP(4);sfx.up();setTimeout(()=>{dexFirst(kind,s,n,st+pg+prime);if(pg)sfx.coin()},900);stat('dex')}
+ if(!e){S.dex[id]={n:1,max:size||0};dexFresh[kind].set(S.dex,id);const st=[0,50,50,120,500][s[5]],n=dexN(),pg=n%5===0?n*20:0;S.coins+=st+pg;addXP(dexXP(s));sfx.up();setTimeout(()=>{dexFirst(kind,s,n,st+pg+prime);if(pg)sfx.coin()},900);stat('dex')}
  else{e.n++;if(size&&size>e.max){e.max=size;if(e.n>1)return void setTimeout(()=>toast(`Nouveau record : ${s[1]} de ${size} cm !${prime?` +${prime} pièces`:''}`,spIcon(kind,s,1)),700)}
   if(prime)setTimeout(()=>toast(`Prise rare ! Prime de ${prime} pièces`,IC.coin),1500);else if(s[8])setTimeout(()=>toast(`${s[1]} : dans ton sac. Se vend ${nFr(price(beastK(s)))} pièces au Bric-à-Bourg.`,IC.coin),1500)}
  if(s[5]===4)legQ.push([kind,s,size])}
@@ -4935,8 +4998,8 @@ const dqTxt=(o,mo)=>{const d=DQ_T[o.k];return d?[d[mo?2:0],d[1](o.n)]:[o.t||'Dé
 const DQ_LV=[['Facile','#a6dc9c'],['Moyen','#f8d070'],['Corsé','#f6a088']];
 /* récompenses : c pièces, d diamants, b boules de neige, x expérience */
 const dailyCoins=o=>o.paid??Math.round((o.c||100)*(1+perk('defi')/100));
-const dayRw=o=>({c:dailyCoins(o),b:o.nl&&noelOn()?3:0,x:5}),friRw=o=>({b:o.r,x:5}),semRw=o=>({c:o.c,d:o.d,x:10}),achRw=a=>({c:ACH_RW[a[5]][0],d:ACH_RW[a[5]][1]});
-const dayChestRw=()=>({c:800,d:1,b:noelOn()?5:0,x:10}),semChestRw=()=>({c:5000,d:3,x:25});
+const dayRw=o=>({c:dailyCoins(o),b:o.nl&&noelOn()?3:0,x:5}),friRw=o=>({b:o.r,x:5}),semRw=o=>({c:o.c,d:o.d,x:10}),achRw=a=>({c:ACH_RW[a[5]][0],d:ACH_RW[a[5]][1],x:ACH_XP[a[5]]});
+const dayChestRw=()=>({c:800,d:1,b:noelOn()?5:0,x:10}),semChestRw=()=>({c:5000,d:3,x:30});
 const rwAdd=L=>L.reduce((a,r)=>{for(const k in r)a[k]=(a[k]||0)+(r[k]||0);return a},{});
 function rwGive(r){S.coins+=r.c||0;S.stars+=r.d||0;if(r.b)friGain(r.b);if(r.k)fiGain(r.k);if(r.x)addXP(r.x)}
 const rwTxt=r=>[r.c&&`${nFr(r.c)} pièces`,r.d&&`${r.d} diamant${r.d>1?'s':''}`,r.b&&`${r.b} boules de neige`,r.k&&fiCf(r.k),r.x&&`${r.x} XP`].filter(Boolean).join(', ');
@@ -6852,7 +6915,7 @@ function moonPhase(d){const ph=moonPh(d);const N=['Nouvelle lune','Premier crois
 function wxAt(day,b){const tot=TH.wx.reduce((s,w)=>s+w[1],0);let q=rng(S.seed+day*31+b*7)()*tot;for(const[w,n]of TH.wx){q-=n;if(q<=0)return w}return TH.wx[0][0]}
 function seasonEnd(){const d=nowD();for(let i=1;i<200;i++){const x=new Date(d.getTime()+i*864e5);if(seasonOf(x,S.ck)!==TH.season)return[i,SEASONS[seasonOf(x,S.ck)]]}return[0,'']}
 function profTab(B,h3,p){const need=xpNeed(S.lv);h3(`Niveau ${S.lv}`);const b=document.createElement('div');b.className='bar2 big';const i=document.createElement('i');i.style.width=clamp(S.xp/need,0,1)*100+'%';const t=document.createElement('span');t.textContent=`${S.xp} / ${need} XP`;b.append(i,t);B.append(b);p(`Encore ${need-S.xp} XP pour le niveau ${S.lv+1}. Chaque niveau jusqu’au niveau 40 inclus rapporte au moins 1 diamant. Ensuite : 500 pièces par niveau, et 1 diamant tous les 5 niveaux.`);
- h3('Récompenses de niveau');lvrView(B)}
+ const next=xpNext();if(next)p(next);h3('Récompenses de niveau');lvrView(B)}
 /* récompenses de niveau : une frise des niveaux 2 à 40, et la fiche du niveau choisi avec ses vraies récompenses en images ; ◀ ▶ pour avancer niveau par niveau */
 let lvrSel=0;
 function lvrItems(r){const a=[[IC.coin,`${r.c} pièces`],[IC.star,`${r.s} ${r.s>1?'diamants':'diamant'}`]];if(r.d)a.push([decoThumb(r.d),`${r.n>1?r.n+' × ':''}${DECO[r.d][0]}`,'Décoration']);for(const id of[r.out&&OLD_OUT[r.out],r.hair&&OLD_HAIR[r.hair]])if(id&&COSI[id])a.push([null,COSI[id].n,'Skin',COSI[id]]);return a}
@@ -7457,7 +7520,7 @@ function cineTick(dt){if(HX)outTick(dt);if(!cine||cine.dream||cine.out)return;if
   const ph=Math.floor(c.s/.42);if(ph!==c.wph){c.wph=ph;a.act=.42;sfx.hit();const[x,z,w,d]=homeFoot();const hx=a.x+Math.sin(a.face)*.6,hz=a.z+Math.cos(a.face)*.35;cineSpark(hx,1,hz,6,['#ffe27a','#fff6d0','#ff9a4a']);dust.push({x:hx,z:hz,t:0,dx:Math.random()-.5})}
   if(c.s>=st[1])next();return}
  if(st[0]==='boom'){if(c.s<=dt){c.wph=-1;const[x,z,w,d]=homeFoot();for(let i=0;i<40;i++)dust.push({x:x+Math.random()*w,z:z+d*.3+Math.random()*d*.9,t:Math.random()*.3,dx:Math.random()-.5});tone(80,.3,'triangle',.08);c.bub=['Et voilà le travail !',1.6]}
-  if(c.s>=.45&&!c.done){c.done=1;const h=H();h.lv=c.lv;h.pend=0;const ax=a.x,az=a.z,px=P.x,pz=P.z,pf=P.face;buildWorld();P.x=px;P.z=pz;P.face=pf;a.x=ax;a.z=az;c.flash=1;c.shine=0;sfx.up();
+  if(c.s>=.45&&!c.done){c.done=1;const h=H();h.lv=c.lv;h.pend=0;xpHouse();const ax=a.x,az=a.z,px=P.x,pz=P.z,pf=P.face;buildWorld();P.x=px;P.z=pz;P.face=pf;a.x=ax;a.z=az;c.flash=1;c.shine=0;sfx.up();
    const[x,z,w,d]=homeFoot();for(let i=0;i<26;i++)cineSpark(x+Math.random()*w,1+Math.random()*2.4,z+d*.6+Math.random()*d*.4,1,['#fff8dc','#ffe27a','#ffffff']);save()}
   if(c.s>=st[1])next();return}
  if(st[0]==='shine'){if(c.s<=dt){a.joy=.9;P.joyT=.9;cineFace()}c.shine=c.s/st[1];if(Math.random()<dt*8){const[x,z,w,d]=homeFoot();cineSpark(x+Math.random()*w,1.5+Math.random()*2.5,z+d*.7,1,['#fff8dc','#ffffff'])}if(c.s>=st[1]){c.shine=-1;next()}return}}
@@ -7577,7 +7640,7 @@ function camTarget(){if(cine?.tent&&!cine.tent.rm&&!RM)return tentView(cine.tent
 /* au sud du Bourg, la caméra descend assez pour que la plage et l'eau restent au-dessus de la barre du bas ; la mer continue sous la carte (seaSouth) */
 const SEA_S=3*TD;let barH=[0,0];
 function barPx(){if(barH[0]!==VH){const h=$('bar').offsetHeight;if(!h)return barH[1]||64;barH=[VH,h]}return barH[1]}
-function checkHome(rebuild){const h=H();if(h.pend&&!cine){h.lv=h.pend;h.pend=0;if(rebuild){save();buildWorld()}return true}return false}
+function checkHome(rebuild){const h=H();if(h.pend&&!cine){h.lv=h.pend;h.pend=0;if(rebuild){xpHouse();save();buildWorld()}return true}return false}
 const AG={name:SHOP_T,voice:520};
 function agence(){openSheet('maison')}
 function pickColor(title,list,key,cost){const h=H();ask(AG,title,[...list.map(([n],i)=>({l:(h[key]===i?'✓ ':'')+n,fn:()=>{if(h[key]===i)return;if(S.coins<cost){sfx.no();return say(AG,'Il te manque quelques pièces.')}S.coins-=cost;h[key]=i;sfx.coin();save();fade(()=>{const ins=S.inside,px=P.x,pz=P.z;buildWorld();P.x=px;P.z=pz;S.inside=ins;cam.x=-1e4},()=>toast('C’est fait ! Ça change tout.'))}})),{l:'Annuler',fn:null}])}
@@ -10904,6 +10967,40 @@ function drawW(t,dt){const TT=mode==='title',TI=TT?titre():null;
  // icône contextuelle
  if(ctxT&&!cine&&!fading&&!SAT.L.length&&!(ctxTalk()&&bulWho())){const c=tcenter(ctxT);const top=ctxT.fri?3.1:ctxT.npc||ctxT.gn||ctxT.vr?2.3:ctxT.kind==='tree'?2.9:ctxT.kind==='bld'?2:ctxT.kind==='log'?1:ctxT.kind==='fish'?-.1:.9;const[sx,sy]=W2S(c[0],top,ctxT.npc?c[1]:c[1]);const[X,Y,ctxW]=toCss(sx,sy);ctxPlace(X,Y,ctxW);const ik=ctxT.kind==='rock'||ctxT.kind==='bush'?'pelle':ctxTalk()?'talk':ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'mail':(OB[ctxT.kind]||OB.bld).ic;ctxFace(ik);{const l=ctxT.k==='boite_lettres'||ctxT.type==='courrier'?'Courrier':ctxT.kind==='tree'?'Couper':ctxT.kind==='rock'?'Casser':ctxT.kind==='bush'?'Arracher':ctxT.kind==='fish'?'Pêcher':grdOf(ctxT)?.act||(ik==='hand'?({shell:'Ramasser',flower:'Cueillir',bush:'Cueillir',champi:'Cueillir',fly:'Attraper',boule:'Ramasser'}[ctxT.kind]||'Interagir'):'');const e=$('ctxl');if(e.textContent!==l)e.textContent=l;e.dataset.t=''}}else ctxEl.style.display='none';
  if(!TT)hudDraw()}
+/* Un seul compteur pour une série de récoltes. Aucun effet ne décide de l'attribution. */
+const xpFx={sum:0,end:0,tag:null,owner:null,timer:0};
+function xpGain(n){
+ if(!n||mode!=='play'||!S.intro||sheet||D.on||lvOn||cine||fading||document.hidden)return;
+ const now=performance.now(),b=$('lvl');
+ if(!b||!b.offsetWidth)return;
+ const active=xpFx.owner===S&&now<xpFx.end&&xpFx.tag?.isConnected;
+ if(!active){
+  xpFx.tag?.remove();xpFx.sum=0;xpFx.owner=S;
+  const tag=xpFx.tag=del('span','xpCount');
+  tag.setAttribute('role','status');tag.setAttribute('aria-atomic','true');
+  document.body.append(tag);
+  const r=b.getBoundingClientRect();
+  tag.style.left=Math.max(50,r.left+r.width/2)+'px';tag.style.top=(r.bottom+5)+'px';
+  if(!RM&&tag.animate){
+   tag.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:160});
+   for(const dx of [-13,9]){
+    const star=del('i','xpSpark','✦');
+    star.style.left=(r.left+r.width/2)+'px';star.style.top=(r.top+r.height/2)+'px';
+    document.body.append(star);
+    const anim=star.animate([{transform:'translate('+dx+'px,62px) scale(.5)',opacity:0},{opacity:1,offset:.35},{transform:'translate(0,0) scale(1)',opacity:0}],{duration:480,delay:dx>0?75:0,fill:'both'});
+    anim.onfinish=anim.oncancel=()=>star.remove();
+   }
+  }
+ }
+ xpFx.end=now+1200;xpFx.sum+=n;
+ xpFx.tag.textContent='+'+nFr(xpFx.sum)+' XP';
+ clearTimeout(xpFx.timer);
+ xpFx.timer=setTimeout(()=>{xpFx.tag?.remove();xpFx.tag=null;xpFx.owner=null},1200);
+}
+function xpNext(){
+ const r=LVR[S.lv+1];if(!r)return '';
+ return 'Niv. '+(S.lv+1)+' · '+lvrTxt(r);
+}
 function hudXp(el){
  const w=clamp(S.xp/xpNeed(S.lv),0,1)*100+'%',changed=el._xpLv!==S.lv;
  if(changed||RM)el.style.transition='none';
@@ -11007,7 +11104,7 @@ function takeOver(){try{if(localStorage.getItem(KEY)!==lastRaw||localStorage.get
  /* Une autre fenêtre a effacé la partie. Ne jamais réenregistrer le décor de l'écran titre. */
  return location.reload()
 }enter()}catch(e){bootFail(e,true)}}
-function enter(){mode='play';returnStart();try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;outGo();sync();fond('#f0cf94');hudSoft();if(S.intro)checkAch();badge();clkT=0;invWarm();
+function enter(){mode='play';returnStart();try{navigator.storage?.persist?.().catch(()=>{})}catch{}app.classList.remove('tmode');TFRESH=false;$('load').hidden=true;$('hud').hidden=false;outGo();sync();fond('#f0cf94');hudSoft();if(S.intro)checkAch();xpInit();badge();clkT=0;invWarm();
  if(!S.intro){if(S.ha)intro();else if(S.isl)startTent();else return quickArrival()}else{const rt=renteDay();if(loginDue())renteN=rt;/* dit dans la fenêtre du cadeau du jour */else if(rt)toast(`Tes habitants t’offrent ${rt} pièces.`,IC.coin);else toast(visitHint()||(S.name?`Bon retour, ${S.name} !`:`Bon retour à Bourg ! ${SEASONS[TH.season]}, ${fmtDate(nowD())}`))}save()}
 /* ===== Écran titre : le logo au-dessus du bourg qui vit ===== */
 let TFRESH=false;
@@ -11169,7 +11266,7 @@ function habPlaceStart(id){const h=HAB.find(x=>x.id===id);if(!h)return;closeShee
  const p=HS().plot[id];dmode={k:'__hab',id,r:0,x:p?p[0]:Math.floor(P.x)-1,z:p?p[1]:Math.floor(P.z)-3,move:!!p};$('deco').hidden=false;updDeco();sync()}
 function habPlace(){const id=dmode.id,h=HAB.find(x=>x.id===id),err=habPlotOk(dmode.x,dmode.z,id);if(err){sfx.no();return toast(err)}const H=HS(),move=dmode.move,x=dmode.x,z=dmode.z;if(!H.on.includes(id))H.on.push(id);
  habHouseDel(id);H.plot[id]=[x,z];const o=addHabHouse(id);stopDeco();if(P.x>=x-.2&&P.x<x+2.2&&P.z>=z-.2&&P.z<z+2.2){P.x=x+1;P.z=z+2.7}
- refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false;memBack(v)}if(o)secouer(o,.5);sfx.up();save();
+ refreshVils();const v=vils.find(x=>x.hab===id);if(v){v.out=false;memBack(v)}if(!move)xpWelcome('h_'+id);if(o)secouer(o,.5);sfx.up();save();
  say({name:h.n,voice:h.voice||600},h.id==='noah'?(move?'Encore un déménagement ? Roman va dire qu’il a mal au dos. Il n’a rien porté.':h.home):move?['C’est fait, ma maison a déménagé ! J’aime bien ce nouveau coin.']:[h.home||`Merci ! Je m’installe ici, ma maison est déjà prête.`,`Tu me trouveras souvent dans les parages. Mon talent est actif : ${pkTxt(h).toLowerCase()}.`])}
 /* un habitant attend sa maison : on le rappelle en arrivant au Bourg */
 let habAskT=8;function habNag(dt){habAskT-=dt;if(habAskT>0)return;habAskT=6;if(mode!=='play'||!S||!S.intro||D.on||sheet||lvOn||dmode||pmode||fsh||cine||fading||!pathsHere())return;const H=HS(),id=H.on.find(x=>!H.plot[x]);if(!id)return;const h=HAB.find(x=>x.id===id);if(!h)return;habAskT=240;
