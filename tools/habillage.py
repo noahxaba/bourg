@@ -70,7 +70,7 @@ def cadre(encre, fond, clair=None, socle=None, ombre=None, creux=None, r=2, n=11
     return im
 
 
-def planche():
+def planche(givre=False):
     """Haut de page : une large planche de bois, le papier dessous. Aucun joint au milieu : il barrait le nom de la page. Tranches : haut 26, côtés 8, bas 2."""
     W, HB, H = 8 + 96 + 8, 24, 32
     rnd = random.Random(7)
@@ -79,9 +79,11 @@ def planche():
     m = [5, 3, 2, 1, 1]
     s = {(x, y) for y in range(H) for x in range(m[y] if y < 5 else 0, W - (m[y] if y < 5 else 0))}
     b = {(x, y) for x, y in s if any((x + i, y + j) not in s and y + j < H for i, j in ((1, 0), (-1, 0), (0, -1)))}
-    BOIS, CLAIR, FONCE, VEINE, ENCRE = '#a06a44', '#c08a5c', '#7c4c32', '#93603e', '#5a3a28'
+    BOIS, CLAIR, FONCE, VEINE, ENCRE, PAPIER, OMBRE = '#a06a44', '#c08a5c', '#7c4c32', '#93603e', '#5a3a28', '#fff6e2', '#e2cdb8'
+    if givre:  # janvier : la même planche, prise dans la glace, neige posée dessus
+        BOIS, CLAIR, FONCE, VEINE, ENCRE, PAPIER, OMBRE = '#a9cdf0', '#ffffff', '#7fabdf', '#bfdcf6', '#3f62a8', '#eff7ff', '#cfe2f5'
     for x, y in s:
-        c = '#fff6e2'
+        c = PAPIER
         if y < HB - 1:
             c = BOIS
             if y == 1:
@@ -91,7 +93,7 @@ def planche():
         elif y == HB - 1:
             c = ENCRE
         elif y == HB:
-            c = '#e2cdb8'  # ombre de la planche sur le papier
+            c = OMBRE  # ombre de la planche sur le papier
         p[x, y] = hx(c)
     for y0, y1 in ((3, 21),):  # veines du bois, courtes et irrégulières
         for y in range(y0, y1, 2):
@@ -104,7 +106,12 @@ def planche():
                 if rnd.random() < .45 and x + L + 1 < W - 4:
                     p[x + L, y + 1] = hx(VEINE)
                 x += L + rnd.randrange(8, 26)
-    for x, y in ((8 + 22, 6), (8 + 71, 18)):  # nœuds du bois
+    if givre:
+        for x in range(W):
+            for y in range(2, 3 + (x * 7 % 11 < 6) + (x % 13 in (3, 4))):
+                if (x, y) in s:
+                    p[x, y] = hx(CLAIR)
+    for x, y in () if givre else ((8 + 22, 6), (8 + 71, 18)):  # nœuds du bois
         for i, j, c in ((0, 0, FONCE), (1, 0, FONCE), (-1, 0, VEINE), (2, 0, VEINE), (0, -1, VEINE), (1, -1, VEINE), (0, 1, VEINE), (1, 1, VEINE)):
             p[x + i, y + j] = hx(c)
     for q in b:
@@ -144,6 +151,15 @@ PIECES = {
     'panneau': cadre(ENCRE, '#fff6e2', '#fffdf6', '#f0dab0', '#3a2c5c70', r=3, n=13),
     'refus': cadre('#8a3236', '#ffe9dc', '#fff6ee', '#f2c4b0', '#3a2c5c70', r=3, n=13),
     'planche': planche(),
+    # janvier, page du Palais de glace : les mêmes pièces en givre
+    'planche-givre': planche(True),
+    'papier-givre': cadre('#3f62a8', '#f4faff', '#ffffff', '#bcd8f2', '#3a2c5c40'),
+    'papier-givre-bas': cadre('#3f62a8', '#dcedfc', creux='#a9cdf0', enfonce=True),
+    'miel-givre': cadre('#3f62a8', '#9fd0ff', '#e6f6ff', '#5f9ae4', '#3a2c5c55'),
+    'miel-givre-bas': cadre('#3f62a8', '#86bef4', creux='#4f86d0', enfonce=True),
+    'onglet-givre': cadre('#8db4e0', '#f4faff', '#ffffff', '#cfe4f8', '#3a2c5c1c'),
+    'feuille-givre': cadre('#8db4e0', '#f8fcff', '#ffffff', None, '#8fb4e0', r=2),
+    'feuille-givre-prete': cadre('#3f62a8', '#e0f4ff', '#ffffff', '#b4dcff', '#6f9cd8', r=2),
     # réglettes et interrupteur
     'rail': cadre('#a8805a', '#ecd9b8', creux='#d2b48a', r=1, n=5),
     'curseur': dessin([
