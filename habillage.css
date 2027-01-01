@@ -19,7 +19,7 @@
  #sbody>button:not([class]),#sbody .row .r button,.sacpart button,.sbuy button,.sbts button,.shopBrowse button,.cbtn button,.lkeq,.myst button,.mem button,.lvhd button,
  .evcard button,.evit button,.evbig button,.frq>button,.mbNav button,.hbbt button,.friendcard button,.danger button,
  #tabs button,.booknav button,.lkcats button,.seg button,.cnav button,.dexFilters button,.accat button,.sers button,
- .dq,.dexHero,.colb,.near button,.fiph>div,.evcard,.cwarn,.acs:not(.ult),
+ .dq,.dexHero,.colb,.near button,.evcard,.cwarn,.acs:not(.ult),
  #dlgEnd,#ch li button,#ttl .mn button,#lvup .lvc>button,#day .dgo,#day .dad button,#day .again,#stale button
 ){
  border:3px solid transparent;border-radius:0;background:none;box-shadow:none;text-shadow:none;
@@ -38,7 +38,7 @@
 #app#app :where(.bagFilters .on,.goalsub .on,.habsub .on,.friendcard .on,.dexFilters [aria-pressed=true],.accat .on,.sers .on){--f:var(--p-miel-bas);color:#4a2e3a;outline:none}
 #app#app :where(.danger button,#ch.confirm.dangerous li:first-child button){--f:var(--p-brique);color:#fff6e2}
 #app#app :where(#sheet.prem) :where(#tabs .on,.sbuy button,.gob:not(.alt),.lkeq){--f:var(--p-diamant);color:#1e2c66}
-#app#app :where(.dq,.dexHero,.colb,.mixBox,.fiph>div,.evcard,.acs:not(.ult),.dq.done){--f:var(--p-feuille)}
+#app#app :where(.dq,.dexHero,.colb,.mixBox,.evcard,.acs:not(.ult),.dq.done){--f:var(--p-feuille)}
 #app#app :where(.dq.ready,.acs.ready,.colb.full,.evcard.lgd){--f:var(--p-feuille-prete)}
 #app#app :where(.nmed input,.postBirth select,.dtw input){--f:var(--p-champ);color:#4a2e3a}
 #app#app :where(.cwarn,#toast.refus){--f:var(--p-refus)}
