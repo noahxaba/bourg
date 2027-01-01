@@ -1446,22 +1446,45 @@ const ACH_CAT=[['nature','Nature','fleur'],['peche','Pêche','poisson'],['voisin
 /* pièces et diamants par rareté (un diamant dès le commun : sur un mois, les succès en donnent à peu près autant qu'avant les paliers) */
 /* XP des succès. Une récompense déjà encaissée vaut 1, celle à réclamer vaut 2.
    La migration passe après achMig et crédite la valeur de base, sans talent aléatoire. */
-const ACH_XP=[5,15,30,60,120];
+const ACH_XP_313=[5,15,30,60,120],ACH_XP=[15,50,150,450,1000];
+// Dans un lot, appliquer les gains fixes puis calculer chaque Ultra au niveau atteint.
+// Le reliquat de la jauge reste acquis. Aucune mutation pendant l'aperçu.
+function achTotal(fixed,ultras){
+ if(!ultras)return fixed;
+ let level=S.lv,progress=S.xp+fixed,total=fixed;
+ for(let i=0;i<ultras;i++){
+  while(progress>=xpNeed(level)){progress-=xpNeed(level);level++}
+  const amount=Math.max(ACH_XP[4],xpNeed(level)+xpNeed(level+1));
+  total+=amount;progress+=amount;
+ }
+ return total;
+}
 function xpInit(){
- if(!S.xpLog){
+ const old=!!S.xpLog;
+ if(!old||S.xpLog.rate!==2){
   if(!ACH)achInit();
   achMig();
-  const log=S.xpLog={homes:{},friends:{},house:S.home?.lv||0};
-  for(const id of Object.keys(S.hab?.plot||{}))log.homes['h_'+id]=1;
-  for(const [id,m] of Object.entries(S.mem||{}))if(m?.bye)log.homes[id.startsWith('h_')?id:'h_'+id]=1;
-  for(const v of vils){
-   if(v.res)log.homes[v.id]=1;
-   log.friends[v.id]=flvl(v);
+  if(!old){
+   const log=S.xpLog={homes:{},friends:{},house:S.home?.lv||0};
+   for(const id of Object.keys(S.hab?.plot||{}))log.homes['h_'+id]=1;
+   for(const [id,m] of Object.entries(S.mem||{}))if(m?.bye)log.homes[id.startsWith('h_')?id:'h_'+id]=1;
+   for(const v of vils){
+    if(v.res)log.homes[v.id]=1;
+    log.friends[v.id]=flvl(v);
+   }
   }
-  let count=0,x=0;
-  for(const l of ACHL)for(const a of l.T)if(S.ach[a[0]]===1){count++;x+=ACH_XP[a[5]]}
+  const log=S.xpLog;
+  let count=0,fixed=0,ultras=0,paid=0;
+  for(const l of ACHL)for(const a of l.T)if(S.ach[a[0]]===1){
+   const rank=a[5];count++;
+   if(rank===4)ultras++;else fixed+=ACH_XP[rank];
+   if(old)paid+=ACH_XP_313[rank];
+  }
+  const x=achTotal(fixed,ultras)-paid;
+  log.rate=2;
   if(x){
-   log.note={count,x};
+   // Une lettre v313 encore en attente est regroupée avec le complément.
+   log.note={count,x:x+(log.note?.x||0),adjust:old};
    addXP(x,true);
   }
  }
@@ -1469,13 +1492,15 @@ function xpInit(){
  xpMail();
 }
 function xpMail(){
- const note=S.xpLog?.note,letter=window.LETTRES?.poste?.medailles;
- if(!note||!letter)return false;
+ const note=S.xpLog?.note,poste=window.LETTRES?.poste;
+ if(!note||!poste)return false;
+ const id=note.adjust?'bilan_xp_2':'bilan_xp',letter=note.adjust?poste.bonusXP:poste.medailles;
+ if(!letter)return false;
  const box=S.post||={items:[],queue:[],wait:0};
- if(!box.items.some(m=>m.id==='bilan_xp')){
+ if(!box.items.some(m=>m.id===id)){
   const to=S.name||'Voisin',n=note.count;
   const body='Bonjour '+to+',\n\n'+letter.b.replace('{paliers}',n===1?'un palier':nFr(n)+' paliers').replace('{xp}',nFr(note.x));
-  box.items.unshift({id:'bilan_xp',from:letter.de,title:letter.t,to,body,day:S.days||1});
+  box.items.unshift({id,from:letter.de,title:letter.t,to,body,day:S.days||1});
  }
  delete S.xpLog.note;
  return true;
@@ -4998,9 +5023,18 @@ const dqTxt=(o,mo)=>{const d=DQ_T[o.k];return d?[d[mo?2:0],d[1](o.n)]:[o.t||'Dé
 const DQ_LV=[['Facile','#a6dc9c'],['Moyen','#f8d070'],['Corsé','#f6a088']];
 /* récompenses : c pièces, d diamants, b boules de neige, x expérience */
 const dailyCoins=o=>o.paid??Math.round((o.c||100)*(1+perk('defi')/100));
-const dayRw=o=>({c:dailyCoins(o),b:o.nl&&noelOn()?3:0,x:5}),friRw=o=>({b:o.r,x:5}),semRw=o=>({c:o.c,d:o.d,x:10}),achRw=a=>({c:ACH_RW[a[5]][0],d:ACH_RW[a[5]][1],x:ACH_XP[a[5]]});
+const dayRw=o=>({c:dailyCoins(o),b:o.nl&&noelOn()?3:0,x:5}),friRw=o=>({b:o.r,x:5}),semRw=o=>({c:o.c,d:o.d,x:10}),achRw=a=>({c:ACH_RW[a[5]][0],d:ACH_RW[a[5]][1],x:a[5]===4?achTotal(0,1):ACH_XP[a[5]],ultra:a[5]===4?1:0});
 const dayChestRw=()=>({c:800,d:1,b:noelOn()?5:0,x:10}),semChestRw=()=>({c:5000,d:3,x:30});
-const rwAdd=L=>L.reduce((a,r)=>{for(const k in r)a[k]=(a[k]||0)+(r[k]||0);return a},{});
+function rwAdd(L){
+ const sum={};let ultras=0;
+ for(const r of L){
+  if(r.ultra)ultras++;
+  for(const k in r)if(k!=='ultra'&&!(k==='x'&&r.ultra))sum[k]=(sum[k]||0)+(r[k]||0);
+ }
+ // Ne pas recalculer les lots déjà payés quand deux reçus sont regroupés.
+ if(ultras)sum.x=achTotal(sum.x||0,ultras);
+ return sum;
+}
 function rwGive(r){S.coins+=r.c||0;S.stars+=r.d||0;if(r.b)friGain(r.b);if(r.k)fiGain(r.k);if(r.x)addXP(r.x)}
 const rwTxt=r=>[r.c&&`${nFr(r.c)} pièces`,r.d&&`${r.d} diamant${r.d>1?'s':''}`,r.b&&`${r.b} boules de neige`,r.k&&fiCf(r.k),r.x&&`${r.x} XP`].filter(Boolean).join(', ');
 function rwChips(r,receipt=false){const w=document.createElement('div');w.className='rws';for(const[k,ic]of[['c',IC.coin],['d',IC.star],['b',ico('neige')],['k',r.k&&evIcon(EVENTS.find(e=>e.isle))],['x',null]]){if(!r[k])continue;const s=document.createElement('span');if(ic)s.append(pick(ic));const total=nFr(r[k])+(k==='x'?' XP':'');if(receipt&&!RM){const num=del('i','rwNum');num.dataset.total=total;num.dataset.key=k;num.append(del('em','',total));s.append(num)}else s.append(total);w.append(s)}return w}
@@ -5118,6 +5152,7 @@ function achPage(B,l,val){const n=achLv(l),bk=btn(achPro?'← Profil':'← Succ�
  const L=del('div','achl');l.T.forEach((a,i)=>{const st=S.ach[a[0]],u=i===4,v=val[a[4]]||0,d=del('div','acs'+(st===2?' ready':st?' done':i===n?' cur':' far')+(u?' ult':'')),t=del('div','act');d.style.setProperty('--rc',COS_RAR[a[5]][1]);
   const hd=del('div','ach1');hd.append(rBand(a[5]));if(st===1)hd.append(del('em','','✓ Obtenu'));else if(!st&&u)hd.append(del('em','',achPc(v,a[3])));
   t.append(hd);if(u)t.append(del('b','',a[1]));t.append(del('small','',a[2]));if(!st&&(i===n||u))t.append(qBar(v,a[3]));if(st!==1)t.append(rwChips(achRw(a)));
+ if(a[5]===4&&st!==1)t.append(del('small','','Au moins 1 000 XP et deux niveaux garantis. Le montant suit ton niveau.'));
   if(u&&!st)t.append(del('small','acu','Le sommet, tout là-haut. Un très long voyage : rien ne presse.'));if(st===2)t.append(claimBtn('Réclamer',()=>achTake(a)));d.append(pick(achIcon(a,!!st)),t);L.append(d)});B.append(L)}
 /* Profil : la plus belle médaille de chaque succès, les plus rares d'abord. Un appui ouvre sa fiche, dont le retour ramène ici */
 let achPro=0,pmAll=0;
