@@ -72,7 +72,7 @@ Style du code : JavaScript compact, souvent une fonction par ligne, noms courts.
 
 ### 3.2 Service worker : incrémenter le cache à chaque PR
 
-- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v311`).
+- Dans `sw.js`, `const V='bourg-vNN'`. **Toute PR qui modifie le jeu incrémente `V` d'une unité** (actuellement `bourg-v312`).
 - Les apps installées détectent le nouveau service worker et se rechargent seules, sans toucher à la sauvegarde.
 - Si tu ajoutes un fichier servi au jeu, ajoute-le aussi à la liste `F` de `sw.js`.
 - Après avoir mis ta branche à jour avec `main`, vérifie que ton numéro est bien **le plus grand + 1** (deux PR peuvent avoir pris le même numéro : en cas de conflit sur `V`, prends le maximum + 1).
@@ -203,6 +203,7 @@ Le mode test, les codes secrets et Noah ne doivent jamais apparaître pour un jo
 - **Salon des Flocons** (boutique ; il n'en reste qu'une façade fermée « bientôt » dans la Galerie, via `SHOP_C` : ne pas la rouvrir).
 - **Zone rocheuse** du Bourg.
 - **Prêt de maison** pour l'agrandissement.
+- **Clins d'œil cachés dans le décor** (« poste des plis », demande de Noah) : petits voiliers, bouteille et baleine, champignons lumineux, grues et lettre en papier, hibou de minuit, morceaux de phare, théâtre des boutiques, tenture, images surprises sur les photos, et les lettres du facteur qui y menaient. Les clés `S.folds`, `S.foldTime`, `S.loom` et `S.prints` des anciennes parties ne servent plus : ne pas les réutiliser.
 - **Rafraîchir une boutique** contre des pièces ou des diamants, et **petits logos de rareté** (losange, étoile, couronne…) à côté des mots Commun, Rare, Épique, Légendaire, Ultra : le mot et sa couleur suffisent, partout.
 - Aussi : vendeurs devant les boutiques, boutons Options et Décorer de la barre, ancienne intro noire, teintures/tenues/accessoires séparés (remplacés par des skins complets).
 
