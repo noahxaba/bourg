@@ -12904,32 +12904,33 @@ LEG.seigneur=k=>{const{H,T,cx,nk,fc,sd,bk}=k,N='#31438f',BL='#dcecff',KI=(x,y)=>
  for(const d of sd?[1]:[-1,1]){const[hx,hy]=k.hand(d),x0=cx+d*(sd?1:7);k.shape('f',g=>{g.tube([[x0,nk+3],[hx,hy-3]],2.2,2.3,KI);const n=hy<nk?5:6;g.rows(hy-3,hy-3+n,t=>[hx-2.3-(d<0?1.3*t:0),hx+2.3+(d>0?1.3*t:0)],(x,y)=>y>=hy-4+n?'#8fc4f0':KI(x,y))});k.dot(hx,hy-1,'#f6c8a4',1);k.dot(hx-d,hy-1,'#f6c8a4',1)}
  /* fourrure au col */
  k.shape('f',g=>{for(let i=-3;i<=3;i++){if(!bk&&Math.abs(i)<2)continue;g.ell((bk?cx:fc)+i*2.7,nk+(bk?0:Math.abs(i)*.2),1.9,1.9,'#ffffff',.1)}});
- /* chignon, puis couronne de cristaux */
- k.shape('f',g=>{g.ell(cx+(sd?-3:0),T-1,2.6,2.4,'#3c3a66',.1)});
- k.shape('f',g=>{const w=sd?6:8;for(const[q,h]of[[-1,5],[-.52,8],[0,11],[.52,8],[1,5]]){const x=cx+q*w,y=T+4-(1-q*q)*1.5;g.poly([[x-1.8,y],[x-1.5+q,y-h*.6],[x+q*1.6,y-h],[x+1.5+q,y-h*.6],[x+1.8,y]],(a,b)=>a<x+q?'#f4fbff':'#a4d4f6',.1)}g.rows(T+3,T+4,()=>[cx-w-1,cx+w+1],(x,y)=>y===T+3?'#ffe9a0':'#e0b04a')});
- if(!bk)k.dot(cx+(sd?4:0),T+3,'#5ab8f0',1);k.spark(4,'#ffffff','#c4e6ff')};
+ /* couronne de glace portée sur les cheveux : le bandeau suit le tour de tête (relevé sur la planche), les cristaux partent de lui */
+ const Y=T+7,ex=y=>{let a=99,b=-1;for(let x=0;x<k.W;x++)if(k.grp(x,y)===0){a=Math.min(a,x);b=Math.max(b,x)}return b<0?[cx-9,cx+9]:[a,b]},[x0,x1]=ex(Y),m=(x0+x1)/2,R=(x1-x0)/2,arc=x=>Math.round(2*Math.sqrt(Math.max(0,1-((x-m)/(R+.6))**2)));
+ k.shape('f',g=>{for(const[q,h,w]of[[-.94,5,1],[.94,5,1],[-.5,7,1],[.5,7,1],[0,11,2]]){const X=Math.round(m+q*(R-.5)),b=Y-1+arc(X);for(let j=0;j<h;j++){const n=Math.min(w,Math.floor((h-j)/2.2)),x=X+Math.round(q*j*.12);for(let i=-n;i<=n;i++)g.set(x+i,b-j,j===h-1?'#ffffff':i===-n?'#ffffff':i===n?'#7fb4ea':i<0?'#e2f4ff':i===0&&j>h*.45?'#f4fbff':'#b4dcf8')}}});
+ k.shape('f',g=>{for(let x=x0;x<=x1;x++){const y=Y+arc(x),n=Math.abs(x-m)/R;g.set(x,y,n>.8?'#c8e4fa':'#ffffff');g.set(x,y+1,n>.8?'#d89a3a':'#ffe08a');g.set(x,y+2,n>.8?'#a86a34':'#d89a3a')}});
+ if(!bk){const X=Math.round(sd?m+R*.5:m),y=Y+arc(X);for(const[a,b,c]of[[0,-1,'#bfe8ff'],[-1,0,'#8fd0ff'],[0,0,'#4a9cec'],[1,0,'#3a78d0'],[-1,1,'#4a9cec'],[0,1,'#3a78d0'],[1,1,'#2f5cb0'],[0,2,'#2f5cb0']])k.dot(X+a,y+b,c,1)}k.spark(4,'#ffffff','#c4e6ff')};
 const SEIG={hair:'#3c3a66',skin:'#f6c8a4',jacket:'#31438f',pants:'#2b3a7c',boots:'#8a5a4a',eye:'#6a4a5a',anim:20,leg:'seigneur',fx:['g:lisse:#3c3a66','st:moustache:#3c3a66']};
-/* --- son macaque des neiges : fourrure crème, visage rose, serviette sur la tête au bain. mini = le petit à adopter. st = pas, wg = tête penchée, bl = yeux fermés, fl = bras levés, sv = serviette --- */
-const MAC={k:'#5a3a50',f:['#fbf0e2','#e2cdb8','#b89a8c'],b:['#fffaf0','#f4e6d6','#d8c0b0'],r:['#ffb0a0','#f08478','#c8585c'],o:'#3a2440'};
-function macSprite(dir,mini,{st=0,wg=0,bl=0,fl=0,sv=0}={}){const W=mini?26:32,H=mini?25:32,G=Array.from({length:H},()=>Array(W).fill(null)),side=dir==='left'||dir==='right',back=dir==='up',X=mini?12:15,B=H-2,u=mini?.78:1;
+/* --- son macaque des neiges : fourrure de givre, visage rose, petit nez fin au bout d'une arête claire, serviette sur la tête au bain. mini = le petit à adopter. st = pas, wg = tête penchée, bl = yeux fermés, fl = bras levés, sv = serviette --- */
+const MAC={k:'#4a4474',f:['#fbfdff','#d9e5f5','#a3b3da'],b:['#ffffff','#eef4fc','#c8d6ee'],r:['#ffc2bc','#f2949c','#c8627c'],o:'#3a2450'};
+function macSprite(dir,mini,{st=0,wg=0,bl=0,fl=0,sv=0,up=0}={}){const W=mini?26:32,H=mini?25:32,G=Array.from({length:H},()=>Array(W).fill(null)),side=dir==='left'||dir==='right',back=dir==='up',X=mini?12:15,B=H-2,u=mini?.78:1;
  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(G[y]&&x>=0&&x<W)G[y][x]=c},el=(cx,cy,rx,ry,R,o=.55)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const a=(x-cx)/rx,v=(y-cy)/ry;if(a*a+v*v>1)continue;const l=a*.55+v*.85;px(x,y,l<-.62?R[0]:l>o?R[2]:R[1])}};
  const out=()=>{const O=G.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!O[y][x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>O[y+b]&&O[y+b][x+a]&&O[y+b][x+a]!==MAC.k))G[y][x]=MAC.k};
- const hy=B-16.5*u+(wg?.6:0),hx=X+(side?2*u:0),hr=8.6*u,hh=7.6*u,by=B-6*u;
+ /* up = le corps monte d'un pixel quand il passe sur le pied d'appui */const hy=B-16.5*u+(wg?.6:0)-up,hx=X+(side?2*u:0)+(side?0:st*.6),hr=8.6*u,hh=7.6*u,by=B-6*u-up;
  if(!back)el(X+(side?-6:5.5)*u,by+2*u,2.2*u,2.2*u,MAC.f);/* queue courte */
- for(const s of[-1,1]){const l=st===s?1.5:0;el(X+s*3.4*u+(side?st*s*1.6:0),B-1.6*u-l,2.7*u,1.9*u,MAC.f);if(!back)el(X+s*3.8*u+(side?st*s*1.6+1:0),B-.8*u-l,1.9*u,1.1*u,MAC.r)}out();
+ for(const s of[-1,1]){const l=st===s?2:0;el(X+s*3.4*u+(side?st*s*1.6:0),B-1.6*u-l,2.7*u,1.9*u,MAC.f);if(!back)el(X+s*3.8*u+(side?st*s*1.6+1:0),B-.8*u-l,1.9*u,1.1*u,MAC.r)}out();
  el(X,by,6.4*u,5.8*u,MAC.f);if(!back)el(X+(side?2:0),by+.6,(side?3.4:4.2)*u,4.4*u,MAC.b,.7);out();
- for(const s of side?[1]:[-1,1]){const ax=side?X+1:X+s*6*u;if(fl){el(ax+s*2*u,by-6*u,2*u,4*u,MAC.f);el(ax+s*2.6*u,by-9.6*u,1.5*u,1.5*u,MAC.r)}else{el(ax,by-.6+(st===s?-1:0),2.1*u,3.8*u,MAC.f);el(ax+(side?1.4:-s*.6)*u,by+2.9*u,1.5*u,1.3*u,MAC.r)}}out();
+ for(const s of side?[1]:[-1,1]){const ax=side?X+1-st*2.4*u:X+s*6*u;if(fl){el(ax+s*2*u,by-6*u,2*u,4*u,MAC.f);el(ax+s*2.6*u,by-9.6*u,1.5*u,1.5*u,MAC.r)}else{el(ax,by-.6+(st===s?-1:0),2.1*u,3.8*u,MAC.f);el(ax+(side?1.4:-s*.6)*u,by+2.9*u,1.5*u,1.3*u,MAC.r)}}out();
  if(back)el(X,by+3.4*u,2*u,2*u,MAC.f);
  for(const s of side?[-1]:[-1,1]){el(hx+(side?-2.5*u:s*8.4*u),hy+.5,2*u,2.3*u,MAC.f);el(hx+(side?-2.5*u:s*8.2*u),hy+.6,1.1*u,1.3*u,MAC.r)}out();
  el(hx,hy,hr,hh,MAC.f);if(!side)for(const s of[-1,1])el(hx+s*5.8*u,hy+2.6*u,3*u,3.2*u,MAC.f);out();
  /* mèche */if(!sv)for(const[a,b]of[[-1,-1],[0,-2],[1,-1],[0,-1],[2,-1]])px(hx+a,hy-hh+b+.5,MAC.f[b<-1?0:1]);if(!sv)out();
  if(side)el(hx-2.5*u,hy+.8,1.5*u,1.8*u,MAC.r);
- if(!back){const f=side?hx+4.2*u:hx;if(side){el(f,hy+.2,3.6*u,4.4*u,MAC.r,.8);el(f+2.6*u,hy+2.8*u,2.6*u,2*u,['#ffd0c0','#ffc0b0','#e89088'])}else{for(const s of[-1,1])el(f+s*2.9*u,hy-.6*u,3.4*u,3.5*u,MAC.r,.9);el(f,hy+2.4*u,4.4*u,3*u,MAC.r,.9);el(f,hy+3*u,2.9*u,1.9*u,['#ffd0c0','#ffc0b0','#f0a89c'],.9)}
-  const e=side?[1.2]:[-3.2,3.2].map(v=>v*u);for(const q of e){const x=Math.round(f+q),y=Math.round(hy);if(bl){for(let i=-1;i<=1;i++)px(x+i,y+(i?1:0),MAC.o)}else{for(let j=-1;j<=1;j++)for(let i=0;i<=1;i++)px(x+i,y+j,MAC.o);px(x,y-1,'#ffffff')}px(x,y-3*u,MAC.f[2]);px(x+1,y-3*u,MAC.f[2])}
-  const m=side?f+3.4*u:f,Y=Math.round(hy+2.2*u);px(m-1,Y,MAC.r[2]);px(m+1,Y,MAC.r[2]);if(!side)for(const a of[-1,0,1])px(m+a,Y+2+(a?0:bl?1:0),MAC.o);else px(m,Y+2,MAC.o)}
+ if(!back){const f=side?hx+4.2*u:hx;if(side){el(f,hy+.2,3.6*u,4.4*u,MAC.r,.8);el(f+2.4*u,hy+2.9*u,2.3*u,1.8*u,['#ffd4cc','#f8b0b0','#dc8490'])}else{for(const s of[-1,1])el(f+s*2.9*u,hy-.6*u,3.4*u,3.5*u,MAC.r,.9);el(f,hy+2.4*u,4.4*u,3*u,MAC.r,.9);el(f,hy+3.4*u,2.5*u,1.7*u,['#ffccc6','#f8aeb0','#e08c98'],.9)}
+  const E=mini?[-3,2]:[-4,3],e=side?[1.2]:E;for(const q of e){const x=Math.round(f+q),y=Math.round(hy);if(bl){for(let i=-1;i<=1;i++)px(x+i,y+(i?1:0),MAC.o)}else{for(let j=-1;j<=1;j++)for(let i=0;i<=1;i++)px(x+i,y+j,MAC.o);px(x,y-1,'#ffffff')}px(x,y-3*u,MAC.f[2]);px(x+1,y-3*u,MAC.f[2])}
+  /* arête claire, petit nez en cœur, bouche dessous */const m=Math.round(side?f+4.2*u:f),Y=Math.round(hy+(mini?2:2.4)*u);if(side){px(m-1,Y-2,MAC.r[0]);px(m,Y-1,MAC.r[0]);px(m,Y,'#a8486c');px(m-1,Y,MAC.r[2]);px(m-1,Y+2,MAC.o);px(m-2,Y+(bl?1:2),MAC.o)}else{for(let j=1;j<4-mini;j++)px(m,Y-j,MAC.r[0]);for(const a of[-1,1])px(m+a,Y,MAC.r[2]);px(m,Y,'#d87888');px(m,Y+1,'#a8486c');for(const a of[-1,0,1])px(m+a,Y+3+(a?bl?-1:0:0),MAC.o)}}
  if(sv){el(hx,hy-hh+.5,4.6*u,2.2,['#ffffff','#f4f8ff','#c4d4ee']);for(const a of[-2,2])px(hx+a,hy-hh+1,'#8fc4f0');out()}
  if(dir==='left')G.forEach(r=>r.reverse());const sp=gridSprite(G);sp.ax=dir==='left'?W-1-X:X;sp.ay=B;sp.mir=dir==='left';sp.back=back;sp.bob=0;return sp}
-function macSet(mini){const A={walk:{}};for(const d of['down','up','left','right']){const f=o=>macSprite(d,mini,o),r=f({}),w=f({wg:1}),s=f({bl:1});A[d]=[r,r,w,w,r,s,r,w];const a=f({st:1,wg:1}),b=f({st:-1});A.walk[d]=[r,a,a,w,r,b,b,w]}A.fly=[macSprite('down',mini,{fl:1}),macSprite('down',mini,{fl:1,wg:1,bl:1})];A.bain=[macSprite('down',mini,{sv:1}),macSprite('down',mini,{sv:1,bl:1})];return A}
+function macSet(mini){const A={walk:{}};for(const d of['down','up','left','right']){const f=o=>macSprite(d,mini,o),r=f({}),w=f({wg:1}),s=f({bl:1});A[d]=[r,r,w,w,r,s,r,w];const a=f({st:1,up:1}),b=f({st:-1,up:1});A.walk[d]=[r,a,a,w,r,b,b,w]}A.fly=[macSprite('down',mini,{fl:1}),macSprite('down',mini,{fl:1,wg:1,bl:1})];A.bain=[macSprite('down',mini,{sv:1}),macSprite('down',mini,{sv:1,bl:1})];return A}
 PETS.push({id:'macaque',n:'Petit macaque des neiges',sp:'singe',r:3,ev:1,desc:'petit singe frileux, au visage tout rose',p:['neige',15],glow:'#bfe4ff',how:'Offert quand tu as réuni toute la série du palais, sur l’Île du mois de janvier.'});
 /* --- le livre des flocons : douze formes qui existent vraiment (phrases vérifiées). S.flo = les formes trouvées, gardées d'une année sur l'autre. Une seule à trouver par jour sur l'île, et une offerte à chaque visite du seigneur.
    FLIV : [id, nom, phrase, dessin(L, P)] ; L(a, r0, r1, couleur) = un trait sur une des six branches, P(r, couleur) = un anneau à six côtés --- */
