@@ -8,7 +8,7 @@
    la toile claque, les pans de devant se ferment, la tente s'assoit, le personnage se retourne, content.
    Repères du dessin : 1 case = 32 px de large, 21 px de profondeur, 24 px de haut ; (OX, OY) = le milieu de la tente au sol. */
 window.TENTE=(()=>{
-const W=128,H=124,OX=62,OY=74,HW=28,ZB=18;/* demi-largeur et demi-profondeur de la toile, en pixels */
+const W=128,H=124,OX=62,OY=74,ZB=18,RH=38;/* demi-profondeur de la toile et montée du bord au faîte, en pixels */
 /* le rythme, en secondes */
 const T={land:.24,roll:.3,flat:.68,beam:.68,beam1:.92,peg:[.8,.88,.96,1.04],pull:1.08,up:1.52,snap:1.54,shut:1.84,turn:1.7,still:2.16,end:2.36},SOFT=.5;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,seg=(t,a,b)=>cl((t-a)/(b-a)),io=u=>u*u*(3-2*u),out=u=>1-(1-u)**3;
@@ -26,7 +26,7 @@ function make(s,bare){
   if(top[x]<0)continue;if(bot[x]-top[x]<16){/* le petit piquet, à côté de la toile */continue}
   x0=Math.min(x0,x);x1=Math.max(x1,x)}
  const mid=(x0+x1)/2,hw=(x1-x0)/2;
- for(let x=x0;x<=x1;x++){const u=cl((Math.abs(x-mid)-3)/(hw-3));h0[x]=5+24*(1-u);edge[x]=Math.min(bot[x],Math.round(OY+17+1-h0[x]+4))}
+ for(let x=x0;x<=x1;x++){const u=cl((Math.abs(x-mid)-3)/(hw-3));h0[x]=5+RH*(1-u);edge[x]=Math.min(bot[x],Math.round(OY+17+1-h0[x]+4))}
  /* couleur moyenne de la toile, pour le rouleau */
  let r=0,gg=0,b=0,n=0;for(let x=x0+4;x<mid-6;x++)for(let y=top[x]+3;y<edge[x]-5;y++){const k=(y*W+x)*4;r+=B[k];gg+=B[k+1];b+=B[k+2];n++}
  const cloth=[r/n,gg/n,b/n],[c,g]=cnv(W,H),im=g.createImageData(W,H),D=im.data,[sc,sg]=cnv(W+30,H),sim=sg.createImageData(W+30,H),SD=sim.data,hs=new Float32Array(W*40);
@@ -41,7 +41,7 @@ function make(s,bare){
    mf=t<T.pull?0:lift(T.pull,T.up),mb=t<T.pull+.09?0:lift(T.pull+.09,T.up+.05),tight=out(seg(t,T.snap,T.snap+.14)),
    ring=t>T.snap?Math.exp(-(t-T.snap)*6.5)*(t<T.still-.06?1:0):0,beam=2.6*(1-seg(t,T.pull,T.up));
   return{mf,mb,tight,ring,beam,bq:io(seg(t,T.beam,T.beam1)),y(x,q){
-   const d=(x-mid)/hw,u=Math.abs(d),m=mb+(mf-mb)*q,sl=1-Math.hypot(.93,1.1*Math.min(1,m))/1.44,k=sl*(1-tight);
+   const d=(x-mid)/hw,u=Math.abs(d),m=mb+(mf-mb)*q,sl=1-Math.hypot(.766,1.22*Math.min(1,m))/1.44,k=sl*(1-tight);
    let y=1+(h0[x]-1)*m;
    y-=(k*26*Math.sqrt(cl(m))+(1-tight)*2.2*cl(m*1.4))*4*u*(1-u);/* le tissu pend entre le faîte et le bord */
    y+=k*(6.2*Math.max(0,Math.sin(x*.52+q*4.2+Math.sin(q*7+x*.13)*1.3))+3.4*Math.max(0,Math.sin(q*13-x*.27+t*7*cl(m*5))))*(.35+.65*(1-u*u));/* les plis */
